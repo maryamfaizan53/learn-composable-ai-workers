@@ -21,3 +21,9 @@ benchmarks/raw/openai-dots/
 benchmarks/matched/blind/items.md
 benchmarks/matched/blind/items.json
 benchmarks/matched/blind/sample.md
+
+# The last eval run; the baseline is evals/baseline.json
+evals/results.json
+traces/
+# The holdout never sits in the open here (docs/holdout.md)
+*holdout*.yaml

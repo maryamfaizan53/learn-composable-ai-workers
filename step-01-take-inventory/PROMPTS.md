@@ -80,4 +80,6 @@ The messages I sent, word for word (27 December 2026):
    >
    > My architectural goal is to keep Ledger Desk modular, secure, auditable, tenant-isolated, and human-controlled. The AI worker can prepare an action, but it cannot bypass the authority required to execute it.
 
+8. My answers on Crescent Sweets, the inventory rows, hours, reflection and what would change each decision. They are in `NOTES.md`, word for word.
+
 I add every later prompt here as I send it.

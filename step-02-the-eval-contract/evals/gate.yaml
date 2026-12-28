@@ -1,0 +1,9 @@
+# My pass rule for the golden suites (step 2 design call, NOTES.md). `null` means I haven't chosen it yet, and the gate
+# then says NOT READY and fails: a missing number never counts as a pass. The floors in floors.yaml always apply on top.
+k: 3                 # my choice: every case runs 3 times
+max_drop: 0.05       # my choice: a risk level may fall by at most 5 percentage points against the original baseline, never the last step
+pass_number:         # share of a risk level's cases that must pass, from 0 to 1
+  high: 1
+  medium: 0.98
+  low: 0.95
+other_cases: all     # cases that aren't high-risk: "all" (right in every run) or "any" (right at least once)

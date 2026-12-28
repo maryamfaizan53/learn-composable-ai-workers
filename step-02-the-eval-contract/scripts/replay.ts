@@ -41,22 +41,22 @@ export const BRIEF_QUESTION = "My morning brief: the balance, what is due this w
 const arg = (f: string) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : undefined);
 const count = (f: string) => { const n = Number(arg(f)); if (!Number.isInteger(n) || n < 0) throw new Error(`${f} needs a whole number`); return n; };
 
-export async function liveModel(provider: Provider, log: ReturnType<typeof createMemoryOutboundLog>, sourcesFor: () => Promise<SourcesClient> = sunriseSources): Promise<DayModel> {
+export async function liveModel(provider: Provider, log: ReturnType<typeof createMemoryOutboundLog>, sourcesFor: () => Promise<SourcesClient> = sunriseSources, tenant: string = DAY.tenant): Promise<DayModel> {
   const ref = { provider, modelId: MODEL[provider] };
   const port = createPort({ config: adapterConfigFromEnv(process.env), policy: ANY_PROVIDER, log, routes: Object.fromEntries(DUTIES.map((d) => [d, ref])), isQualified: qualifiedBy(loadRecords(), loadRule()) });
-  const refused = (await Promise.all(DUTIES.map(async (d) => ({ d, r: await port.route(d, DAY.tenant) })))).filter((x) => !x.r.ok).map((x) => `${x.d}: ${(x.r as { refusal: { detail: string } }).refusal.detail}`);
+  const refused = (await Promise.all(DUTIES.map(async (d) => ({ d, r: await port.route(d, tenant) })))).filter((x) => !x.r.ok).map((x) => `${x.d}: ${(x.r as { refusal: { detail: string } }).refusal.detail}`);
   if (refused.length) throw new Error(`no live run, nothing was spent:\n  ${refused.join("\n  ")}`);
   const wait = patient({ pauseMs: pauseFor(provider), restMs: restFor(provider) });
   const refusal = (r: { ok: true } | { ok: false; refusal: Refusal }) => (r.ok ? undefined : r.refusal);
-  const classify = portClassifier(port, DAY.tenant);
-  const propose = portProposer(port, DAY.tenant);
+  const classify = portClassifier(port, tenant);
+  const propose = portProposer(port, tenant);
   return {
     classify: (s, u) => wait(() => classify(s, u), refusal),
     propose: (s, u) => wait(() => propose(s, u), refusal),
     ask: async (asOf, budget) => {
       const sources = await sourcesFor();
       try {
-        const r = await wait(() => askLevel0({ storage: new MemoryStorage(), models: port.modelsFor({ companyId: DAY.tenant, duty: "morning-brief" }), model: ref, sources, asOf, question: BRIEF_QUESTION, requestId: `brief-${crypto.randomUUID()}`, budget: { ...BRIEF_RUN, maxTurns: budget.model_requests_per_run } }), (x) => (x.stoppedBy === "error" ? { kind: "provider-error", detail: x.error ?? "" } : undefined), true);
+        const r = await wait(() => askLevel0({ storage: new MemoryStorage(), models: port.modelsFor({ companyId: tenant, duty: "morning-brief" }), model: ref, sources, asOf, question: BRIEF_QUESTION, requestId: `brief-${crypto.randomUUID()}`, budget: { ...BRIEF_RUN, maxTurns: budget.model_requests_per_run } }), (x) => (x.stoppedBy === "error" ? { kind: "provider-error", detail: x.error ?? "" } : undefined), true);
         return { text: r.answer || `The brief could not be written (${r.stoppedBy}).` };
       } finally {
         await sources.close();

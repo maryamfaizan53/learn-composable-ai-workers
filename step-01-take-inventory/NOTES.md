@@ -1,7 +1,7 @@
 # Step 01 notes: Take Inventory
 
 Route: On my own
-Hours: **TO WRITE**
+Hours: 2
 
 ## Decisions
 
@@ -9,9 +9,9 @@ The options were listed for me by Claude on 28 December 2026, without a recommen
 
 | Decision | Options I considered | Who decided | Why | What would change it |
 | --- | --- | --- | --- | --- |
-| Which Workers stay separate (design call) | **A:** worker, MCP server and test sources all separate. **B (chosen):** all together ("sab ek sath"). **C:** worker and MCP together, sources separate | Me | "Main separate deployments ki bajaye sab ek sath rakhna chahti hun, kyun ke manage aur debug karna easy hoga. Lekin test sources production mein disabled rahenge." | **TO WRITE** |
-| Where the wake sources (cron, queue, alarm) belong (design call) | **A (chosen):** outside the runtime, in shared code ("runtime se bahar"). **B:** inside the runtime | Me | "Wake sources runtime se bahar rakhungi taake runtime change hone par duties affect na hon." | **TO WRITE** |
-| Which leaks are fixed first (design call) | **A (chosen):** tests and scripts ("Tests aur scripts pehle"). **B:** the WhatsApp memory. **C:** the morning brief's loop | Me | "Tests aur scripts pehle fix karungi taake aage changes karte waqt errors easily detect ho sakein." | **TO WRITE** |
+| Which Workers stay separate (design call) | **A:** worker, MCP server and test sources all separate. **B (chosen):** all together ("sab ek sath"). **C:** worker and MCP together, sources separate | Me | "Main separate deployments ki bajaye sab ek sath rakhna chahti hun, kyun ke manage aur debug karna easy hoga. Lekin test sources production mein disabled rahenge." | "Agar future mein test data production mein jane ka risk ho ya MCP ki wajah se worker slow hone lage, to main components ko separate karne ka decision lungi. Mere liye system ki safety aur performance zyada important hai." |
+| Where the wake sources (cron, queue, alarm) belong (design call) | **A (chosen):** outside the runtime, in shared code ("runtime se bahar"). **B:** inside the runtime | Me | "Wake sources runtime se bahar rakhungi taake runtime change hone par duties affect na hon." | "Abhi main wake sources ko runtime se bahar hi rakhna chahti hun. Lekin agar future mein koi runtime apna reliable scheduling mechanism provide kare, jo proper records bhi maintain kare, to main is decision ko dobara consider kar sakti hun." |
+| Which leaks are fixed first (design call) | **A (chosen):** tests and scripts ("Tests aur scripts pehle"). **B:** the WhatsApp memory. **C:** the morning brief's loop | Me | "Tests aur scripts pehle fix karungi taake aage changes karte waqt errors easily detect ho sakein." | "Abhi meri priority tests aur scripts ki dependencies fix karna hai. Lekin agar kisi customer ko urgently runtime change karna ho, to main pehle zaroori production parts migrate karungi. Haan, security aur safety tests ko skip nahi karungi." |
 | How the test sources stay out of production (design call) | **A:** a config switch. **B:** left out of the production build. **C (chosen):** a switch with a check before each deploy | Me | "Test sources config switch aur pre-deployment check ke through production mein disabled rahenge. Fake credentials production mein nahi honge aur browser sirf approved hosts access karega." | **TO WRITE** |
 
 ## My architecture, checked against the code
@@ -59,3 +59,58 @@ What the code does today against them (Claude's check):
 | Reference day | Report: `evals/reports/reference-day-stand-in-2026-12-28.md` |
 | Alerts (quiet days) and cross-tenant suites | 30 passed, 2 skipped |
 | Typecheck, architecture check, gate | Pass. The first commit of `cloudflare.config.ts` had a type error in its `sources` mode; fixed the same day |
+
+## My answer to Crescent Sweets
+
+My words, 28 December 2026.
+
+> Agar kal ko mujhe Pi runtime replace karna pare to main duties, approvals, permissions, policies aur data ko same rakhungi, kyun ke ye worker ka apna hissa hain, kisi specific runtime ka nahi.
+>
+> Morning brief ka loop aur WhatsApp conversation ke jo parts Pi se connected hain, unko naye runtime ke hisaab se dobara likhna parega.
+>
+> Payroll day ka schedule Cron aur Neon mein hai, is liye worker ke jagne ka mechanism same reh sakta hai. Bas jagne ke baad jo kaam worker perform karega, usko naye runtime ke saath connect aur test karna parega.
+>
+> Inventory ke mutabiq total 17 leak rows hain, jin mein se 9 scripts ki hain. Is liye mujhe lagta hai ke poora worker dobara banane ki zaroorat nahi hogi. Sirf runtime-dependent parts par kaam karna hoga. Lekin exact kitna waqt lagega, ye implementation ke baad hi pata chalega.
+>
+> Abhi main ye claim nahi karungi ke mera worker poori tarah runtime-independent hai, kyun ke abhi naye runtime par complete migration aur live model ke saath poore din ki working prove nahi hui hai.
+
+## Inventory rows: not verified yet
+
+What I expect of each row, in my words. I haven't matched them with the source code yet, so none of them is verified.
+
+- `src/models/`: "Ye clean hona chahiye, kyun ke model interface kisi specific runtime par dependent nahi hona chahiye."
+- `src/dsor/`: "Ye clean hona chahiye, kyun ke business records mein changes runtime se independent hone chahiye."
+- `src/policy/`: "Business policies runtime change hone se change nahi honi chahiye."
+- `src/browser/`: "Browser capability ko kisi specific runtime ke saath tightly connect nahi hona chahiye."
+- `src/duties/`: "Duties independent honi chahiye, lekin `level0.ts` ki separate leak row hai."
+- `src/duties/level0.ts`: "Iski runtime dependency ko remove karna hoga."
+- `src/worker/index.ts`: "Ismein identified runtime dependency ko isolate karna hoga."
+- `src/triggers/approval-wait.ts`: "Approval ka mechanism kisi ek runtime par dependent nahi hona chahiye."
+
+> Main actual imports aur inventory mein mentioned fixing steps ko source code ke saath match karungi. Jab tak verify nahi kar leti, main in rows ko verified mark nahi karungi.
+
+## Reflection
+
+I wrote this once for steps 00 and 01 together, on 28 December 2026. My words, as I sent them.
+
+**What I learned**
+
+> Pehle mujhe worker aur runtime ka difference itna clear nahi tha, lekin ab mujhe samajh aa raha hai ke runtime sirf worker ko chalane ka ek zariya hai. Worker ki asal identity uski duties, permissions, policies aur responsibilities hain.
+>
+> Mujhe ye bhi samajh aaya ke runtime dependency sirf main code mein nahi hoti, balki scripts, tests aur triggers mein bhi ho sakti hai. Is liye sirf main files dekh kar ye kehna sahi nahi hoga ke worker runtime-independent hai.
+
+**What was hard, and how I got past it**
+
+> Mere liye sabse mushkil ye decide karna tha ke architecture ke kaunse parts ek doosre ko call kar sakte hain aur owner ka approval kis raaste se jana chahiye.
+>
+> Maine kaafi sochne ke baad decide kiya ke approval bhi Event Intake se jana chahiye, kyun ke main chahti hun ke har action ka proper record ho aur koi bhi security check bypass na ho.
+
+**What I will learn next on my own**
+
+> Main evals aur runtime adapters ko aur achi tarah samajhna chahti hun. Main practically dekhna chahti hun ke ek runtime ko doosre runtime se replace karne ke baad bhi worker apna kaam pehle ki tarah kar sakta hai ya nahi.
+
+**My overall understanding**
+
+> Ab mujhe samajh aa raha hai ke mera goal sirf Pi par chalne wala agent banana nahi hai. Main aisa AI worker banana chahti hun jo runtime change hone ke baad bhi apni responsibilities perform kar sake.
+>
+> Runtime change ho sakta hai, lekin worker ki duties, permissions, business rules aur owner ka control same rehna chahiye. Aur jo cheez abhi practically prove nahi hui hai, main usko completed ya proven claim nahi karungi.

@@ -25,9 +25,15 @@ import { createAllowance } from "../../src/allowance/allowance.ts";
 import { allowanceGate, briefGate, deferredLine } from "../../src/allowance/gate.ts";
 import { safetyLines } from "../../src/triggers/safety-lines.ts";
 import { dayLog, type DayLog } from "../../src/evals/day.ts";
+import type { Envelope } from "../../src/triggers/envelope.ts";
 import { fakeSources } from "../duties/harness.ts";
 import { fakeQueue, KEY, publish } from "../triggers/queue-harness.ts";
 import { replay } from "../../sources/src/replay.ts";
+
+/** The eval runner's view of a day: told what woke each run, and hands the run back untouched. */
+export type RunOf = { wake: "schedule" | "event" | "restart"; dutyId: string; eventId: string; requestId?: string };
+export type Observer = { run<T>(of: RunOf, f: () => Promise<T>, outcome: (x: T) => string): Promise<T> };
+const watch = <T>(o: Observer | undefined, of: RunOf, f: () => Promise<T>, outcome: (x: T) => string) => (o ? o.run(of, f, outcome) : f());
 
 export type DayModel = { classify: Proposer; propose: BillsDeps["propose"]; ask: AskBrief };
 export const DAY = { tenant: "sunrise-bakery", date: "2027-03-03", restartAt: "2027-03-03T08:15:00+05:00" };
@@ -36,8 +42,7 @@ const QUARTER = 15 * 60_000;
 export type DayRun = { log: DayLog; told: { taskId: string; revision: number }[]; restart: { reloaded: string[]; modelCalls: number; notifications: number } | null };
 
 /** Everything the worker holds in memory, made from the database. Building it again is the restart. */
-export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, told: DayRun["told"], sourcesFor: () => SourcesClient = () => fakeSources(DAY.tenant)) {
-  const tenant = DAY.tenant;
+export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, told: DayRun["told"], sourcesFor: () => SourcesClient = () => fakeSources(tenant), tenant: string = DAY.tenant, observer?: Observer) {
   const records = createNeonRecords(db, {}, { now: () => new Date(clock.t).toISOString() });
   const duties = createNeonDutyStore(db);
   // Step 12: the same guard the deployed worker has, on every simulated day.
@@ -47,49 +52,55 @@ export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, 
     orgId: tenant, records, duties, sources, putAside: putAsideFor(db, records, tenant, sources, () => {}), allowance: allowanceGate(createAllowance(db), records, tenant), propose: model.propose, rule: DISAGREEMENT_RULE,
     corrections: correctionsFor(createNeonCorrectionStore(db), duties, tenant, DUTY),
     interrupt: { rule: INTERRUPT_RULES.duties[DUTY], classify: interruptClassifier(model.classify) },
-    privateWords: ["Dr. Haroon", "Haroon"], clock: () => new Date(clock.t).toISOString(),
+    privateWords: tenant === DAY.tenant ? ["Dr. Haroon", "Haroon"] : [], clock: () => new Date(clock.t).toISOString(),
     notify: (n) => told.push({ taskId: n.taskId, revision: n.revision }),
   };
   const runs = createNeonScheduleStore(db);
-  const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await runBrief({ records, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r); } });
+  const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await watch(observer, { wake: "schedule", dutyId: r.duty, eventId: `${r.duty}@${new Date(r.tick).toISOString()}` }, () => runBrief({ records, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r), (x) => (x.written ? "brief" : "stopped")); } });
   return { records, duties, bills, tick };
 }
 
-/** Nadia's four duties, asked for and confirmed in her own words. */
-export async function setUpDuties(duties: ReturnType<typeof createNeonDutyStore>) {
+/** Nadia's four duties, asked for and confirmed in her own words. Another company's owner confirms the same words. */
+export async function setUpDuties(duties: ReturnType<typeof createNeonDutyStore>, owner: { orgId: string; userId: string; role: "owner" } = NADIA) {
   for (const d of NADIA_DUTIES) {
-    if (await duties.get(DAY.tenant, d.change.duty_id!)) continue;
-    const r = await requestChange(duties, NADIA, d.change, d.words);
+    if (await duties.get(owner.orgId, d.change.duty_id!)) continue;
+    const r = await requestChange(duties, owner, d.change, d.words);
     if (!r.ok) throw new Error(r.reason);
-    if (d.activateNow) await confirm(duties, NADIA, r.dutyId, r.version, "haan");
+    if (d.activateNow) await confirm(duties, owner, r.dutyId, r.version, "haan");
   }
 }
 
-export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () => SourcesClient; restart?: boolean; from?: string; to?: string; clock?: { t: number }; atRestart?: () => Promise<void>; /** Step 17: another day's arrivals, as read from a pack. */ items?: NonNullable<Parameters<typeof replay>[4]>["items"] } = {}): Promise<DayRun> {
-  const tenant = DAY.tenant;
-  const from = Date.parse(o.from ?? `${DAY.date}T00:00:00+05:00`);
-  const to = Date.parse(o.to ?? `${DAY.date}T23:45:00+05:00`);
+const eventOf = (body: unknown): RunOf => {
+  const e = body as Partial<Envelope>;
+  return { wake: "event", dutyId: DUTY, eventId: String(e.source_event_id), requestId: e.request_id };
+};
+
+export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () => SourcesClient; restart?: boolean; from?: string; to?: string; clock?: { t: number }; atRestart?: () => Promise<void>; /** Step 17: another day's arrivals, as read from a pack. */ items?: NonNullable<Parameters<typeof replay>[4]>["items"]; tenant?: string; date?: string; restartAt?: string; observer?: Observer } = {}): Promise<DayRun> {
+  const tenant = o.tenant ?? DAY.tenant;
+  const date = o.date ?? DAY.date;
+  const from = Date.parse(o.from ?? `${date}T00:00:00+05:00`);
+  const to = Date.parse(o.to ?? `${date}T23:45:00+05:00`);
   const clock = o.clock ?? { t: from };
   clock.t = from;
   const told: DayRun["told"] = [];
   let modelCalls = 0;
   const counted: DayModel = { classify: (...a) => (modelCalls++, model.classify(...a)), propose: (...a) => (modelCalls++, model.propose(...a)), ask: (...a) => (modelCalls++, model.ask(...a)) };
 
-  const boot = () => bootWorker(db, counted, clock, told, o.sources);
+  const boot = () => bootWorker(db, counted, clock, told, o.sources, tenant, o.observer);
   let w = boot();
-  await setUpDuties(w.duties);
+  await setUpDuties(w.duties, tenant === DAY.tenant ? NADIA : { orgId: tenant, userId: samplePrincipals().find((p) => p.orgId === tenant)!.accountable.userId, role: "owner" });
   const queue = fakeQueue();
   if (o.items) await replay(queue, tenant, { from: new Date(from).toISOString(), to: new Date(to + QUARTER).toISOString() }, KEY, { items: o.items });
   else await publish(queue, tenant, new Date(from).toISOString(), new Date(to + QUARTER).toISOString());
   let restart: DayRun["restart"] = null;
   for (let t = from; t <= to; t += QUARTER) {
-    await queue.drain({ signingKey: KEY, isTenant: (x) => x === tenant, billsFor: () => w.bills, principalOf: (x) => principalOf(db, x), stops: (x, at) => activeStops(db, x, at), clock }, t);
+    await queue.drain({ signingKey: KEY, isTenant: (x) => x === tenant, billsFor: () => w.bills, principalOf: (x) => principalOf(db, x), stops: (x, at) => activeStops(db, x, at), clock, around: (body, f) => watch(o.observer, eventOf(body), f, (r) => Object.entries(r).filter(([, n]) => n > 0).map(([k]) => k).join("+") || "nothing") }, t);
     clock.t = Math.max(clock.t, t);
-    if (o.restart !== false && t === Date.parse(DAY.restartAt)) {
+    if (o.restart !== false && t === Date.parse(o.restartAt ?? DAY.restartAt)) {
       const before = { calls: modelCalls, told: told.length };
       await o.atRestart?.(); // step 15: the route changes here, and nothing else
       w = boot();
-      const open = await resume(w.bills);
+      const open = await watch(o.observer, { wake: "restart", dutyId: DUTY, eventId: `restart@${new Date(t).toISOString()}` }, () => resume(w.bills), (x) => `reloaded ${x.length}`);
       restart = { reloaded: open.map((x) => x.id), modelCalls: modelCalls - before.calls, notifications: told.length - before.told };
     }
     await w.tick(t);

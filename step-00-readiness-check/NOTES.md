@@ -3,7 +3,7 @@
 > The results below were drafted by Claude on 27 December 2026, from my fork and from commands it ran in a cloud session. Everything marked **TO WRITE** is mine to write in my own words, without help, before I tag this step.
 
 Route: On my own
-Hours: **TO WRITE**
+Hours: 2
 
 ## The five checks
 
@@ -51,6 +51,20 @@ My words, as I sent them on 28 December 2026.
 
 ## Reflection
 
-- What I learned: **TO WRITE**
-- What was hard, and how I got past it: **TO WRITE**
-- What I will learn next on my own: **TO WRITE**
+I wrote this once for steps 00 and 01 together, on 28 December 2026. My words, as I sent them.
+
+**What I learned**
+
+> Pehle mujhe worker aur runtime ka difference itna clear nahi tha, lekin ab mujhe samajh aa raha hai ke runtime sirf worker ko chalane ka ek zariya hai. Worker ki asal identity uski duties, permissions, policies aur responsibilities hain.
+>
+> Mujhe ye bhi samajh aaya ke runtime dependency sirf main code mein nahi hoti, balki scripts, tests aur triggers mein bhi ho sakti hai. Is liye sirf main files dekh kar ye kehna sahi nahi hoga ke worker runtime-independent hai.
+
+**What was hard, and how I got past it**
+
+> Mere liye sabse mushkil ye decide karna tha ke architecture ke kaunse parts ek doosre ko call kar sakte hain aur owner ka approval kis raaste se jana chahiye.
+>
+> Maine kaafi sochne ke baad decide kiya ke approval bhi Event Intake se jana chahiye, kyun ke main chahti hun ke har action ka proper record ho aur koi bhi security check bypass na ho.
+
+**What I will learn next on my own**
+
+> Main evals aur runtime adapters ko aur achi tarah samajhna chahti hun. Main practically dekhna chahti hun ke ek runtime ko doosre runtime se replace karne ke baad bhi worker apna kaam pehle ki tarah kar sakta hai ya nahi.

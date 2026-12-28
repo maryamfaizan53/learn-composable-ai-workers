@@ -10,4 +10,15 @@ My messages for this step, word for word.
    > in teeno ka mjhe idea do kmai apne alfaz me likuhngi , refelections lines ka bhi
    > Step 01 band karne ke liye aap ka yeh kaam baqi hai: * Crescent Sweets ke sawal ka 5 line ka jawab: kya rakhenge, kya dobara likhenge, kya payroll day runtime badalne par bachega, aur kitna kaam hai. * [Inventory] ki 5 "clean" aur 2 "leaks" rows khud code mein dekhein. * Step 00 aur 01 ke hours aur reflection, aur har faisle ke liye "kya cheez isay badal degi".
 
+2. My answers for the pass rule (the same message had my step 00 and 01 answers; they are in `step-01-take-inventory/NOTES.md`, word for word):
+   > Evals aur passing criteria
+   >
+   > Mere hisaab se low risk ke liye 95%, medium risk ke liye 98% aur high risk ke liye 100% passing score hona chahiye.
+   >
+   > Low risk mein thori bohat ghalti tolerate ki ja sakti hai, jaise formatting ya summary mein koi issue. Medium risk mein ghalti ki gunjaish kam honi chahiye, kyun ke us se dukandar ke business decisions affect ho sakte hain. High risk mein main koi ghalti accept nahi karungi, kyun ke baat financial records aur permissions ki hai.
+   >
+   > Main chahti hun ke har case teenon baar pass ho, kyun ke sirf ek baar sahi result aane ka matlab ye nahi ke worker har baar sahi kaam karega.
+   >
+   > 5% ki girawat main original baseline score se measure karungi, pichle step se nahi. Kyun ke agar har step mein thori thori performance girti rahe to aakhir mein worker ki overall performance kaafi kharab ho sakti hai. Risk level ka passing score bhi maintain rehna chahiye.
+
 I add every later prompt here as I send it.

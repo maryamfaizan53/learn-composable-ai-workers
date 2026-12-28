@@ -27,9 +27,11 @@ const RETRY_MS = 65_000; // longer than the provider's one-minute window, or the
 export type Recording = { provider: string; model: string; recorded_at: string; budget: typeof LEVEL0_BUDGET; runs: Record<string, RunRecord[]> };
 
 /** A sources client for Sunrise Bakery, through the sources Worker's fetch, with a token made for this run. */
-export async function sunriseSources(): Promise<SourcesClient> {
+export const sunriseSources = () => sourcesOf("sunrise-bakery");
+/** One company's sources, through the sources Worker: its token decides the company. */
+export async function sourcesOf(tenant: string): Promise<SourcesClient> {
   const token = randomUUID();
-  const env = { SOURCES_TOKENS: JSON.stringify({ [token]: "sunrise-bakery" }) };
+  const env = { SOURCES_TOKENS: JSON.stringify({ [token]: tenant }) };
   const viaWorker = ((input: string | URL | Request, init?: RequestInit) => sourcesWorker.fetch(new Request(input, init), env)) as typeof fetch;
   return connectSources({ url: "https://bricks-step-02-sources.example.test/mcp", token, fetch: viaWorker });
 }
