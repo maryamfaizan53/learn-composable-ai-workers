@@ -141,6 +141,11 @@ echo "Cloudflare connector and browser libraries (not counted): $(count "$librar
 #   Rule 6: production's config names no test source, and no company's browser list holds the test sources' own host.
 channelw=$(code "(INSERT[[:space:]]+INTO|DELETE[[:space:]]+FROM|UPDATE[[:space:]]+[a-z_]+[[:space:]]+SET)[[:space:]]" | grep -E '^src/(channels|webhook|mcp|api)/' || true)
 unasked=$(code "\.postMovement\(" | grep '^src/' | grep -vE '^src/(policy/|dsor/(native-neon|quickbooks|fake|qbo-connections)\.ts:)' || true)
+#   Allowed calls: a channel calls event intake only. Listed: each file where people come in that imports the udhaar door, a business
+#   tool, the policy, the duties, the records or a model (type-only imports are left out: they call nothing).
+chancalls=$(code "^import[[:space:]]+(\{|[a-zA-Z*]).*from[[:space:]]+[\"'](\.\./)+(db|dsor|tools|policy|duties|records|models|browser|computer)/" | grep -E '^src/(channels|webhook|mcp|api|inbox)/' | grep -vE ':import type |duties/schema\.ts' || true)
+#   Owner approval: every approval enters through src/triggers/. Listed: the places that take one another way.
+approvals=$(code "\b(approveItem|answerEntryLink|useApprovalLink)\(" | grep '^src/' | grep -vE '^src/triggers/|export (async )?function' || true)
 dutyrt=$(code "$IMPORT(@earendil-works/|@openai/agents|@anthropic-ai/|agents[\"'/])" | grep '^src/duties/' || true)
 testhosts=$(code "\-sources\.[a-z0-9.-]*workers\.dev" | grep '^src/browser/companies/.*allowedDomains' || true)
 prod=$(node --experimental-strip-types --no-warnings --input-type=module-typescript -e '
@@ -151,6 +156,8 @@ for (const [name, b] of Object.entries(worker.env)) if (/SOURCES|PORTAL|MADE_UP|
 echo "Rule 3, tables written by a channel itself: $(count "$channelw")"; show "$channelw"
 echo "Rule 4, udhaar posted without authorize(): $(count "$unasked")"; show "$unasked"
 echo "Rule 5, runtime imports in duties: $(count "$dutyrt")"; show "$dutyrt"
+echo "Allowed calls, channels that call past event intake: $(count "$chancalls")"; show "$chancalls"
+echo "Owner approvals taken outside event intake: $(count "$approvals")"; show "$approvals"
 echo "Rule 6, test sources named in production's config: $(count "$prod")"; show "$prod"
 echo "Rule 6, companies whose browser may open the test sources' host: $(count "$testhosts")"; show "$testhosts"
 echo
