@@ -13,7 +13,7 @@ Hours: **TO WRITE**
 | 2. The platform under it | **Pass on local databases** | Cross-tenant suite: 14 of 14. The architecture check, typecheck, gate and portability suite (14 of 14) pass. Not checked: the deployed Workers. Part II deployed only a trial with one made-up bakery and the bills duty |
 | 3. Git, GitHub Desktop and my coding agent | **Not finished** | This passes when I make the `step-00: readiness check` commit and the `step-00-done` tag myself. Claude drafted this file on a branch |
 | 4. Model accounts with spending limits | **To confirm** | My Part II notes (16 December 2026) say Cloudflare Workers Free and Groq Free, with no card, so nothing can be charged. `.env` and `.dev.vars` are git-ignored here, and no example file holds a key. If I choose a Claude runtime in step 13, I need an Anthropic Console workspace with its own limit |
-| 5. What a worker is made of | **TO WRITE** | My four answers below |
+| 5. What a worker is made of | **Answered** | My four answers below, 28 December 2026, checked by Claude against book lessons 4.1 and 32.1 and my code |
 
 ## My worker today
 
@@ -28,10 +28,21 @@ To repeat, in Part II's `step-19-run-it-anywhere-then-decide` with Node 24: `npm
 
 ## Check 5: my four answers
 
-1. In my own worker, what is the worker, what is the runtime and what is a channel? **TO WRITE**
-2. Which layer of my worker would change if I moved it to another runtime, and which five would not? **TO WRITE**
-3. Which part of my worker is foundation, and which is professional layer? **TO WRITE**
-4. When nobody asks my worker anything, what wakes it, and where does it keep what it was waiting for? **TO WRITE**
+My words, as I sent them on 28 December 2026.
+
+1. In my own worker, what is the worker, what is the runtime and what is a channel?
+   > Mera worker Ledger Desk hai jo small shops ke bills aur deadlines manage karta hai. Pi Durable iska runtime hai aur WhatsApp, ChatGPT aur Claude iske channels hain.
+2. Which layer of my worker would change if I moved it to another runtime, and which five would not?
+   > Runtime change hoga, lekin baqi 5 layers Channels, Memory, KSoR, SSoR aur DSoR same rahengi.
+3. Which part of my worker is foundation, and which is professional layer?
+   > Foundation mein harness, runtime, process engine aur model access hain. Professional layer mein memory, business rules, approvals, learning aur cost control hain.
+4. When nobody asks my worker anything, what wakes it, and where does it keep what it was waiting for?
+   > Worker cron, alarms aur incoming events se wake hota hai. Pending decisions Neon database mein save rehte hain.
+
+**Claude's check (not my words).** All four agree with the lessons. Two details from the code:
+
+- Email and the web inbox are channels too (answer 1).
+- One thing doesn't stay the same yet (answers 2 and 4): each WhatsApp conversation is kept in Pi Durable's own tables, so a runtime change would lose it. `step-01-take-inventory/INVENTORY.md` lists it as a leak for step 10.
 
 ## Gaps and my plan
 

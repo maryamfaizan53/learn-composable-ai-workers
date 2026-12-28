@@ -140,15 +140,17 @@
 
 ## Wake table
 
-**The five events of the reference day are yours to trace** (work item 3): 07:30, 08:00, 08:01, 08:15 and 08:30. For each, write what woke the worker and where the pending decision waited until Nadia answered.
+The five events of the reference day (work item 3):
 
 | Time | Event | What woke the worker | Where its state waited |
 | --- | --- | --- | --- |
-| 07:30 | Morning brief | _yours_ | _yours_ |
-| 08:00 | Metro Flour's demand | _yours_ | _yours_ |
-| 08:01 | The same email again | _yours_ | _yours_ |
-| 08:15 | Restart | _yours_ | _yours_ |
-| 08:30 | Oven repair | _yours_ | _yours_ |
+| 07:30 | Morning brief | Cron | Neon duty records |
+| 08:00 | Metro Flour's demand | Email event | Pending task in Neon |
+| 08:01 | The same email again | Duplicate email | Existing task, no duplication |
+| 08:15 | Restart | Restart | Task recovered from Neon |
+| 08:30 | Oven repair | Bank event | Updated task and pending decision |
+
+The rows are my own words. **Claude's check against the code:** all five are right, with two details to know. The email and bank events both reach the worker as signed messages on the events queue (`src/triggers/intake.ts`); `event_keys` in Neon is what stops the 08:01 copy. The 08:15 restart isn't a wake: the next event reloads the open task from Neon (`resume` in `src/duties/bills.ts`), with no model call.
 
 Every other wake, drafted from `wrangler.jsonc` and the code, for you to check:
 
