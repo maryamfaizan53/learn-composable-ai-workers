@@ -918,7 +918,7 @@ export default {
     ctx.waitUntil(finished.then(() => pools.endAll()));
     return response;
   },
-  // Two Cron Triggers (wrangler.jsonc; the Free plan allows 5 per account, so one expression fires twice):
+  // Two Cron Triggers (cloudflare.config.ts; the Free plan allows 5 per account, so one expression fires twice):
   // "0,30 18,19 * * *": 18:00 UTC = 11 PM Karachi (month-end close, only on the last day) and 19:30 UTC =
   // 12:30 AM Karachi (the end-of-day list, founder's "12.30 ka time sahi hai"; the shops close at 12); the other
   // two firings do nothing. "0 3 * * *": 8 AM Karachi (morning reminder).

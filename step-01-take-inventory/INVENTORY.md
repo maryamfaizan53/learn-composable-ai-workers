@@ -97,8 +97,7 @@
 | `src/worker/` | channels | clean | `body-limit.ts`: the largest request the Worker accepts | - |
 | `scripts/` | evals and traces / process engine | clean | Founder-run tools; the nine with a runtime import have their own rows | - |
 | `docs/` | (documents) | clean | Part II's architecture notes are kept as `part-ii-architecture.md` | - |
-| `wrangler.jsonc` | process engine | clean | Crons, queues, Durable Objects, Workflows | - |
-| `wrangler.free.jsonc` | process engine | clean | - | - |
+| `cloudflare.config.ts`, `wrangler.config.ts` | process engine | clean | Crons, queues, Durable Objects, Workflows | - |
 | `package.json` | (tooling) | clean | - | - |
 | `package-lock.json` | (tooling) | clean | - | - |
 | `tsconfig.json` | (tooling) | clean | - | - |
@@ -152,7 +151,7 @@ The five events of the reference day (work item 3):
 
 The rows are my own words. **Claude's check against the code:** all five are right, with two details to know. The email and bank events both reach the worker as signed messages on the events queue (`src/triggers/intake.ts`); `event_keys` in Neon is what stops the 08:01 copy. The 08:15 restart isn't a wake: the next event reloads the open task from Neon (`resume` in `src/duties/bills.ts`), with no model call.
 
-Every other wake, drafted from `wrangler.jsonc` and the code, for you to check:
+Every other wake, drafted from `cloudflare.config.ts` and the code, for you to check:
 
 | Wake | What wakes it | Where its state waits |
 | --- | --- | --- |

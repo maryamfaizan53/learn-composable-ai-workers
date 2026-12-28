@@ -93,16 +93,26 @@ function modelKeys(): ModelKeys {
   const need = (n: string) => e[n] || fail(`stopped: ${n} is missing from step 3's .env. Nothing was set.`);
   return { accountId: need("CLOUDFLARE_ACCOUNT_ID"), gatewayId: need("CLOUDFLARE_GATEWAY_ID"), gatewayToken: need("CLOUDFLARE_GATEWAY_TOKEN"), workersAiToken: need("CLOUDFLARE_WORKERS_AI_TOKEN") };
 }
+/** The part of a mode of cloudflare.config.ts that the trial reads. */
+export type ModeConfig = { name: string; env: Record<string, unknown> };
+export async function modeConfig(mode?: string): Promise<ModeConfig> {
+  // By address, not by name: the config's types bring the Workers runtime's globals, which clash with Node's in this script.
+  const { default: config } = await import(new URL("../cloudflare.config.ts", import.meta.url).href);
+  const { worker } = (await config({ mode })) as { worker: ModeConfig };
+  return worker;
+}
+/** Every plain-text value of a mode, by name. */
+export const textsOf = (c: ModeConfig): Record<string, string> => Object.fromEntries(Object.entries(c.env).flatMap(([k, v]) => { const b = v as { type?: string; value?: unknown }; return b.type === "text" ? [[k, String(b.value)]] : []; }));
 /** The addresses in the trial's own config. */
-export function trialConfig(text: string): { url: string; sources: string; day: string } {
-  const of = (key: string) => new RegExp(`"${key}":\\s*"([^"]+)"`).exec(text)?.[1] ?? "";
+export function trialConfig(config: ModeConfig): { url: string; sources: string; day: string } {
+  const texts = textsOf(config), of = (key: string) => texts[key] ?? "";
   const c = { url: of("BETTER_AUTH_URL"), sources: of("SOURCES_URL"), day: of("MADE_UP_DAY") };
-  if (of("name") !== WORKER || !c.url.startsWith(`https://${WORKER}.`) || !c.sources.startsWith(`https://${SOURCES}.`)) throw new Stop(`stopped: wrangler.free.jsonc isn't the one for ${WORKER}`);
+  if (config.name !== WORKER || !c.url.startsWith(`https://${WORKER}.`) || !c.sources.startsWith(`https://${SOURCES}.`)) throw new Stop(`stopped: this mode of cloudflare.config.ts isn't the one for ${WORKER}`);
   return c;
 }
-function putSecrets(config: string, values: Record<string, string>, quiet = false) {
-  const r = spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/wrangler/bin/wrangler.js", ROOT)), "secret", "bulk", "--config", config], { cwd: CWD, input: JSON.stringify(values), stdio: ["pipe", quiet ? "ignore" : "inherit", "inherit"] });
-  if (r.status !== 0) fail(`the secrets of ${config} were not set. Is that Worker deployed?`);
+function putSecrets(worker: string, values: Record<string, string>, quiet = false) {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/wrangler/bin/wrangler.js", ROOT)), "secret", "bulk", "--name", worker], { cwd: CWD, input: JSON.stringify(values), stdio: ["pipe", quiet ? "ignore" : "inherit", "inherit"] });
+  if (r.status !== 0) fail(`the secrets of ${worker} were not set. Is that Worker deployed?`);
 }
 
 async function setUp() {
@@ -127,17 +137,17 @@ async function setUp() {
   } finally { await db.end(); }
 }
 
-function secrets() {
-  trialConfig(readFileSync(new URL("wrangler.free.jsonc", ROOT), "utf8"));
+async function secrets() {
+  trialConfig(await modeConfig("free"));
   const s = trialSecrets(database(), modelKeys());
-  putSecrets("sources/wrangler.jsonc", s.sources);
-  putSecrets("wrangler.free.jsonc", s.worker);
+  putSecrets(SOURCES, s.sources);
+  putSecrets(WORKER, s.worker);
   console.log(`\nDone: ${SOURCES} has ${Object.keys(s.sources).length} secrets, ${WORKER} has ${Object.keys(s.worker).length}.`);
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function check() {
-  const { url, sources, day } = trialConfig(readFileSync(new URL("wrangler.free.jsonc", ROOT), "utf8"));
+  const { url, sources, day } = trialConfig(await modeConfig("free"));
   const address = database(), db = neonTenantDb(address), records = createNeonRecords(db), log = createNeonOutboundLog(db);
   const token = derive(address, "sources-token"), began = new Date().toISOString();
   const results: { ok: boolean; what: string }[] = [];
@@ -147,7 +157,7 @@ async function check() {
   /** Puts the worker's clock at a time of the made-up day, and waits until the version that has it answers. */
   const clock = async (time: string) => {
     const before = await version();
-    putSecrets("wrangler.free.jsonc", { MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `${day}T${time}:00+05:00` }) }, true);
+    putSecrets(WORKER, { MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `${day}T${time}:00+05:00` }) }, true);
     for (let i = 0; i < 30 && (await version()) === before; i++) await sleep(1000);
     await sleep(5000); // the queue's own copy of the Worker changes a moment later
     console.log(`     the worker's clock is at ${time} on ${day}`);

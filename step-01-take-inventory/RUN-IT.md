@@ -42,9 +42,9 @@ With a key of their own, the live day is `npm run replay -- --provider workers-a
 ## Mode 1: hosted
 
 1. In your terminal, `npm run migrate` on the branch in `.env`.
-2. Make the queue and the bucket named in `wrangler.jsonc`. The computer needs Workers Paid and Docker. Without them, remove the parts the comments in that file name.
+2. Make the queue and the bucket named in `cloudflare.config.ts`. The computer needs Workers Paid and Docker. Without them, remove the parts the comments in that file name.
 3. Put the secrets in from your own terminal: the list is in [docs/deploy.md](docs/deploy.md), and `EVENTS_SIGNING_KEY` and `KEY_<COMPANY>__<SERVICE>` for each shop. `SOURCES_TOKENS`, `ACTIONS_TOKENS`, `PORTAL_ACCOUNTS` and the same `EVENTS_SIGNING_KEY` go to the sources Worker.
-4. Deploy `sources/` first, then the worker. Set `SOURCES_URL`. Both may be on one account: `global_fetch_strictly_public` in `wrangler.jsonc` lets one Worker reach the other. Step 8's demo failed without it on 26 December 2026.
+4. Deploy `sources/` first, then the worker. Set `SOURCES_URL`. Both may be on one account: `global_fetch_strictly_public` in `cloudflare.config.ts` lets one Worker reach the other. Step 8's demo failed without it on 26 December 2026.
 5. The owner signs up. Then `npm run identity:seed -- --domain <domain> --yes` and `npm run providers -- --seed --yes`.
 6. Give each duty a route to a model that passed: `npm run providers -- --company <id> --route watch-bills --to workers-ai:@cf/openai/gpt-oss-120b --yes`.
 
@@ -52,7 +52,7 @@ With a key of their own, the live day is `npm run replay -- --provider workers-a
 
 ### On free accounts: a trial of mode 1
 
-One made-up bakery and the bills duty, on Cloudflare, Neon and Groq accounts that cost nothing. Its config is `wrangler.free.jsonc`. It has its own database, queue, secrets and sources Worker.
+One made-up bakery and the bills duty, on Cloudflare, Neon and Groq accounts that cost nothing. Its config is the `free` mode of `cloudflare.config.ts`. It has its own database, queue, secrets and sources Worker.
 
 | Part | In the trial? | Why |
 | --- | --- | --- |
@@ -66,10 +66,10 @@ The bakery's mail is dated 3 March 2027, so the trial's worker has a clock that 
 
 ```
 npm run free:database
-npx wrangler queues create ambient-step-19-events
-npx wrangler queues create ambient-step-19-events-dlq
-npx wrangler deploy --config sources/wrangler.jsonc
-npx wrangler deploy --config wrangler.free.jsonc
+npx wrangler queues create bricks-step-01-events
+npx wrangler queues create bricks-step-01-events-dlq
+npx cf deploy --mode sources
+npx cf deploy --mode free
 npm run free:secrets
 npm run free:check
 ```

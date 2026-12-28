@@ -5,7 +5,7 @@ import { COMPUTER_RULES } from "./rules.ts";
 /** The part of Cloudflare's container that this worker uses (`ctx.container` of a Durable Object). */
 export interface Box {
   readonly running: boolean;
-  /** The images this Worker was deployed with, by name (wrangler.jsonc). */
+  /** The images this Worker was deployed with, by name (cloudflare.config.ts). */
   readonly images: Record<string, string>;
   start(o: { image: string; enableInternet: boolean; env: Record<string, string>; entrypoint: string[]; instance?: string }): void;
   exec(cmd: string[], o: { cwd?: string; env: Record<string, string>; user: string; stdin?: ReadableStream; stdout: "pipe"; stderr: "pipe"; signal?: AbortSignal }): Promise<{ output(): Promise<{ stdout: ArrayBuffer; stderr: ArrayBuffer; exitCode: number }> }>;

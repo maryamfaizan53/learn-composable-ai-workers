@@ -1,5 +1,7 @@
 # Runbook: the five most likely incidents (step 35)
 
+> **Step 01 of Part III:** the Workers here are `bricks-step-01-*`, and their config is `cloudflare.config.ts`. Where this page says `wrangler deploy --env X`, use `npx cf deploy --mode X`; for a secret, `npx cf workers secrets update <NAME> --mode X`, typed by me; for a rollback, `npx wrangler rollback --name <Worker>`. The rest is Part II's record.
+
 > Drafted 16 Dec 2026 by the co-founder for one person on call (the founder). Each: how you find it, how you stop it, how you fix it, what you tell shops. Shops are told within 24 hours of a leak (`venture/docs/security/incident-response.md`) and the same day for anything else.
 
 | # | Incident | How you find it | Stop it | Fix it | Tell shops |

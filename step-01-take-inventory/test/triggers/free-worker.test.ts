@@ -1,4 +1,4 @@
-// The free trial (wrangler.free.jsonc), tried here before it is deployed: the deployed worker's own queue and Cron code and
+// The free trial (cloudflare.config.ts, --mode free), tried here before it is deployed: the deployed worker's own queue and Cron code and
 // the real sources Worker, joined by a stand-in network. The database is Postgres in memory and the model's answers are
 // written here, so this proves the wiring, the clock and the stop. It says nothing about a provider or about Cloudflare.
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ let db: TenantDb;
 vi.mock("../../src/db/neon.ts", () => ({ neonTenantDb: () => ({ withTenant: db.withTenant, end: async () => {}, pool: undefined }) }));
 
 import sources from "../../sources/src/index.ts";
-import { derive, PROVIDER_COMMANDS, requestLine, seedTrial, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
+import { derive, modeConfig, PROVIDER_COMMANDS, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
 import { createNeonDutyStore } from "../../src/duties/store.ts";
 import { switchEveryoneOff } from "../../src/identity/principals.ts";
 import { correctionsFor, endedFor } from "../../src/memory/corrections.ts";
@@ -25,13 +25,15 @@ import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { standIn } from "../replay/stand-in.ts";
 import { bundledWorker } from "./bundled.ts";
 
-const config = readFileSync(new URL("../../wrangler.free.jsonc", import.meta.url), "utf8");
+const free = await modeConfig("free");
+const sourcesConfig = await modeConfig("sources");
+const isQueue = (x: unknown) => { const q = x as { type?: string; name?: string }; return q.type?.startsWith("queue") ? [q.name] : []; };
 const SHOP = "sunrise-bakery";
 const address = (host: string, name: string, password = "made-up") => `postgresql://owner:${password}@${host}.c-5.ap-southeast-1.aws.neon.tech/${name}?sslmode=require`;
 const DATABASE = address("ep-lucky-mode-bicnrwdg-pooler", "step19_free");
 const KEYS = { accountId: "account", gatewayId: "gateway", gatewayToken: "gateway-token", workersAiToken: "ai-token" };
 const secrets = trialSecrets(DATABASE, KEYS);
-const vars = JSON.parse(/"vars": (\{[\s\S]*?\n  \})/.exec(config)![1].replace(/ \/\/.*$/gm, "")) as Record<string, string>;
+const vars = textsOf(free);
 const corrections: ReadCorrections = (d, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(d), duties, tenant, duty);
 
 let asked: string[], held: { body: unknown; attempts: number }[], providerDown: boolean;
@@ -144,7 +146,7 @@ it("without its key, the sources Worker's queue door stays shut", async () => {
 });
 });
 
-it("only the free config moves the clock, and a made-up day without a clock is an error", () => {
+it("only the free config moves the clock, and a made-up day without a clock is an error", async () => {
   expect(clockOf({}, () => 5)()).toBe(5);
   expect(clockOf({ MADE_UP_CLOCK: "{}" }, () => 5)()).toBe(5);
   expect(() => clockOf({ MADE_UP_DAY: "2027-03-03" })).toThrow(/no clock/);
@@ -152,16 +154,21 @@ it("only the free config moves the clock, and a made-up day without a clock is a
   expect(() => clockOf({ MADE_UP_DAY: "2027-03-04", MADE_UP_CLOCK: shown })).toThrow(/made-up day/);
   const t = clockOf({ MADE_UP_DAY: "2027-03-03", MADE_UP_CLOCK: shown }, () => Date.parse("2026-12-26T15:02:00.000Z"));
   expect(new Date(t()).toISOString()).toBe("2027-03-03T03:02:00.000Z");
-  for (const f of ["../../wrangler.jsonc", "../../sources/wrangler.jsonc"]) expect(readFileSync(new URL(f, import.meta.url), "utf8")).not.toContain("MADE_UP");
+  for (const mode of [undefined, "staging", "production", "sources"]) expect(JSON.stringify(await modeConfig(mode))).not.toContain("MADE_UP");
 });
 
-it("the free config needs no paid plan, no domain, and opens no sign-up", () => {
-  const code = config.replace(/^\s*\/\/.*$/gm, "");
-  for (const paid of ["containers", "r2_buckets", "send_email", "\"browser\"", "COMPUTER", "SIGNUP_ALLOWLIST"]) expect(code).not.toContain(paid);
-  expect(trialConfig(config)).toEqual({ url: vars.BETTER_AUTH_URL, sources: vars.SOURCES_URL, day: "2027-03-03" });
-  expect(() => trialConfig(readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8"))).toThrow(/isn't the one/);
-  const queues = (f: string) => [...readFileSync(new URL(f, import.meta.url), "utf8").matchAll(/"queue": "([^"]+)"/g)].map((m) => m[1]);
-  expect(new Set([...queues("../../wrangler.free.jsonc"), ...queues("../../sources/wrangler.jsonc")])).toEqual(new Set(["bricks-step-01-events"]));
+it("the free config needs no paid plan, no domain, and opens no sign-up", async () => {
+  const code = JSON.stringify(free), dev = JSON.stringify(await modeConfig());
+  const paidParts = ["\"container\"", "\"type\":\"r2\"", "\"type\":\"send-email\"", "\"type\":\"browser\"", "COMPUTER"];
+  for (const paid of paidParts) expect(dev, "the dev Worker has it, so this name is the right one to look for").toContain(paid);
+  for (const paid of [...paidParts, "SIGNUP_ALLOWLIST"]) expect(code).not.toContain(paid);
+  expect(trialConfig(free)).toEqual({ url: vars.BETTER_AUTH_URL, sources: vars.SOURCES_URL, day: "2027-03-03" });
+  const main = await modeConfig();
+  expect(() => trialConfig(main)).toThrow(/isn't the one/);
+  const parts = (c: { env?: object; triggers?: unknown[] }) => [...Object.values(c.env ?? {}), ...(c.triggers ?? [])].flatMap(isQueue);
+  const both = [...parts(free as object), ...parts(sourcesConfig as object)];
+  expect(both).toHaveLength(3); // the worker sends and consumes, the sources Worker sends
+  expect(new Set(both)).toEqual(new Set(["bricks-step-01-events"]));
 });
 
 it("the helper goes only to the trial's database, and never repeats an address", () => {

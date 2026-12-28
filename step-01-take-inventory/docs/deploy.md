@@ -1,5 +1,7 @@
 # Deploy checklist (step 26)
 
+> **Step 01 of Part III:** the Workers here are `bricks-step-01-*`, and their config is `cloudflare.config.ts`. Where this page says `wrangler deploy --env X`, use `npx cf deploy --mode X`; for a secret, `npx cf workers secrets update <NAME> --mode X`, typed by me; for a rollback, `npx wrangler rollback --name <Worker>`. The rest is Part II's record.
+
 > Draft by the co-founder, 14 Dec 2026. **Nothing here has been run.** Every deploy needs the founder's yes, in her own words, at that moment. Secrets are typed on her own screen only, never pasted into a chat or a file.
 
 ## The two Workers

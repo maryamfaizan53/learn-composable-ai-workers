@@ -1,4 +1,4 @@
-// Step 19: the clock of the deployed worker. It is the real time, except in the free trial (wrangler.free.jsonc), where the
+// Step 19: the clock of the deployed worker. It is the real time, except in the free trial (cloudflare.config.ts, --mode free), where the
 // made-up bakery lives on 3 March 2027 and the worker has to stand on that day to see its mail. There the config names the day
 // (MADE_UP_DAY) and the trial's helper sets where the day's clock began (MADE_UP_CLOCK). From there it runs on at real speed,
 // so a lease still ends and work that waits is still taken up. Without MADE_UP_DAY nothing here can move the time.

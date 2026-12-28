@@ -65,7 +65,7 @@ export type TriggerEnv = {
   BROWSER_RUNNER?: RunnerNamespace; // step 13: one Durable Object per company, holding its browser
   COMPUTER?: ComputerNamespace; // step 14: one Durable Object per company, holding its computer
   SOURCES_URL?: string; // the sources Worker's /mcp URL
-  MADE_UP_DAY?: string; // a var, only in wrangler.free.jsonc: the day the trial lives on (src/triggers/made-up-day.ts)
+  MADE_UP_DAY?: string; // a var, only in the free mode of cloudflare.config.ts: the day the trial lives on (src/triggers/made-up-day.ts)
   MADE_UP_CLOCK?: string;
   TENANT_CLOCKS?: string; // a var: [{"tenant":"sunrise-bakery","timeZone":"Asia/Karachi"}]
   [k: string]: unknown; // KEY_<COMPANY>__<SERVICE>: the vault's secrets, read by src/identity/keys.ts alone

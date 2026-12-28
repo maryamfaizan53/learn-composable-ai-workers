@@ -6,7 +6,7 @@
 #   - writes the outbound request log (only the port does);
 #   - names a provider key (GROQ_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY), which step 3 removed: keys live in
 #     AI Gateway, never in the Worker.
-# The Workers' configs (wrangler.jsonc, wrangler.free.jsonc) may not bind AI or name a provider key either.
+# The Workers' configs (cloudflare.config.ts, wrangler.config.ts) may not bind AI or name a provider key either.
 # Tests may use pi-ai's faux provider, which never leaves the machine, so test/ is not scanned.
 set -u
 cd "$(dirname "$0")/.."
@@ -21,7 +21,8 @@ LOG_WRITES='INSERT[[:space:]]+INTO[[:space:]]+outbound_requests|UPDATE[[:space:]
 scan() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources 2>/dev/null | grep -v '^src/models/' | grep -v '^sources/node_modules/' || true; }
 
 hits=$(scan "$CLIENTS|$PROVIDERS|$KEYS|$LOG_WRITES")
-config=$(grep -nE "\"ai\"[[:space:]]*:|$KEYS" wrangler.jsonc wrangler.free.jsonc sources/wrangler.jsonc 2>/dev/null || true)
+config=$(grep -nE "bindings\.ai\(|$KEYS" cloudflare.config.ts wrangler.config.ts || true)
+[ -f cloudflare.config.ts ] || config="$config cloudflare.config.ts is missing"
 
 # Step 9: the one exception to the table rules below. Deleting a whole company (src/deletion/delete-company.ts, run by the
 # database owner) removes its rows from every table. Only that file, and only a DELETE of all rows of one company.
@@ -132,6 +133,26 @@ echo "Runtime imports outside src/runtime/: $(count "$runtime")"; show "$runtime
 echo "Model calls outside src/models/: $(count "$modelcalls")"; show "$modelcalls"
 echo "Pi helper imports beside them (not counted): $(count "$helpers")"; show "$helpers"
 echo "Cloudflare connector and browser libraries (not counted): $(count "$library")"; show "$library"
+
+# Rules 3 to 6 of ARCHITECTURE.md, reported the same way. A pattern can't prove these rules, only show where they break today.
+#   Rule 3: a channel writes no table itself (SQL that writes, in the folders where people and systems come in).
+#   Rule 4: money moves only after authorize(). Today the udhaar door posts on its own check of the owner's "yes".
+#   Rule 5: a duty imports no runtime, nor any of Pi's helpers.
+#   Rule 6: production's config names no test source, and no company's browser list holds the test sources' own host.
+channelw=$(code "(INSERT[[:space:]]+INTO|DELETE[[:space:]]+FROM|UPDATE[[:space:]]+[a-z_]+[[:space:]]+SET)[[:space:]]" | grep -E '^src/(channels|webhook|mcp|api)/' || true)
+unasked=$(code "\.postMovement\(" | grep '^src/' | grep -vE '^src/(policy/|dsor/(native-neon|quickbooks|fake|qbo-connections)\.ts:)' || true)
+dutyrt=$(code "$IMPORT(@earendil-works/|@openai/agents|@anthropic-ai/|agents[\"'/])" | grep '^src/duties/' || true)
+testhosts=$(code "\-sources\.[a-z0-9.-]*workers\.dev" | grep '^src/browser/companies/.*allowedDomains' || true)
+prod=$(node --experimental-strip-types --no-warnings --input-type=module-typescript -e '
+import config from "./cloudflare.config.ts";
+const { worker } = await (config as any)({ mode: "production" });
+for (const [name, b] of Object.entries(worker.env)) if (/SOURCES|PORTAL|MADE_UP|ACTIONS_TOKENS|EVENTS/.test(name) || /-sources|bricks-step-01-events/.test(JSON.stringify(b))) console.log(`cloudflare.config.ts production: ${name}`);
+' 2>&1) || prod="${prod:-the production config could not be read}"
+echo "Rule 3, tables written by a channel itself: $(count "$channelw")"; show "$channelw"
+echo "Rule 4, udhaar posted without authorize(): $(count "$unasked")"; show "$unasked"
+echo "Rule 5, runtime imports in duties: $(count "$dutyrt")"; show "$dutyrt"
+echo "Rule 6, test sources named in production's config: $(count "$prod")"; show "$prod"
+echo "Rule 6, companies whose browser may open the test sources' host: $(count "$testhosts")"; show "$testhosts"
 echo
 if [ -n "$hits$config" ]; then
   echo "Architecture check FAILED: a model client, provider call, provider key or outbound-log write outside src/models/, a commitment-table write outside src/records/, a duty write outside src/duties/, event_keys outside src/triggers/dedupe.ts, a schedule write outside src/triggers/, a label read from src/, an HTML string written by a screen, a correction written or reachable outside src/memory/, an approval or action outside src/policy/, a browser session opened or a submit made outside its one path, a computer run or recorded outside its one path, a script for it that reaches out, a provider setting written or reachable outside src/switch/ and its script, a model named outside src/models/, the league in the worker, a check counted outside src/allowance/, a company's export or restore reachable from the worker, or I/O in src/money/:"
