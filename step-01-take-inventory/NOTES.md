@@ -12,3 +12,33 @@ The options were listed for me by Claude on 28 December 2026, without a recommen
 | Which Workers stay separate (design call) | **A:** worker, MCP server and test sources all separate. **B (chosen):** all together ("sab ek sath"). **C:** worker and MCP together, sources separate | Me | "Main separate deployments ki bajaye sab ek sath rakhna chahti hun, kyun ke manage aur debug karna easy hoga. Lekin test sources production mein disabled rahenge." | **TO WRITE** |
 | Where the wake sources (cron, queue, alarm) belong (design call) | **A (chosen):** outside the runtime, in shared code ("runtime se bahar"). **B:** inside the runtime | Me | "Wake sources runtime se bahar rakhungi taake runtime change hone par duties affect na hon." | **TO WRITE** |
 | Which leaks are fixed first (design call) | **A (chosen):** tests and scripts ("Tests aur scripts pehle"). **B:** the WhatsApp memory. **C:** the morning brief's loop | Me | "Tests aur scripts pehle fix karungi taake aage changes karte waqt errors easily detect ho sakein." | **TO WRITE** |
+| How the test sources stay out of production (design call) | **A:** a config switch. **B:** left out of the production build. **C (chosen):** a switch with a check before each deploy | Me | "Test sources config switch aur pre-deployment check ke through production mein disabled rahenge. Fake credentials production mein nahi honge aur browser sirf approved hosts access karega." | **TO WRITE** |
+
+## My architecture, checked against the code
+
+`ARCHITECTURE.md` holds my own six parts and six rules. Claude copied them in from my message and changed no word. Below is Claude's check, not my words. `npm run check:architecture` prints the lines behind each number.
+
+| My rule | Today in the code | Where it gets fixed |
+| --- | --- | --- |
+| 1. Runtime packages only in `src/runtime/` | 18 imports outside it | Step 12, tests and scripts first |
+| 2. Models only through `src/models/` | Holds: 0 calls outside it | - |
+| 3. Channels don't write to the database; intake comes first | 2 writes in `src/channels/whatsapp/links.ts` (sign-in codes and links). WhatsApp messages also go straight to the conversation, not through event intake, which this script can't see | Step 8 |
+| 4. No business action without `authorize()` | `authorize()` guards supplier replies, payment-run changes and remittance advice. Udhaar entries are posted by the udhaar door on its own check of the owner's yes: 2 places in `src/dsor/door.ts` | Step 4 |
+| 5. Duties don't depend on a runtime | 3 lines in one file, `src/duties/level0.ts` | Step 12 |
+| 6. Test sources off in production, no fake credentials, approved hosts only | Production's config names no test source. Both companies' browser lists hold only the test portal's host, so production has no real approved host yet. The switch and the deploy check aren't built | When the Workers are joined, step 2 on |
+
+**Claude's challenge, for me to answer in `ARCHITECTURE.md`:**
+
+1. Which part may call which? The file lists the parts but not the calls between them.
+2. Rule 3: when the owner taps approve in the inbox, must that also go through event intake?
+3. Rule 6: a script can read the config, but not whether a password stored in Cloudflare is a fake one. What would the deploy check look at?
+4. Where do output, inbox and contact, browser, computer and observability belong in the six parts?
+
+**My answers:** **TO WRITE**
+
+## The copy and its config
+
+- The three Wrangler files are now one `cloudflare.config.ts` with five modes: dev, `staging`, `production`, `free` and `sources`. Cloudflare's own migration tool was run on the old files, and the results match, except the computer's container, which the tool can't convert and which was written by hand.
+- `production`, `staging`, `free` and `sources` build. The dev mode wasn't built here, because its container needs Docker. Nothing is deployed.
+- `wrangler` stays as the bundler that `cf` uses, and for the helper scripts.
+- Don't run `npm run free:database` from this folder yet: it still points at Part II's trial database (Neon branch `ambient-step-04`), and `-- --fresh` empties it.
