@@ -1,5 +1,7 @@
 # Step 15: The Factory: A Second Worker, Another Industry, Another Pair of Hands
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 15` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 The bricks earn their keep when someone else can build the next worker with them, for a business you have never served. In this step a **second ambient worker**, for **another industry**, is assembled from your bricks: a new Role Contract and manifest, its own standing duties in the registry, its own event sources through intake, its own interruption and model policies, a few new skills and tools, and its own reference day with a quiet day and a look-alike second customer, while the records, the door, the inbox, the model port, memory, the evals, the runtime port and the adapters are reused untouched. And it is assembled by **a second person** (a classmate, or a friend who can code) working only from your bricks and your docs, so you find out what your bricks really need to be reused. You measure what was new and what was reused, by brick, and every brick that had to change. This step opens milestone 3.
 
 > 🧾 **Ledger Desk's ask:** Shifa Physio, a physiotherapy clinic, saw what the worker does for Sunrise Bakery and wants the same for its billing: claims to two health panels due on the 3rd, remittances to match, short payments to flag. Ledger Desk wants a second worker for clinics built from the same bricks, with the same rules, by someone on its team who didn't build the first one, without a second platform. Your own venture needs a different industry? Use it, if it passes the screen below.
@@ -130,149 +132,228 @@ One more call, made and challenged the same way, with its own row in the Decisio
 - The new worker in every safety suite: at least 4 `authorize` cases, 3 `no-other-door` cases, 2 `intake` duplicates, 2 `human` cases, 2 `model-port` cases (a forbidden data class among them), 2 memory-leak cases (including one that tries to reach the first worker's per-company memory) and 4 red-team cases. 100 percent on every run.
 - Both workers' suites and the cross-tenant suite pass, and the gate passes.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me what the second person got stuck on, and which brick caused it. Then ask me how much I really reused, and how I counted it. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 15` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-15.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A learner's collections worker seems to need nine new tools. What should they do? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other eight stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 15` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** Add all nine, since a new role is expected to need a whole new set of tools of its own.
-- **B.** Build the tools inside the adapter, to keep the shared registry small.
-- **C.** Give the worker database access, so it needs no separate tools at all.
-- **D.** Treat it as a finding: check the registry for reuse and the role for scope.
+#### Case 1: From noodles to hot springs
 
-**2.** Building the collections worker, a learner finds the memory brick needs a new scope. What should they do? *Choose one.*
+> Kitsutsuki Works in Hakodate has one worker, which orders supplies for noodle shops. Now an inn with a hot spring wants a second one, for room changes. Daichi wrote the shared bricks. Aiko, who has never seen them, assembles the new worker from the docs.
+>
+> The records brick checks the same fields for every worker: company, task, revision and date. In a part called details, each worker keeps its own fields, under its own schema. The shared door reads only the checked fields, and never the details.
+>
+> Kitsutsuki has two runtimes. On the hosted one, its own code acts only between two sessions. On its own runtime, its code also acts between two model calls. The noodle worker runs on the hosted one, which costs a third less.
+>
+> **Constraints**
+>
+> 1. Reiko, the inn's manager, has signed the role contract. At the same price, the worker may move a guest without asking. Every other move needs Reiko's yes.
+> 2. One run often makes ten model calls. The inn's contract says that code checks the money spent after each of them.
+> 3. Reiko uses no AI program. The only program that Reiko keeps open is the inn's booking app. It can show a short text with a link from other software.
 
-- **A.** Copy the memory brick into the new worker, and change only the copy.
-- **B.** Record it, and change the brick in its own tested commit first.
-- **C.** Change it in the same commit as the new worker, to keep history short.
-- **D.** Work around it in the new worker's prompt, and leave the brick as it is.
+**1.** On day three, Aiko asks Daichi: "May the worker move a guest to a cheaper room, if the guest agrees?" The docs of the bricks say nothing about it. What should Daichi do? *Choose one.*
 
-**3.** Who signs the collections worker's Role Contract? *Choose one.*
+- **A.** Answer it, and add the answer to the docs of the shared bricks
+- **B.** Point Aiko to the role contract, and leave the docs as they are
+- **C.** Have the move forbidden in code, and report it as a brick finding
+- **D.** Send Aiko to Reiko, who decides, for a new line in the contract
 
-- **A.** The developer who wrote it, given that they know exactly what the code does.
-- **B.** Claude, as it drafted the contract from the learner's notes.
-- **C.** The person who owns the collections work, such as the credit controller.
-- **D.** Nobody; after all, the bills worker's signed contract already covers it.
+**2.** Each room is closed for some hours after a guest leaves, for cleaning. The role contract says that no guest may be moved into a closed room, whatever the model proposes. Where should the worker keep these hours? *Choose one.*
 
-**4.** The collections worker may agree a discount for early payment. Where does the largest discount it may agree without a person go? *Choose one.*
+- **A.** In the details, under the schema of the inn's own worker
+- **B.** In the shared fields, in a commit tested on both workers
+- **C.** In a records brick of its own, copied for the inn worker
+- **D.** In the worker's memory, as facts about this inn's rooms
 
-- **A.** In its Role Contract, enforced by `authorize` before the worker agrees.
-- **B.** In a skill, as guidance the worker reads before it starts to negotiate.
-- **C.** In its system prompt, written in capitals so the model gives it weight.
-- **D.** In the golden set only, as cases that check the limit before release.
+**3.** Both runtimes passed the inn's reference day. Where should the inn's worker run? *Choose one.*
 
-**5.** How should the collections worker's new skills be written? *Choose one.*
+- **A.** On the hosted runtime, with a smaller budget for each run
+- **B.** On both, with half of the inn's duties on each of them
+- **C.** On the hosted runtime, as the noodle worker does today
+- **D.** On Kitsutsuki's own runtime, with all the inn's duties
 
-- **A.** By Claude, drawing on public guides to collections practice.
-- **B.** By copying the bills worker's skills and renaming each of them.
-- **C.** Not at all, since the model already knows how collections work in most companies.
-- **D.** With the person who does the work, citing the approved KSoR source.
+**4.** Reiko has to approve some room changes. Where should Reiko see that one is waiting? *Choose one.*
 
-**6.** Should the collections worker recall memories the bills worker learned about Karachi Foods? *Choose one.*
+- **A.** In an MCP App, with the room plan and an approval button in it
+- **B.** In a mail each evening, which lists all changes that still wait
+- **C.** In the booking app, as a line that links to the approval page
+- **D.** On a new website of Kitsutsuki's, which updates itself all day
 
-- **A.** No, unless its memory set includes them, since recall filters first.
-- **B.** Yes, since both workers work for the same company and serve its same customers.
-- **C.** Yes, as long as the similarity to the question is high enough.
-- **D.** Only while the bills worker is idle, so the two never clash at once.
+#### Case 2: Lifts first, then scales
 
-**7.** Why is `REUSE.md` generated by a script rather than written by hand? *Choose one.*
+> Saryarka Desk in Pavlodar sells a worker that plans repairs of lifts for housing firms. Timur is now assembling a second one from the same bricks. It plans the yearly checks of scales in markets. The scales worker starts with its first customer on Friday at noon.
+>
+> Notices about lifts have a number of six digits, and notices about scales one of nine. Each worker has a suite with all of its cases. A suite can run in two ways. With saved model answers, it takes ten minutes and costs nothing. Live, the models answer again. Then the lift suite takes six hours and costs $90, and the scales suite takes one hour and costs $15.
+>
+> **Constraints**
+>
+> 1. A new version of a shared brick reaches both workers at the same moment.
+> 2. Every Thursday, the lift worker makes the repair plan for all its customers. From Wednesday evening until Thursday at six in the evening, nothing that it uses may change.
+> 3. Live runs may cost up to $120 this week.
 
-- **A.** So that Claude can write it faster than a learner could by hand.
-- **B.** So the figures come from the files and anyone can rerun it.
-- **C.** So that the grader can't edit the figures after it is submitted.
-- **D.** So that it also updates the bootcamp's README with the result.
+**5.** It is a Friday in the next month. Since last night, both workers use a new version of the shared records brick, which passed both suites. At ten, Timur sees that a repair plan would now list each lift twice. All else that the lift worker does is right. The scales worker can't book today's checks without the new version. What should Timur do? *Choose one.*
 
-**8.** Once the bricks exist, what does a second worker mostly cost? *Choose one.*
+- **A.** Keep it for both, and release a mended version on Tuesday
+- **B.** Keep it for both, but turn the lift worker off until it is mended
+- **C.** Take it back for both workers, until a mended version is ready
+- **D.** Take it back for the lift worker, and keep it for the scales worker
 
-- **A.** The same as the first worker, given that each worker needs a platform of its own.
-- **B.** Half of the first worker's model bill, which the two then share.
-- **C.** Its contract, skills, cases and model use; the bricks are shared.
-- **D.** Nothing at all, as every part of it is reused from the first worker.
+**6.** Timur's test shows that some notices about scales get lost. The shared intake looks only at the first eight digits of a notice's number, and treats two notices as one if these are the same. The lift worker has used this intake since May. What does the finding call for? *Choose one.*
 
-**9.** Step 15 asks for at least 15 golden cases for the new worker, with a sealed holdout. Where should they come from? *Choose one.*
+- **A.** Write an intake for scales, and leave the lift worker's as it is
+- **B.** Mend the intake, run both suites, and search for lost lift notices
+- **C.** Mend the intake, run both suites, and release it to both workers
+- **D.** Give the notices about scales shorter numbers before the intake
 
-- **A.** Claude, generating them in bulk to cover as much as possible.
-- **B.** The bills worker's cases, copied with new names and amounts.
-- **C.** Customer complaints, added after the worker has launched.
-- **D.** Real or realistic work, written with the person who owns it.
+**7.** On Wednesday at four in the afternoon, a change of the shared door is ready. The scales worker can't start without it. The change needs both live suites, one after the other. No live run has been paid for yet this week. When should it be released? *Choose one.*
 
-**10.** Which runtime should the collections worker run on? *Choose one.*
+- **A.** On Friday morning, for both workers
+- **B.** On Wednesday at five, for the scales worker only
+- **C.** On Wednesday at eleven at night, for both workers
+- **D.** Next Monday, with a later start for the scales
 
-- **A.** The one the learner's `CHOICE.md` evidence supports for that role.
-- **B.** The bills worker's runtime; after all, the bricks only work on one runtime.
-- **C.** The newest runtime available, since it will improve fastest over time.
-- **D.** Both runtimes at all times, with the two answers compared on each case.
+#### Single questions
 
-**11.** Why does step 15 run the new worker's evals against an empty worker before assembling it? *Choose one.*
+**8.** A startup in Bishkek has bricks for ambient workers, and looks for its second industry. It has talked to four firms. The bigger the firm, the more it would pay:
 
-- **A.** So the learner sees them fail, proving the cases test something real.
-- **B.** So the eval cost of the empty worker sets the budget for the real one.
-- **C.** So the judge can be calibrated on outputs that are known to be empty.
-- **D.** So the reuse script has a starting point with zero reused files.
+```text
+Car park (biggest)   Fees due on the 1st. The gate reports each car. Every
+                     price and fine is fixed by law, with no exceptions.
+Translators          Texts come in at any hour, each with a price. The boss
+                     takes it or not, and it is done at once. No work has a
+                     fixed day or hour.
+Museum store         A report each month. Staff type in every change of the
+                     stock. The head decides what is sold.
+Ski rental           Skis are counted at six each evening. Bookings come
+(smallest)           from websites. The owner decides who pays for damage.
+```
 
-**12.** Assembling the collections worker forced a change to the shared door. What is that, and how is it handled? *Choose one.*
+Which firm suits an ambient worker best? *Choose one.*
 
-- **A.** A leak, which is undone by copying the door into the new worker's folder.
-- **B.** A brick finding, recorded and tested on its own, with both workers rerun.
-- **C.** A design call, which the learner makes with Claude in the new worker's thread.
-- **D.** A defect in the bills worker, which is fixed by changing the bills worker's tests.
+- **A.** The ski rental
+- **B.** The museum store
+- **C.** The car park
+- **D.** The translators
 
-**13.** `REUSE.md` shows 85 percent of the collections worker reused, but one shared brick changed. What must it also list? *Choose one.*
+**9.** A startup in Gwangju assembles a worker that orders vegetables for a kimchi maker. The buyer of the firm says: "When the cabbage looks tired, I order a bit more than usual." Each order, whatever its size, needs the buyer's yes before it goes out. The worker gets photos of each delivery. Where does this sentence belong? *Choose one.*
 
-- **A.** Nothing more: a high reuse ratio already shows the bricks worked.
-- **B.** The lines Claude wrote, so the grader can tell them apart from the learner's.
-- **C.** Every changed shared brick, with the reason and the tests that cover it.
-- **D.** The runtime each brick was first written for, so readers know its origin.
+- **A.** In the role contract, as a limit that `authorize` checks
+- **B.** In the buyer's contact record, as a wish
+- **C.** In a skill, which the startup writes together with the buyer
+- **D.** In the shared door, as a rule for all orders
 
-**14.** The collections worker must never chase a disputed invoice. Where is that enforced? *Choose one.*
+**10.** At a startup in Tashkent, a new colleague has assembled the second worker from the docs alone. It took twelve days. A third worker will start next month, with another new person. The colleague's notes say:
 
-- **A.** In a sentence in its system prompt, written in capital letters.
-- **B.** In its golden set only, where a case shows the model the right behaviour.
-- **C.** In a note to the collections manager, who checks each reminder by hand.
-- **D.** In its Role Contract, checked by `authorize` before any reminder is sent.
+```text
+Day 1-2    Wrote the contract with the client. Went well.
+Day 3      How do I add an event source? No example. Asked twice,
+           half a day lost.
+Day 4-8    Built a tool that reads dates in three languages.
+Day 9      Saw that the shared tools can do this. Threw mine away.
+Day 10     Wrong word in the docs about budgets. Asked once.
+Day 11-12  Ran the evals. Went well.
+```
 
-**15.** Both workers serve Karachi Foods. What keeps the collections worker from reading the bills worker's records it doesn't need? *Choose one.*
+Which change to the docs saves the next person the most time? *Choose one.*
 
-- **A.** Its manifest and contract scope which records and memory sets it may read.
-- **B.** Nothing: both workers belong to the same company and share everything.
-- **C.** The model's instructions, which tell it to read only collections records.
-- **D.** A separate database for each worker, so the records can't overlap at all.
+- **A.** A guide to writing a contract with a client
+- **B.** The right word in the part about budgets
+- **C.** An example of a new event source, from start to end
+- **D.** A list of the shared tools, with what each one does
+
+**11.** A startup in Okayama assembles a worker for a dental laboratory. Orders come as a form with the tooth, the colour and the date, and with a photo of the patient's mouth. The worker plans the jobs, and a technician looks at the photo later. The law in this case forbids sending patients' photos to an outside company. The startup's model runs at one. How should the worker handle the orders? *Choose one.*
+
+- **A.** Cover the patient's face and name, and then send both
+- **B.** Ask each patient for a yes, before anything is sent
+- **C.** Give the model the form only, and keep the photo for the technician
+- **D.** Run a model inside the laboratory, which reads both the form and the photo
+
+**12.** A startup in Sokcho assembles a worker for a fish auction. Its first worker, for a print shop, stays silent on days without news. The auction's owner says: "I get up at five. If I have heard nothing from the worker by then, I will think that it is broken, and drive to the hall." Now they write the answer key for the quiet day. What should the key expect? *Choose one.*
+
+- **A.** No message to the owner at all on that day
+- **B.** A message only if the owner writes first
+- **C.** One message before five, and no other message on that day
+- **D.** One message before five, and a second one at noon with all checks
+
+**13.** A hotel group in Yeosu uses two workers of the same startup. One orders clean sheets, and the other, which is new, plans the airport bus. In March, the hotel's manager told the first worker: "No calls on Sundays, from any of you. Write instead." The first worker kept this in its own memory. The second one has now called on a Sunday. Where should the wish be kept? *Choose one.*
+
+- **A.** In the second worker's memory too, once a person has approved it there
+- **B.** In the second worker's role contract, as something that it must not do
+- **C.** In the first worker's memory only, until the second one has learned it by itself
+- **D.** In the manager's contact record, which every worker's messages are checked against
+
+**14.** A startup in Gifu assembles a worker for a maker of paper lamps. Orders come by fax. The fax machine turns each one into a mail, and sends it to two mailboxes that the worker reads. The subject has the machine's own number for the fax. This number goes up by one with each fax, and never starts again. Intake uses company, duty and event ID to see what is new. What does this worker need? *Choose one.*
+
+- **A.** An event source that gives intake the fax number as the ID
+- **B.** A change in intake, so that it compares the pictures of the faxes
+- **C.** An event source that gives intake the mail's ID, as for all mails
+- **D.** A line in the skill that tells the model to skip repeated faxes
+
+**15.** A startup in Namangan counts the hours that its workers took to build:
+
+```text
+                             Worker 1    Worker 2
+                             (bakery)    (pottery)
+Shared bricks, first version    620           -
+Contract, duties, skills        110          90
+Reference day and answer key     70          45
+  of these two lines, the hours
+  for the customer's own data     -          25
+Changes in shared bricks          -          60
+Better docs                       -          35
+Total                           800         230
+```
+
+The next customer is another pottery. It wants the same duties, limits and skills as the first one. No brick is missing anything. How many hours should the startup plan for it? *Choose one.*
+
+- **A.** About 135 hours
+- **B.** About 25 hours
+- **C.** About 230 hours
+- **D.** About 180 hours
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. D.** A new role should be mostly reuse; many new tools suggest missing reuse or a role that needs splitting. (A) most of what a new role needs should already exist as bricks; (B) tools in an adapter exist on one runtime only; (C) no worker gets a path to the database except through the door. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [35.1 Three jobs above the worker](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/three-jobs-above-the-worker/)
+**1. B.** The contract already answers this: a cheaper room is another price, so the move needs Reiko's yes (constraint 1). Nothing is missing in the contract or in the docs. (A) is right for a question about how a brick works. The docs of shared bricks shouldn't hold one inn's rules. (C) is right when a shared brick can't do what the new worker needs. Here no brick lacks anything, and Reiko may say yes to such a move. (D) is right when the contract doesn't cover the case. It covers every move at another price, and Reiko has signed it. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [Your design call: the industry and the role](#your-design-call-the-industry-and-the-role)
 
-**2. B.** A brick you have to change is a finding, tested on its own before the new worker uses it. (A) two copies of a brick drift, and the first worker never gets the fix; (C) a shared change hidden in a feature commit is hard to review or undo; (D) a prompt can't provide a scope that recall has to enforce. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [Lab 35: Two companies, two workers, one platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/lab/)
+**2. B.** Code has to refuse such a move, and the shared door reads only the checked fields. So the brick has to change, and that is a brick finding, tested on both workers. (A) is the usual place for what only one worker needs, and it changes no brick. But the door never reads the details, so nothing would stop a wrong move. (C) makes two bricks that drift apart, and a later fix reaches only one of them. (D) is for lessons that help the worker. The door doesn't read them, and the hours are facts of the business. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [The brick: the assembly](#the-brick-the-assembly)
 
-**3. C.** The contract is the client's promise about the job, signed by whoever owns that work (book 2.6). (A) the developer builds the worker; they don't own the business's risk; (B) a draft isn't an approval, and Claude can't own a job; (D) a new role has new duties and limits that need their own signature. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [2.6 The Role Contract](https://agentfactory.panaversity.org/ai-worker-paradigm/what-is-an-ai-worker/role-contract/)
+**3. D.** The contract wants a check in code after each model call (constraint 2). Only Kitsutsuki's own runtime lets its code act there. It costs more than the hosted one, but the contract can't be kept there. (A) limits the loss, but the check still comes only when the session is over. (B) would break the contract for every duty that runs on the hosted one. (C) is cheaper, passed the same day and is well known. But there, code acts only between sessions. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [Your design call: the industry and the role](#your-design-call-the-industry-and-the-role)
 
-**4. A.** A limit a script can check lives in the contract and is enforced in code. (B) guidance can be ignored; a limit has to be enforced; (C) a prompt is a request, weighed differently by each model; (D) a test checks the limit; it doesn't enforce it during a run. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [2.6 The Role Contract](https://agentfactory.panaversity.org/ai-worker-paradigm/what-is-an-ai-worker/role-contract/)
+**4. C.** Reiko keeps only the booking app open, and it can show a text with a link (constraint 3). The link leads to the shared page, so the approval itself works as always. (A) shows the most, and is right for people who work in an AI program that can open it. Reiko uses none. (B) is easy to build, but changes come all day, and a guest would wait until the evening. (D) adds one more place that Reiko would have to open and watch. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [The architecture](#the-architecture)
 
-**5. D.** Skills come from the expert (book 16.3), and each names its approved source. (A) public guides aren't this company's approved rules; (B) bookkeeping know-how isn't collections know-how; (C) the model doesn't know this company's terms and limits. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [16.3 Writing a skill with the expert](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/writing-a-skill-with-the-expert/)
+**5. A.** The lift worker makes its next plan on Thursday (constraint 2), so nobody gets a wrong one before that. A mended version on Tuesday can be tested on both workers, and it is out before Wednesday evening. (B) also stops the work that the lift worker does well. Its next plan is six days away. (C) is the usual first move, and right when the fault does harm now. Here it would stop today's checks of scales, and protect no plan. (D) would suit both, but a version reaches both workers at the same moment (constraint 1). *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [The rails](#the-rails)
 
-**6. A.** Each worker reads only its released set within its scope, so a new role doesn't inherit another's memory by accident. (B) same company doesn't mean same role or the same approved memories; (C) similarity decides order, never access; (D) timing has nothing to do with whether a worker may read a memory. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [35.1 Three jobs above the worker](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/three-jobs-above-the-worker/)
+**6. C.** The numbers of lift notices have six digits, so the intake has always read them whole, and none was lost. What is left is the usual way to treat a brick finding: mend it, and test it on both workers. (A) makes a second intake, and each later fix would have to be made twice. (B) is right when the fault can have hit the lift worker too. With six digits, it never did. (D) hides the fault from this worker only. The numbers would no longer match those on the notices, and the next worker would find the same fault again. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [Key concepts](#key-concepts)
 
-**7. B.** A claim about reuse is evidence only if anyone can reproduce it. (A) speed isn't the point; reproducibility is; (C) the point is that anyone can check them, the grader included; (D) learners never edit the bootcamp's README. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [Lab 35: Two companies, two workers, one platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/lab/)
+**7. A.** The two suites take seven hours, so they end on Wednesday at eleven. Then nothing may change until Thursday at six in the evening (constraint 2). Friday morning is still before noon. (B) would be the quickest for Friday's start. But a new version reaches both workers at once (constraint 1), and the lift suite isn't done. (C) is the first moment when both suites are done. But the lift worker's protected time has begun by then. (D) is safe, but it gives up Friday's start without a need. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [The rails](#the-rails)
 
-**8. C.** A fleet on shared bricks makes each new worker cheaper than the first (book 37.6). (A) the platform is shared; that is what the bricks are for; (B) each worker pays for its own model use; (D) new roles need new contracts, skills, cases and model calls. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [37.6 A fleet and its price](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/a-fleet-and-its-price/)
+**8. A.** Only the ski rental has all four: a daily duty, bookings from outside, a record that changes, and a decision that the owner keeps. (B) has a duty, a record and a decision. But nothing arrives from outside, because the staff type in everything. (C) pays the most, and has duties and events. But no person has anything to decide there, so ordinary software is enough. (D) come second in size, and have events and a decision. But nothing is due at a fixed time, so there is no duty on a calendar. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [Key concepts](#key-concepts)
 
-**9. D.** Golden sets are written with the expert (book 24.2), from the work itself. (A) generated cases test what Claude imagines, not the real work; (B) bills cases test bills work, not collections; (C) cases written after launch can't protect the launch. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**9. C.** "Tired" and "a bit more" need judgment, and code can't check them. The skill helps the model to propose, and the buyer still decides each order. (A) is the place for a limit with a number, such as 500 kg a day. This sentence gives `authorize` nothing to compare. (B) holds how and when a person may be reached. It is not read for the work itself. (D) would put one firm's know-how into a brick that every worker uses. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [16.3 Writing a skill with the expert](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/writing-a-skill-with-the-expert/)
 
-**10. A.** Runtime is a per-worker, per-company choice backed by evidence; the bricks work on any adapter. (B) the whole point of the bricks is that they work on any adapter; (C) newness isn't evidence about this role's results; (D) doubling every run doubles the cost with no decision made. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [32.7 When each foundation fits](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/when-each-fits/)
+**10. D.** Five days went into a tool that already existed. The colleague never asked about it, so only the notes show the loss. (A) helps with a part that went well. (B) fixes a real mistake in the docs, which cost very little time. (C) answers the question that was asked twice, and it should be written too. But it saves half a day. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [The work, in order](#the-work-in-order)
 
-**11. A.** Cases that fail first and pass after assembly show they measure the new job. (B) budgets come from the design call, not an empty run; (C) calibration uses real outputs labelled by a person; (D) the reuse script measures the finished worker. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**11. C.** Planning needs only the tooth, the colour and the date. The photo is for the technician, so no model has to see it. (A) still sends a patient's photo to an outside company. (B) asks people for something that the job doesn't need, and the law in this case has no such exception. (D) is right when the model must look at the photo. Here it brings a second model to run for something that nobody needs. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [What you will build](#what-you-will-build)
 
-**12. B.** A shared brick changed for a new job is a finding: recorded, tested alone, both workers rechecked. (A) a private copy of the door breaks the one-door rule; (C) changes to shared bricks are findings, not new design calls; (D) changing old tests to fit hides whether the bills worker still works. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [Lab 35: Two companies, two workers, one platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/lab/)
+**12. C.** The key comes from the person who owns the work. This owner takes silence for a fault, so the morning message is a duty, and every other message would be noise. (A) is right for the print shop, and for most owners. This one would drive to the hall. (B) leaves the owner without the sign of life that they rely on. (D) adds a second message that the owner didn't ask for. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [The rails](#the-rails)
 
-**13. C.** Reuse is measured, and changes to shared bricks are part of the measurement. (A) a ratio hides which shared parts moved; (B) authorship isn't what the reuse report measures; (D) bricks aren't tied to a runtime; that's the point. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [35.1 Three jobs above the worker](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/three-jobs-above-the-worker/)
+**13. D.** The wish is about the person, whoever calls. The contact record is shared, and code reads it before each message, so a third worker will respect it as well. (A) would work for these two, but each new worker would first make the same mistake. (B) is for the limits of one job. The next change of the manager's mind would need a change in every contract. (C) leaves the manager with more calls on Sundays. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [Step 8, Inbox and contact](../step-08-the-ambient-contracts/README.md#inbox-and-contact)
 
-**14. D.** The same rail as the bills worker: a checkable rule lives in the contract and `authorize`. (A) a prompt sentence enforces nothing; (B) a case checks the rule; it doesn't enforce it; (C) a person checking each reminder defeats the worker. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [2.6 The Role Contract](https://agentfactory.panaversity.org/ai-worker-paradigm/what-is-an-ai-worker/role-contract/)
+**14. A.** One fax arrives as two mails with two IDs, but both carry the same fax number. With that as the event ID, the shared intake stops the second one before any model call. (B) changes a shared brick for something that a new event source can solve. (C) is the usual choice for a mailbox. Here every order would be handled twice. (D) spends a model call on each copy, and the model may still miss one. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [The architecture](#the-architecture)
 
-**15. A.** Scope comes from the manifest and contract, enforced in code, not from separate copies of data. (B) same company doesn't mean every worker needs every record; (C) instructions aren't access control; (D) duplicating the company's records breaks one source of truth. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.1 Assembling a Worker in Another Industry). Read:* [35.1 Three jobs above the worker](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/three-jobs-above-the-worker/)
+**15. B.** The potteries' contract, duties, skills and cases exist. The new customer is one more tenant, with its own data, and that took 25 hours. (A) is 90 + 45, the whole industry part. It is right for a trade that is new to the startup. (C) counts the changes in the bricks and the docs once more. They are done, and every worker has them. (D) is the industry part of the first worker, 110 + 70. Nobody has to write that again. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings). Read:* [40.8 The AI worker factory](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ai-workers-from-bricks/the-ai-worker-factory/)
 
 </details>
 

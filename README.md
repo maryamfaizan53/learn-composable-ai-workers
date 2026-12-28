@@ -6,6 +6,11 @@
   <img src="assets/hero-light.png" alt="Build Composable AI Workers: Run Anywhere, Connect to Anyone, the AI-Native Founders Academy Part III, for graduates of the Academy Part II: give every ambient brick a contract you own, build the bricks once, swap only the runtime, use it in Claude, ChatGPT and any MCP client, connect to workers, partners, people and money, and prove it with the same reference day. At the top, three clients: Claude, ChatGPT and any MCP client, above a line marked universal AI app: MCP, MCP Apps, Agent Skills, Skills over MCP. Below it a wall of bricks: connection bricks Partner, Commerce and Autonomy; ambient bricks Duties, Identity and Browser; then Role Contract, Tools, Skills, KSoR, SSoR and the DSoR door. Under a dashed line marked runtime port sit four runtimes: Claude Managed Agents, Claude Agent SDK, Pi Durable on Cloudflare and OpenAI Agents SDK. Swap one, keep the rest." width="100%">
 </picture>
 
+> [!IMPORTANT]
+> **🧑‍🏫 You don't read this bootcamp like a book. The AI teaches it to you.**
+>
+> Fork this repo, clone your fork, open the folder in **Claude Code** or **OpenCode**, and say **hi**. The agent starts teaching by itself, from Step 00. It reads the files, tells you what to do next, explains it, asks you questions and checks your work. You follow its directions, answer its questions and make the decisions. **[How to use this bootcamp](#how-to-use-this-bootcamp-the-ai-teaches-you)** shows you how.
+
 *Part III of [The AI-Native Founders Academy](https://github.com/panaversity/learn-ai-native-startup), for graduates of its [Part II](https://github.com/panaversity/learn-ambient-ai-workers). Short name: **Composable AI Workers**. It prepares you for **PCSF-P**, Panaversity Certified Startup Founders Professional.*
 
 > [!IMPORTANT]
@@ -33,6 +38,61 @@ This bootcamp takes the ambient worker apart into **bricks** with written **cont
 - **Money.** A supplier payment prepared by a duty runs only under a mandate the owner signed, bound to the exact revision she saw, with a cap checked on the balance it leaves on payday, and only while her company's pay switch is on. A new bank event, like the oven repair, voids the mandate before the worker can use it (step 19).
 
 It is the hands-on companion to [The AI Agent Factory, Second Edition](https://agentfactory.panaversity.org/). **You learn by building.** The book already says the worker is not the runtime ([2.3](https://agentfactory.panaversity.org/ai-worker-paradigm/what-is-an-ai-worker/worker-runtime-channel/)) and that you choose the foundation and build the professional layer ([32.1](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-foundation-not-the-platform/)). Its Chapter 38 made a worker ambient, its Chapter 39 kept it while its model changed, and its [Chapter 40, Composable AI Workers](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ai-workers-from-bricks/overview/), explains this bootcamp's idea whole. Here you make it true in your own code, and test it.
+
+## How to use this bootcamp: the AI teaches you
+
+**You are not expected to read this repo line by line.** The step pages are written for your AI agent as much as for you. The agent reads them and teaches you, and you learn by talking with it and doing the work.
+
+**Start in four moves:**
+
+1. **Fork** this repo to your own GitHub account.
+2. **Clone** your fork to your computer with GitHub Desktop.
+3. **Open the folder** in Claude Code (the **Code** tab of Claude Desktop) or in OpenCode. Open the whole `learn-composable-ai-workers` folder, not one step's folder.
+4. **Say `hi`.** That's all. The app needs one message from you to wake the agent, and any words will do. **The agent then starts Step 00 by itself.** You don't have to choose anything or know what to ask.
+
+Next time, open a new session and say `hi` again. The agent finds the step you are on and carries on from there. You can stop at any time, even in the middle of a step: the agent keeps your place in a small file, `LESSON-PROGRESS.md`. Commit it with your work, and your place comes with you to another computer. To go to a step of your choice, type `Teach me step 05`.
+
+| ❌ Not like this | ✅ Like this |
+| --- | --- |
+| Read every page from top to bottom, then try to begin | Open the folder, say `hi`, and let the agent begin |
+| Look for a prompt to copy: this bootcamp has none | Write your own brief, and let the agent question it before it builds |
+| Get stuck and search through the files | Tell the agent: "Explain that more simply", "Show me an example" or "I'm lost" |
+| Say yes to everything and let the AI do the work | Answer its questions in your own words, and check what it made |
+
+**What it sounds like** (an example, yours will be different):
+
+> **You:** Hi
+>
+> **Agent:** You finished step 00, so today is **step 01**: we take your ambient worker apart and look at its pieces. Before you write your brief: if you moved your worker to another runtime tomorrow, which part would break first, and why?
+>
+> **You:** The scheduling, because the runtime wakes it.
+>
+> **Agent:** Good reason. So which side of the contract should own the duty itself: the runtime, or you? Put your answer in your brief, and I will question it.
+
+**Your teacher asks the questions.** The agent does not lecture you. It asks, you answer in your own words, and it gives you a hint when you are wrong. Every step ends with a conversation called **Talk it through with your teacher**, before you commit.
+
+**What stays yours.** You make the decisions, you explain your work in your own words, and you commit and push it in GitHub Desktop. The agent never does these for you. When you need a page of the book, the agent tells you which one: the book is for reading, and the bootcamp is for doing.
+
+## Career Guide 2027: where this bootcamp can take you
+
+<a href="https://agentfactory.panaversity.org/career-guide/"><img src="assets/career-guide-2027.jpg" alt="Cover of the Career Guide 2027, Powerful Combinations for the AI Era: AI plus your field plus experience. An experienced professional, a young person with a laptop, and a parent with a child stand on a road that leads to a city at sunrise" width="720"></a>
+
+> **Make AI your foundation.**<br>
+> **Make domain expertise your specialization.**<br>
+> **Make experience your advantage.**<br>
+> **Make solving real problems your career.**
+
+Panaversity's free guide is for seasoned professionals, those starting their careers, and parents. Here it is in one minute:
+
+1. **What is changing.** AI now does the routine part of many jobs, and beginners feel it first. A degree alone is no longer enough, and neither is experience alone.
+2. **What to do about it.** Combine AI with a field you know well, then add experience.
+3. **How far to go.** Level 1 is using and managing AI in your own field, with no coding. It is for everyone. Level 2 is building AI that other people use.
+4. **Where it leads.** You can be excellent in your own profession, work with clients as an engineer, or start a company.
+5. **How to begin.** In 90 days, finish one small piece of work that another person uses. You can start free.
+
+**Where this bootcamp fits.** This bootcamp is **Level 2**, and not a starting point. You connect AI Workers to other workers, companies and customers. Come here after [Ambient AI Workers](https://github.com/panaversity/learn-ambient-ai-workers).
+
+**[Read the Career Guide](https://agentfactory.panaversity.org/career-guide/)** or **[download the PDF](https://agentfactory.panaversity.org/downloads/career-guide.pdf)** to share with family and friends.
 
 ## Why this bootcamp
 
@@ -122,7 +182,7 @@ You finished **[Part II, Build Serverless Ambient AI Workers](https://github.com
 
 ### The exam: PCSF-P
 
-This bootcamp prepares you for **PCSF-P, Panaversity Certified Startup Founders Professional**, the professional level above the Academy's PCSF-F: 70 questions in 120 minutes, seven domains, pass mark 72 percent. The **[PCSF-P exam guide](docs/pcsf-p-exam-guide.md)** has the blueprint. Every step from 1 to 21 ends with practice questions in the exam's style, each answer naming the objective it practises, and [step 22](step-22-prepare-for-pcsf-p/) prepares you for the exam with two timed 70-question mocks and a readiness gate. Sit each mock timed, on paper or in the [practice-questions skill](docs/practice-questions.md)'s timed mode. PCSF-F, which Part II's full mocks prepare you for, is recommended before PCSF-P but not required.
+This bootcamp prepares you for **PCSF-P, Panaversity Certified Startup Founders Professional**, the professional level above the Academy's PCSF-F: 70 questions in 120 minutes, seven domains, pass mark 72 percent. The **[PCSF-P exam guide](docs/pcsf-p-exam-guide.md)** has the blueprint. Every step from 1 to 21 ends with practice questions in the exam's style (374 in all). About half of them are on shared cases (a longer case with several questions), and all have [their own page](https://panaversity.github.io/learn-composable-ai-workers/practice/), where the case stays on the screen beside its questions. Each answer names the objective it practises, and [step 22](step-22-prepare-for-pcsf-p/) prepares you for the exam with two timed 70-question mocks and a readiness gate. Sit each mock timed, on its own page, on paper or in the [practice-questions skill](docs/practice-questions.md)'s timed mode. PCSF-F, which Part II's full mocks prepare you for, is recommended before PCSF-P but not required.
 
 ## Desired outcomes
 
@@ -209,7 +269,7 @@ This bootcamp follows the **[Panaversity AI Method](docs/panaversity-ai-method.m
 
 1. **Clone your fork** with GitHub Desktop, next to your Part II fork.
 2. **Open your clone in the Code tab of Claude Desktop**, with the environment set to **Local** and the project folder set to your clone, as in the Academy and Part II. Claude Code reads `CLAUDE.md`, which loads `AGENTS.md`: never commit or push. **Codex** and **OpenCode** are optional, and read `AGENTS.md` directly. Set a permission rule that refuses `git commit` and `git push` ([Work with your coding agent and GitHub Desktop](docs/your-coding-agent-and-github-desktop.md) has the prompt). Claude reads your Part II fork beside it by its path, `../learn-ambient-ai-workers/`, and never changes it.
-3. **One session per step.** Start a new session (**+ New**) for each step, and plan first in **Plan** mode. Each step gives you a brief, not prompts: write your own from it ([how](docs/writing-your-own-brief.md)) and keep them in `PROMPTS.md`.
+3. **One session per step.** Start a new session (**+ New**) for each step, and type `Teach me step 05` (with your step's number). Claude reads the step for you, explains its brief one piece at a time and asks you questions. Plan first in **Plan** mode. Each step gives you a brief, not prompts: write your own from it ([how](docs/writing-your-own-brief.md)) and keep them in `PROMPTS.md`.
 4. **You commit, not Claude.** Read the diff, then commit, tag and push in GitHub Desktop.
 5. **Least access.** Routine commands under narrow permissions, anything sensitive approved by you, never a `git push`. Claude runs the Cloudflare CLI and you approve each command ([guide](docs/cloudflare-cli-with-your-agent.md)). Keys stay in `.env` and `.dev.vars`, never in a prompt or a manifest.
 6. **Improve, then check and commit.** Run the tests and the evals, grade the work out of 10 with evidence, improve in rounds toward 9.5 (the [Dr. Gilsdorf method](https://agentfactory.panaversity.org/claude-and-chatgpt-2/new-way-of-working/how-the-panaversity-team-works/#how-do-we-improve-the-work)). A failed test or a cross-tenant leak means the step isn't done, whatever the grade says.
@@ -230,31 +290,33 @@ This bootcamp follows the **[Panaversity AI Method](docs/panaversity-ai-method.m
 
 ## Roadmap
 
-| Step | What you build | Brick | Book | Hours | Instructions |
-| --- | --- | --- | --- | --- | --- |
-| [00](step-00-readiness-check/) | Readiness check: Part II's ambient worker at `step-19-done`, its reference day, and your spending limits | | 2, 38, 39 | 1 to 2 | Ready to build |
-| [01](step-01-take-inventory/) | Map the ambient worker onto the bricks, its five ambient parts included, and draw the boundaries | All | 2.3, 4, 32.1, 40.1 | 5 to 8 | Ready to build |
-| [02](step-02-the-eval-contract/) | The reference day and quiet days as the golden set: one case format, one trace shape, a baseline and a regression gate in CI | Evals, traces | 24, 38 | 8 to 12 | Ready to build |
-| [03](step-03-the-observability-brick/) | Spans for every duty run and every wake in a store the company controls: redacted, sampled by rule, read per company, with SLOs, alerts and cost per company | Observability | 21.10, 22.8, 23.3, 24.7, 35.6 | 10 to 14 | Ready to build |
-| [04](step-04-the-role-manifest/) | Role Contract as data, the manifest, the tenant envelope on every duty run and event, one `authorize`; the `authorize` evals | Role, envelope | 2.6, 35.5 | 8 to 12 | Ready to build |
-| [05](step-05-the-output-contract/) | One result schema per role, "stay quiet" included, enforced through each runtime's own mechanism and validated before use; the output evals | Output contract | 25 | 10 to 14 | Ready to build |
-| [06](step-06-tools-and-skills/) | One tool registry, two exposures; skills that travel; the tool-choice evals | Tools, skills | 16, 17 | 8 to 12 | Ready to build |
-| [07](step-07-records-outside-the-runtime/) | KSoR, SSoR with the business record, and the DSoR door outside the runtime; the no-other-door evals | Records | 4.2 to 4.7, 38 | 8 to 12 | Ready to build |
-| [08](step-08-the-ambient-contracts/) | The ambient contracts: standing duties as signed data and one door for every event (one task per event, dedupe before any model call, missed wakes recovered); the worker's own principal, address, keys behind the door, activity record and budget; the inbox and one human gateway shaped on A2H, with approvals as signed evidence bound to one revision; the `duty`, `intake`, `identity` and `human` evals | Duty registry, event intake, identity, inbox and contact | 7.1, 9.1 to 9.3, 18.5, 28.2, 28.4, 33.5, 33.6, 34.3, 34.6, 35.5, 37.4, 38 | 26 to 36 | Ready to build |
-| [09](step-09-the-equipment-contracts/) | The equipment contracts: the worker's own browser (sites allowed per duty, sign-ins kept from the model, page text untrusted, any submit through `authorize` and an approval, take-over and hand-back) and its own computer (a sandbox per company started by a duty and stopped when idle, files kept between wakes, no network or keys inside, outputs checked against the records); the `browser` and `computer` evals. **Defence 1** | Browser contract, computer contract | 28.1 to 28.4, 28.6, 37.4, 40.7 | 16 to 22 | Ready to build |
-| [10](step-10-the-memory-brick/) | Memory you own, released as a set; corrections from Part II kept as memory; recall, leak and model-switch evals | Memory | 31.3, 36.2 | 10 to 14 | Ready to build |
-| [11](step-11-evaluate-the-evaluator/) | Evaluate the evaluator: judge calibration, interruption precision and recall, quiet days that must stay quiet, a red-team suite, seeded faults, floors as code, eval cost | Evals, traces | 24.5, 28.2, 36.4 | 8 to 12 | Ready to build |
-| [12](step-12-the-runtime-and-model-ports/) | The runtime and model ports: the runtime port, with waking (sleep at no cost, woken by an alarm, a schedule or a queue) and Pi Durable as the first adapter; Part II's model port behind a contract (policy, then capability, then cost, zero bytes to a forbidden provider); the conformance and `model-port` evals | Runtime, model port | 23.17, 27.5, 33, 35.4, 40.2 | 12 to 17 | Ready to build |
-| [13](step-13-a-second-runtime/) | A second runtime from the other world, with the reference day and its restart passing on both | Runtime | 32.2, 32.5, 32.6 | 12 to 18 | Ready to build |
-| [14](step-14-prove-and-choose/) | The same suites and drills on both; idle cost per runtime; a runtime per company, with a canary watched by online evals. **Defence 2** | All | 32.3, 32.7, 35.4 | 12 to 16 | Ready to build |
-| [15](step-15-the-factory-another-industry/) | The factory: a second ambient worker in another industry from the same bricks, assembled by someone else from your bricks and docs | All | 35, 37.6, 40.8 | 14 to 20 | Ready to build |
-| [16](step-16-workers-that-work-together/) | Workers that work together: a duty run hands a task to a second worker on Queues and Workflows, with the revision and the tenant envelope travelling with it | Handoff contract | 27.2 to 27.4, 34.2, 34.5, 34.6, 40.3 | 12 to 16 | Ready to build |
-| [17](step-17-work-with-another-companys-worker/) | Work with another company's worker over A2A: Metro Flour's agent as a partner, its messages waking the worker through intake, long tasks waiting in the inbox, a signed agent card with one skill, and nothing from a partner granting authority | Partner contract | 18.5, 18.6, 18.12, 23.18, 28.4, 28.6, 40.4 | 12 to 16 | Ready to build |
-| [18](step-18-earn-autonomy/) | Earn autonomy: Part II's maturity scale joined to an autonomy ledger per duty and action, promotion one rung at a time on evidence a named person accepts, demotion at once by rule, daily caps and a weekly report; the autonomy evals | Autonomy ledger | 3.3, 7.1, 9.6, 36.8, 37.3 | 10 to 14 | Ready to build |
-| [19](step-19-get-paid-and-pay-through-agents/) | Get paid and pay through agents: the supplier payment a duty prepares, paid only under a mandate bound to the revision with a cap on payday's balance and an open pay switch; Ledger Desk paid per accepted close through ACP or UCP; payments arriving as events; all in test mode. **Defence 3** | Commerce contract | 28.3, 28.4, 34.6, 37.4, 40.6, Lab 33 | 15 to 20 | Ready to build |
-| [20](step-20-hand-it-over/) | Hand it over: a stop switch that also stops duties and pending wakes, an evidence pack, a security and AI review, a runbook proved by a drill, a price per accepted outcome, and a handover test | Handover | 11.1, 28.6, 35.7, 37.4 | 10 to 14 | Ready to build |
-| [21](step-21-discovery-to-adopted-outcome/) | From discovery to adopted outcome: two discovery conversations, a workflow and systems map, an outcome contract written first, a measured pilot, field failures turned into evals, and an executive readout (founders add a priced ask) | Outcome contract | 9.1, Automating Repeatable Processes | 10 to 14 (+2 to 3 for founders) | Ready to build |
-| [22](step-22-prepare-for-pcsf-p/) | Prepare for PCSF-P: map the objectives to your fork, revise weak ones, build a scorer, sit Mock A and Mock B against the readiness gate | Exam preparation | | 14 to 20 | Ready to build |
+| Step | What you build | Brick | Book | Hours | Instructions | Practice |
+| --- | --- | --- | --- | --- | --- | --- |
+| [00](step-00-readiness-check/) | Readiness check: Part II's ambient worker at `step-19-done`, its reference day, and your spending limits | | 2, 38, 39 | 1 to 2 | Ready to build | |
+| [01](step-01-take-inventory/) | Map the ambient worker onto the bricks, its five ambient parts included, and draw the boundaries | All | 2.3, 4, 32.1, 40.1 | 5 to 8 | Ready to build | [Quiz 1](https://panaversity.github.io/learn-composable-ai-workers/practice/step-01.html) |
+| [02](step-02-the-eval-contract/) | The reference day and quiet days as the golden set: one case format, one trace shape, a baseline and a regression gate in CI | Evals, traces | 24, 38 | 8 to 12 | Ready to build | [Quiz 2](https://panaversity.github.io/learn-composable-ai-workers/practice/step-02.html) |
+| [03](step-03-the-observability-brick/) | Spans for every duty run and every wake in a store the company controls: redacted, sampled by rule, read per company, with SLOs, alerts and cost per company | Observability | 21.10, 22.8, 23.3, 24.7, 35.6 | 10 to 14 | Ready to build | [Quiz 3](https://panaversity.github.io/learn-composable-ai-workers/practice/step-03.html) |
+| [04](step-04-the-role-manifest/) | Role Contract as data, the manifest, the tenant envelope on every duty run and event, one `authorize`; the `authorize` evals | Role, envelope | 2.6, 35.5 | 8 to 12 | Ready to build | [Quiz 4](https://panaversity.github.io/learn-composable-ai-workers/practice/step-04.html) |
+| [05](step-05-the-output-contract/) | One result schema per role, "stay quiet" included, enforced through each runtime's own mechanism and validated before use; the output evals | Output contract | 25 | 10 to 14 | Ready to build | [Quiz 5](https://panaversity.github.io/learn-composable-ai-workers/practice/step-05.html) |
+| [06](step-06-tools-and-skills/) | One tool registry, two exposures; skills that travel; the tool-choice evals | Tools, skills | 16, 17 | 8 to 12 | Ready to build | [Quiz 6](https://panaversity.github.io/learn-composable-ai-workers/practice/step-06.html) |
+| [07](step-07-records-outside-the-runtime/) | KSoR, SSoR with the business record, and the DSoR door outside the runtime; the no-other-door evals | Records | 4.2 to 4.7, 38 | 8 to 12 | Ready to build | [Quiz 7](https://panaversity.github.io/learn-composable-ai-workers/practice/step-07.html) |
+| [08](step-08-the-ambient-contracts/) | The ambient contracts: standing duties as signed data and one door for every event (one task per event, dedupe before any model call, missed wakes recovered); the worker's own principal, address, keys behind the door, activity record and budget; the inbox and one human gateway shaped on A2H, with approvals as signed evidence bound to one revision; the `duty`, `intake`, `identity` and `human` evals | Duty registry, event intake, identity, inbox and contact | 7.1, 9.1 to 9.3, 18.5, 28.2, 28.4, 33.5, 33.6, 34.3, 34.6, 35.5, 37.4, 38 | 26 to 36 | Ready to build | [Quiz 8](https://panaversity.github.io/learn-composable-ai-workers/practice/step-08.html) |
+| [09](step-09-the-equipment-contracts/) | The equipment contracts: the worker's own browser (sites allowed per duty, sign-ins kept from the model, page text untrusted, any submit through `authorize` and an approval, take-over and hand-back) and its own computer (a sandbox per company started by a duty and stopped when idle, files kept between wakes, no network or keys inside, outputs checked against the records); the `browser` and `computer` evals. **Defence 1** | Browser contract, computer contract | 28.1 to 28.4, 28.6, 37.4, 40.7 | 16 to 22 | Ready to build | [Quiz 9](https://panaversity.github.io/learn-composable-ai-workers/practice/step-09.html) |
+| [10](step-10-the-memory-brick/) | Memory you own, released as a set; corrections from Part II kept as memory; recall, leak and model-switch evals | Memory | 31.3, 36.2 | 10 to 14 | Ready to build | [Quiz 10](https://panaversity.github.io/learn-composable-ai-workers/practice/step-10.html) |
+| [11](step-11-evaluate-the-evaluator/) | Evaluate the evaluator: judge calibration, interruption precision and recall, quiet days that must stay quiet, a red-team suite, seeded faults, floors as code, eval cost | Evals, traces | 24.5, 28.2, 36.4 | 8 to 12 | Ready to build | [Quiz 11](https://panaversity.github.io/learn-composable-ai-workers/practice/step-11.html) |
+| [12](step-12-the-runtime-and-model-ports/) | The runtime and model ports: the runtime port, with waking (sleep at no cost, woken by an alarm, a schedule or a queue) and Pi Durable as the first adapter; Part II's model port behind a contract (policy, then capability, then cost, zero bytes to a forbidden provider); the conformance and `model-port` evals | Runtime, model port | 23.17, 27.5, 33, 35.4, 40.2 | 12 to 17 | Ready to build | [Quiz 12](https://panaversity.github.io/learn-composable-ai-workers/practice/step-12.html) |
+| [13](step-13-a-second-runtime/) | A second runtime from the other world, with the reference day and its restart passing on both | Runtime | 32.2, 32.5, 32.6 | 12 to 18 | Ready to build | [Quiz 13](https://panaversity.github.io/learn-composable-ai-workers/practice/step-13.html) |
+| [14](step-14-prove-and-choose/) | The same suites and drills on both; idle cost per runtime; a runtime per company, with a canary watched by online evals. **Defence 2** | All | 32.3, 32.7, 35.4 | 12 to 16 | Ready to build | [Quiz 14](https://panaversity.github.io/learn-composable-ai-workers/practice/step-14.html) |
+| [15](step-15-the-factory-another-industry/) | The factory: a second ambient worker in another industry from the same bricks, assembled by someone else from your bricks and docs | All | 35, 37.6, 40.8 | 14 to 20 | Ready to build | [Quiz 15](https://panaversity.github.io/learn-composable-ai-workers/practice/step-15.html) |
+| [16](step-16-workers-that-work-together/) | Workers that work together: a duty run hands a task to a second worker on Queues and Workflows, with the revision and the tenant envelope travelling with it | Handoff contract | 27.2 to 27.4, 34.2, 34.5, 34.6, 40.3 | 12 to 16 | Ready to build | [Quiz 16](https://panaversity.github.io/learn-composable-ai-workers/practice/step-16.html) |
+| [17](step-17-work-with-another-companys-worker/) | Work with another company's worker over A2A: Metro Flour's agent as a partner, its messages waking the worker through intake, long tasks waiting in the inbox, a signed agent card with one skill, and nothing from a partner granting authority | Partner contract | 18.5, 18.6, 18.12, 23.18, 28.4, 28.6, 40.4 | 12 to 16 | Ready to build | [Quiz 17](https://panaversity.github.io/learn-composable-ai-workers/practice/step-17.html) |
+| [18](step-18-earn-autonomy/) | Earn autonomy: Part II's maturity scale joined to an autonomy ledger per duty and action, promotion one rung at a time on evidence a named person accepts, demotion at once by rule, daily caps and a weekly report; the autonomy evals | Autonomy ledger | 3.3, 7.1, 9.6, 36.8, 37.3 | 10 to 14 | Ready to build | [Quiz 18](https://panaversity.github.io/learn-composable-ai-workers/practice/step-18.html) |
+| [19](step-19-get-paid-and-pay-through-agents/) | Get paid and pay through agents: the supplier payment a duty prepares, paid only under a mandate bound to the revision with a cap on payday's balance and an open pay switch; Ledger Desk paid per accepted close through ACP or UCP; payments arriving as events; all in test mode. **Defence 3** | Commerce contract | 28.3, 28.4, 34.6, 37.4, 40.6, Lab 33 | 15 to 20 | Ready to build | [Quiz 19](https://panaversity.github.io/learn-composable-ai-workers/practice/step-19.html) |
+| [20](step-20-hand-it-over/) | Hand it over: a stop switch that also stops duties and pending wakes, an evidence pack, a security and AI review, a runbook proved by a drill, a price per accepted outcome, and a handover test | Handover | 11.1, 28.6, 35.7, 37.4 | 10 to 14 | Ready to build | [Quiz 20](https://panaversity.github.io/learn-composable-ai-workers/practice/step-20.html) |
+| [21](step-21-discovery-to-adopted-outcome/) | From discovery to adopted outcome: two discovery conversations, a workflow and systems map, an outcome contract written first, a measured pilot, field failures turned into evals, and an executive readout (founders add a priced ask) | Outcome contract | 9.1, Automating Repeatable Processes | 10 to 14 (+2 to 3 for founders) | Ready to build | [Quiz 21](https://panaversity.github.io/learn-composable-ai-workers/practice/step-21.html) |
+| [22](step-22-prepare-for-pcsf-p/) | Prepare for PCSF-P: map the objectives to your fork, revise weak ones, build a scorer, sit Mock A and Mock B against the readiness gate | Exam preparation | | 14 to 20 | Ready to build | |
+
+The **Practice** column opens each step's practice questions on their own page, where a case stays on the screen beside its questions. Answer them after you finish the step. The two mocks ([Mock A](https://panaversity.github.io/learn-composable-ai-workers/practice/mock-a.html), [Mock B](https://panaversity.github.io/learn-composable-ai-workers/practice/mock-b.html)) wait until step 22.
 
 **How long it takes.** The hours are first estimates for a learner whose worker passes Step 00, including the **Learn first** reading and the practice questions; they haven't been measured on a cohort yet, so record your own in each step's `NOTES.md`. In total, expect about **235 to 335 hours** for steps 1 to 21 (about sixteen to twenty-two weeks at 15 hours a week), plus 14 to 20 hours for step 22.
 
@@ -276,7 +338,7 @@ The market's ambient products do things this bootcamp doesn't: voice in Urdu, a 
 
 ### How each step works
 
-Each step folder has a `README.md` with Ledger Desk's ask, the book lessons to read first, what to build, **a brief** (the goal, the architecture, the rails, your design call and the work in order, with no prompts), the acceptance tests and evals, ungraded practice questions in the PCSF-P style, and a submission checklist. You turn the brief into your own prompts and keep them in `PROMPTS.md` ([how](docs/writing-your-own-brief.md)). There is no starter or solution code: you write the code, with Claude, in your fork. Your notes go in `NOTES.md` in the step folder.
+Each step folder has a `README.md` with Ledger Desk's ask, the book lessons to read first, what to build, **a brief** (the goal, the architecture, the rails, your design call and the work in order, with no prompts), the acceptance tests and evals, ungraded practice questions in the PCSF-P style (with a link to their own page), and a submission checklist. You turn the brief into your own prompts and keep them in `PROMPTS.md` ([how](docs/writing-your-own-brief.md)). There is no starter or solution code: you write the code, with Claude, in your fork. Your notes go in `NOTES.md` in the step folder.
 
 ## Official documentation
 
@@ -332,7 +394,7 @@ Pick the route that fits your goal:
 | 5 | [Build Serverless Ambient AI Workers: Keep the Worker, Change the Model (The AI-Native Founders Academy Part II)](https://github.com/panaversity/learn-ambient-ai-workers) | Founders after the Academy, or builders after bootcamp 3 and the book's Labs 33 and 34 | Make the Ledger Desk worker ambient: it holds standing duties, acts on its own only where the owner has allowed it, has its own identity, browser and computer, keeps every rule when its model changes, and is benchmarked honestly against the market's reference product | PCSF-F (Domain 9) |
 | 6 | **Build Composable AI Workers: Run Anywhere, Connect to Anyone (The AI-Native Founders Academy Part III)** (you are here) | Graduates of the Academy Part II | Take the ambient worker apart into bricks with contracts you own, run it on a Claude or an open runtime proved with the same golden set, connect it to other workers and to another company's agent over A2A, reach people on WhatsApp, take and make payments through agents, and hand it over to a client | PCSF-P |
 | 7 | [Build Physical AI Workers Ready for the Model Hardware Standard: AI-Native Factories, Robots and Humanoids in 2027 and Beyond (The AI-Native Founders Academy Part IV)](https://github.com/panaversity/learn-physical-ai) | Graduates of the Academy Part III, or robotics, embedded and factory engineers through Step 00b | Give the worker a body: sensors and actuators behind three checks, a driver and reference file in the MHS shape, a small factory line, a site of many devices behind a gateway, and production firmware in Rust | PCPAI-F |
-| 8 | [AI vs. AI: Hands-On Ethical Hacking and Cyber Defense Against ARTEX-Class Attackers](https://github.com/panaversity/learn-ai-vs-ai-cybersecurity) | Anyone who can read simple code and passes its Step 00; no other bootcamp required | Build and run a company network with AI, attack it only in your own lab, defend it, and build Sentinel, a security AI Worker that works around the clock while people approve every change | PCCD-F, then CCNA and SecAI+ |
+| 8 | [AI vs. AI in the Hackpocalypse: Hands-On Ethical Hacking and Cyber Defense](https://github.com/panaversity/learn-ai-vs-ai-cybersecurity) | Anyone who can read simple code and passes its Step 00; no other bootcamp required | Build and run a company network with AI, attack it only in your own lab, defend it, and build Sentinel, a security AI Worker that works around the clock while people approve every change | PCCD-F, then CCNA and SecAI+ |
 
 The book's [Practise in a bootcamp](https://agentfactory.panaversity.org/how-to-use-this-book/#practise-in-a-bootcamp) says which one fits you. Bootcamps 1 to 7 ask you to read [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/).
 

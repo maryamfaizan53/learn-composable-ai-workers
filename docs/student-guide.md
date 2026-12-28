@@ -2,6 +2,9 @@
 
 This guide is for students who take [Build Composable AI Workers: Run Anywhere, Connect to Anyone (The AI-Native Founders Academy Part III)](../README.md) in a class with an instructor. It explains how the classes work, then lists all 17 classes: what you will be able to do, what you build, what happens in class and at home, and what to read before the next class. You learn by building: in every class you change your own ambient worker, the one you built in Part II for Ledger Desk, so that more of it becomes a brick any runtime can use, and you prove each change with tests.
 
+> [!IMPORTANT]
+> **🧑‍🏫 The AI teaches this bootcamp. You don't read it like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`: your agent starts teaching by itself, from Step 00. It reads the step pages, gives you directions, asks you questions and checks your work ([how to use this bootcamp](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)). In class your instructor teaches beside it. At home, your agent is your teacher.
+
 ## Start here: at the start of the semester
 
 You don't need to read this whole guide now. Do these six things before class 1, then work week by week from [Your class, week by week](classes/README.md).
@@ -85,7 +88,7 @@ The class teaches three things at once:
 - **Think independently of AI.** You write your own prompts from each step's brief, make each step's design call before Claude sees it, and in the AI-free challenges and the three defences you read pages, traces and mandates with every AI app closed.
 - **Deliver measurable value through AI.** In the client role-plays, in step 14's `CHOICE.md` and in step 21's readout, you turn evidence into a recommendation a client can act on: which runtime, for which company, at what cost, and whether to expand, revise or stop.
 
-**The exam: PCSF-P.** This bootcamp, Part III of the AI-Native Founders Academy, prepares you for **PCSF-P, Panaversity Certified Startup Founders Professional** (70 questions in 120 minutes; the [exam guide](pcsf-p-exam-guide.md) has the blueprint). Every step from 1 to 21 ends with practice questions in the exam's style, as many as the step needs (374 in all), with answers. They check that you can explain what you built. After class 17, [step 22](../step-22-prepare-for-pcsf-p/) prepares you for the exam on your own, with two timed mocks and a readiness gate. After class 17 you can also gather your evidence into one page for employers and clients, following [Your Graduate Portfolio](graduate-portfolio.md) (optional, not graded). Claude wrote the questions; an exam expert hasn't checked the keys yet.
+**The exam: PCSF-P.** This bootcamp, Part III of the AI-Native Founders Academy, prepares you for **PCSF-P, Panaversity Certified Startup Founders Professional** (70 questions in 120 minutes; the [exam guide](pcsf-p-exam-guide.md) has the blueprint). Every step from 1 to 21 ends with practice questions in the exam's style, as many as the step needs (374 in all, about half of them on shared cases), with answers. They check that you can explain what you built. After class 17, [step 22](../step-22-prepare-for-pcsf-p/) prepares you for the exam on your own, with two timed mocks and a readiness gate. After class 17 you can also gather your evidence into one page for employers and clients, following [Your Graduate Portfolio](graduate-portfolio.md) (optional, not graded). Claude wrote the questions; an exam expert hasn't checked the keys yet.
 
 ## Where you are heading: three milestones
 
@@ -192,7 +195,7 @@ Your work stays in your own fork. Never open a pull request to the bootcamp's re
 - **In class, you build.** You turn the step's brief into your own prompts, plan the step with Claude in your own session (in **Plan** mode), write the contract tests and eval cases, build, and check. The instructor shows how to check: read the diff, run the architecture check, act as another company, and compare a trace with the record.
 - **Peer check: try to break a classmate's bricks.** You swap seats: look for a runtime import outside `src/runtime/`, a rule that lives in a prompt, an action that skips the door, a duplicate event that reaches a model, an eval that never fails, or a run for another company that works. Tell them what you found before they commit.
 - **Every class ends with a check and a commit.** Before the class ends, ask the [work-checker skill](work-checker.md) to check each step, read the whole diff, then commit and push the work done in class where you can. If you need more time, agree a completion plan with your instructor.
-- **The rest is done at home:** what the class didn't finish, the run evidence, the practice questions (each answered on your own first, then checked with the answers or the practice-questions skill; no class time goes to them), the reflection in `NOTES.md` in [the notes layout](notes-template.md), a check of each step with the work-checker skill, and the reading for the next class.
+- **The rest is done at home:** what the class didn't finish, the run evidence, the practice questions (each answered on your own first, then checked on the step's practice page or with the practice-questions skill; no class time goes to them), the reflection in `NOTES.md` in [the notes layout](notes-template.md), a check of each step with the work-checker skill, and the reading for the next class.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/class-rhythm-dark.png">
@@ -237,25 +240,27 @@ Your worker calls a model on every duty run, and from step 13 on two runtimes, s
 
 ## Practice questions
 
-Every step from 1 to 21 ends with scenario questions, as many as the step needs (14 to 47), four options and one right answer. They are home work: **no class time goes to them.** After you finish a step, answer each on your own first, in about two minutes, before you see its answer: either on your own and then the answers at the end of the section, or with the [practice-questions skill](practice-questions.md), which shows one question at a time, gives the verdict only after you answer, explains it and writes the `Practice:` and `Missed:` lines for your `NOTES.md`. The answers: each says why every wrong option is wrong, which PCSF-P domain and objective it practises, and which book lesson to re-read for a miss. Record your score and the lesson of each miss in `NOTES.md`; the grader checks that you kept the record, never the score. An example, from step 02:
+Every step from 1 to 21 ends with scenario questions, as many as the step needs (14 to 47), four options and one right answer. They are home work: **no class time goes to them.** After you finish a step, answer each on your own first, in about two minutes, before you see its answer: either on [the step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/), where a case stays on the screen beside its questions and which gives you the `Practice:` and `Missed:` lines at the end, or with the [practice-questions skill](practice-questions.md), which shows one question at a time, gives the verdict only after you answer, explains it and writes the `Practice:` and `Missed:` lines for your `NOTES.md`. The answers: each says why every wrong option is wrong, which PCSF-P domain and objective it practises, and which section to re-read for a miss. Record your score and the section of each miss in `NOTES.md`; the grader checks that you kept the record, never the score. Exams in this style can also ask several questions on one longer case, so about half of the bootcamp's practice questions, and about half of each mock, are on shared cases: a fact in the case decides which answer is best. [How to answer them](https://agentfactory.panaversity.org/appendices/exams/case-based-questions/) is in the book.
 
-> In step 2's runner, how are code assertions and the judge used together? *Choose one.*
+An example of a question that stands alone, from step 02:
+
+> A startup in Falun has a worker that writes texts for the posters of small museums. For each poster, it writes three drafts at once. The museum's director reads all three, takes the best one, or writes a new text. Nothing is printed without the director. Which number should show whether this duty works well enough? *Choose one.*
 >
-> - **A.** The judge goes first; after all, it reads each answer the way a customer would actually read it.
-> - **B.** The judge only, since code assertions break every time the wording of an answer changes.
-> - **C.** Code assertions only, since a judge model can't be trusted to score anything at all.
-> - **D.** Code checks what it can, such as amounts and refusals, and the judge does only the rest.
+> - **A.** How often all three of the drafts are good
+> - **B.** How often at least one of the three drafts is good
+> - **C.** How often the first of the three drafts is good
+> - **D.** How many of all the drafts are good, on average
 
 <details>
 <summary>Answer</summary>
 
-**D**. Code checks are cheap and exact; a judge is for qualities code can't measure (book 24.3, 24.4). (A) a judge is slower, costs money and can be wrong about a number code checks exactly; (B) good assertions check facts and actions, not wording; (C) a judge with a rubric and a separate model is useful for tone and reasoning. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.3 Behavioral checks and regression tests in CI](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/checks-and-regression-tests-in-ci/)
+**B**. The director needs one good draft and reads all three. Two weak drafts beside a good one cost a minute. (A) is the right measure when each answer is used without a choice, for example a payment. Here nobody uses all three. (C) is right when only the first draft is used. The director reads all of them. (D) gives the same number for one good draft on each of three posters, and for three good drafts on one poster and none on the two others. The director is served well only in the first case. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [Key concepts](../step-02-the-eval-contract/README.md#key-concepts)
 
 </details>
 
-**The mocks.** After class 17 you do [step 22](../step-22-prepare-for-pcsf-p/) at home and sit its two mocks, Mock A and Mock B (70 questions, 120 minutes each), timed and in one sitting, at least two days apart, against [its readiness gate](../step-22-prepare-for-pcsf-p/README.md#the-readiness-gate). Sit each either in the practice-questions skill's timed mode (one question at a time, no verdict and no help until you finish; your answers go in `work/sittings.md`) or on paper with every AI app closed.
+**The mocks.** After class 17 you do [step 22](../step-22-prepare-for-pcsf-p/) at home and sit its two mocks, Mock A and Mock B (70 questions, 120 minutes each), timed and in one sitting, at least two days apart, against [its readiness gate](../step-22-prepare-for-pcsf-p/README.md#the-readiness-gate). Sit each either in the practice-questions skill's timed mode (one question at a time, no verdict and no help until you finish; your answers go in `work/sittings.md`) or with every AI app closed, on its own page or on paper.
 
-**One rule:** never paste a mock or practice question into an AI chat yourself, and never copy one into your fork. The bootcamp's practice-questions skill is the one exception: it shows each question word for word, and runs the mocks only as timed sittings with no help until the end. The point is to find out what you know.
+**One rule:** never paste a mock or practice question into an AI chat yourself, and never copy one into your fork. The bootcamp's practice-questions skill is the one exception: it shows each question word for word, and runs the mocks only as timed sittings with no help until the end. On the practice pages, no AI sees the questions. The point is to find out what you know.
 
 # Part 2: The 17 classes
 

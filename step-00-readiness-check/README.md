@@ -1,5 +1,7 @@
 # Step 00: Are You Ready? Readiness Check
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts this step by itself and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 This bootcamp never starts from zero: you take apart the ambient worker you built in Part II. Before step 1, check that you have the five things every later step assumes: Ledger Desk's ambient worker passing Sunrise Bakery's reference day, the platform under it (MCP server, sign-in, tenant walls, Neon books), your Git, GitHub Desktop and coding-agent set-up, model accounts with spending limits, and the book's picture of what a worker is made of. This is a self-check, not a module. Each check has a short test. If you pass, skip its reading. If you don't, it sends you to the exact place that teaches it. You finish by setting up your fork and recording your results in `NOTES.md`.
 
 > 🧾 **Ledger Desk's ask:** Crescent Sweets, Ledger Desk's second customer, has asked to run the worker on a runtime of its choice, and a physiotherapy clinic wants a worker of its own. Before Ledger Desk promises either, it wants to know what you already have and what you would have to build.
@@ -109,6 +111,14 @@ Read my Part II fork at ../learn-ambient-ai-workers/ without changing it. Find m
 Run the day yourself after approving the command, and write the score in `NOTES.md`.
 
 **4. Save, commit and tag.** Write `step-00-readiness-check/NOTES.md` with each check's result, the gaps and your plan. In GitHub Desktop, commit `step-00: readiness check`, tag it `step-00-done` and push.
+
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me which of the five checks I was least sure about, and have me explain it. Then ask me which part of my Part II worker I would find hardest to move, and why. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
 
 ## Submission checklist
 
