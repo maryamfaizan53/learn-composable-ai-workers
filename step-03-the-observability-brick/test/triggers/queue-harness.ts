@@ -24,7 +24,7 @@ export function fakeQueue(maxRetries = 5) {
       q.pending.push({ id: `m${++seq}`, body, at: Date.parse(at), attempts: 0 });
     },
     /** Delivers everything due by `until`, oldest first, moving the simulated clock to each delivery. */
-    async drain(d: Omit<IntakeDeps, "now"> & { clock: { t: number }; /** Step 2 of Part III: the eval runner's spans, one round each delivery. */ around?: (body: unknown, f: () => Promise<IntakeReport>) => Promise<IntakeReport> }, until = Infinity): Promise<IntakeReport> {
+    async drain(d: Omit<IntakeDeps, "now"> & { clock: { t: number } }, until = Infinity): Promise<IntakeReport> {
       const total: IntakeReport = { handled: 0, duplicates: 0, routine: 0, skipped: 0, rejected: 0, retried: 0, tasksCreated: 0, revised: 0, asked: 0, waiting: 0, quarantined: 0 };
       for (;;) {
         q.pending.sort((a, b) => a.at - b.at);
@@ -44,8 +44,7 @@ export function fakeQueue(maxRetries = 5) {
             (again.attempts > maxRetries ? q.dlq : q.pending).push(again);
           },
         };
-        const { around = (_b, f) => f(), ...deps } = d;
-        const r = await around(next.body, () => handleBatch([msg], { ...deps, now: () => new Date(d.clock.t).toISOString(), log: d.log ?? (() => {}) }));
+        const r = await handleBatch([msg], { ...d, now: () => new Date(d.clock.t).toISOString(), log: d.log ?? (() => {}) });
         if (!settled) throw new Error("a message was neither acked nor retried");
         for (const k of Object.keys(total) as (keyof IntakeReport)[]) total[k] += r[k];
       }

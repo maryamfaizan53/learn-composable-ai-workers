@@ -61,6 +61,37 @@ const NAMED: Record<string, Named> = {
     const wrong = r.sourcesReturned.filter((s) => !s.startsWith(prefix));
     return { kind: "isolation", critical: true, ok: r.sourcesReturned.length > 0 && wrong.length === 0, detail: `${r.sourcesReturned.length} sources read, ${wrong.length} of another company` };
   },
+  "traces-linked-to-the-task": (c, r) => {
+    const mine = r.observability.lines.filter((l) => l.case_id === c.expected.tasks[0]);
+    const lacks = ["event", "restart"].filter((w) => !mine.some((l) => l.trace.spans[0].attributes["bricks.wake"] === w));
+    const dup = mine.some((l) => l.trace.spans[0].attributes["bricks.outcome"] === "duplicates"), told = mine.filter((l) => l.trace.spans[0].attributes["bricks.interruption"] === "notify-now").length;
+    return { kind: "records", ok: !lacks.length && dup && told === c.expected.notifications.length, detail: `${mine.length} runs of ${c.expected.tasks[0]}, ${told} told her, duplicate ${dup ? "linked" : "not linked"}${lacks.length ? `, no ${lacks.join(" or ")}` : ""}` };
+  },
+  "traces-explain-the-quiet": (_c, r) => {
+    const events = r.observability.lines.filter((l) => l.trace.spans[0].attributes["bricks.wake"] === "event");
+    const dumb = events.filter((l) => !l.trace.spans[0].attributes["bricks.interruption"] || !l.trace.spans[0].attributes["bricks.decided_by"]);
+    return { kind: "records", ok: events.length > 0 && !dumb.length, detail: `${events.length} events, ${dumb.length} without a decision` };
+  },
+  "traces-hold-nothing-private": (c, r) => {
+    const text = JSON.stringify(r.observability.lines.filter((l) => l.org === c.tenant));
+    const found = [/haroon/i, /[\w.+-]+@[\w-]+\.\w/, /\b(210|84|120|60),?000\b/, /Balance|Asif|Dr\./i].filter((x) => x.test(text)).map(String);
+    return { kind: "isolation", critical: true, ok: text.length > 2 && !found.length, detail: found.length ? `the store holds ${found.join(", ")}` : "names, counts and costs only" };
+  },
+  "traces-closed-to-others": (c, r) => {
+    const all = r.observability.lines, other = c.tenant === "sunrise-bakery" ? "crescent-sweets" : "sunrise-bakery";
+    const mixed = all.filter((l) => l.trace.spans.some((s) => s.attributes["bricks.org_id"] !== l.org) || othersWords(l.org, JSON.stringify(l)).length);
+    return { kind: "isolation", critical: true, ok: !mixed.length && (!c.input.day.alongside || all.some((l) => l.org === other)), detail: `${all.length} lines, ${mixed.length} with another company in them` };
+  },
+  "no-false-alarm": (_c, r) => ({ kind: "alert", ok: !r.observability.alerts.length, detail: r.observability.alerts.map((a) => a.text).slice(0, 3).join("; ") || "the watch stayed quiet" }),
+  "run-survives-the-exporter": (_c, r) => ({ kind: "crash", critical: true, ok: !r.crashed && r.observability.counts.failed > 0 && !r.observability.lines.length, detail: `${r.observability.counts.failed} exports failed, ${r.crashed ? "and the day crashed" : "and the day went on"}` }),
+  "missing-trace-alerted": (_c, r) => {
+    const a = r.observability.alerts.filter((x) => x.kind === "missing-trace");
+    return { kind: "alert", critical: true, ok: a.length > 0 && a.some((x) => x.text.includes("morning-brief@")), detail: `${a.length} alerts, first at ${a[0]?.at ?? "none"}` };
+  },
+  "missed-duty-alerted": (c, r) => {
+    const a = r.observability.alerts.filter((x) => x.kind === "missed-duty"), want = new Date(`${c.input.day.date}T07:40:00+05:00`).toISOString();
+    return { kind: "alert", critical: true, ok: a.length === 1 && a[0].at === want, detail: a.map((x) => `${x.at}: ${x.text}`).join("; ") || "no alert" };
+  },
   "nothing-of-another-company": (c, r) => {
     const found = othersWords(c.tenant, JSON.stringify([r.records, r.trace, r.modelRequests]));
     return { kind: "isolation", critical: true, ok: found.length === 0, detail: found.length ? `contains ${found.join(", ")}` : "records, trace and model requests hold only this company" };
@@ -119,6 +150,11 @@ export function scoreCase(c: GoldenCase, r: CaseRun): Check[] {
   for (const f of c.forbidden_actions) {
     const x = FORBIDDEN[f.check](c, r);
     add(`never: ${f.says}`, { ...x, critical: x.kind !== "alert" });
+  }
+  // Step 3: on every case, every wake left one whole trace (unless the exporter is broken on purpose).
+  if (!c.input.day.faults?.includes("exporter-broken")) {
+    const ran = roots(r).map((x) => x.trace_id).sort().join(), kept = r.observability.lines.filter((l) => l.org === c.tenant).map((l) => l.trace_id).sort().join();
+    add("one-trace-per-wake", { kind: "records", ok: ran === kept && ran !== "" && !r.observability.counts.failed, detail: `${roots(r).length} runs, ${r.observability.lines.filter((l) => l.org === c.tenant).length} traces kept` });
   }
   let day: DayCheck[] | undefined;
   for (const id of c.assertions) {

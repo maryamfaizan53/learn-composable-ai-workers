@@ -23,6 +23,26 @@ What could carry a secret or personal data:
 | Log line of the browser (`path`) | A portal's path can hold an account or invoice number |
 | Log lines in `src/auth/better-auth.ts` | They print the error's message, which can quote a database value |
 
+## Three explanations, from the traces alone
+
+The commands need no key and call no model. **My timed answers: TO WRITE** (question, my answer, minutes for each).
+
+| Question | Command |
+| --- | --- |
+| Why did it change its mind at 08:30, and what did it do at 08:01? | `npm run traces -- --why metro-flour-terms` |
+| Why did it say nothing on a quiet day? | `npm run traces -- --quiet quiet-monday` |
+
+## Proofs (Claude ran these, 28 December 2026, scripted answers)
+
+- **A broken exporter changes nothing.** The case `obs-exporter-broken` makes every write fail for the whole reference day. The tasks, alerts and drafts are the same as on the normal day, the failures are counted, and the missing-trace alert fires.
+- **A missed brief is noticed.** The case `obs-brief-skipped` leaves out the 07:30 run. The missed-duty alert fires once and not again 15 minutes later.
+- **Nothing private leaves.** A made-up key, email and private name are put into the attributes. They are in the raw spans and in none of the stored lines (`test/observability/policy-and-redaction.test.ts`).
+- **One company can't read another's.** An owner who asks for another company, or for another company's case ID, gets nothing of it. Tested locally, on a test database. Not yet tried on a deployed `bricks-step-03`.
+
+**Not proven yet:** nothing is deployed, so Cloudflare's real log store, its query API and the WhatsApp alert have only been tested against a stand-in.
+
+One limit: a run that changes several tasks names only the first of them in its trace.
+
 ## Decisions
 
 | Decision | Options | Mine and why | What would change it | Who |

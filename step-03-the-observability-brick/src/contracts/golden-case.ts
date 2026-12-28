@@ -24,6 +24,8 @@ export const Day = z.strictObject({
   arrivals: z.union([z.strictObject({ fixture: z.string().regex(/^[a-z0-9-]+@v\d+$/) }), z.strictObject({ items: z.array(Arrival).min(1) })]),
   /** Everything the worker holds in memory is thrown away at this moment. */
   restart_at: PktTimestamp.optional(),
+  /** Something broken on purpose, so an alert can be proved (step 3). */
+  faults: z.array(z.enum(["exporter-broken", "brief-skipped"])).min(1).optional(),
   /** A second company that lives the same day in the same database, so a leak has somewhere to come from. */
   alongside: Tenant.optional(),
 });

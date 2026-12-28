@@ -10,7 +10,7 @@ import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/c
 
 const MODEL_ID = bindings.text("openai/gpt-oss-120b");
 const EVENTS_QUEUE = "bricks-step-03-events";
-const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *";
+const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "10-59/15 * * * *"; // :10, :25, :40 and :55, ten minutes behind the tick
 const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.scheduled({ schedule }));
 
 /** The worker consumes source events (step 6). What fails every retry goes to the dead-letter queue, kept for a person. */
@@ -31,6 +31,9 @@ const base = {
   entrypoint: "src/worker/index.ts",
   // Run the Worker next to the database: without this, each /mcp call took 5 to 6 seconds of round trips to Neon.
   placement: { mode: "smart" as const },
+  // Step 3: the trace store. Every line is kept (the sampling is mine, after redaction), and Cloudflare's own line per
+  // request is off, because it holds the whole URL, and an approval link's URL holds its token.
+  observability: { logs: { enabled: true, headSamplingRate: 1, invocationLogs: false }, traces: { enabled: false } },
 };
 
 const sqlite = () => exports.durableObject({ storage: "sqlite" });
@@ -44,6 +47,7 @@ const shared = (name: string) => ({
     DREAM: bindings.workflow({ name: `${name}-dream`, worker: name, exportName: "Dream" }),
     // The deployed version's id, shown on /status.
     CF_VERSION_METADATA: bindings.versionMetadata(),
+    TRACE_SERVICE: bindings.text(name),
   },
   exports: {
     Conversation: sqlite(),
@@ -106,8 +110,7 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(EVERY_15_MINUTES), events], // the free plan allows 5 crons for the whole account
-          observability: { enabled: true },
+          triggers: [...crons(EVERY_15_MINUTES, WATCH), events], // the free plan allows 5 crons for the whole account
           env: {
             ...s.env, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
             DAILY_TOKEN_CAP: bindings.text("1"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("1"), // the older chat worker isn't part of the trial
@@ -129,7 +132,7 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES), events],
+          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events],
           env: {
             ...s.env, ...browser(name), MODEL_ID,
             COMPUTER: bindings.durableObject({ worker: name, exportName: "WorkerComputer" }),

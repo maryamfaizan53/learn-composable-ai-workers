@@ -49,6 +49,11 @@ import { computerClient, type ComputerNamespace } from "../computer/client.ts";
 import { closeDue, DUTY as CLOSE_DUTY } from "../computer/engine.ts";
 import { computerStore } from "../computer/store.ts";
 import { pakistanDate } from "../money/index.ts";
+import { POLICY } from "../observability/policy.ts";
+import { expectedBy } from "../observability/expected.ts";
+import { tracedPort, tracedSources, type Tracer } from "../observability/tracer.ts";
+import { listPrice, liveTracer, traceStore } from "../observability/wire.ts";
+import { dueWindow, watchCompany, type Alert } from "../observability/watch.ts";
 import { policyFor } from "../policy/wire.ts";
 import type { PolicyDeps } from "../policy/authorize.ts";
 
@@ -62,6 +67,7 @@ export type TriggerEnv = {
   BETTER_AUTH_URL?: string;
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_GATEWAY_ID?: string;
+  OBSERVABILITY_READ_TOKEN?: string; // a secret for the watch: may only read Workers Observability
   BROWSER_RUNNER?: RunnerNamespace; // step 13: one Durable Object per company, holding its browser
   COMPUTER?: ComputerNamespace; // step 14: one Durable Object per company, holding its computer
   SOURCES_URL?: string; // the sources Worker's /mcp URL
@@ -110,7 +116,7 @@ function sourcesFor(env: TriggerEnv, principals: Map<string, Principal>) {
 export type ReadCorrections = (db: TenantDb, duties: DutyStore, tenant: string, duty: string) => NonNullable<BillsDeps["corrections"]>;
 
 /** Everything one run of the worker needs, for every company it serves. */
-async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrections): Promise<{ intake: IntakeDeps; records: Records; duties: DutyStore; meter: Meter; guarded(tenant: string): Promise<SourcesClient>; policy(tenant: string, company: string, now: () => string): Promise<PolicyDeps | undefined>; closeAll(): Promise<void> }> {
+async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrections, trace: Tracer): Promise<{ intake: IntakeDeps; records: Records; duties: DutyStore; meter: Meter; guarded(tenant: string): Promise<SourcesClient>; policy(tenant: string, company: string, now: () => string): Promise<PolicyDeps | undefined>; closeAll(): Promise<void> }> {
   const clocks = tenants(env), time = clockOf(env), now = () => new Date(time()).toISOString();
   const principals = new Map<string, Principal>();
   for (const { tenant } of clocks) {
@@ -124,11 +130,11 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
   const allowance = createAllowance(db);
   const meter = createNeonMeter(db, { checked: CHECKED, now: time });
   const sources = sourcesFor(env, principals);
-  const port = companyPort(env, { db, meter, records, principal: (t) => principals.get(t), now });
+  const port = tracedPort(companyPort(env, { db, meter, records, principal: (t) => principals.get(t), now }), trace, listPrice);
   const modelReady = async (t: string) => (await Promise.all([port.route("classify-events", t), port.route(BILLS_DUTY, t)])).every((r) => r.ok);
   const served = new Set(clocks.map((t) => t.tenant));
   // Step 12: nothing in the worker holds a company's raw sources. The guard leaves out what is hostile and what was disconnected.
-  const guarded = async (tenant: string) => guardSources(sources.get(tenant), companyOf(principals.get(tenant)!), revokedFor(db, tenant, BILLS_DUTY, now));
+  const guarded = async (tenant: string) => guardSources(tracedSources(sources.get(tenant), trace), companyOf(principals.get(tenant)!), revokedFor(db, tenant, BILLS_DUTY, now));
   const billsFor = async (tenant: string): Promise<BillsDeps> => {
     const safe = await guarded(tenant);
     return {
@@ -155,14 +161,14 @@ export async function queue(batch: { messages: readonly QueueMessage[] }, env: T
   }
   const db = neonTenantDb(env.DATABASE_URL);
   try {
-    const w = await worker(env, db, corrections);
+    const trace = liveTracer(env), w = await worker(env, db, corrections, trace);
     try {
       // Step 13: "your statement is ready" starts a visit, once a day per portal, and only where the duty is active.
       const arrived: IntakeDeps["arrived"] = async (tenant, item, now) => {
         if (!env.BROWSER_RUNNER || (await w.duties.get(tenant, STATEMENT_DUTY))?.status !== "active") return;
         for (const portal of statementPosted(tenant, item)) await browserClient(env.BROWSER_RUNNER, tenant).fetchStatement(portal, `mail:${pakistanDate(now)}`);
       };
-      await handleBatch(batch.messages, { ...w.intake, arrived }); // it logs one line for each company
+      await handleBatch(batch.messages, { ...w.intake, arrived, trace }); // it logs one line for each company
     } finally {
       await w.closeAll();
     }
@@ -190,7 +196,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
   try {
     // Step 7: the morning brief runs, with what was kept for it. Its own answer needs a qualified model route (step 3's
     // rule); until one is qualified, the brief lists only what was kept and says so. Other scheduled duties are logged.
-    const w = await worker(env, db, corrections);
+    const trace = liveTracer(env), w = await worker(env, db, corrections, trace);
     const ask = async () => ({ text: "Morning brief. (No model is qualified for the brief yet, so this lists only what was kept for it.)" });
     try {
       const clocks = tenants(env);
@@ -201,8 +207,9 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         duties: w.duties,
         runs: createNeonScheduleStore(db),
         now: at,
+        trace,
         run: async (x) => {
-          if (x.duty === "morning-brief") await runBrief({ records: w.records, ask, ended: ended(db, w.duties, x.tenant, x.duty), safety: safetyLines(db, x.tenant), allowance: { take: briefGate(createAllowance(db), w.records, x.tenant), deferred: () => deferredLine(w.records, x.tenant) } }, { tenant: x.tenant, duty: x.duty, spec: x.spec, tick: x.tick, missed: x.missed, budget: x.budget, now: at });
+          if (x.duty === "morning-brief") trace.note({ "bricks.outcome": (await runBrief({ records: w.records, ask, ended: ended(db, w.duties, x.tenant, x.duty), safety: safetyLines(db, x.tenant), allowance: { take: briefGate(createAllowance(db), w.records, x.tenant), deferred: () => deferredLine(w.records, x.tenant) } }, { tenant: x.tenant, duty: x.duty, spec: x.spec, tick: x.tick, missed: x.missed, budget: x.budget, now: at })).written ? "brief" : "stopped" });
           else if (x.duty === STATEMENT_DUTY && env.BROWSER_RUNNER) for (const p of browserFileOf(x.tenant).portals.filter((y) => y.reads.includes("statement"))) await browserClient(env.BROWSER_RUNNER, x.tenant).fetchStatement(p.id, `scheduled:${pakistanDate(new Date(x.tick).toISOString())}`);
           // Step 14: at 09:00 on a working day the folder is tidied; the close itself starts below, on its day.
           else if (x.duty === CLOSE_DUTY) { if (env.COMPUTER) await computerClient(env.COMPUTER, x.tenant).wake(); }
@@ -217,7 +224,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         let emailed = 0;
         try {
           if (env.EVENTS_SIGNING_KEY) {
-            const x = await resumeWaiting(tenant, { ...w.intake, records: w.records, meter: w.meter, checksLeft: async (t, k, at) => { const s = await createAllowance(db).status(t, at); return s.used[k] < s.limit[k]; } });
+            const x = await resumeWaiting(tenant, { ...w.intake, trace, records: w.records, meter: w.meter, checksLeft: async (t, k, at) => { const s = await createAllowance(db).status(t, at); return s.used[k] < s.limit[k]; } });
             waited.resumed += x.resumed;
             waited.still += x.still;
           }
@@ -234,7 +241,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
             await computerClient(env.COMPUTER, tenant).prepareClose(month);
           const p = await w.policy(tenant, names[tenant] ?? tenant, now);
           if (p) {
-            const x = await carryOn(p, tenant);
+            const x = await trace.run({ org: tenant, wake: "approval" }, () => carryOn(p, tenant), (y) => (y.done + y.asked + y.unknown ? { "bricks.outcome": `done ${y.done}, asked ${y.asked}, unknown ${y.unknown}`, "bricks.acted": true } : "nothing"));
             carried.done += x.done;
             carried.asked += x.asked;
             carried.unknown += x.unknown;
@@ -256,4 +263,34 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
   } finally {
     await db.end();
   }
+}
+
+/**
+ * Step 3 of Part III: the watch, on its own Cron ten minutes behind the tick. It asks the records what must have run and the
+ * store what is there. It tells an operator, never the owner, and changes nothing.
+ */
+export async function watch(scheduled: number, env: TriggerEnv, tell: (text: string) => Promise<void>): Promise<Alert[]> {
+  const now = clockOf(env, () => scheduled)(), store = traceStore(env, { accountId: env.CLOUDFLARE_ACCOUNT_ID, readToken: env.OBSERVABILITY_READ_TOKEN }), db = neonTenantDb(env.DATABASE_URL), out: Alert[] = [];
+  const after = Math.min(...POLICY.slos.map((x) => dueWindow(now, x.within_minutes).after));
+  try {
+    const parts = { records: createNeonRecords(db), duties: createNeonDutyStore(db), runs: createNeonScheduleStore(db) };
+    for (const clock of tenants(env)) {
+      const org = clock.tenant;
+      try {
+        if ((await principalOf(db, org))?.status !== "on") continue;
+        const expected = await expectedBy(parts, clock, POLICY, now);
+        const found = await store.read({ org, from: after - 60_000, to: now }).catch(() => undefined);
+        out.push(...watchCompany({ org, policy: POLICY, now, expected, found }));
+      } catch (e) {
+        out.push({ slo: "watch", kind: "cannot-check", org, text: `the watch itself failed: ${e instanceof Error ? e.name : "error"}` });
+      }
+    }
+  } finally {
+    await db.end();
+  }
+  for (const a of out) {
+    console.log(JSON.stringify({ at: "alert", ...a }));
+    await tell(`${a.kind} (${a.org}): ${a.text}`).catch((e) => console.log(JSON.stringify({ at: "alert", sent: false, error: e instanceof Error ? e.name : "error" })));
+  }
+  return out;
 }

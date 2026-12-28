@@ -41,7 +41,7 @@ const read = (file: URL | string, what: string) => {
   return r.data.cases;
 };
 /** Folders under evals/cases/ in the golden format; Part II's own suites keep theirs until a step converts them. */
-export const SUITES = ["golden"];
+export const SUITES = ["golden", "observability"];
 export function loadCases(): GoldenCase[] {
   const cases = SUITES.flatMap((s) => {
     const dir = new URL(`cases/${s}/`, EVALS);
@@ -165,7 +165,7 @@ async function main() {
   const results = await runSuites(cases, { k, source, onRun: (c, n, r) => {
     if (process.argv.includes("--traces") && !c.holdout) {
       mkdirSync(new URL("../traces/", EVALS), { recursive: true });
-      writeFileSync(new URL(`../traces/${c.id}-${n + 1}.json`, EVALS), JSON.stringify(r, null, 1));
+      writeFileSync(new URL(`../traces/${c.id}-${n + 1}.json`, EVALS), JSON.stringify({ ...r, observability: { lines: r.observability.lines.filter((l) => l.org === c.tenant), alerts: r.observability.alerts } }, null, 1));
     }
   } });
   if (provider) {

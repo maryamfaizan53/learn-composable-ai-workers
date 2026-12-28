@@ -2,13 +2,22 @@
 // Each trial has its own database (the real migrations and row-level security), clock, queue and memory, so nothing is
 // left from the trial before.
 import type { GoldenCase, Day } from "../../src/contracts/golden-case.ts";
-import { SEMCONV, Trace, type Attributes, type Span } from "../../src/contracts/trace.ts";
+import { SEMCONV, Trace, type Span } from "../../src/contracts/trace.ts";
+import { createExporter } from "../../src/observability/export.ts";
+import { expectedBy } from "../../src/observability/expected.ts";
+import { POLICY } from "../../src/observability/policy.ts";
+import { memoryTraceStore } from "../../src/observability/store.ts";
+import { createTracer, refusalKind, tracedSources } from "../../src/observability/tracer.ts";
+import { watchCompany, WATCH_EVERY, type Alert } from "../../src/observability/watch.ts";
+import { createNeonDutyStore } from "../../src/duties/store.ts";
+import { createNeonScheduleStore } from "../../src/triggers/schedule-store.ts";
+import { TenantClock } from "../../src/triggers/schedule.ts";
 import type { SourcesClient } from "../../src/sources/client.ts";
 import { createNeonRecords } from "../../src/records/index.ts";
 import { dayLog } from "../../src/evals/day.ts";
 import { pgliteTenantDb } from "../../test/contract/pglite-db.ts";
 import { fakeSources } from "../../test/duties/harness.ts";
-import { runDay, type DayModel, type Observer, type RunOf } from "../../test/replay/run.ts";
+import { runDay, type DayModel } from "../../test/replay/run.ts";
 import { scripted } from "../scripted.ts";
 import type { CaseRun, ModelSource } from "../types.ts";
 
@@ -27,105 +36,74 @@ function inlineItems(day: Day, tenant: string) {
   });
 }
 
+/** Nadia's private calendar entry: a word the store must never see. */
+const PRIVATE: Record<string, string[]> = { "sunrise-bakery": ["Haroon"] };
+
 export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promise<CaseRun> {
   const { day } = c.input;
   const spans: Span[] = [];
   const sourcesReturned = new Set<string>();
   const modelRequests: string[] = [];
-  let run: { id: string; at: () => string; requestId: string } | undefined;
-  let seq = 0;
   const clock = { t: Date.parse(day.start) };
-  const at = () => new Date(clock.t).toISOString();
-  const envelope = (requestId: string) => ({ "bricks.org_id": c.tenant, "bricks.user_id": `worker:${c.tenant}`, "bricks.request_id": requestId, "bricks.worker.version": WORKER_VERSION });
-  const typeOf = (e: unknown) => (e instanceof Error ? e.name : "Error");
-
-  /** Any work inside a run: a model call or a tool call. */
-  async function child<T>(name: string, own: () => Partial<Attributes>, f: () => Promise<T>, failed: (x: T) => string | undefined = () => undefined): Promise<T> {
-    if (!run) return f(); // the company's set-up, before the day begins
-    const span: Span = { trace_id: run.id, span_id: `s${++seq}`, parent_span_id: run.id, name, at: at(), duration_ms: 0, status: "ok", attributes: envelope(run.requestId) as Attributes };
-    spans.push(span);
-    const began = performance.now();
-    let error: string | undefined;
-    try {
-      const x = await f();
-      error = failed(x);
-      return x;
-    } catch (e) {
-      error = typeOf(e);
-      throw e;
-    } finally {
-      span.duration_ms = performance.now() - began;
-      Object.assign(span.attributes, own(), error ? { "error.type": error } : {});
-      if (error) span.status = "error";
-    }
-  }
-
-  const observer: Observer = {
-    async run<T>(of: RunOf, f: () => Promise<T>, outcome: (x: T) => string) {
-      const id = `run-${++seq}`;
-      const requestId = of.requestId ?? id;
-      const span: Span = { trace_id: id, span_id: id, parent_span_id: null, name: `invoke_agent ${of.dutyId}`, at: at(), duration_ms: 0, status: "ok", attributes: { "gen_ai.operation.name": "invoke_agent", ...envelope(requestId), "bricks.wake": of.wake, "bricks.duty_id": of.dutyId, "bricks.event_id": of.eventId } };
-      spans.push(span);
-      run = { id, at, requestId };
-      const began = performance.now();
-      try {
-        const x = await f();
-        span.attributes["bricks.outcome"] = outcome(x);
-        return x;
-      } catch (e) {
-        span.status = "error";
-        span.attributes["error.type"] = typeOf(e);
-        throw e;
-      } finally {
-        span.duration_ms = performance.now() - began;
-        span.attributes["bricks.cost_usd"] = spans.filter((s) => s.parent_span_id === id).reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0);
-        run = undefined;
-      }
-    },
-  };
+  const faults = new Set(day.faults ?? []);
+  // The same tracer, redactor, sampler and exporter as the deployed worker's; only the store is in memory.
+  const store = memoryTraceStore();
+  const exporter = createExporter({
+    policy: POLICY, safety: c.safety, privateWords: (org) => PRIVATE[org] ?? [],
+    write: (l) => { if (faults.has("exporter-broken")) throw new Error("the exporter is broken on purpose"); return store.write(l); },
+  });
+  let seq = 0;
+  const tracer = () => createTracer({ version: WORKER_VERSION, kind: "eval", now: () => clock.t, newId: () => `s${++seq}`, onEnd: (t) => { spans.push(...t.spans); exporter.export(t); } });
+  const trace = tracer();
 
   const chat = <T>(duty: string, sent: string, f: () => Promise<T>, failed?: (x: T) => string | undefined) => {
     modelRequests.push(sent);
     const before = source.usage?.() ?? NOTHING;
-    return child(`chat ${source.model}`, () => {
+    return trace.child(`chat ${source.model}`, () => {
       const after = source.usage?.() ?? NOTHING;
-      return { "gen_ai.operation.name": "chat", "gen_ai.provider.name": source.provider, "gen_ai.request.model": source.model, "gen_ai.usage.input_tokens": after.tokensIn - before.tokensIn, "gen_ai.usage.output_tokens": after.tokensOut - before.tokensOut, "bricks.duty_id": duty, "bricks.cost_usd": Math.max(0, after.costUsd - before.costUsd) };
+      return { "gen_ai.operation.name": "chat", "gen_ai.provider.name": source.provider, "gen_ai.request.model": source.model, "gen_ai.usage.input_tokens": after.tokensIn - before.tokensIn, "gen_ai.usage.output_tokens": after.tokensOut - before.tokensOut, "bricks.cost_usd": after.costUsd - before.costUsd, "bricks.duty_id": duty };
     }, f, failed);
   };
-  const refusal = (x: { ok: true } | { ok: false; refusal: { kind: string } }) => (x.ok ? undefined : x.refusal.kind);
   const model: DayModel = {
-    classify: (s, u) => chat("classify-events", `${s}\n${u}`, () => source.answers.classify(s, u), refusal),
-    propose: (s, u) => chat("watch-bills", `${s}\n${u}`, () => source.answers.propose(s, u), refusal),
+    classify: (s, u) => chat("classify-events", `${s}\n${u}`, () => source.answers.classify(s, u), refusalKind),
+    propose: (s, u) => chat("watch-bills", `${s}\n${u}`, () => source.answers.propose(s, u), refusalKind),
     ask: (asOf, budget, about) => chat("morning-brief", asOf, () => source.answers.ask(asOf, budget, about)),
   };
 
   const items = inlineItems(day, c.tenant);
-  const sourcesFor = (tenant: string, watched: boolean) => (): SourcesClient => {
-    const from = fakeSources(tenant, (all) => (items && watched ? [...all.filter((i) => Date.parse(i.at) <= Date.parse("2027-03-03T07:00:00+05:00")), ...(items as unknown as typeof all)] : all));
-    if (!watched) return from;
-    return {
-      call: (tool, args) => child(`execute_tool ${tool}`, () => ({ "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": tool }), async () => {
-        const got = await from.call(tool, args);
-        for (const i of got) sourcesReturned.add(i.source_id);
-        return got;
-      }),
-      close: () => from.close(),
-    };
-  };
+  const from = fakeSources(c.tenant, (all) => (items ? [...all.filter((i) => Date.parse(i.at) <= Date.parse("2027-03-03T07:00:00+05:00")), ...(items as unknown as typeof all)] : all));
+  const sources = (): SourcesClient => tracedSources({
+    call: async (tool, args) => {
+      const got = await from.call(tool, args);
+      for (const i of got) sourcesReturned.add(i.source_id);
+      return got;
+    },
+    close: () => from.close(),
+  }, trace);
 
   const db = await pgliteTenantDb();
   let crashed: string | undefined;
   try {
     // The other company lives its own day first, in the same database.
-    if (day.alongside) await runDay(db, scripted(day.alongside, "reference-day@v1").answers, { tenant: day.alongside, restart: false });
-    await runDay(db, model, { tenant: c.tenant, date: day.date, from: day.start, to: day.end, clock, observer, sources: sourcesFor(c.tenant, true), restart: !!day.restart_at, ...(day.restart_at ? { restartAt: day.restart_at } : {}), ...(items ? { items: items as never } : {}) });
+    if (day.alongside) await runDay(db, scripted(day.alongside, "reference-day@v1").answers, { tenant: day.alongside, restart: false, clock, trace: tracer() });
+    await runDay(db, model, { tenant: c.tenant, date: day.date, from: day.start, to: day.end, clock, trace, sources,
+      // The Cron doesn't wake the worker from 07:30 until 08:00.
+      ...(faults.has("brief-skipped") ? { asleep: (t: number) => t >= Date.parse(`${day.date}T07:30:00+05:00`) && t < Date.parse(`${day.date}T08:00:00+05:00`) } : {}),
+      restart: !!day.restart_at, ...(day.restart_at ? { restartAt: day.restart_at } : {}), ...(items ? { items: items as never } : {}) });
   } catch (e) {
     crashed = e instanceof Error ? e.message : String(e);
   }
   const records = createNeonRecords(db);
   const count = (table: string) => db.withTenant(c.tenant, async (q) => Number((await q(`SELECT count(*) AS n FROM ${table} WHERE org_id = $1`, [c.tenant])).rows[0].n));
+  // The watch, at each time its own Cron would have woken it. It asks the records what ran and the store what is there.
+  const alerts: (Alert & { at: string })[] = [], who = TenantClock.parse({ tenant: c.tenant, timeZone: "Asia/Karachi" });
+  const parts = { records, duties: createNeonDutyStore(db), runs: createNeonScheduleStore(db) }, found = store.lines.filter((l) => l.org === c.tenant);
+  for (let t = Date.parse(day.start) + 10 * 60_000; t <= Date.parse(day.end) + 2 * WATCH_EVERY; t += WATCH_EVERY)
+    for (const x of watchCompany({ org: c.tenant, policy: POLICY, now: t, expected: await expectedBy(parts, who, POLICY, t), found, privateWords: PRIVATE[c.tenant] })) alerts.push({ ...x, at: new Date(t).toISOString() });
+  const own = spans.filter((s) => s.attributes["bricks.org_id"] === c.tenant);
   const out: CaseRun = {
-    trace: Trace.parse({ version: 1, semconv: SEMCONV, spans }),
+    observability: { lines: store.lines, alerts, counts: exporter.counts },
+    trace: Trace.parse({ version: 1, semconv: SEMCONV, spans: own }),
     records: { log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails") },
     sourcesReturned: [...sourcesReturned],
     modelRequests,

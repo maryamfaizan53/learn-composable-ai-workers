@@ -3,7 +3,7 @@
 // API (/api/v1/*), the WhatsApp webhook (/webhook/whatsapp) and signed approval links (/approve).
 // The company always comes from the verified session or the linked WhatsApp number, never from input.
 // Deploying needs the founder's yes.
-import { email as triggerEmail, queue as triggerQueue, tick as triggerTick } from "../triggers/worker-entry.ts";
+import { email as triggerEmail, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../triggers/worker-entry.ts";
 import { DurableObject, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef, workerModels } from "../models/index.ts";
@@ -90,6 +90,8 @@ import { createOutreachStore } from "../outreach/outreach.ts";
 import { outreachRoute } from "../outreach/admin.ts";
 import { lastWeekStart, weeklyBrief } from "../ops/weekly-brief.ts";
 import { sameSecret } from "../deletion/forget-route.ts";
+import type { Tracer } from "../observability/tracer.ts";
+import { traced, tracesRoute, type TraceEnv } from "../observability/wire.ts";
 import type { Door } from "../dsor/door.ts";
 import { ownsJob, type Jobs, type JobStatus } from "../process/jobs.ts";
 import { createNeonUsageLog, usageDelta } from "../usage/usage.ts";
@@ -174,6 +176,7 @@ export interface Env {
   USD_TO_PKR?: string; // step 46: the rate the founder sets for the monthly finance report
   SIGNUP_ALLOWLIST?: string; // step 24 F5: pilot owners' emails, comma-separated, a SECRET (never in the repo)
   MCP_SEAL_KEY: string;
+  OBSERVABILITY_READ_TOKEN?: string; // step 3 of Part III: a secret that may only read Workers Observability; unset = no trace can be read
   ADMIN_TOKEN?: string; // step 30: founder-only deletion of conversations; a secret, 32+ characters; unset = route off // step 23: seals confirmation state; 32+ characters, a secret
 }
 
@@ -494,7 +497,11 @@ export class Conversation extends DurableObject<Env> {
     this.#worker.resume();
   }
 
-  async message(tenant: TenantContext, text: string, messageId: string, correlationId: string = crypto.randomUUID()): Promise<string> {
+  /** Step 3 of Part III: one trace per message, with its tokens and cost and never its words. */
+  message(tenant: TenantContext, text: string, messageId: string, correlationId: string = crypto.randomUUID()): Promise<string> {
+    return traced(this.env as unknown as TraceEnv, { org: tenant.companyId, wake: "request", userId: tenant.userId, requestId: correlationId }, (t) => this.#message(tenant, text, messageId, correlationId, t));
+  }
+  async #message(tenant: TenantContext, text: string, messageId: string, correlationId: string, trace: Tracer): Promise<string> {
     if (!this.#ctx) {
       await this.ctx.storage.put("tenant", tenant);
       await this.#open(tenant);
@@ -516,6 +523,7 @@ export class Conversation extends DurableObject<Env> {
       const gate = await coordinator.allow(day, tenant.companyId);
       if (!gate.ok) {
         console.log(JSON.stringify({ at: "budget", companyId: tenant.companyId, correlationId, reason: gate.reason }));
+        trace.note({ "bricks.outcome": gate.reason === "stopped" ? "stopped" : "budget" });
         return gate.reason === "stopped" ? "Ledger Desk abhi ruka hua hai. Thori der baad koshish karein." : "Aaj ki had poori ho gayi. Kal subah se phir likhein; aap ki entries mehfooz hain.";
       }
     }
@@ -527,6 +535,7 @@ export class Conversation extends DurableObject<Env> {
       // Step 31: fail closed. If names can't be masked, nothing goes to the model.
       if (e instanceof PrivacyUnavailable) {
         console.log(JSON.stringify({ at: "privacy", companyId: tenant.companyId, correlationId, outcome: "refused" }));
+        trace.note({ "bricks.outcome": "privacy refused", "bricks.interruption": "waiting" });
         return "Abhi thori der mein dobara likhein; aap ki entry mehfooz hai.";
       }
       throw e;
@@ -537,6 +546,9 @@ export class Conversation extends DurableObject<Env> {
     const d = usageDelta(before, await totals());
     await coordinator.record(day, tenant.companyId, d.tokensIn + d.tokensOut);
     const kind = created.length > 0 ? "entry" : d.tokensIn === 0 ? "answer" : "question";
+    trace.note({ "bricks.outcome": kind, "bricks.acted": created.length > 0 });
+    // Pi's own loop makes the calls, so they are one span with their sum until the runtime port (step 12) reports each.
+    if (d.tokensIn) await trace.child("chat", () => ({ "gen_ai.operation.name": "chat", "gen_ai.provider.name": "conversation-route", "gen_ai.request.model": this.env.MODEL_ID, "gen_ai.usage.input_tokens": d.tokensIn, "gen_ai.usage.output_tokens": d.tokensOut, "bricks.cost_usd": d.costUsd }), async () => undefined);
     await createNeonUsageLog(this.#db!).record(tenant, { jobId: messageId, correlationId, kind, model: d.tokensIn ? this.env.MODEL_ID : null, ...d, durationMs: Date.now() - startedAt });
     console.log(JSON.stringify({ at: "job", companyId: tenant.companyId, correlationId, kind, ms: Date.now() - startedAt }));
     return reply;
@@ -704,6 +716,21 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
       if (who.role === "viewer") return new Response("Only the owner and the accountant can read this.", { status: 403 });
       const t = await todayFor(db, who.companyId);
       return new Response(t ? tellToday(t) : "The worker has no identity at this company yet.", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+    }
+    // Step 3 of Part III: a company's own traces, for its owner; or for the founder, who says why and is written down.
+    if ((url.pathname === "/traces" || url.pathname === "/admin/traces") && req.method === "GET") {
+      const db = pools.track(neonTenantDb(env.DATABASE_URL)), authority = authorityFor(db), audit = createAuditLog(db, authority);
+      const access = { accountId: env.CLOUDFLARE_ACCOUNT_ID, readToken: env.OBSERVABILITY_READ_TOKEN };
+      if (url.pathname === "/admin/traces") {
+        if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32) return new Response("not found", { status: 404 });
+        if (!(await sameSecret(req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "", env.ADMIN_TOKEN))) return new Response("refused", { status: 401 });
+        const company = url.searchParams.get("company");
+        if (!company) return new Response("which company?", { status: 400 });
+        return tracesRoute(req, env as unknown as TraceEnv, access, { authority, audit }, { kind: "operator", id: "founder:admin", companyId: company, why: url.searchParams.get("why") ?? "" });
+      }
+      const who = await webViewer(betterAuthSessions(requestAuth(env, db.pool as any)), db, req);
+      if (!who) return new Response("Sign in first.", { status: 401 });
+      return tracesRoute(req, env as unknown as TraceEnv, access, { authority, audit }, { kind: "member", companyId: who.companyId, userId: who.userId });
     }
     // Step 10 (ambient): the owner sees and sets what the worker may spend.
     if (url.pathname === "/limits" || url.pathname === "/limits/yes") {
@@ -935,6 +962,11 @@ export default {
     // Step 6: every 15 minutes, the duties' schedules in each tenant's time zone.
     if (controller.cron === "*/15 * * * *") {
       await triggerTick(controller.scheduledTime, env as never, (db, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty));
+      return;
+    }
+    // Step 3 of Part III: ten minutes behind it, on its own, the watch looks for what should have run and didn't.
+    if (controller.cron === "10-59/15 * * * *") {
+      await triggerWatch(controller.scheduledTime, env as never, async (text) => { if (env.FOUNDER_WA_ID) await sendWhatsApp(env, env.FOUNDER_WA_ID, text); });
       return;
     }
     const coordinator = env.COORDINATOR.get(env.COORDINATOR.idFromName("udhaar-worker"));

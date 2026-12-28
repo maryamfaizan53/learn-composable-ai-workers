@@ -18,6 +18,7 @@ import { stoppedEntry, switchedOffEntry } from "../identity/stopped.ts";
 import { NoModelStop, noModelEntry } from "../switch/stop.ts";
 import { AllowanceStop, limitEntry, noAddOnEntry } from "../allowance/allowance.ts";
 import { waitsFor } from "../allowance/gate.ts";
+import type { Tracer } from "../observability/tracer.ts";
 
 export type QueueMessage = { id: string; body: unknown; attempts: number; ack(): void; retry(o?: { delaySeconds?: number }): void };
 export type IntakeDeps = {
@@ -39,6 +40,8 @@ export type IntakeDeps = {
   /** The worker's own clock (simulated in tests). */
   now: () => string;
   log?: (line: Record<string, unknown>) => void;
+  /** Step 3 of Part III: every event taken in leaves one trace, whatever became of it. */
+  trace?: Tracer;
 };
 export type IntakeReport = { handled: number; duplicates: number; routine: number; skipped: number; rejected: number; retried: number; tasksCreated: number; revised: number; asked: number; waiting: number; quarantined: number };
 
@@ -98,7 +101,24 @@ const DOWN_ATTEMPTS = 3;
 
 /** Step 19: wherever a broken source is met, the event waits with its envelope, and she is told once a day per source. */
 export async function handleOne(env: Envelope, d: IntakeDeps, attempts = Infinity): Promise<Outcome> {
-  const seen: { key?: string } = {};
+  const { trace } = d;
+  if (!trace) return handleSafely(env, d, attempts);
+  const seen: Seen = {};
+  return trace.run({ org: env.tenant, wake: "event", dutyId: env.duty ?? BILLS, eventId: (env.item as { source_id?: string }).source_id ?? env.source_event_id, requestId: env.request_id, arrivedAt: env.arrived_at }, async () => {
+    const out = await handleSafely(env, d, attempts, seen);
+    // Read from the records, so the trace says what was recorded. If it can't be read, the event is handled all the same.
+    const events = (await d.billsFor(env.tenant)).records.events;
+    const got = seen.key ? await events.outcome(env.tenant, seen.key).catch(() => undefined) : undefined;
+    // A bank row belongs to no task but can revise some. A trace names one: the first. All of them are in the records.
+    const task = got?.taskId ?? (seen.key && out !== "tasksCreated" ? (await events.changed(env.tenant, seen.key).catch(() => []))[0] : undefined);
+    const x = got?.decision;
+    trace.note({ "bricks.outcome": out, "bricks.acted": out === "tasksCreated" || out === "revised", "bricks.case_id": task, ...(out === "duplicates" ? {} : { "bricks.interruption": seen.told ? "notify-now" : x?.action, "bricks.event_class": x?.class ?? undefined, "bricks.decided_by": x?.by }) });
+    return out;
+  });
+}
+
+type Seen = { key?: string; told?: boolean };
+async function handleSafely(env: Envelope, d: IntakeDeps, attempts = Infinity, seen: Seen = {}): Promise<Outcome> {
   try {
     return await handleKnown(env, d, seen);
   } catch (e) {
@@ -110,11 +130,12 @@ export async function handleOne(env: Envelope, d: IntakeDeps, attempts = Infinit
   }
 }
 
-async function handleKnown(env: Envelope, d: IntakeDeps, seen: { key?: string }): Promise<Outcome> {
+async function handleKnown(env: Envelope, d: IntakeDeps, seen: Seen): Promise<Outcome> {
   const item = env.item as { source_id?: string; message_id?: string; at?: string; summary?: string; from?: string; routine?: boolean; amount?: number; version?: string; content?: string };
   const id = sourceEventId({ kind: env.kind, source_id: item.source_id ?? env.source_event_id, message_id: item.message_id, version: item.version, at: item.at ?? env.arrived_at });
   if (!id.ok && !(id.source && EVENT_IDENTITY.no_id === "ask-owner")) throw new Error(id.reason);
-  const bills = await d.billsFor(env.tenant);
+  const given = await d.billsFor(env.tenant);
+  const bills: BillsDeps = { ...given, notify: (n) => { seen.told = true; given.notify?.(n); } };
   const now = d.now();
   const key = id.ok ? eventKey(env.duty ?? BILLS, id.source, id.id) : `${env.duty ?? BILLS}/no-id/${item.source_id ?? env.source_event_id}`;
   seen.key = key;

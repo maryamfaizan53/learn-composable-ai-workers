@@ -27,3 +27,6 @@ evals/results.json
 traces/
 # The holdout never sits in the open here (docs/holdout.md)
 *holdout*.yaml
+
+# Dashboards of simulated days: npm run traces makes them again
+reports/observability/

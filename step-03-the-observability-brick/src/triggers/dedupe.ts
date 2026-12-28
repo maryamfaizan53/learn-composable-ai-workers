@@ -22,6 +22,10 @@ export interface EventKeys {
   changed(orgId: string, key: string): Promise<string[]>;
   /** Step 9: records the decision while the event is being processed; a retry after a crash writes it again. */
   decide(orgId: string, key: string, decision: EventDecision): Promise<void>;
+  /** Step 3 of Part III: what one event led to, for its trace. */
+  outcome(orgId: string, key: string): Promise<{ taskId: string | null; decision: EventDecision | null } | undefined>;
+  /** Step 3 of Part III: the events decided in (after, upTo], on the worker's clock: each must have left a trace. */
+  decidedIn(orgId: string, after: string, upTo: string): Promise<{ sourceId: string; decidedAt: string }[]>;
   /** Step 9: every event with its decision and how many later copies were dropped. */
   log(orgId: string): Promise<EventLogRow[]>;
 }
@@ -62,6 +66,13 @@ export function createMemoryEventKeys(table: MemoryEventTable = new Map()): Even
     async decide(o, key, decision) {
       const k = org(o).get(key);
       if (k?.status === "processing") k.decision = structuredClone(decision);
+    },
+    async outcome(o, key) {
+      const k = org(o).get(key);
+      return k && { taskId: k.taskId, decision: k.decision ?? null };
+    },
+    async decidedIn(o, after, upTo) {
+      return [...org(o).values()].flatMap((k) => (k.decision && Date.parse(k.decision.decidedAt) > Date.parse(after) && Date.parse(k.decision.decidedAt) <= Date.parse(upTo) ? [{ sourceId: k.decision.sourceId, decidedAt: k.decision.decidedAt }] : []));
     },
     async log(o) {
       return structuredClone([...org(o)].map(([key, k]) => ({ key, duty: k.duty, status: k.status, attempts: k.attempts, duplicates: k.duplicates ?? 0, taskId: k.taskId, decision: k.decision ?? null })));
@@ -104,6 +115,11 @@ export function createNeonEventKeys(db: TenantDb): EventKeys {
         return k && { status: k.status, leaseUntil: k.lease_until ? Date.parse(new Date(k.lease_until).toISOString()) : null, attempts: k.attempts, taskId: k.task_id };
       }),
     decide: (o, key, decision) => db.withTenant(o, async (q) => { await q(`UPDATE event_keys SET decision = $2 WHERE key = $1 AND status = 'processing'`, [key, JSON.stringify(decision)]); }),
+    outcome: (o, key) => db.withTenant(o, async (q) => {
+      const k = (await q(`SELECT task_id, decision FROM event_keys WHERE key = $1`, [key])).rows[0];
+      return k && { taskId: k.task_id, decision: k.decision };
+    }),
+    decidedIn: (o, after, upTo) => db.withTenant(o, async (q) => (await q(`SELECT decision->>'sourceId' AS s, decision->>'decidedAt' AS t FROM event_keys WHERE (decision->>'decidedAt')::timestamptz > $1 AND (decision->>'decidedAt')::timestamptz <= $2 ORDER BY key`, [after, upTo])).rows.map((r) => ({ sourceId: r.s, decidedAt: r.t }))),
     log: (o) => db.withTenant(o, async (q) => (await q(`SELECT key, duty, status, attempts, duplicates, task_id, decision FROM event_keys ORDER BY key`)).rows.map((k) => ({ key: k.key, duty: k.duty, status: k.status, attempts: k.attempts, duplicates: k.duplicates, taskId: k.task_id, decision: k.decision }))),
   };
 }

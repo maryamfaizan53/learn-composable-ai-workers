@@ -1,6 +1,7 @@
 // The free trial (cloudflare.config.ts, --mode free), tried here before it is deployed: the deployed worker's own queue and Cron code and
 // the real sources Worker, joined by a stand-in network. The database is Postgres in memory and the model's answers are
 // written here, so this proves the wiring, the clock and the stop. It says nothing about a provider or about Cloudflare.
+import { TraceLine } from "../../src/contracts/observability.ts";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TenantDb } from "../../src/db/types.ts";
@@ -96,6 +97,27 @@ async function deliver(time: string) {
   held.push(...back);
 }
 const wake = (time: string) => run.wake(env(time));
+
+/** The console lines that are traces: what Cloudflare's own logs would keep. */
+const traces = () => vi.mocked(console.log).mock.calls.flatMap(([l]) => { try { const x = TraceLine.safeParse(JSON.parse(String(l))); return x.success ? [x.data] : []; } catch { return []; } });
+
+it("every run leaves its trace in the logs, linked to the task, with the model and its cost and none of the words", async () => {
+  await send("08:00", "08:01");
+  const waiting = held.map((h) => structuredClone(h));
+  await deliver("08:00");
+  held = waiting;
+  await deliver("08:01"); // the same event again
+  const [first, copy] = traces();
+  expect(first).toMatchObject({ org: SHOP, duty: "watch-bills", event: "sb-mail-metro-flour-terms", kept_for: "interruption" });
+  expect(copy).toMatchObject({ case_id: first.case_id });
+  expect(first.case_id).toBeTruthy();
+  expect(copy.trace.spans).toHaveLength(1);
+  const chats = first.trace.spans.filter((s) => s.attributes["gen_ai.operation.name"] === "chat");
+  expect(chats.length).toBeGreaterThan(1);
+  expect(chats[0].attributes).toMatchObject({ "gen_ai.provider.name": "groq-gateway", "bricks.org_id": SHOP });
+  expect(first.trace.spans.some((s) => s.name === "execute_tool bank_transactions")).toBe(true);
+  expect(JSON.stringify(traces())).not.toMatch(/84,?000|210,?000|Haroon|@/i);
+});
 
 it("the morning: the bill reaches her inbox, a copy does nothing, the oven repair changes it, and the stop holds", async () => {
   const records = createNeonRecords(db);

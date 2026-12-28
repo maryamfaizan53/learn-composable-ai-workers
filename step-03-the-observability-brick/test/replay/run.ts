@@ -1,6 +1,7 @@
 // Step 9: one whole day through the worker, at simulated time. The sources publish the day's arrivals to the queue, the
 // Cron wakes every 15 minutes, and at 08:15 every object the worker holds is thrown away and built again from the
 // database, as after a crash. The worker is never told: nothing in an event, a prompt or a record says "replay".
+import type { Tracer } from "../../src/observability/tracer.ts";
 import { onTick } from "../../src/triggers/tick.ts";
 import { runBrief, type AskBrief } from "../../src/triggers/brief.ts";
 import { createNeonScheduleStore } from "../../src/triggers/schedule-store.ts";
@@ -30,10 +31,6 @@ import { fakeSources } from "../duties/harness.ts";
 import { fakeQueue, KEY, publish } from "../triggers/queue-harness.ts";
 import { replay } from "../../sources/src/replay.ts";
 
-/** The eval runner's view of a day: told what woke each run, and hands the run back untouched. */
-export type RunOf = { wake: "schedule" | "event" | "restart"; dutyId: string; eventId: string; requestId?: string };
-export type Observer = { run<T>(of: RunOf, f: () => Promise<T>, outcome: (x: T) => string): Promise<T> };
-const watch = <T>(o: Observer | undefined, of: RunOf, f: () => Promise<T>, outcome: (x: T) => string) => (o ? o.run(of, f, outcome) : f());
 
 export type DayModel = { classify: Proposer; propose: BillsDeps["propose"]; ask: AskBrief };
 export const DAY = { tenant: "sunrise-bakery", date: "2027-03-03", restartAt: "2027-03-03T08:15:00+05:00" };
@@ -42,7 +39,7 @@ const QUARTER = 15 * 60_000;
 export type DayRun = { log: DayLog; told: { taskId: string; revision: number }[]; restart: { reloaded: string[]; modelCalls: number; notifications: number } | null };
 
 /** Everything the worker holds in memory, made from the database. Building it again is the restart. */
-export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, told: DayRun["told"], sourcesFor: () => SourcesClient = () => fakeSources(tenant), tenant: string = DAY.tenant, observer?: Observer) {
+export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, told: DayRun["told"], sourcesFor: () => SourcesClient = () => fakeSources(tenant), tenant: string = DAY.tenant, trace?: Tracer) {
   const records = createNeonRecords(db, {}, { now: () => new Date(clock.t).toISOString() });
   const duties = createNeonDutyStore(db);
   // Step 12: the same guard the deployed worker has, on every simulated day.
@@ -56,7 +53,7 @@ export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, 
     notify: (n) => told.push({ taskId: n.taskId, revision: n.revision }),
   };
   const runs = createNeonScheduleStore(db);
-  const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await watch(observer, { wake: "schedule", dutyId: r.duty, eventId: `${r.duty}@${new Date(r.tick).toISOString()}` }, () => runBrief({ records, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r), (x) => (x.written ? "brief" : "stopped")); } });
+  const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, ...(trace ? { trace } : {}), log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await runBrief({ records, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r).then((x) => trace?.note({ "bricks.outcome": x.written ? "brief" : "stopped" })); } });
   return { records, duties, bills, tick };
 }
 
@@ -70,12 +67,7 @@ export async function setUpDuties(duties: ReturnType<typeof createNeonDutyStore>
   }
 }
 
-const eventOf = (body: unknown): RunOf => {
-  const e = body as Partial<Envelope>;
-  return { wake: "event", dutyId: DUTY, eventId: String(e.source_event_id), requestId: e.request_id };
-};
-
-export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () => SourcesClient; restart?: boolean; from?: string; to?: string; clock?: { t: number }; atRestart?: () => Promise<void>; /** Step 17: another day's arrivals, as read from a pack. */ items?: NonNullable<Parameters<typeof replay>[4]>["items"]; tenant?: string; date?: string; restartAt?: string; observer?: Observer } = {}): Promise<DayRun> {
+export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () => SourcesClient; restart?: boolean; from?: string; to?: string; clock?: { t: number }; atRestart?: () => Promise<void>; /** Step 17: another day's arrivals, as read from a pack. */ items?: NonNullable<Parameters<typeof replay>[4]>["items"]; tenant?: string; date?: string; restartAt?: string; trace?: Tracer; /** Moments at which the Cron wakes nobody (step 3 of Part III). */ asleep?: (t: number) => boolean } = {}): Promise<DayRun> {
   const tenant = o.tenant ?? DAY.tenant;
   const date = o.date ?? DAY.date;
   const from = Date.parse(o.from ?? `${date}T00:00:00+05:00`);
@@ -86,7 +78,7 @@ export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () =>
   let modelCalls = 0;
   const counted: DayModel = { classify: (...a) => (modelCalls++, model.classify(...a)), propose: (...a) => (modelCalls++, model.propose(...a)), ask: (...a) => (modelCalls++, model.ask(...a)) };
 
-  const boot = () => bootWorker(db, counted, clock, told, o.sources, tenant, o.observer);
+  const boot = () => bootWorker(db, counted, clock, told, o.sources, tenant, o.trace);
   let w = boot();
   await setUpDuties(w.duties, tenant === DAY.tenant ? NADIA : { orgId: tenant, userId: samplePrincipals().find((p) => p.orgId === tenant)!.accountable.userId, role: "owner" });
   const queue = fakeQueue();
@@ -94,16 +86,16 @@ export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () =>
   else await publish(queue, tenant, new Date(from).toISOString(), new Date(to + QUARTER).toISOString());
   let restart: DayRun["restart"] = null;
   for (let t = from; t <= to; t += QUARTER) {
-    await queue.drain({ signingKey: KEY, isTenant: (x) => x === tenant, billsFor: () => w.bills, principalOf: (x) => principalOf(db, x), stops: (x, at) => activeStops(db, x, at), clock, around: (body, f) => watch(o.observer, eventOf(body), f, (r) => Object.entries(r).filter(([, n]) => n > 0).map(([k]) => k).join("+") || "nothing") }, t);
+    await queue.drain({ signingKey: KEY, isTenant: (x) => x === tenant, billsFor: () => w.bills, principalOf: (x) => principalOf(db, x), stops: (x, at) => activeStops(db, x, at), clock, ...(o.trace ? { trace: o.trace } : {}) }, t);
     clock.t = Math.max(clock.t, t);
     if (o.restart !== false && t === Date.parse(o.restartAt ?? DAY.restartAt)) {
       const before = { calls: modelCalls, told: told.length };
       await o.atRestart?.(); // step 15: the route changes here, and nothing else
       w = boot();
-      const open = await watch(o.observer, { wake: "restart", dutyId: DUTY, eventId: `restart@${new Date(t).toISOString()}` }, () => resume(w.bills), (x) => `reloaded ${x.length}`);
+      const open = await (o.trace ? o.trace.run({ org: tenant, wake: "restart", dutyId: DUTY, eventId: `restart@${new Date(t).toISOString()}` }, () => resume(w.bills), (x) => ({ "bricks.outcome": `reloaded ${x.length}`, "bricks.case_id": x[0]?.id })) : resume(w.bills));
       restart = { reloaded: open.map((x) => x.id), modelCalls: modelCalls - before.calls, notifications: told.length - before.told };
     }
-    await w.tick(t);
+    if (!o.asleep?.(t)) await w.tick(t);
   }
   if (queue.dlq.length) throw new Error(`${queue.dlq.length} event(s) failed every retry`);
   return { log: await dayLog(w.records, tenant), told, restart };

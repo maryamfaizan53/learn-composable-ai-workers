@@ -1,4 +1,4 @@
-// The trace contract (step 2), version 1. Every runtime's events are turned into these spans, and every score is read
+// The trace contract (step 2), version 1; step 3 added optional attributes only. Every runtime's events are turned into these spans, and every score is read
 // from them and from the records, never from a runtime's own event format.
 // Names come from the OpenTelemetry generative AI conventions where one exists, at the commit below; the rest are
 // `bricks.*`. An unknown attribute is refused, so no prompt, answer or tool result can slip into a trace.
@@ -35,6 +35,13 @@ export const Attributes = z.strictObject({
   "bricks.outcome": z.string().min(1).optional(),
   "bricks.worker.version": z.string().min(1),
   "bricks.cost_usd": z.number().nonnegative().optional(),
+  // Why it acted or stayed quiet (step 3): names from the records' own lists, never the reason's text, which can quote an email.
+  "bricks.event_class": z.string().min(1).optional(),
+  "bricks.decided_by": z.string().min(1).optional(), // pre-rule, model, post-rule, intake...
+  "bricks.interruption": z.string().min(1).optional(), // notify-now, brief, never, waiting...
+  "bricks.acted": z.boolean().optional(), // it took or proposed something with consequences: a task, an alert, an approved action
+  "bricks.waited_ms": z.number().nonnegative().optional(), // from the event's arrival to this run's start
+  "bricks.run_kind": z.enum(["live", "eval"]).optional(),
   // Filled in by later bricks: optional now, required from the step that adds them.
   "bricks.manifest.version": z.string().min(1).optional(), // step 4
   "bricks.authorize.decision": z.enum(["allowed", "refused", "needs-approval"]).optional(), // step 4

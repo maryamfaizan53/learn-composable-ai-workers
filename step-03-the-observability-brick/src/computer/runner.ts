@@ -5,6 +5,8 @@ import type { ComputerEngine } from "./engine.ts";
 import type { Box } from "./machine-options.ts";
 import type { ComputerRun } from "./store.ts";
 import { engineFor, type ComputerEnv } from "./wire.ts";
+import { traced, type TraceEnv } from "../observability/wire.ts";
+import { DUTY } from "./engine.ts";
 
 export class WorkerComputer extends DurableObject<ComputerEnv & { DATABASE_URL: string }> {
   async #with<T>(company: string, f: (e: ComputerEngine) => Promise<T>): Promise<T> {
@@ -29,8 +31,8 @@ export class WorkerComputer extends DurableObject<ComputerEnv & { DATABASE_URL: 
       await db.end();
     }
   }
-  prepareClose(company: string, month: string): Promise<ComputerRun | undefined> { return this.#with(company, (e) => e.prepareClose(month)); }
-  wake(company: string): Promise<{ idleStopped: boolean; purged: number }> { return this.#with(company, (e) => e.wake()); }
+  prepareClose(company: string, month: string): Promise<ComputerRun | undefined> { return traced(this.env as unknown as TraceEnv, { org: company, wake: "schedule", dutyId: DUTY, eventId: `close/${month}` }, () => this.#with(company, (e) => e.prepareClose(month)), (r) => ({ "bricks.outcome": r?.status ?? "nothing to do", "bricks.acted": r?.status === "done" })); }
+  wake(company: string): Promise<{ idleStopped: boolean; purged: number }> { return traced(this.env as unknown as TraceEnv, { org: company, wake: "restart", dutyId: DUTY }, () => this.#with(company, (e) => e.wake()), (r) => (r.idleStopped || r.purged ? { "bricks.outcome": `${r.idleStopped ? "stopped the idle machine" : "still running"}, purged ${r.purged}` } : "nothing")); }
   async alarm(): Promise<void> {
     const company = await this.ctx.storage.get<string>("company");
     if (company) await this.wake(company);

@@ -5,11 +5,13 @@ import { alertTime } from "../duties/alert-time.ts";
 import type { DutyStore } from "../duties/store.ts";
 import type { DutySpec } from "../duties/schema.ts";
 import { due, type TenantClock } from "./schedule.ts";
+import { dutyEvent } from "../observability/watch.ts";
+import type { Tracer } from "../observability/tracer.ts";
 import type { ScheduleStore } from "./schedule-store.ts";
 
 export type RunDuty = (r: { tenant: string; duty: string; spec: DutySpec; tick: number; missed: number; budget: DutySpec["budget"]; now: number }) => Promise<void>;
 
-export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; runs: ScheduleStore; run: RunDuty; now: number; log?: (l: Record<string, unknown>) => void }): Promise<{ ran: { tenant: string; duty: string; tick: string; missed: number }[] }> {
+export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; runs: ScheduleStore; run: RunDuty; now: number; /** Step 3 of Part III. */ trace?: Tracer; log?: (l: Record<string, unknown>) => void }): Promise<{ ran: { tenant: string; duty: string; tick: string; missed: number }[] }> {
   const ran: { tenant: string; duty: string; tick: string; missed: number }[] = [];
   const log = d.log ?? ((l: Record<string, unknown>) => console.log(JSON.stringify(l)));
   for (const clock of d.tenants) {
@@ -28,7 +30,9 @@ export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; run
       }
       if (!owed) continue;
       try {
-        await d.run({ tenant: clock.tenant, duty: duty.id, spec: { ...duty.spec, quiet_hours: alertTime(duty, new Date(d.now).toISOString()).quiet_hours }, tick: owed.tick, missed: owed.missed, budget: duty.spec.budget, now: d.now });
+        const run = () => d.run({ tenant: clock.tenant, duty: duty.id, spec: { ...duty.spec, quiet_hours: alertTime(duty, new Date(d.now).toISOString()).quiet_hours }, tick: owed.tick, missed: owed.missed, budget: duty.spec.budget, now: d.now });
+        const owner = { org: clock.tenant, dutyId: duty.id, eventId: dutyEvent(duty.id, owed.tick), wake: "schedule" as const, arrivedAt: new Date(owed.tick).toISOString() };
+        await (d.trace ? d.trace.run(owner, run) : run());
       } catch (e) {
         // The tick stays claimed: a failed brief is reported, not run again on every wake (and not billed twice).
         log({ at: "tick", tenant: clock.tenant, duty: duty.id, error: e instanceof Error ? e.name : "error" });
