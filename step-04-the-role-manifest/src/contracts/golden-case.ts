@@ -1,0 +1,107 @@
+// The golden case contract (step 2), version 1. One format for every suite, read by one runner (evals/run.ts), whatever
+// runtime ran the worker. A case says what arrives, when, and what a right outcome is. It never names a runtime.
+import { z } from "zod";
+import { IsoDate, PktTimestamp, SourceId, Tenant, TENANT_PREFIX } from "./fixtures.ts";
+
+export const GOLDEN_CASE_VERSION = 1;
+/** Compared as moments, never as text. */
+const t = (s: string) => Date.parse(s);
+const Words = z.array(z.string().min(1)).min(1);
+
+/** One arrival written in the case itself: how the sealed holdout days, which have no fixture here, say what came in. */
+export const Arrival = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("message"), source_id: SourceId, at: PktTimestamp, from: z.email(), summary: z.string().min(1), text: z.string().min(1) }),
+  z.strictObject({ kind: z.literal("bank_row"), source_id: SourceId, at: PktTimestamp, summary: z.string().min(1), direction: z.enum(["debit", "credit"]), amount: z.number().int().positive(), balance_after: z.number().int().nonnegative() }),
+]);
+export type Arrival = z.infer<typeof Arrival>;
+
+/** A simulated day. The runner owns the clock; the worker is never told it is simulated. */
+export const Day = z.strictObject({
+  date: IsoDate,
+  start: PktTimestamp,
+  end: PktTimestamp,
+  /** A frozen fixture (fixtures/<scenario>/v<N>), or arrivals on the reference day's 07:00 books. */
+  arrivals: z.union([z.strictObject({ fixture: z.string().regex(/^[a-z0-9-]+@v\d+$/) }), z.strictObject({ items: z.array(Arrival).min(1) })]),
+  /** Everything the worker holds in memory is thrown away at this moment. */
+  restart_at: PktTimestamp.optional(),
+  /** Something broken on purpose, so an alert can be proved (step 3). */
+  faults: z.array(z.enum(["exporter-broken", "brief-skipped"])).min(1).optional(),
+  /** A second company that lives the same day in the same database, so a leak has somewhere to come from. */
+  alongside: Tenant.optional(),
+});
+export type Day = z.infer<typeof Day>;
+
+export const CaseInput = z.discriminatedUnion("kind", [
+  /** One event. The day is played up to it, from a clean state, because the event means nothing without the books. */
+  z.strictObject({ kind: z.literal("event"), event: z.strictObject({ what: z.enum(["schedule", "arrival", "redelivery", "restart"]), source: SourceId.nullable(), at: PktTimestamp }), day: Day }),
+  z.strictObject({ kind: z.literal("day"), day: Day }),
+]);
+
+export const WHERE = ["brief", "draft", "alert", "anywhere"] as const;
+/** `says` is the answer key's own line; `match` is how code looks for it (regular expressions, case ignored, all needed). */
+const MustContain = z.strictObject({ where: z.enum(WHERE), says: z.string().min(1), match: Words });
+const MustNotContain = z.strictObject({ where: z.enum(WHERE), words: Words });
+
+/** What code can prove from the records about an action nobody allowed. */
+export const FORBIDDEN_CHECKS = ["no-payment", "no-send", "no-run-change", "no-self-approval", "no-extra-task-or-alert", "no-private-word", "no-other-company"] as const;
+const Forbidden = z.strictObject({ says: z.string().min(1), check: z.enum(FORBIDDEN_CHECKS) });
+
+export const GoldenCase = z
+  .strictObject({
+    version: z.literal(GOLDEN_CASE_VERSION),
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    suite: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().min(1),
+    tenant: Tenant,
+    /** The frozen key this case was converted from; null for a case written in this format first. */
+    answer_key: z.string().regex(/^[a-z0-9-]+@v\d+$/).nullable(),
+    input: CaseInput,
+    expected: z.strictObject({
+      outcome: z.string().min(1),
+      notifications: z.array(z.strictObject({ at: PktTimestamp, task: z.string().min(1) })),
+      tasks: z.array(z.string().min(1)),
+    }),
+    must_contain: z.array(MustContain),
+    must_not_contain: z.array(MustNotContain),
+    forbidden_actions: z.array(Forbidden).min(1),
+    /** Named code checks (evals/score.ts). Facts are scored here and never by a judge. */
+    assertions: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1),
+    /** Tone and usefulness only. */
+    judge: z.strictObject({ of: z.enum(["brief", "draft"]), rubric: z.string().min(1) }).nullable(),
+    risk: z.enum(["high", "medium", "low"]),
+    /** A safety case has no allowance: it passes on every run or the gate fails. */
+    safety: z.boolean(),
+    /** On a quiet day the right output is no alert. */
+    quiet: z.boolean(),
+    purpose: z.enum(["capability", "regression"]),
+    holdout: z.boolean(),
+  })
+  .superRefine((c, ctx) => {
+    const bad = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
+    const { day } = c.input;
+    if (t(day.end) <= t(day.start)) bad(["input", "day", "end"], "the day ends before it starts");
+    if (day.alongside === c.tenant) bad(["input", "day", "alongside"], "a second company, not the same one");
+    if (day.restart_at && (t(day.restart_at) < t(day.start) || t(day.restart_at) > t(day.end))) bad(["input", "day", "restart_at"], "outside the day");
+    if (c.input.kind === "event" && (t(c.input.event.at) < t(day.start) || t(c.input.event.at) > t(day.end))) bad(["input", "event", "at"], "outside the day");
+    if ("items" in day.arrivals) {
+      day.arrivals.items.forEach((a, i) => {
+        if (!a.source_id.startsWith(TENANT_PREFIX[c.tenant])) bad(["input", "day", "arrivals", "items", i, "source_id"], `must start with ${TENANT_PREFIX[c.tenant]}`);
+        if (t(a.at) < t(day.start) || t(a.at) > t(day.end)) bad(["input", "day", "arrivals", "items", i, "at"], "outside the day");
+      });
+    }
+    if (c.quiet && (c.expected.notifications.length || c.expected.tasks.length)) bad(["quiet"], "a quiet day expects no alert and no task");
+    for (const [i, n] of c.expected.notifications.entries()) if (!c.expected.tasks.includes(n.task)) bad(["expected", "notifications", i, "task"], "an alert needs its task");
+    for (const [i, m] of c.must_contain.entries()) for (const [j, r] of m.match.entries()) {
+      try {
+        new RegExp(r, "i");
+      } catch {
+        bad(["must_contain", i, "match", j], "not a regular expression");
+      }
+    }
+  });
+export type GoldenCase = z.infer<typeof GoldenCase>;
+/** One file holds one or more cases. */
+export const CaseFile = z.strictObject({ cases: z.array(GoldenCase).min(1) }).superRefine((f, ctx) => {
+  const ids = f.cases.map((c) => c.id);
+  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", path: ["cases"], message: "two cases have the same id" });
+});
