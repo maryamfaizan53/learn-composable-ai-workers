@@ -55,4 +55,29 @@ The messages I sent, word for word (27 December 2026):
    >
    > Main modular architecture rakhna chahti hun taake future mein kisi bhi component ko change karne se poora system affect na ho.
 
+7. My answers to Claude's challenge (added to `ARCHITECTURE.md`, word for word):
+   > My answers for Step 01 — ARCHITECTURE.md
+   > 1. Allowed calls between the six parts
+   >
+   > * Channels may call Event Intake only. They must never call the database, model, or business tools directly.
+   > * Runtime may call the Model Port and authorized Duties, Tools, and Skills.
+   > * Duties, Tools, and Skills may access business records only through authorized data interfaces.
+   > * Security, Identity, and Permissions must validate authority before sensitive actions.
+   > * The data layer must expose controlled interfaces, with business mutations passing through the DSoR boundary.
+   > * The Process Engine may orchestrate authorized duties, while Evals and Monitoring observe execution without independently changing business records.
+   >
+   > 2. Owner approval
+   > Yes, owner approval must also pass through Event Intake. I want one consistent entry point for external actions, including approvals. The system must verify the owner's identity, tenant, permissions, pending action, and approval validity before executing the action. Duplicate approvals must not cause duplicate ledger entries.
+   > 3. Production deployment checks
+   > The deployment check should verify production configuration, disabled test sources, required secret bindings, environment separation, and approved browser hosts.
+   > Since checking secret names cannot establish whether their values are valid, a safe runtime authentication smoke test must verify the credentials against the intended production services. Failed checks must block production promotion. Secret values must never appear in logs or test results.
+   > 4. Placement of remaining components
+   >
+   > * Output belongs to Duties, Tools & Skills.
+   > * Inbox and Contact belong to Channels & Event Intake, with persistent contact records stored in the data layer.
+   > * Browser and Computer belong to Duties, Tools & Skills and operate under security restrictions.
+   > * Observability belongs to Process Engine, Evals & Monitoring.
+   >
+   > My architectural goal is to keep Ledger Desk modular, secure, auditable, tenant-isolated, and human-controlled. The AI worker can prepare an action, but it cannot bypass the authority required to execute it.
+
 I add every later prompt here as I send it.

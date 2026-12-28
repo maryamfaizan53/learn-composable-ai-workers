@@ -27,14 +27,22 @@ The options were listed for me by Claude on 28 December 2026, without a recommen
 | 5. Duties don't depend on a runtime | 3 lines in one file, `src/duties/level0.ts` | Step 12 |
 | 6. Test sources off in production, no fake credentials, approved hosts only | Production's config names no test source. Both companies' browser lists hold only the test portal's host, so production has no real approved host yet. The switch and the deploy check aren't built | When the Workers are joined, step 2 on |
 
-**Claude's challenge, for me to answer in `ARCHITECTURE.md`:**
+**Claude's challenge, and my answers.** Claude asked which part may call which, whether an owner's approval enters through event intake, what a deploy check would look at, and where output, inbox and contact, browser, computer and observability belong. My answers of 28 December 2026 are in `ARCHITECTURE.md`, in my own words.
 
-1. Which part may call which? The file lists the parts but not the calls between them.
-2. Rule 3: when the owner taps approve in the inbox, must that also go through event intake?
-3. Rule 6: a script can read the config, but not whether a password stored in Cloudflare is a fake one. What would the deploy check look at?
-4. Where do output, inbox and contact, browser, computer and observability belong in the six parts?
+What the code does today against them (Claude's check):
 
-**My answers:** **TO WRITE**
+| My answer | Today in the code | Where it gets fixed |
+| --- | --- | --- |
+| Channels call event intake only | 13 imports in `src/api`, `src/mcp` and `src/inbox` go past intake, to the udhaar door, the tools, the policy, the duties and the records. No channel calls a model | Step 8 |
+| The owner's approval enters through event intake | 4 places take an approval directly: the inbox page, the inbox in the chat, the link for one entry and the month-end link | Step 8 |
+| Duplicate approvals never make duplicate entries | Holds in tests: two approvals of one revision, two clicks at once and two "yes" answers at once each act once (`test/evals/approval.test.ts`, `test/dsor/answer-race.test.ts`) | Keep it when approvals move |
+| A deploy check, then a smoke test that signs in to the real services | Not built | Before anything is deployed as production |
+| Placement of output, inbox, browser, computer, observability | Matches the bricks in `INVENTORY.md`; no conflict found | - |
+
+**Two things still open in my rules (for step 8 and step 12):**
+
+1. A question such as "kis ka kitna baaki hai?" from ChatGPT needs its answer in the same call, and event intake is a queue that answers later. Do reads get a door of their own, or does intake also answer at once?
+2. The runtime may call duties, and duties must not know the runtime. Which part starts the runtime when a duty is due?
 
 ## The copy and its config
 
