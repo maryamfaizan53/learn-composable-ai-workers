@@ -1,6 +1,8 @@
 # Where I am
 
-Step 02, the eval contract. Built and passing on scripted answers. Next: my holdout days, then a live run with a budget I choose.
+Step 03, observability. The code is copied and today's traces are read (`step-03-the-observability-brick/NOTES.md`). Next: my design call.
+
+Still open in step 02: my holdout days, then a live run with a budget I choose.
 
 ## Tags, all at the end of the project
 
