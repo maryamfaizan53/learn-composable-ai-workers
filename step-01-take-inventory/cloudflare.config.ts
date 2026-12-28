@@ -56,6 +56,25 @@ const shared = (name: string) => ({
 /** Step 13: Browser Run. Sessions are opened only in src/browser/session.ts, each with its own company's list of hosts. */
 const browser = (name: string) => ({ BROWSER: bindings.browser({}), BROWSER_RUNNER: bindings.durableObject({ worker: name, exportName: "BrowserRunner" }) });
 
+// Read-only fixtures; no database. Step 11 adds two sandbox actions: their receipts live in a Durable Object, one per company,
+// and only ACTIONS_TOKENS (a second secret) may act. Secrets, never in this file: SOURCES_TOKENS (token to tenant),
+// ACTIONS_TOKENS, EVENTS_SIGNING_KEY and PORTAL_ACCOUNTS (user name to password and customer).
+const SOURCES = "bricks-step-01-sources";
+const sourcesWorker = {
+  worker: {
+    name: SOURCES, entrypoint: "sources/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
+    env: {
+      SANDBOX: bindings.durableObject({ worker: SOURCES, exportName: "SandboxState" }),
+      PORTAL: bindings.durableObject({ worker: SOURCES, exportName: "PortalState" }),
+      EVENTS: bindings.queue({ name: EVENTS_QUEUE }), // step 6: the only producer of the events queue
+      // Step 13: the stand-in Metro Flour portal (simulation) lives at /portal. Its day is fixed to the reference week, so
+      // its statement and the books agree.
+      PORTAL_NOW: bindings.text("2027-03-04T09:00:00+05:00"),
+    },
+    exports: { SandboxState: sqlite(), PortalState: sqlite() },
+  },
+};
+
 export default defineConfig((ctx) => {
   switch (ctx.mode) {
     case "staging": {
@@ -103,26 +122,8 @@ export default defineConfig((ctx) => {
         },
       };
     }
-    // Read-only fixtures; no database. Step 11 adds two sandbox actions: their receipts live in a Durable Object, one per company,
-    // and only ACTIONS_TOKENS (a second secret) may act. Secrets, never in this file: SOURCES_TOKENS (token to tenant),
-    // ACTIONS_TOKENS, EVENTS_SIGNING_KEY and PORTAL_ACCOUNTS (user name to password and customer).
-    case "sources": {
-      const name = "bricks-step-01-sources";
-      return {
-        worker: {
-          name, entrypoint: "sources/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
-          env: {
-            SANDBOX: bindings.durableObject({ worker: name, exportName: "SandboxState" }),
-            PORTAL: bindings.durableObject({ worker: name, exportName: "PortalState" }),
-            EVENTS: bindings.queue({ name: EVENTS_QUEUE }), // step 6: the only producer of the events queue
-            // Step 13: the stand-in Metro Flour portal (simulation) lives at /portal. Its day is fixed to the reference week, so
-            // its statement and the books agree.
-            PORTAL_NOW: bindings.text("2027-03-04T09:00:00+05:00"),
-          },
-          exports: { SandboxState: sqlite(), PortalState: sqlite() },
-        },
-      };
-    }
+    case "sources":
+      return sourcesWorker;
     default: {
       const name = "bricks-step-01-worker", s = shared(name);
       return {

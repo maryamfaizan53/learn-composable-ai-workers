@@ -58,4 +58,4 @@ What the code does today against them (Claude's check):
 | Full test suite | 1,350 tests: 1,322 passed, 27 skipped, 1 failed. The failure was a temporary file left by an interrupted run; alone and without that file, the test passed |
 | Reference day | Report: `evals/reports/reference-day-stand-in-2026-12-28.md` |
 | Alerts (quiet days) and cross-tenant suites | 30 passed, 2 skipped |
-| Typecheck, architecture check, gate | Pass |
+| Typecheck, architecture check, gate | Pass. The first commit of `cloudflare.config.ts` had a type error in its `sources` mode; fixed the same day |
