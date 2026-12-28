@@ -1,5 +1,7 @@
 # Step 06: Tools and Skills That Travel
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 06` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 The worker's hands and its know-how must work on any runtime. In this step you give every tool one definition in a **tool registry** (name, description, Zod input and output, annotations, the role it needs, and its code) and expose that one definition two ways: over MCP, for runtimes that reach tools through MCP, and in process, for a runtime that calls them as functions. Then you make your skills portable: each `SKILL.md` names the KSoR document and version it encodes, and reaches a runtime natively where the runtime loads skills, or through Skills over MCP where it doesn't. A contract test proves both exposures list the same tools and skills.
 
 > 🧾 **Ledger Desk's ask:** Last month a fix to the "cash on payday" tool reached the MCP connector Nadia uses in Claude but not the worker's 07:30 brief, and she saw two different payday balances on the same morning. Ledger Desk wants one definition of every tool and every skill, wherever it runs, whether Nadia asks or a duty wakes the worker.
@@ -73,7 +75,7 @@ Every tool and skill defined once, reaching any runtime by either path (over MCP
 
 ### The architecture
 
-- `src/tools/registry.ts`: one Zod 4 entry per tool (name, description, `z.object` input and output schemas, `readOnlyHint` and `destructiveHint`, the role it needs, the handler). The MCP exposure (`createMcpHandler`, standard MCP only) and an in-process list are generated from it, and every other copy is removed.
+- `src/tools/registry.ts`: one Zod 4 entry per tool (name, description, `z.object` input and output schemas, `readOnlyHint` and `destructiveHint`, the role it needs, the handler). The MCP exposure (`createMcpHandler`, standard MCP only) and an in-process list are generated from it, and every other copy is removed. A client may keep an old copy of the tool list, so a new description counts only once the client has read the list again.
 - Every handler calls `authorize` first. The trusted context reaches an MCP tool from the verified token and an in-process tool from the caller, never from the arguments.
 - `skills/<name>/SKILL.md` in the Agent Skills format, with `version`, `ksor_document` and `ksor_version` in the front matter, served through Skills over MCP (per-company skills only to that company, list and read results with `cacheScope: "private"`, as in Part II's MCP server) and readable as plain files by a runtime that loads skills itself.
 - `tests/contract/exposures.test.ts`: lists tools and skills through both exposures and fails on any difference in name, description, schema, annotation or version.
@@ -115,149 +117,232 @@ The registry and both exposures, `skills/`, the exposure test, `evals/cases/tool
 - Run twice, once with the tools over MCP and once in process. The two scores match within the tolerance in your step 2 design call, and any case that differs is explained in `NOTES.md`.
 - The gate passes.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me how one tool definition serves two runtimes, and what would show me that they had drifted apart. Then ask me what I put in a skill that I kept out of the tool. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 6` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-06.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A developer improves `match_invoice`'s description in the MCP server but forgets the copy in the Agent SDK's in-process tool list. Runs on the Agent SDK keep picking the wrong tool. What prevents this? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other eight stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 6` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** Copy every change to both lists by hand, with a checklist item for it in each pull request.
-- **B.** Treat the MCP list as the source, and regenerate the in-process list each time a release ships.
-- **C.** Shorten both descriptions to one line each, so there is less text that can drift between them.
-- **D.** Define each tool once in a registry, generate both exposures from it, and test that they match.
+#### Case 1: Blankets from Otavalo
 
-**2.** Where does `authorize` run for a tool that is exposed both over MCP and in process? *Choose one.*
+> Telar Claro in Otavalo sells a worker to a cooperative of weavers. Its tools are defined once, in a registry. People at the cooperative reach them over MCP, from a chat app. A night duty gets the same tools in process, as functions. It compares every row of the stock list with the list of the night before. On Mondays, people ask for the same list in the chat, and count the shelves with it.
+>
+> The chat app reads the list of tools when a person connects it, and then keeps this list. Most people connect it again about once a month.
+>
+> **Constraints**
+>
+> 1. The night duty's runtime has no way to open a connection to a server. It reads skills only as files from a folder.
+> 2. One tool result may hold 10,000 tokens at most. One row of the stock list takes 30 tokens, and the list has 900 rows.
+> 3. The team accepts a difference of 3 points in the `tool-choice` suite from one run to the next.
 
-- **A.** In the MCP server's middleware only, since in-process calls come from code the team already trusts.
-- **B.** First in the handler, with the trusted context from the token over MCP and from the adapter in process.
-- **C.** In the adapter only, since the adapter sits between the model and every tool call it makes.
-- **D.** In the model's instructions, given that the model is what decides which tool to call in the first place.
+**1.** In the chat, the model often confuses `find_order` with `list_orders`. The team tests a new description for `find_order`:
 
-**3.** Why does each `SKILL.md` in this bootcamp name `ksor_document` and `ksor_version` in its front matter? *Choose one.*
+```text
+right tool chosen      old text      new text
+over MCP               78 percent    95 percent
+in process             97 percent    95 percent
+```
 
-- **A.** So anyone can see which approved rule a skill encodes, and update it when that rule changes.
-- **B.** So the runtime loads the KSoR document instead of the skill whenever both of them are available.
-- **C.** So the model can cite the skill's own file path as the source when it explains an answer.
-- **D.** So the skill is loaded only for companies that have bought the KSoR add-on for their plan.
+What should the team do with the new text? *Choose one.*
 
-**4.** A runtime a learner adds in step 13 can't load `SKILL.md` files itself, but it can connect to MCP servers. How does it get the worker's skills? *Choose one.*
+- **A.** Leave it out, and look for a third text
+- **B.** Use it over MCP, and keep the old one in process
+- **C.** Put it in the registry, for both ways
+- **D.** Put it in the chat's prompt, and not in the registry
 
-- **A.** Paste every skill into its system prompt, so that runtime has all of them in front of it on every run.
-- **B.** Rewrite each skill as a tool, as a runtime that can't load skills is only able to call functions.
-- **C.** Through Skills over MCP, which serves the same skill files from your server to any MCP client.
-- **D.** Leave skills out for that runtime, and rely on what the model already knows about bookkeeping.
+**2.** `list_stock` returns the whole stock list in one result, and the chat app cuts it off. How should the tool change? *Choose one.*
 
-**5.** Crescent Sweets' own skill appears in Sunrise Bakery's skill list, because a shared cache stored one company's list response. What is the fix? *Choose one.*
+- **A.** It returns 300 rows for each call, with a mark for the next page
+- **B.** It gets filters, for the kind of blanket and for "under the minimum"
+- **C.** It returns the number of rows for each kind, and no rows
+- **D.** It returns all rows in process, and 300 rows over MCP
 
-- **A.** Serve per-company skills only to their company, and cache caller-dependent results as private.
-- **B.** Prefix each per-company skill with its company's name, so that each model picks only its own.
-- **C.** Turn off caching for every skill, shared or per company, so each list is built fresh on every call.
-- **D.** Tell the model not to use skills meant for other companies whenever it lists the skills.
+**3.** On 3 June, `find_weaver` got a better description. On 10 June, the team looks at the numbers:
 
-**6.** Step 6's exposure contract test lists tools and skills through both exposures. What does it compare? *Choose one.*
+```text
+right tool chosen           before 3 June   since 3 June
+test, over MCP              71 percent      96 percent
+test, in process            94 percent      95 percent
+real chats                  70 percent      72 percent
+```
 
-- **A.** Only the names; after all, a model picks its tools by name and never reads the rest of the entry.
-- **B.** The answers the model gives through each exposure, compared from a set of recorded runs.
-- **C.** The latency of each exposure, so whichever one is faster becomes the default for every runtime.
-- **D.** The name, description, schemas, annotations and version of every tool and skill.
+What should the team do first for the real chats? *Choose one.*
 
-**7.** The registry marks `pay_supplier` with `destructiveHint: true`. Why set annotations in the registry rather than per exposure? *Choose one.*
+- **A.** Ask people to connect the chat app again
+- **B.** Put the new description into the chat's prompt too
+- **C.** Write a new description with words from real chats
+- **D.** Give the chat app its tools in process as well
 
-- **A.** Read-only tools run faster, since a tool with the hint set skips its database transaction.
-- **B.** `authorize` can then skip every read-only tool, since those need no check before they run.
-- **C.** Every exposure then carries the same hints, so clients treat the tool the same way.
-- **D.** The model can't call a destructive tool at all until the user types the tool's exact name.
+**4.** The cooperative has a skill for pricing blankets with small faults. In the chat, it is served over MCP. From next week, the night duty needs it too. How should the duty get it? *Choose one.*
 
-**8.** On the Claude Agent SDK, where does an in-process tool's code run when the model calls it? *Choose one.*
+- **A.** As a tool, which returns the skill's text on request
+- **B.** Over MCP, from the same server that the chat uses
+- **C.** As text, copied into the duty's own instructions
+- **D.** As a file, from the same folder that the server uses
 
-- **A.** On Anthropic's servers, given that the SDK sends each tool's code along to the model to run.
-- **B.** In your own process, next to your code, so it reaches your systems only through the door.
-- **C.** In the model provider's sandbox, which has network access to your database by default.
-- **D.** In the MCP client, which forwards each call on to the nearest MCP server it can find.
+#### Case 2: The milk trucks of Tandil
 
-**9.** After a swap, the new runtime picks `search_invoices` when it should pick `get_invoice` far more often than the old one did, with the same descriptions. What should the learner do first? *Choose one.*
+> Pampa Lechera in Tandil sells a worker to dairies. When a truck arrives, the worker helps to decide if the milk is taken or sent back. The skill `take-milk` holds the steps. Each version of it names the rule document that it follows, and its version. Each worker's manifest names one version of the skill, and the tools that the worker may use. The dairy Las Lomas takes milk only from its own farm, so its manifest leaves out the tool `read_papers`.
+>
+> The document "Cold milk" has version 5. The dairies approved version 6 on 20 May. It says on its first page: "In force from the day of approval."
+>
+> **Constraints**
+>
+> 1. Each milk delivery is judged by the version that is in force on that day.
+> 2. At every start, a script compares the skill with the document in force. If the skill names another version of it, the worker doesn't start.
 
-- **A.** Read both traces, then improve the shared description and rerun the golden set on both.
-- **B.** Write a second description used only by the new runtime, tuned to how its model reads tools.
-- **C.** Add a line to the new runtime's system prompt saying which of the two tools to use when.
-- **D.** Remove `search_invoices`, so the new runtime has fewer similar tools to choose between.
+**5.** The workers still run with version 2.3 of the skill, which follows document version 5. Version 2.4 follows document version 6, and it passed all suites on 24 May. When should the manifests name version 2.4? *Choose one.*
 
-**10.** A team moves its plugin's parts to a hosted runtime: two skills, a connector, and a hook that blocks writes to closed accounting periods. The hosted runtime runs skills and connectors but not hooks. What happens to the hook's check? *Choose one.*
+- **A.** From 1 June, and version 2.3 until then
+- **B.** From 24 May, as it has passed everything
+- **C.** From 24 May, but with 2.3 beside it as a choice
+- **D.** From the next release of the worker, in July
 
-- **A.** It stays in the plugin, as a hook that doesn't run still documents the rule for reviewers.
-- **B.** It becomes a sentence in one of the skills, so the worker reads the rule whenever that skill loads.
-- **C.** It is dropped; after all, the hosted sandbox already keeps the worker away from closed periods.
-- **D.** It moves into `authorize` or the door, where it holds whichever runtime calls the tool.
+**6.** In July, version 7 of the document comes into force. It has a new phone number for the laboratory. Nothing else has changed, and the skill doesn't contain the number. What should be done with the skill? *Choose one.*
 
-**11.** A team defines its tools once for MCP and again as in-process functions for a second runtime. What does step 6 replace this with? *Choose one.*
+- **A.** Nothing, as the steps still say what the document says
+- **B.** A new version that names document version 7, with the same steps
+- **C.** A new version that names "the latest" as its document version
+- **D.** A new version whose steps are written again from the document
 
-- **A.** One tool registry that both exposures read, with a test that they match.
-- **B.** MCP only: every runtime can reach an MCP server over the network.
-- **C.** Two copies kept in sync by a reviewer who compares them before each release.
-- **D.** In-process tools only: they avoid the network cost of MCP calls.
+**7.** The worker runs over MCP at the dairy El Trebol, and now in process at Las Lomas. The team wants to know if both ways lead to the same choice of tools. It runs the 20 cases of the `tool-choice` suite once at each dairy:
 
-**12.** What does the exposure contract test check? *Choose one.*
+```text
+                              El Trebol     Las Lomas
+                              over MCP      in process
+no papers                     right         wrong
+old papers                    right         wrong
+papers of another farm        right         wrong
+the other 17 cases            right         right
+skill `take-milk` read        yes           yes
+tools in the model's list     6             5
+```
 
-- **A.** That every tool responds within the latency budget on both runtimes.
-- **B.** That both exposures offer identical tool names, schemas and annotations.
-- **C.** That the model picks the right tool for each golden case on both runtimes.
-- **D.** That each tool's code has been reviewed by a person before it is exposed.
+What should be changed? *Choose one.*
 
-**13.** A learner rewrites a tool's description and the `tool-choice` suite drops from 96 to 81 percent. What does that tell them? *Choose one.*
+- **A.** The test, which should use one manifest for both
+- **B.** The list in process, which should hold six tools
+- **C.** The skill, which should explain the papers better
+- **D.** The tolerance, which should allow three cases for this way
 
-- **A.** The suite is broken: a change to a description shouldn't affect the model at all.
-- **B.** The model is getting worse, so the learner should switch to a newer model.
-- **C.** The description is part of the prompt, and the new wording misleads the model.
-- **D.** The runtime cached the old description, so the learner should restart it.
+#### Single questions
 
-**14.** Why does step 6 serve skills over MCP rather than copy them into each runtime's own skill folder? *Choose one.*
+**8.** A worker in Sangolqui buys roses for flower shops. Its tool `get_price` asks a grower's service for a price. With each question, the service also reserves the roses for a day, and charges $2. It has no other way to ask. The chat app runs tools that are marked as read-only without asking the person. What should the team do? *Choose one.*
 
-- **A.** Skills over MCP lets any MCP client use one copy, so runtimes don't drift.
-- **B.** Skills over MCP is faster to load than a skill folder on every runtime.
-- **C.** Runtime skill folders can't hold scripts, so skills with code must use MCP.
-- **D.** Skills over MCP lets the model edit a skill during a run and save it back.
+- **A.** Keep the mark, and explain the $2 in the description
+- **B.** Remove the read-only mark from `get_price`
+- **C.** Make two tools, one to ask and one to reserve
+- **D.** Keep the mark, and let `authorize` count the questions
 
-**15.** Which tool annotation matters most for a tool that marks an invoice as paid? *Choose one.*
+**9.** A startup in Melo has a registry with 24 tools for vets. The descriptions of all 24 go to the model with every message. A night duty orders vaccines. It always uses the same five tools, but it sometimes picks a wrong one from the other 19. What should the startup do for this duty? *Choose one.*
 
-- **A.** `readOnlyHint: true`, so clients show it without asking anyone first.
-- **B.** `destructiveHint: true`, so clients know it changes data and can confirm.
-- **C.** `openWorldHint: false`, so the model believes it can't reach other systems.
-- **D.** No annotation: `authorize` already decides whether it may run.
+- **A.** Allow it only the five tools in the manifest
+- **B.** Add a tool that searches the list of tools
+- **C.** Shorten each description to one short line
+- **D.** Join the 24 tools into six with a wider job
+
+**10.** A worker in Oruro checks bus tickets. Its server offers the tools over MCP, and staff use them from a chat app. A duty at each bus departure must finish within 30 seconds. Its own work takes 15 seconds, and it makes 40 tool calls, one after the other. Over MCP, each call takes half a second more than in process. How should the tools be offered? *Choose one.*
+
+- **A.** Over MCP for both, so that there is one way to test
+- **B.** Over MCP for both, with a second copy of the server
+- **C.** In process for both, because it is the faster way
+- **D.** In process for the duty, and over MCP for staff
+
+**11.** A hostel in San Gil uses a worker. Since May, `find_room` returns only whole rooms, and `find_bed` returns single beds. In a test, guests ask 20 times for a bed. The model picks `find_bed` 11 times and `find_room` 9 times. The registry says:
+
+```text
+find_room    "Finds a free room or a free bed for given dates.
+              Returns its number and its price."
+find_bed     "Finds a free bed in a shared room for given dates.
+              Returns the bed, the room and the price."
+```
+
+What should be changed? *Choose one.*
+
+- **A.** The test, which should accept both tools for a bed
+- **B.** The text of `find_bed`, which should say when to use it
+- **C.** The two tools, which should be joined into one again
+- **D.** The text of `find_room`, which should not offer beds
+
+**12.** A worker in Setubal serves a company with nine repair shops. After sign-in, the worker knows the company. Every member of staff may look into all nine shops. The tool `find_slot` needs to know the shop. Where should the shop come from? *Choose one.*
+
+- **A.** From the sign-in, like the company, and never from the model
+- **B.** From an input field, checked against the company's shops
+- **C.** From nine tools, one for each shop, without an input
+- **D.** From the last shop that this person has asked about
+
+**13.** A worker in Tomar helps builders to order steel. Its skill runs a small script, which works out the weight to the kilogram. The script is in the skill's folder. The startup adds a second runtime. It loads skills and calls tools, but it can't run scripts. How should the weight be worked out there? *Choose one.*
+
+- **A.** By a tool from the registry, which the skill names
+- **B.** By the script, sent along as a part of the skill
+- **C.** By a person, as this runtime can't do it
+- **D.** By the model, from a formula in the skill's text
+
+**14.** A startup in Caacupe builds its first registry. It finds three copies of the tool `count_visits`, for a museum. The approved rule has version 4, in force since March. It says: "A visit counts if it starts before six." The three copies:
+
+```text
+copy                 last change    a visit at 18:30
+MCP server           April          is not counted
+in process           January        is counted
+monthly report       January        is counted
+```
+
+Which copy should go into the registry? *Choose one.*
+
+- **A.** A new one, which returns both numbers
+- **B.** The one that runs in process
+- **C.** All three, each with a name of its own
+- **D.** The one from the MCP server
+
+**15.** A worker in Portimao serves 3,000 fishing firms. Its server offers them skills over MCP. Today, all firms get the same 12 skills, whoever asks. Most firms ask for the list once a day. Building the list takes two seconds. How should the server keep the list? *Choose one.*
+
+- **A.** One shared copy for all firms, until the next release
+- **B.** No copy at all, so that each request gets a new list
+- **C.** One private copy for each firm, renewed every day
+- **D.** One shared copy, with the names of the firms in it
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. D.** One definition with thin exposures keeps a tool identical on every runtime, and the exposure contract test catches drift. (A) a checklist relies on someone remembering, which is exactly what failed here; (B) between releases the two lists still differ, and the tests run on the stale one; (C) shorter descriptions still drift, and they make tool choice worse on every runtime. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+**1. C.** Over MCP, the new text wins 17 points. In process it loses 2, which is inside the 3 points that the team accepts (constraint 3). (A) is right when the new text really hurts the night duty. A loss of 2 points is no more than the usual difference. (B) gives each way its best number, but then one tool has two texts, and they drift apart. (D) helps only this one app. Another app that connects would get the old text and make the old mistake. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The rails](#the-rails)
 
-**2. B.** Every handler checks first on both paths, and on neither path does the context come from the arguments. (A) in-process calls are still the model's choices, so they need the same check; (C) an adapter adds no rules, and an MCP call from another client never passes through it; (D) an instruction is a request; the check has to run in code the model can't skip. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [22.4 Which tools can the worker see, and where does each call run?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/tools-and-where-each-call-runs/)
+**2. A.** The duty and the people both need all 900 rows, which have 27,000 tokens. 300 rows have 9,000, so three calls bring the whole list within the limit (constraint 2). (B) is the better way when each question needs a few rows. Here nobody asks for only a part of the list. (C) is short, but nobody can compare rows or count a shelf with it. (D) gives one tool two behaviours. 900 rows are too many for one result in process too. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [Learn first](#learn-first)
 
-**3. A.** A skill is know-how drawn from approved knowledge; naming the source and version makes it checkable and keeps it current. (B) the skill is still what the runtime loads; the fields record where it came from; (C) answers cite approved knowledge by document and version, not a skill's file path; (D) the fields say what the skill encodes; who may load it is decided elsewhere. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [16.7 One skill, three bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/one-skill-three-bundles/)
+**3. A.** The new text works in the test, but the chat app still shows most people the list from before 3 June. The change hasn't reached them yet. (B) makes a second copy of the text, and the next change would have to reach both. (C) is right when people ask in another way than the test does. Before 3 June, the test and the real chats had nearly the same result. (D) would need the chat app to run inside the worker's program. It is an app of its own, so it gets the tools over MCP. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The architecture](#the-architecture)
 
-**4. C.** Skills over MCP lets any MCP client use the same skills, so there is still one copy of each. (A) every skill then sits in every run's context, and it is a second copy that can drift; (B) turning know-how into tools changes what it is and creates a second copy to keep in sync; (D) the worker then behaves differently on that runtime, which the golden set will show. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [23.6 Which parts of my plugin can a hosted worker use?](https://agentfactory.panaversity.org/building-ai-workers/hosted-agents/what-travels/)
+**4. D.** The duty's runtime can't connect to a server, but it reads files (constraint 1). From the shared folder, both sides use one copy. (A) is right for a runtime that calls tools but can't read skills. This one reads them from a folder by itself (constraint 1), so the tool adds nothing. (B) is right for a runtime that can connect but can't read files. This one is the opposite. (C) makes a second copy. The next change of the skill would reach only the chat. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The brick: tools and skills](#the-brick-tools-and-skills)
 
-**5. A.** Per-company skills are listed and served only to their company, and caller-dependent results use a private cache scope. (B) a name is a hint to the model; the other company's skill is still served; (C) it hides the bug at a cost, but the list itself still isn't filtered by company; (D) an instruction doesn't stop the data reaching the wrong company. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.1 How does an AI app ask a connector for help?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/mcp-in-one-picture/)
+**5. B.** Version 6 of the document has been in force since 20 May, and it judges the milk of these days (constraint 1). Each day with version 2.3 of the skill applies the old rule. (A) is right when the new document comes into force on 1 June. It has been in force since 20 May, so waiting only means more milk judged by the old rule. (C) leaves it to the model which rule counts today. The manifest names one version. (D) is right when nothing outside has changed. Here a worker with version 2.3 wouldn't even start again (constraint 2). *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [4.2 KSoR knows](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/ksor-knows/)
 
-**6. D.** Anything a runtime reads must match across exposures, or the same worker behaves differently on two runtimes. (A) models read descriptions and schemas to choose and fill tools (book 17.2); (B) answers depend on the model; the test checks the definitions, which don't; (C) speed is a design call; the contract test is about whether the two are identical. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [22.4 Which tools can the worker see, and where does each call run?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/tools-and-where-each-call-runs/)
+**6. B.** The steps are still right, but the worker won't start with a skill that names version 6 (constraint 2). A new version corrects only that. (A) is right about the steps. But every worker would stop at its next start. (C) would hide the next real change. Nobody could see which rule the steps were written for. (D) is right when the document's rule has changed. Here it would risk mistakes in steps that are correct. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [What you will build](#what-you-will-build)
 
-**7. C.** Annotations are part of the definition, so each exposure inherits them and none can forget. (A) hints tell clients how to treat a tool; they don't change how the handler runs; (B) every handler calls `authorize`; reading the wrong company's data is still a breach; (D) a hint asks the client to confirm; nothing makes the user type a name. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+**7. A.** The three cases need `read_papers`, and the manifest of Las Lomas leaves it out on purpose. So the test compares two manifests, not two ways. (B) is right when the way in process has lost a tool. Here the shorter list is what the manifest asks for. (C) is right when the model has the tool and doesn't use it. At Las Lomas, it isn't in the list. (D) would hide a real difference in the next test. These three cases have a clear reason. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
-**8. B.** The model only chooses the call; an in-process tool runs in your program (book 22.4). (A) the SDK sends the tool's definition, never its code; (C) that describes a hosted sandbox tool, not an in-process tool, and a sandbox's network starts closed; (D) in-process tools don't use MCP at all; that is what makes them in process. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [22.4 Which tools can the worker see, and where does each call run?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/tools-and-where-each-call-runs/)
+**8. B.** Each call spends money and reserves roses, so the tool changes something. Without the mark, the app can ask the person first. (A) tells the model about the cost, but the app would still run the tool without asking anyone. (C) is the cleanest design when the service can give a price alone. This one always reserves. (D) can set a limit, and the tool would still claim that it changes nothing. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The brick: tools and skills](#the-brick-tools-and-skills)
 
-**9. A.** A tool is its description on every runtime; fix it once in the registry and measure on both. (B) two descriptions are two definitions, and the exposure contract test exists to stop that; (C) that puts tool choice in one runtime's prompt, a rule only one runtime has; (D) it hides the problem by taking a tool away from both runtimes. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+**9. A.** The duty needs the same five tools every night. If it sees only these, there is no wrong tool to pick, and each message is shorter. (B) is right when nobody knows before a run which tools it will need. This duty never changes. (C) saves tokens and takes away what the model chooses by. It would pick a wrong tool more often. (D) shortens the list, but a wide tool is harder to choose and reaches more than the duty needs. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [22.4 Which tools can the worker see, and where does each call run?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/tools-and-where-each-call-runs/)
 
-**10. D.** Skills and connectors travel; a check a hook made must move somewhere every route passes through. (A) a hook that never runs enforces nothing; (B) that turns a rule enforced in code into advice the model may skip; (C) a sandbox limits where code runs, not which accounting periods a tool may write. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [23.6 Which parts of my plugin can a hosted worker use?](https://agentfactory.panaversity.org/building-ai-workers/hosted-agents/what-travels/)
+**10. D.** 40 calls over MCP add 20 seconds, so the duty would need 35. The chat app is outside the worker's program, so staff need MCP. (A) is simpler, and it is right when a duty makes few calls. Here it misses the 30 seconds. (B) helps when many users come at once. The calls of one duty still wait for each other. (C) would cut off the staff. A chat app can't call a function inside another program. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [Your design call: how each runtime receives tools and skills](#your-design-call-how-each-runtime-receives-tools-and-skills)
 
-**11. A.** One source of every tool's definition and code; each exposure is generated from it and tested. (B) some runtimes take tools in process, and forcing MCP may not fit them; (C) a reviewer misses drift that a test catches every time; (D) dropping MCP loses the clients that connect over it. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [22.4 Which tools can the worker see, and where does each call run?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/tools-and-where-each-call-runs/)
+**11. D.** Since May, `find_room` no longer finds beds, but its text still says so. The model believes it. (A) would call a wrong choice right. `find_room` returns no bed. (B) is good advice for a thin description. This one is clear, and the other one would still promise beds. (C) is right when one tool can do both jobs. Since May, the hostel has two. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
 
-**12. B.** Both exposures must offer the model exactly the same tools, or runtimes behave differently. (A) latency is measured in traces, not by the exposure test; (C) tool choice is the `tool-choice` eval suite's job; (D) review is process; the test checks the two exposures are the same. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [22.4 Which tools can the worker see, and where does each call run?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/tools-and-where-each-call-runs/)
+**12. B.** The shop is part of the question, not a right. The company still comes from the sign-in, and the check keeps the call inside it. (A) is the rule for the company. The sign-in doesn't say which of the nine shops a person means now. (C) copies one tool nine times, and each repair has to be made nine times too. (D) is a guess. A person who asks about another shop would get a wrong slot. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The architecture](#the-architecture)
 
-**13. C.** A tool's description is how the model chooses; changing it changes behaviour. (A) the model reads descriptions to choose, so the suite is doing its job; (B) nothing about the model changed; the description did; (D) a caching guess skips the obvious cause the suite points at. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+**13. A.** The new runtime can call tools, and code in a tool gives the exact weight on both runtimes. (B) is right for a runtime that can run scripts. Here the file would arrive and never run. (C) is the last way, when neither a tool nor a script can do the job. (D) is right for a rough number. Here the weight must be exact, and a model can miscalculate. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [23.6 Which parts of my plugin can a hosted worker use?](https://agentfactory.panaversity.org/building-ai-workers/hosted-agents/what-travels/)
 
-**14. A.** One served copy means one version of each skill, whatever runtime reads it. (B) speed isn't the reason; one source of truth is; (C) skill folders can hold scripts on runtimes that support them; (D) a worker editing its own skills mid-run is exactly what release control prevents. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [16.7 One skill, three bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/one-skill-three-bundles/)
+**14. D.** Only this copy follows the rule that is in force. The two others agree with each other because both are older than the rule. (A) is useful when two rules are in force. Here one of the numbers is simply out of date. (B) agrees with the report, but both count a visit that the rule no longer counts. (C) keeps the three answers alive, and the model has to pick one of them. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The work, in order](#the-work-in-order)
 
-**15. B.** Annotations tell clients what a tool does; a write that can't be undone should say so. (A) marking a write as read-only is false and removes a client's chance to confirm; (C) this hint describes reach, not that the tool changes a payment; (D) `authorize` decides permission; annotations inform the client, and both matter. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+**15. A.** The list is the same for everybody, so a shared copy can't show one firm something of another. It is built once, not 3,000 times a day. (B) makes every firm wait two seconds for a list that hasn't changed. (C) is right when a list depends on who asks. Here most private copies would be used only once. (D) would tell every firm who the other customers are. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.1 One Tool Registry, Two Exposures). Read:* [The architecture](#the-architecture)
 
 </details>
 

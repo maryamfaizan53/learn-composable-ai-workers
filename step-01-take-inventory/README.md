@@ -1,5 +1,7 @@
 # Step 01: Take Inventory: Your Ambient Worker as Bricks
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 01` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 Before you change anything, you find out what your worker is made of. In this step you copy Ledger Desk's ambient worker from Part II into this repo, map every file onto the bricks, and find every place the runtime leaks into the rest: a runtime package imported by a tool, a rule that lives only in a prompt, memory kept in the runtime's own store, a trace format only one vendor reads, a duty or a pending decision kept in the runtime's session, a model called outside the model port, a key or a browser session the runtime can reach. Then you draw the brick boundaries yourself in `ARCHITECTURE.md`, and add an architecture check that will fail any change that crosses them.
 
 > 🧾 **Ledger Desk's ask:** Crescent Sweets asked, "How much of your worker would you have to rewrite to run it on the runtime our IT team prefers, and would it still wake for payroll on the 5th?" Ledger Desk wants a straight answer, file by file, before it replies.
@@ -113,140 +115,220 @@ Yours: the folders for the other bricks, whether your MCP server, your worker an
 
 - The reference day and the three quiet days, run with the runner you already have, score as they did at Part II's `step-19-done`. Write the scores in `NOTES.md`: step 2 turns them into the baseline every later step is measured against.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Pick one brick from my inventory and ask me what goes in, what comes out and what leaks. Then ask me which boundary rule I am most likely to break when I'm in a hurry. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fourteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 1` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-01.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A team made its bills worker "portable" by wrapping the Agent SDK client in an interface. The first real swap found a tool that imports SDK types, an approval limit written only in the system prompt, and memories kept in the vendor's store. What should the team have done before writing the interface? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fourteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other seven stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 1` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** Write the second adapter straight away, since a real swap is the quickest way to find every place the runtime still leaks.
-- **B.** Map every file onto the bricks and quote each leak, from runtime imports to rules that exist only in a prompt or a store.
-- **C.** Tell the model in its system prompt to avoid runtime-specific behaviour, then rerun the golden set on the new runtime.
-- **D.** Move the whole worker into one folder named after its runtime, so everything the swap touches sits in one place.
+#### Case 1: Trucks for the evening milk
 
-**2.** Claude's draft inventory marks these four parts of a worker. Which one is a leak? *Choose one.*
+> Tawi Systems in Nyeri sells a worker to dairy cooperatives. It watches their milk tanks, sends out the trucks and pays the farmers. Trucks leave at four each morning. Milk that isn't collected by noon is lost.
+>
+> The largest cooperative wants another runtime. The change is planned for midnight on 1 June. The new one has a loop and a session, but it can't start anything by the clock. Today is 20 May. An inventory names four leaks:
+>
+> The start at four is set inside the old runtime. The highest payment to a farmer, 40,000 shillings, stands only in the prompt. Notes about the farmers are in the old runtime's memory. The traces have the old runtime's own form, and a report reads them on the 30th of each month.
+>
+> **Constraints**
+>
+> 1. Tawi has time to repair one leak before 1 June. The others follow in June.
+> 2. The bank refuses any payment to a farmer above 40,000 shillings.
+> 3. Tawi's staff can read the old memory until the end of August.
+> 4. The check script lets no change in while any rule is broken, or if it changes a rule and code together. Repairs for customers go in every day.
 
-- **A.** A tool handler that calls `authorize` and then sends a Zod-checked command to the DSoR door.
-- **B.** A skill whose front matter names the KSoR document and the version of it the skill encodes.
-- **C.** A Workflow step that re-checks the user's current role in the database before posting a payment.
-- **D.** A golden-set runner that scores each case by reading the vendor's own event stream format.
+**1.** Which leak should Tawi repair before the change? *Choose one.*
 
-**3.** In step 1, `scripts/check-architecture.sh` lists every runtime import outside `src/runtime/` but doesn't fail CI. Why does it only report at this point? *Choose one.*
+- **A.** The notes about the farmers
+- **B.** The form of the traces
+- **C.** The limit for payments to farmers
+- **D.** The start at four in the morning
 
-- **A.** The worker isn't split yet, so a failing check would block every commit until the port exists in step 12.
-- **B.** A report is enough on its own, because a reviewer can catch a runtime import by eye in every pull request.
-- **C.** Shell scripts can't fail a CI job reliably, so the rule moves into a Vitest test before it is enforced.
-- **D.** Runtime imports are harmless until deploy, so the check only needs to fail on the production branch.
+**2.** In June, the developer moves all calls to the runtime's memory into one folder, and also writes a new rule for the script: no other folder may call it. How should the two go in? *Choose one.*
 
-**4.** A learner is writing boundary rules for `ARCHITECTURE.md`. Which rule could a script check as written? *Choose one.*
+- **A.** First the move, then the rule as a second change
+- **B.** Both as one change, so that they fit each other
+- **C.** Only the move, as the inventory names the leak
+- **D.** First the rule, then the move as a second change
 
-- **A.** Tools are written carefully, so they never depend on the runtime.
-- **B.** Runtime code stays small and easy to replace when a client asks.
-- **C.** Nothing outside `src/runtime/` imports a runtime or harness package.
-- **D.** Every adapter behaves as much like the others as it possibly can.
+**3.** Following one night through the code, the developer finds a fifth leak. Each evening, the cooperatives write to the worker which drivers are free. These answers wait in the runtime's session until the trucks leave, and then nobody needs them any more. The new runtime can keep them in its session in the same way. What should Tawi do about the change on 1 June? *Choose one.*
 
-**5.** Claude drafts `INVENTORY.md` and marks 40 of 52 rows "clean". What should the learner do before relying on it? *Choose one.*
+- **A.** Move the answers into Tawi's records first
+- **B.** Ask the drivers' managers again after midnight
+- **C.** Make the change at five on that same morning
+- **D.** Copy the session to the new runtime at midnight
 
-- **A.** Accept it as it is, given that Claude read every file and a second reading would only repeat the same work.
-- **B.** Ask Claude to give each row a confidence score, and keep only the rows it rates above 90 percent.
-- **C.** Open several "clean" and "leaks" rows, read the code, and note each row they corrected and why.
-- **D.** Run the golden set on a second runtime; after all, a passing score shows the clean rows really are clean.
+#### Case 2: Lunch for forty schools
 
-**6.** Ledger Desk's bills worker is reached from the portal and by email, and runs on Claude Managed Agents. In the book's terms, what is the worker? *Choose one.*
+> Lyngen Meals in Alta sells a worker that orders food for the kitchens of 40 schools. A chain of private schools will buy it only if it can run on the chain's own runtime. That runtime begins each run with an empty session. Orders leave through `sendOrder`, a function in the food supplier's package. Three other folders use the package to read the food list.
+>
+> Ingrid is Lyngen's only developer. A coding agent has made an inventory of 64 files. Ingrid has opened 12 of them, from every brick, and has corrected three. The agent had been sure that all three were clean. All three were among the 16 files that read or send messages, of which Ingrid has opened five.
+>
+> In each kitchen's system, the cook enters allergies and the number of pupils, and changes both until six in the morning. The worker can read them at any time, and orders at seven.
+>
+> **Constraints**
+>
+> 1. Ingrid can open 11 more files before Friday, when the chain expects an answer.
+> 2. No order may contain food that one of the pupils can't eat.
+> 3. The check script reads what each file imports, down to the single function. It runs no code.
 
-- **A.** The bills role itself: its contract, skills, tools, records and memory.
-- **B.** The Managed Agents session that runs the loop for each invoice.
-- **C.** The portal and the inbox through which people hand it invoices.
-- **D.** The model it calls, since the model is what reads each invoice.
+**4.** Which files should Ingrid open before Friday? *Choose one.*
 
-**7.** Which of these is part of the professional layer you always build, rather than the foundation you choose? *Choose one.*
+- **A.** The files of which the agent was the least sure
+- **B.** The files that the agent has marked as leaks
+- **C.** The same number of files from each of the bricks
+- **D.** The rest of the files that read or send messages
 
-- **A.** The harness that runs the agent loop, calls each of the tools and keeps the conversation going.
-- **B.** The durable runtime that resumes a run after a crash or a restart.
-- **C.** The model access, including the keys and the gateway in front of it.
-- **D.** The role contract, the records and the evals that the client relies on.
+**5.** Every order must pass a comparison with the allergies, which stands in the folder `door`. Which rule should Ingrid write in `ARCHITECTURE.md`, so that the check script can guard this? *Choose one.*
 
-**8.** An inventory finds "Never approve a payment over $5,000 without the finance manager" only in the system prompt. Why is this one of the four leaks? *Choose one.*
+- **A.** Only the folder `door` may import the function `sendOrder`
+- **B.** Only the folder `door` may import the supplier's package
+- **C.** Every order is compared with the allergies before it leaves
+- **D.** Only the folder `door` may contain the supplier's web address
 
-- **A.** It isn't a leak, because every runtime sends exactly the same system prompt to the model.
-- **B.** Each runtime and model weighs a prompt differently, so the limit may not hold.
-- **C.** Vendors cache prompts, so the rule could be served to a run for a different company.
-- **D.** The rule makes the prompt longer, and every extra line raises the cost of each call.
+**6.** Today the worker reads the number of pupils at 17:00, and keeps it in the session until it orders. Where should the number wait on the chain's runtime? *Choose one.*
 
-**9.** Step 1 has you copy the worker into this repo, rename every deployed resource to `bricks-step-01-<part>` and plan a new Neon branch `bricks-step-01`. Why? *Choose one.*
+- **A.** Nowhere, as the run at seven reads it from the kitchen's system
+- **B.** In Lyngen's own business record, which the run at seven reads
+- **C.** In a file in the runtime's folder, which only the adapter reads
+- **D.** In the text that starts the run at seven, written at 17:00
 
-- **A.** The earlier program's worker and data keep running unchanged while this step migrates its own branch.
-- **B.** Cloudflare bills two Workers with the same name separately, so a new name avoids paying twice for one step.
-- **C.** The model would otherwise see the earlier Worker's tools listed next to the new ones.
-- **D.** Separate names let the golden-set scores from both programs be added into one total.
+**7.** The script finds one last import of the old runtime outside its folder. It is in `evals/replay.ts`, a tool that plays back old sessions. These sessions exist only in the old runtime's form. Ingrid uses the tool twice a year, and the chain has no old sessions. What should Ingrid do? *Choose one.*
 
-**10.** A learner asks Claude where the brick boundaries should go, and Claude offers a complete `ARCHITECTURE.md`. What does this bootcamp expect the learner to do? *Choose one.*
+- **A.** Delete the file, and keep the old sessions
+- **B.** Name the file as an exception in the script
+- **C.** Move the file into the old runtime's folder
+- **D.** Write it again, so that it reads shared traces
 
-- **A.** Accept Claude's draft, given that it has seen far more architectures than any one learner has.
-- **B.** Ask Claude for three drafts and keep the one with the fewest boundary rules in it.
-- **C.** Write their own options and choice first, commit them, then let Claude challenge them.
-- **D.** Leave the boundaries until step 12, when the runtime port shows where they must go.
+#### Single questions
 
-**11.** A worker's case records store the runtime's own session ID as the only link between a case and its conversation. Why does the inventory mark this as a leak? *Choose one.*
+**8.** A startup in Moshi has a worker for coffee growers. It runs on a runtime with the package name `tindi`. Its inventory says that no shared file uses this package. A script searches the text of all files outside `src/runtime/` and reports:
 
-- **A.** Session IDs are personal data, so storing them anywhere in a case record breaks privacy rules.
-- **B.** The ID is long, so it slows every query that joins a case record to its conversation.
-- **C.** A shared record now depends on one runtime's format, so a second runtime can't follow the case.
-- **D.** Session IDs expire after a day, so the case record loses its link to the conversation overnight.
+```text
+src/tools/weigh.ts:3     import type { TindiCall } from "tindi"
+src/records/pay.ts:12    // until March: import { retry } from "tindi"
+```
 
-**12.** Step 1's inventory lists 9 runtime imports outside `src/runtime/`, but the first run of the architecture check reports 12. What should the learner do? *Choose one.*
+An `import type` disappears when the program is built. What should the team change? *Choose one.*
 
-- **A.** Trust the inventory: a person checked it, and change the script to report 9.
-- **B.** Find the 3 imports the inventory missed, add them as leak rows, and keep the script.
-- **C.** Average the two counts in `NOTES.md` and move on: step 12 removes them all anyway.
-- **D.** Delete the 3 extra imports now, so the check and the inventory agree before committing.
+- **A.** Mark `pay.ts` as a leak, and let the script skip type imports
+- **B.** Mark neither, as nothing of `tindi` is left in the built program
+- **C.** Mark `weigh.ts` as a leak, and let the script pass over comments
+- **D.** Mark both files as leaks, and leave the script as it is
 
-**13.** Which description fits a brick, as step 1 uses the word? *Choose one.*
+**9.** A startup in Hamar has a worker for ski rental shops. A customer asks when it could go live on another runtime. One developer does all the work. No version goes live before the evals have run on it. The evals read the runtime's own traces today. The inventory says:
 
-- **A.** A part of the worker with one job and a written contract at its edge.
-- **B.** Any folder in the repo that has its own `package.json` and its own tests.
-- **C.** A runtime feature, such as memory or permissions, that the vendor manages.
-- **D.** A file Claude generated that the learner hasn't reviewed line by line yet.
+```text
+Runtime imports in six tools               3 days
+Pending questions kept in the session      5 days
+  (the new runtime keeps no session)
+Highest discount written in the prompt     2 days
+  (the shop's till also refuses more)
+Traces in the runtime's own form           4 days
+Adapter for the new runtime                6 days
+```
 
-**14.** Ledger Desk's owner asks, after step 1, how much of the worker must be rewritten. What should the five-sentence answer in `NOTES.md` give? *Choose one.*
+How many days of work come before the first live day? *Choose one.*
 
-- **A.** The full inventory table, so the owner can judge each of the 52 rows on their own.
-- **B.** A promise that no rewrite is needed: the worker already runs well on its current runtime.
-- **C.** The list of runtime imports from the architecture check, with the file name of each one.
-- **D.** What to keep, what to rewrite and roughly how much, in words a non-technical reader follows.
+- **A.** 20 days
+- **B.** 18 days
+- **C.** 14 days
+- **D.** 9 days
+
+**10.** A startup in Masaka has a worker that warns fish traders about cold stores that get too warm. Next month it gets a second runtime. The developer looks at the code in the folder of the first one. Which part should move out of it? *Choose one.*
+
+- **A.** It repeats a call that the runtime drops while it wakes up
+- **B.** It cuts long tool results, so that the runtime accepts them
+- **C.** It holds back alerts at night, so that traders can sleep
+- **D.** It turns the runtime's events into the startup's own spans
+
+**11.** A startup in Lamu has a worker that rents out boats. The team is drawing up its inventory. It has agreed to change no code until the map is complete, in two weeks. Today it finds that owners' approvals are kept only in the runtime's session. The runtime deletes a session after 30 days. Two approvals for the high season have waited there for 27 days. What should the team do? *Choose one.*
+
+- **A.** Put the leak on the map now, and repair it when its turn comes
+- **B.** Leave the map, and first move everything out of the sessions
+- **C.** Ask the two owners to approve once more when the season starts
+- **D.** Copy both approvals into the records now, then finish the map
+
+**12.** A startup in Visby has a worker for hotels. It runs on a runtime called Nimbus. A coding agent has marked this file as a leak:
+
+```text
+src/channels/sms.ts
+  import { sendText } from "halo-sms"
+  import { Envelope } from "../contracts/envelope"
+used by: src/inbox/notify.ts
+agent's note: "depends on a vendor's package"
+```
+
+Halo is a company that sends text messages. How should the row be marked? *Choose one.*
+
+- **A.** As clean, because a new runtime leaves this file as it is
+- **B.** As a leak, because a shared part depends on a vendor's package
+- **C.** As a leak, because the inbox would have to change with the vendor
+- **D.** As clean, once the file has moved into the folder of the runtime
+
+**13.** A startup in Kitale has a worker for poultry farms. Its runtime will be replaced tonight, on the 4th, and all that is inside the old one is lost. The team has followed each duty through the code:
+
+```text
+Duty             Woken by                    What it needs waits in
+Wages, the 5th   an alarm in the runtime     the business record
+Feed order       a schedule in the cloud     the business record
+Vet visit        a mail to the worker        the runtime's session
+Egg prices       a queue in the cloud        nowhere, read fresh
+```
+
+Three farmers have been asked for a date for the vet, and will answer tomorrow. Which duties need work before tonight? *Choose one.*
+
+- **A.** The wages and the vet visit
+- **B.** The vet visit, but no other duty
+- **C.** The feed order and the vet visit
+- **D.** The wages, but no other duty
+
+**14.** A startup in Kalmar has a worker that plans repairs of sailing boats. Only the folder `src/models/` may call a model. A script searches all other files for the packages of model providers, and finds none. Still, one tool sends its text straight to a provider's web address, without any package. Six other tools read weather and tide services on the web, and new ones are added often. What should change in the script? *Choose one.*
+
+- **A.** It should also search for the providers' addresses
+- **B.** It should compare the number of calls with the bill
+- **C.** It should list all web calls for a reviewer to read
+- **D.** It should refuse every web call outside `src/models/`
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. B.** An inventory finds the leaks before the seam is drawn; an interface over a leaking worker hides them until the swap. (A) the swap does find the leaks, but only after a week of work built on the wrong seam; (C) the leaks are in the code and the stores, not in the model's behaviour; a prompt changes none of them; (D) that puts the shared parts inside the runtime's folder, which is the opposite of separating them. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [22.2 Where did each line of my loop go?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/the-map/)
+**1. D.** The new runtime can't start anything by the clock. After the change no truck would leave, and the milk would be lost. Each of the others has something that covers it until its repair in June. (A) is right when the notes are lost with the old runtime. Tawi's staff can read them until the end of August (constraint 3). (B) is right when something reads the traces every day. The next report after the change is on 30 June. (C) is usually the first to repair, because a prompt can't enforce a limit. Here the bank refuses such a payment anyway (constraint 2). *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Why this step matters](#why-this-step-matters)
 
-**2. D.** Scoring from one vendor's events ties the evals to that runtime: a trace only one runtime produces is one of the four leaks. (A) this is how a clean tool should look; nothing in it depends on the runtime; (B) a skill with its source named is shared know-how that any runtime can load; (C) the process engine is a shared brick, and the re-check is a rail, not runtime code. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [4.1 Six layers, six verbs](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/five-layers/)
+**2. A.** With the rule first, the script would find the old calls, and it lets nothing in while a rule is broken (constraint 4). After the move, the rule finds nothing broken. (B) is quick, but the script lets no change in that holds a rule and code together (constraint 4). Nobody could see if the rule was bent to fit the code. (C) is right for a call that can't come back. Here the next change could call the memory from anywhere again, and nothing would stop it. (D) is a good order while a script only reports. It then lists every place that the move has to cover. Here the old calls would break the rule at once. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [PCSF-P Exam Guide: Panaversity Certified Startup Founders Professional: Domain 1. Bricks, Contracts and the Runtime Seam (14%, 10 questions)](../docs/pcsf-p-exam-guide.md#domain-1-bricks-contracts-and-the-runtime-seam-14-10-questions)
 
-**3. A.** The check reports now so its count can be matched with the inventory, and fails from step 12 once there is somewhere legal for runtime code to live. (B) nobody reads every line when agents write the code; that is why the rule is checked by a script; (C) a script fails a job by exiting with a non-zero code; nothing about the language stops it; (D) an import in a shared brick is the leak itself, on every branch, whether or not it is deployed. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [4.1 Six layers, six verbs](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/five-layers/)
+**3. C.** Once the trucks have left, the session holds nothing that anybody needs, so nothing can be lost on the way. The one repair before June goes to the start at four, without which no truck would leave (constraint 1). (A) is the lasting repair, and it belongs in June. The time before the change is enough for one leak only (constraint 1), and the start at four needs it. (B) needs people to answer at night, a few hours before the trucks leave. (D) takes a form that only the old runtime reads into another one. That is new work for a problem that lasts one night. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Key concepts](#key-concepts)
 
-**4. C.** A boundary rule names files and imports precisely enough for a script to test it. (A) "carefully" is a wish; a script can't tell careful code from careless code; (B) "small" and "easy" have no threshold a script could check; (D) behaviour is measured by the golden set later, not by a rule about files. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [4.8 Find each layer in your own app](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/both-ai-vendors/)
+**4. D.** Three of the five message files were wrong, and none of the others. There are 11 message files left, which is what Ingrid has time for (constraint 1). (A) is a good start when the agent's doubt shows its mistakes. It was sure of all three. (B) checks rows that will be opened anyway when they are repaired. The wrong rows were all marked clean. (C) is a good first sample, when nobody knows where the mistakes are. That sample has been taken, and it points to one kind of file. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [The work, in order](#the-work-in-order)
 
-**5. C.** An inventory the learner didn't check is Claude's opinion; reading a sample of rows makes it theirs. (A) Claude can misread a file, and the learner has to be able to defend every row; (B) a model's confidence in its own answer isn't evidence that the row is right; (D) there is no second runtime yet, and a passing score says nothing about where the code leaks. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [4.8 Find each layer in your own app](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/both-ai-vendors/)
+**5. A.** Orders leave through this one function, and the script sees who imports it (constraint 3). No other file can then order past the comparison, and the other folders can still read the food list. (B) is right when the package is used for orders and nothing else. Here three other folders need it for the food list, and the script would report all of them. (C) is what the code must do, and a test should prove it. A script that runs nothing can't see whether the comparison happens. (D) is right when files send orders straight to a web address, and the script reads addresses too. This one reads imports. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Key concepts](#key-concepts)
 
-**6. A.** The worker is the role; the runtime is the replaceable harness and the channel is how people reach it (book 2.3). (B) that is the runtime, which this bootcamp makes replaceable; (C) those are channels, which connect people to the worker; (D) the model is one part of the foundation, chosen and replaceable. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [2.3 Worker, runtime and channel](https://agentfactory.panaversity.org/ai-worker-paradigm/what-is-an-ai-worker/worker-runtime-channel/)
+**6. A.** The cook changes the number until six, and the worker can read it at any time. A number from 17:00 may be wrong by the morning, wherever it waits. (B) is the right place for an answer or a decision that exists nowhere else. Here it would be a second copy that gets old during the night. (C) brings the leak back, because the next runtime wouldn't know the file. The number would also be old. (D) gives the run the number of the evening before, and the cook may have changed it. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Key concepts](#key-concepts)
 
-**7. D.** The foundation runs the loop; the professional layer is what makes it this client's worker, and you build it whatever you choose (book 32.1). (A) the harness is part of the foundation you choose, not build; (B) durability comes with the runtime you choose, such as Pi Durable; (C) model access is one of the foundation's parts, swapped per runtime. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [32.1 The foundation, not the platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-foundation-not-the-platform/)
+**7. C.** The tool serves only the old runtime, so it belongs with that runtime's code. The rule then holds for every file, without a day of work. (A) makes the script pass, but Ingrid still uses the tool. (B) is quick too, but the script would then no longer guard this file, and the next exception is easier to make. (D) is right for a tool that has to work with every runtime. These sessions exist only in the old form, and nobody else needs to play them back. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [The rails](#the-rails)
 
-**8. B.** A rule in a prompt is a request; moved into the contract and checked in code, it holds on every runtime. (A) the same words can be weighed differently, and some runtimes add text of their own; (C) prompt caching doesn't share one tenant's prompt with another, and it isn't the problem here; (D) a line's cost is tiny; the problem is that a prompt can't enforce a limit. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [32.1 The foundation, not the platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-foundation-not-the-platform/)
+**8. C.** The tool is written in the shape of one runtime's calls, so another runtime can't use it unchanged. The line in `pay.ts` is only a comment. (A) turns the two around. The comment does nothing, and the type ties a shared tool to one runtime. (B) is true about the built program. But the tool still expects `tindi`'s form of a call, and that is a leak too. (D) is right when both lines are real imports. The second one is a note about the past. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Key concepts](#key-concepts)
 
-**9. A.** A step never shares resources with an earlier one, so a later migration can't break work that is still graded or in use. (B) two Workers can't share a name in one account at all; cost has nothing to do with it; (C) the model sees only the tools the adapter gives it, whatever the Worker is called; (D) scores from different programs aren't added; this step compares runtimes, not programs. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [2.3 Worker, runtime and channel](https://agentfactory.panaversity.org/ai-worker-paradigm/what-is-an-ai-worker/worker-runtime-channel/)
+**9. B.** 3 + 5 + 4 + 6 = 18. The traces can't wait, because the evals read them. Only the discount can, because the till refuses a higher one. (A) adds up the whole list. The discount can follow later, because the till already holds the limit. (C) leaves out the traces. That is right when nothing on the way to the live day reads them. (D) counts only the imports and the adapter. Pending questions would be lost, and the evals couldn't read the new runtime's traces. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [What you will build](#what-you-will-build)
 
-**10. C.** Design calls are the learner's: they decide and commit first, and Claude challenges without picking. (A) then the architecture is Claude's, and the learner can't defend it; (B) choosing between Claude's drafts still leaves the design to Claude; (D) the port needs boundaries to sit behind; drawing them is step 1's job. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [32.1 The foundation, not the platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-foundation-not-the-platform/)
+**10. C.** When a trader may be woken is a rule of the worker. If it stays in this folder, the second runtime will send alerts at night. (A) makes up for a weakness of this one runtime. The rest of the worker shouldn't know about it. (B) belongs there, because the limit on the length is this runtime's own. Another one may accept the whole result. (D) is one of the jobs of this folder, because each runtime reports its work in its own form. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Worker Bricks: One Ambient AI Worker, Any Runtime: Common mistakes](../docs/worker-bricks.md#common-mistakes)
 
-**11. C.** A brick that should be shared now carries one runtime's format, so a swap breaks it. (A) a session ID is an internal identifier; the problem is whose format it is, not privacy; (B) length isn't the issue; any key would be as fast; (D) expiry varies by runtime; the leak is that the record depends on that runtime at all. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [32.1 The foundation, not the platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-foundation-not-the-platform/)
+**11. D.** In three days, the two approvals are gone, and the map takes two weeks. A copy saves them, and the full repair can wait for the map. (A) is the agreed way, and it is right for a leak that does no harm before the map is ready. This one does so in three days. (B) repairs one leak before the others are known. Only two approvals are in danger, and a copy is enough for them. (C) gives up two valid approvals that can still be saved, and it depends on owners who may have changed their minds. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [The rails](#the-rails)
 
-**12. B.** The two counts must match; a script that finds more than the review means the inventory missed rows. (A) the script reads the code; bending it to the inventory hides real leaks; (C) step 12 needs an inventory that is right, not an averaged count; (D) step 1 maps the worker; it doesn't fix leaks yet, and deleting imports blind can break it. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [4.8 Find each layer in your own app](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/both-ai-vendors/)
+**12. A.** A leak is code of the runtime inside a shared part. Halo isn't the runtime, and the worker reaches it through one file for channels. (B) sounds strict, but every worker uses some vendors. The question is whether the file knows the runtime, and it doesn't. (C) would be a fair worry if the inbox used Halo's own names. It calls only `sms.ts`, which stands between them. (D) would tie the text messages to Nimbus, and the next runtime would have none. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Key concepts](#key-concepts)
 
-**13. A.** A brick is defined by its job and its contract, not by its folder or its vendor. (B) a folder's packaging says nothing about whether it has one job or a contract; (C) vendor features are what the bricks keep the worker independent of; (D) review status is a workflow matter, not what makes something a brick. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [4.1 Six layers, six verbs](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/five-layers/)
+**13. A.** The alarm for the wages is inside the runtime, and so is the state of the three open visits. The other two duties are woken from outside and lose nothing. (B) looks only at where the state waits. The wages are safe in the record, but nothing would wake the worker tomorrow, on the 5th. (C) takes the schedule for a part of the runtime. It is in the cloud, and goes on after the change. (D) is right when no vet visit is open. Three farmers will answer tomorrow, and the worker wouldn't know what about. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [Key concepts](#key-concepts)
 
-**14. D.** The answer is for a business reader: keep, rewrite and size, not raw tables. (A) a 52-row table hands the analysis back to the reader; (B) the inventory exists because leaks were found; promising none is untrue; (C) file names are evidence for you, not an answer for the owner. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [32.1 The foundation, not the platform](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-foundation-not-the-platform/)
+**14. A.** The rule is right, and the script misses one way around it. The search for addresses closes it, and the weather and tide tools go on. (B) finds a call only after it was made and paid for. The script should stop the change before that. (C) leaves the decision to a person each time, and the list grows with every new tool. The addresses are known, so a script can decide. (D) is stronger, and right when no other tool needs the web. Here it would stop six tools that do nothing wrong. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.1 Taking a Worker Apart into Bricks). Read:* [The architecture](#the-architecture)
 
 </details>
 

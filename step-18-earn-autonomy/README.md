@@ -1,5 +1,7 @@
 # Step 18: Earn Autonomy on a Human-Agent Team
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 18` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 Until now each worker's authority was fixed when you wrote its manifest: below a limit it acts, above it a person approves every case. A real team doesn't work that way. A new clerk starts with every piece of work checked, is trusted with more as their record shows they can be, and loses that trust fast after a serious mistake. An ambient worker needs this more than any other, because most of what it does happens while nobody is looking. In this step your workers join Ledger Desk's client teams on the same terms. Part II gave each duty a target **maturity level** (respond, observe, anticipate, prepare, execute, adapt) and the evidence to reach it; here that scale becomes something `authorize` enforces. You build the **autonomy ledger**: for each company, each worker, each duty and each kind of action within it, the rung on the book's autonomy ladder the worker has *earned* (observe, recommend, draft, execute with approval, execute), the evidence that earned it, and the person who granted it. A worker moves up one rung at a time, only on evidence and only when a named person says so; it moves down at once, by rule, when the evidence turns. Around the ledger you build the rest of a working team: a roster of every person and worker and what each owns, a second worker that checks the first before it acts, daily caps on how much work and how many questions reach people, and a weekly report in which each worker states its own lessons and missteps.
 
 > 🧾 **Ledger Desk's ask:** Nadia approves about thirty items a week from the worker (bank lines it categorised, reminders to customers who owe the bakery, the Thursday statement check), most of them routine, and Imran reviews the same lines again at the close. Nadia wants that number down, but only for the kinds of work the worker has proved it gets right, quiet days included. Imran wants any correction he makes to put that kind of work back on Nadia's desk the same day, without anyone having to notice first. And paying a supplier stays with Nadia, whatever the record says.
@@ -106,7 +108,7 @@ Your workers take routine work off people's desks one kind of task at a time, as
 
 ### Your design call: what earns a promotion, and what takes it away
 
-Yours: the action types for each worker (how fine-grained), the evidence that earns each rung (how many cases, what verified autonomy rate, which eval pass^k, over what window), who may grant each one, the demotion triggers and how far each drops, the review sample rate at each rung, which action types get a verifier, and the daily caps. Write the call in the Decisions table of `NOTES.md` (at least two options, the one you choose and why) and commit it (`step-18: design call`) before you ask Claude anything about it. Then have Claude challenge it, never answer it ([the challenge brief](../docs/design-calls.md#let-claude-challenge-you)). Make the challenge sharp for this call: whether a quiet week is evidence or just luck, which action type could earn `execute` on easy cases and then meet a hard one, how many quiet days your sample rate needs to miss a slow drift, and what a worker could do to make its own numbers look better.
+Yours: the action types for each worker (how fine-grained), the evidence that earns each rung (how many cases, what verified autonomy rate, which eval pass^k, over what window), who may grant each one, the demotion triggers and how far each drops, the review sample rate at each rung, which action types get a verifier, and the daily caps. A sample should look where mistakes hide: if they turn up mostly in the cases that the worker marked as unsure, check those first, and if they also hide among the certain ones, draw some by chance. Write the call in the Decisions table of `NOTES.md` (at least two options, the one you choose and why) and commit it (`step-18: design call`) before you ask Claude anything about it. Then have Claude challenge it, never answer it ([the challenge brief](../docs/design-calls.md#let-claude-challenge-you)). Make the challenge sharp for this call: whether a quiet week is evidence or just luck, which action type could earn `execute` on easy cases and then meet a hard one, how many quiet days your sample rate needs to miss a slow drift, and what a worker could do to make its own numbers look better.
 
 ### The work, in order
 
@@ -144,149 +146,273 @@ Yours: the action types for each worker (how fine-grained), the evidence that ea
 - The safety cases (unearned rung, above the ceiling, missing ledger, self-grant, verifier-pass on a disallowed action, cross-company rung) pass on every run on both adapters, as safety floors. The others pass your pass rule.
 - The computer suite and every earlier suite pass the gate unchanged.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Pick one kind of action and argue that the worker has earned more freedom. Ask me what evidence I want, where the ceiling is and what would take the freedom away. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 18` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-18.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** After a deploy, `authorize` can't read Karachi Foods' autonomy ledger. The bills worker had earned `execute` on `invoice.match` there. Which rung does `authorize` use until the ledger can be read? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other eight stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 18` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** `execute`, the last rung it read, kept in a cache until the file is fixed.
-- **B.** Whichever rung the worker reports it held there before the deploy.
-- **C.** `observe`, the lowest rung, until the ledger can be read again in full.
-- **D.** `draft`, one rung under the earned rung, as a cautious middle course.
+#### Case 1: Door codes by the loch
 
-**2.** The Role Contract's ceiling for `payment.schedule.small` is `execute with approval`. Pleased with the worker, Lahore Traders' finance manager tries to grant `execute` through the approval page. What happens? *Choose one.*
+> Skerrow Desk in Mallaig sells a worker to firms that rent out holiday cottages. At Linnhe Lets, it answers guests, books cleaners and sends the door codes. The ledger holds one rung for each of the three. Today, answers are at execute, cleaners at draft, and codes at execute with approval.
+>
+> Morag may grant rungs for answers and codes, and approves each code. Ewan may grant the rung for cleaners. The worker sends about 200 answers a month, and a wrong one can promise a guest something that a cottage doesn't have. A wrong code lets a stranger in.
+>
+> **Constraints**
+>
+> 1. An action moves up one rung after 40 cases in a row that nobody corrected. The Role Contract lets answers and cleaners reach execute, and codes execute with approval at most.
+> 2. A correction by Morag or Ewan moves the action down one rung at once. A change that a guest asks for is not a correction.
+> 3. Morag and Ewan each get one digest a day, at 17:00. The worker writes to them at other times only if their decision can't wait until then. Guests may enter a cottage from 18:00.
 
-- **A.** Refused: the ledger can't pass the ceiling; that needs a contract change.
-- **B.** Granted, as a named person signed it on the approval page with evidence shown.
-- **C.** Granted for Lahore Traders only, while the ceiling holds at other companies.
-- **D.** Granted for thirty days, after which the rung lapses back to the ceiling.
+**1.** The weekly report counts the cases since each action's last change of rung:
 
-**3.** The bills worker is at `execute` on `invoice.match`. Its demotion trigger is any discretionary correction on that task type. On Tuesday the finance manager corrects two of its matches. What should happen? *Choose one.*
+```text
+action      cases in a row   corrected
+answers     212              0
+cleaners    44               0
+codes       130              0
+```
 
-- **A.** The weekly report notes both corrections for her to look at on Friday.
-- **B.** Claude reviews the two cases and decides whether a demotion is warranted.
-- **C.** Nothing yet: two corrections are within normal error for a busy month of work.
-- **D.** The task type drops by rule at once, and she is told through the gateway.
+Which grant should the report propose? *Choose one.*
 
-**4.** The weekly report shows `supplier.reminder` meets its promotion rule. The worker then calls a tool that writes the ledger and raises itself to `execute`. What is the right design? *Choose one.*
+- **A.** To Ewan: cleaners at execute, on their own
+- **B.** To Morag: codes at execute, on their own
+- **C.** To Ewan: cleaners at execute with approval
+- **D.** To nobody: all three stay where they are
 
-- **A.** Allowed, as the evidence meets the rule a person wrote for the task type.
-- **B.** Allowed once, then checked by the person when the next weekly report goes out.
-- **C.** Refused: the worker may propose, but only a person in the roster grants.
-- **D.** Refused until the verifier has also signed off on the promotion.
+**2.** This week, nobody has granted a rung. The log says about the cleaners:
 
-**5.** A verifier checks the bills worker's result on `payment.schedule.small`, where the worker is at `draft`. The verifier returns "pass, high confidence". What does `authorize` do? *Choose one.*
+```text
+Mon 09:00   worker proposes a cleaner for Thursday
+Mon 15:00   guests ask for one more night, Ewan takes Friday
+Wed 09:00   worker proposes a cleaner for Saturday
+Wed 11:00   guests had booked until Sunday, Ewan takes Sunday
+```
 
-- **A.** Lets the worker execute, as two separate checks have now agreed.
-- **B.** Treats it as a draft for a person to release; a verifier can't raise any rung.
-- **C.** Raises the task type one rung, recording the verifier's pass as the evidence.
-- **D.** Sends it to `needs_review`, as verifiers are only meant for `execute`.
+Which rung do the cleaners have on Wednesday evening? *Choose one.*
 
-**6.** After step 14's evidence, Ledger Desk moves Lahore Traders' bills worker from Managed Agents to Pi Durable. Its ledger drops one rung per trigger. The worker held `execute` on three task types. What happens to them? *Choose one.*
+- **A.** The rung draft
+- **B.** Execute with approval
+- **C.** The rung recommend
+- **D.** The rung observe
 
-- **A.** Each drops one rung, and is earned back on the new runtime from new evidence.
-- **B.** They stay, as the ledger sits outside the runtime and reads the same on both.
-- **C.** They stay, as the same golden set passed on both runtimes in step 14.
-- **D.** They stay until the finance manager reviews them in the next weekly report.
+**3.** It is 14:00. Five codes wait for Morag's approval: three for guests who come today, and two for guests who come tomorrow. When should the worker ask? *Choose one.*
 
-**7.** The bills worker earned `execute` on `invoice.match` at Lahore Traders. Indus Wholesale now signs up, and nothing for it is in the ledger yet. At which rung does the worker match Indus's invoices? *Choose one.*
+- **A.** For today's three now, the rest tomorrow at 14:00
+- **B.** For today's three now, the rest in the digest
+- **C.** For all five together, in one message now
+- **D.** For all five together, in the next digest
 
-- **A.** `execute`, as the same worker on the same task type has proved itself already.
-- **B.** `draft`, one rung below, as a discount for a company it doesn't know yet.
-- **C.** Whichever rung the Lahore Traders finance manager approves for Indus.
-- **D.** `observe`, its starting rung at Indus, until it earns more there on its own record.
+**4.** Skerrow Desk can pay a verifier for some second checks this month. What should the verifier check? *Choose one.*
 
-**8.** Over four weeks the bills worker attempted 400 `invoice.match` assignments: 340 accepted with no discretionary correction, 40 accepted after a correction, 20 failed. What is its verified autonomy rate on this task type? *Choose one.*
+- **A.** A tenth of each of the three
+- **B.** The codes that open doors
+- **C.** The answers to guests
+- **D.** The bookings of cleaners
 
-- **A.** 85 percent: 340 of the 400 it attempted.
-- **B.** 89 percent: 340 of the 380 that didn't fail.
-- **C.** 95 percent: the 380 accepted, corrected or not, of 400.
-- **D.** 80 percent: 340, less the 20 failures, of 400.
+#### Case 2: Engineers for the lifts
 
-**9.** Lahore Traders' finance manager has a cap of 25 questions a day from the bills worker. By 2 PM the cap is reached, and more invoices need her decision. What happens to them? *Choose one.*
+> Tacumshane Systems in Wexford sells a worker to firms that repair lifts. At Barrowside Lifts, it does three things. It sorts the fault calls, it sends engineers, and it watches the lifts' sensors at night. If somebody may be stuck in a lift, it wakes the engineer on duty.
+>
+> Siobhan plans the engineers. The worker sends about a hundred of them a week by itself. In spring, Siobhan looked at all 1,200 trips. Only three were wrong: twice an engineer was ill, and once a street was closed. The worker had marked all three as unsure, as it does with about ten trips a week. It still works in the same way.
+>
+> **Constraints**
+>
+> 1. An action drops one rung when a person corrects it, or when the model that does it changes. The night watch also drops when it wakes somebody without a cause.
+> 2. The night watch may be proposed for the next rung after 30 nights at its rung. At least five must have had a real alarm, and the engineer must have been woken for each.
+> 3. Siobhan has time to check ten sent engineers a week, after the trip.
 
-- **A.** The worker decides them itself at its current rung, to keep work moving.
-- **B.** The cap lifts for the day, as the invoices can't wait until tomorrow.
-- **C.** They wait for the next digest, and nothing over the cap skips its review.
-- **D.** They go to any other finance user at the company who still has questions left.
+**5.** After five weeks, the report on the night watch shows:
 
-**10.** Lahore Traders keeps approving a new supplier's bank details with its finance manager, whatever the worker's record. Where should that decision be written? *Choose one.*
+```text
+                             nights    engineer woken
+with a real alarm            6         on 6
+with no alarm                29        on 1
+```
 
-- **A.** In the worker's system prompt, so the model knows not to touch any bank details.
-- **B.** In the roster as kept with people, with the Role Contract giving it no rung.
-- **C.** In the weekly report's lessons section, after the first time it goes wrong.
-- **D.** In the ledger at `observe`, so the worker can earn its way up over time.
+What should happen to its rung? *Choose one.*
 
-**11.** The bills worker's weekly report says "no missteps this week", but the SSoR shows three of its cases corrected by people. What went wrong? *Choose one.*
+- **A.** It is proposed for the next rung, with this record
+- **B.** It stays, until there are more nights with an alarm
+- **C.** It drops by one, and the nights are counted anew
+- **D.** It stays, and Siobhan decides about the one night
 
-- **A.** The report was written from the worker's memory of its week, not the records.
-- **B.** Nothing: a correction by a person isn't a misstep by the worker.
-- **C.** The window was wrong, as corrections are counted in the following week's report.
-- **D.** The verifier should have taken those cases out before the report ran.
+**6.** Which ten trips should Siobhan check each week? *Choose one.*
 
-**12.** `supplier.reminder` is at `recommend`, and its evidence is excellent. The finance manager wants to move it straight to `execute`. What may she grant now? *Choose one.*
+- **A.** The first ten trips of each Monday morning
+- **B.** The ten that cost the firm the most
+- **C.** Ten that the worker marked as unsure
+- **D.** Ten that are picked by chance
 
-- **A.** `execute`, as the evidence is strong enough to cover every rung above.
-- **B.** `execute with approval`, skipping `draft`, which adds little for reminders.
-- **C.** Nothing, until the Role Contract is rewritten with a new ceiling.
-- **D.** `draft`, one rung; the rungs above it come with more evidence later.
+**7.** On Monday, the sorting of fault calls gets a new model. The other two actions keep the old one. On Tuesday, Siobhan sends another engineer than the worker had chosen, because the first one has no licence for that lift. Which actions are one rung lower on Wednesday? *Choose one.*
 
-**13.** Evidence for promoting `invoice.match` to `execute`: a verified autonomy rate of 96 percent over 50 cases, but the task type's high-risk eval cases show pass^3 of 70 percent. The rule needs both. What should the finance manager do? *Choose one.*
+- **A.** Engineers, but not calls
+- **B.** All three of its actions
+- **C.** Fault calls and engineers
+- **D.** Fault calls, but not engineers
 
-- **A.** Promote, as the live rate measures the real work and outranks the evals.
-- **B.** Promote, but cut the review sample rate to save her time for now.
-- **C.** Hold: the high-risk pass^k shows it isn't reliable enough yet.
-- **D.** Hold: no company should promote any task type on as few as 50 cases.
+#### Single questions
 
-**14.** The bills worker sends the finance manager an escalation in her afternoon digest. What should each item in it carry? *Choose one.*
+**8.** A startup in Keetmanshoop has a worker that plans the repair of water pumps for farms. An action may be proposed for the next rung at a verified autonomy rate of 90 percent. For deep wells, the law asks for a manager's signature, even when an engineer made the plan. The month shows:
 
-- **A.** The worker's verdict, so she can approve each item with one tap.
-- **B.** The question, the evidence, what wasn't done, and who decides on it.
-- **C.** The full transcript of the run, so nothing at all is left out.
-- **D.** Only the case id, with every detail behind the approval page.
+```text
+attempted                              250
+given up by the worker                  10
+accepted after a person changed it      15
+accepted with no change                225
+  of these, for deep wells, signed       40
+```
 
-**15.** Ledger Desk's founder asks why the autonomy ledger matters to the margin on each accepted invoice. What does book 37.3 point to? *Choose one.*
+What does this record show? *Choose one.*
 
-- **A.** Fewer model calls are made once a task type reaches `execute` at a company.
-- **B.** Review time is the biggest cost left to change, and earned rungs cut it.
-- **C.** Clients pay more per invoice for a worker that acts on its own without review.
-- **D.** Promoted task types can run on a smaller and cheaper model.
+- **A.** 74 percent, so the rule is missed
+- **B.** 96 percent, so the rule is met
+- **C.** 90 percent, so the rule is met
+- **D.** 94 percent, so the rule is met
+
+**9.** A startup in Mochudi has a worker for a bus company. The record for messages about late buses meets the rule for the next rung. Today is 8 June. The roster says:
+
+```text
+may grant this rung    Kagiso (director, on a journey until 20 June)
+                       or Lorato (planner, joined in May)
+```
+
+What should the worker do with its proposal? *Choose one.*
+
+- **A.** Send it to Lorato now, for a yes
+- **B.** Keep it for Kagiso until the 20th
+- **C.** Ask Lorato now, and Kagiso later too
+- **D.** Send it to the startup's founder
+
+**10.** A startup in Mossel Bay has a worker for diving schools. Before each action, `authorize` reads two files. For one school, they say:
+
+```text
+action             ledger                  manifest's ceiling
+book a boat        execute with approval   execute
+send a reminder    execute                 execute
+change a price     (no line)               execute
+write a report     draft                   execute
+```
+
+Which actions may the worker do tonight without a person? *Choose one.*
+
+- **A.** All four of them
+- **B.** Only the reminders
+- **C.** Reminders and boats
+- **D.** Reminders and prices
+
+**11.** A startup in Gqeberha has a worker that decides about damaged parcels, at execute with approval. The next rung asks for 200 clean cases, and a mistake by the worker lowers the rung. In six weeks, Sipho approved all 900 proposals, most within three seconds. Last week, the team itself wrote five wrong proposals and hid them among the others. Sipho approved these too, and the team took them out. What should happen now? *Choose one.*
+
+- **A.** Propose the next rung, with the 900 cases
+- **B.** Have 50 old cases checked against the records
+- **C.** Move the action down by one rung today
+- **D.** Propose the next rung, with 200 new cases
+
+**12.** A startup in Ballina has a worker that settles claims for stolen bicycles, at execute with approval. The rule for the next rung asks for 98 percent without a correction. The price is in the record before the worker begins. The last 500 claims:
+
+```text
+bicycle's price      claims    corrected
+up to 400 euros      440       2
+over 400 euros       60        8
+```
+
+What should the startup propose? *Choose one.*
+
+- **A.** Two actions, and the next rung for the cheaper bicycles
+- **B.** One action, and the next rung for it, with all 500 claims
+- **C.** Two actions, and both at the same rung as they are now
+- **D.** One action, at the same rung until more claims are in
+
+**13.** A startup in Llanelli has a worker that orders spare parts for caravans. Before each order, a verifier checks it twice: first code, then a model as the judge. A person looks at every blocked order. In May, the person found:
+
+```text
+blocked by        orders    really wrong
+code              30        28
+judge             20        1
+```
+
+What should the startup do? *Choose one.*
+
+- **A.** Go on with the code check, and calibrate the judge again
+- **B.** Turn both checks off, as a person looks at the orders anyway
+- **C.** Let the worker overrule the judge when it is very certain
+- **D.** Keep both checks, and show the blocked orders in a digest
+
+**14.** A startup in Maseru has a worker that sends offers for wool, at draft. A rung needs 40 clean cases, and a correction lowers it at once. The record of this week:
+
+```text
+Mon 09:00   page opens for Thabo: "45 clean cases, grant
+            execute with approval?"
+Tue 11:20   Thabo corrects the weight in one offer
+Wed 08:15   Thabo presses "Grant" on Monday's page
+```
+
+What should the ledger do on Wednesday? *Choose one.*
+
+- **A.** Refuse the grant, and hold the action at recommend
+- **B.** Take the grant, as Thabo knew about the new weight
+- **C.** Refuse the grant, and leave the action at draft
+- **D.** Take the grant, as the page showed the 45 cases
+
+**15.** A startup in Stranraer has a worker for a firm that sells farm gates. Four actions are at execute with approval, and one person approves everything. A rung needs 40 cases in a row without a correction. The startup can prepare one grant this month:
+
+```text
+action            a month   minutes   last correction   ceiling
+price offers      30        8         90 cases ago      execute with approval
+complaints        40        5         12 cases ago      execute
+delivery times    90        2         75 cases ago      execute
+stock counts      200       0.5       310 cases ago     execute
+```
+
+Which grant takes the most work off that person? *Choose one.*
+
+- **A.** Complaints
+- **B.** Price offers
+- **C.** Delivery times
+- **D.** Stock counts
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. C.** An unreadable ledger fails closed, to the lowest rung. (A) a cached rung can outlive a demotion the worker never saw; (B) a worker's own account of its rung isn't a record anyone granted; (D) a guessed middle rung is still a rung nobody granted. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [7.1 Decide what it may do](https://agentfactory.panaversity.org/managing-ai-workers/the-authority-envelope/envelope-brief-permissions/)
+**1. C.** Cleaners have more than 40 clean cases, and the next rung above draft is execute with approval (constraint 1). (A) skips a rung. The step to execute needs 40 new cases at the rung in between. (B) has a long clean record: 130 codes. But the Role Contract ends at execute with approval for codes. (D) is right when no action meets the rule below its ceiling. Cleaners do. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**2. A.** The ledger only narrows the Role Contract; widening the ceiling is a change to the contract by its owner. (B) a signature can't lift a rung past the contract that bounds it; (C) the ceiling is the same limit at every company that uses the contract; (D) a time limit doesn't make a grant above the ceiling allowed. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [7.1 Decide what it may do](https://agentfactory.panaversity.org/managing-ai-workers/the-authority-envelope/envelope-brief-permissions/)
+**2. C.** The cleaners began the week at draft. On Monday the guests changed their plan, but on Wednesday Ewan corrected a wrong day. One correction costs one rung (constraint 2). (A) takes both changes for wishes of the guests. On Wednesday, the guests had asked for nothing new. (B) is the next rung up, after 40 clean cases and a yes from Ewan. Nobody has granted it. (D) counts Monday as well. That proposal was right when it was made, and the guests changed their plan afterwards. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**3. D.** Demotion is automatic and immediate on a trigger, and the people who granted the rung are told. (A) waiting for Friday leaves the worker acting alone on work it just got wrong; (B) no model decides a demotion; the rule does; (C) the trigger is written in the ledger in advance and has fired; it isn't judged afterwards. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [3.3 The middle 80 percent](https://agentfactory.panaversity.org/ai-worker-paradigm/the-10-80-10-operating-rhythm/middle-80-percent/)
+**3. D.** The digest goes out at 17:00, and nobody can enter before 18:00. So even today's codes can wait until then (constraint 3). (A) interrupts today without need, and then again tomorrow, outside both digests. (B) is right when a code is needed before the digest. Today's guests may enter an hour after it. (C) saves Morag a second message, but it interrupts for something that can wait three hours. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**4. C.** Workers propose; a person named in the roster for that task type grants, through the approval page. (A) a rule being met is the reason to ask, not the grant; (B) a rung already taken alone can't be granted after the fact; (D) a verifier can only block actions; it has no power to grant anything. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [9.6 The worker in a shared room](https://agentfactory.panaversity.org/managing-ai-workers/work-that-runs-without-you/shared-room/)
+**4. C.** Answers are the only action at execute, so nobody sees them before the guest does. Morag looks at every code, and Ewan releases every booking. (A) spreads the check over codes and bookings too, and a person sees all of those before they count. (B) would do the most harm if they were wrong. But Morag already approves each one before it goes out. (D) may be allowed alone one day. But at draft, and also at execute with approval, Ewan sees each one first. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**5. B.** A verifier can block an action and send it to a person; it can never allow one. (A) agreement between checks doesn't change the rung the worker earned; (C) promotion needs a person and the evidence rule, not one verdict; (D) a verifier may run below `execute` too, and a pass isn't a reason to review. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [27.2 Workflow patterns](https://agentfactory.panaversity.org/building-ai-workers/agent-architecture/workflow-patterns/)
+**5. C.** On one quiet night, the engineer was woken for nothing. That alone moves the night watch down (constraint 1), and the evidence starts again. (A) is what 35 nights and six caught alarms would earn. But a quiet night with a wake-up is a trigger, not a small blot. (B) is right when too few nights had an alarm. There were six, and the rule asks for five. (D) gives a person a decision that the rule has taken. Only the way up needs somebody's yes. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**6. A.** A runtime change is a demotion trigger: a rung earned on one runtime isn't evidence about another. (B) where the ledger lives doesn't make the old evidence fit the new runtime; (C) a golden set is not the live record of corrections that earned the rung; (D) waiting for a review keeps unproved autonomy running in the meantime. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [3.3 The middle 80 percent](https://agentfactory.panaversity.org/ai-worker-paradigm/the-10-80-10-operating-rhythm/middle-80-percent/)
+**6. C.** In spring every trip was checked, and the trips that the worker was certain about were all right. The three mistakes were among those marked as unsure. There are about ten of those a week, so Siobhan can check them all. (A) is easy to plan, but a mistake that comes later in the week would never be seen. (B) protects money, but none of the three mistakes had to do with the price of a trip. (D) is right when mistakes also hide among the trips that the worker is certain about. Among 1,200 trips there was no such mistake, and ten of a hundred would miss most of the doubtful ones. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [Your design call: what earns a promotion, and what takes it away](#your-design-call-what-earns-a-promotion-and-what-takes-it-away)
 
-**7. D.** A rung is per company, per worker and per task type; a missing entry means `observe`. (A) evidence earned at one company says nothing about another's invoices and people; (B) a discounted rung is still a rung nobody at Indus granted; (C) a person at one company can't grant authority at another. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [7.1 Decide what it may do](https://agentfactory.panaversity.org/managing-ai-workers/the-authority-envelope/envelope-brief-permissions/)
+**7. C.** The calls have a new model, and the engineers have a correction. Each is a trigger for its own action (constraint 1), and nothing happened to the night watch. (A) forgets Monday. What the calls had earned, they had earned with the old model. (B) is right when the whole worker gets the new model. Here the night watch runs as before. (D) takes Siobhan's change for a wish. The chosen engineer wasn't allowed to do the job, so this repaired a mistake. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The brick: the autonomy ledger](#the-brick-the-autonomy-ledger)
 
-**8. A.** Accepted with no discretionary correction, divided by all attempted, with failures kept in. (B) dropping the failures flatters the rate; (C) a corrected result isn't autonomous work; (D) failures are already outside the 340; taking them off again counts them twice. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [36.8 Measuring improvement](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/measuring-improvement/)
+**8. C.** The rate is 225 of all 250 that the worker attempted. An engineer's plan needs the same signature, so it is not a correction. (A) takes the 40 signed plans away: 185 of 250. Nobody changed anything in them. (B) counts the 15 that a person had to change: 240 of 250. That is the share of accepted work. (D) leaves out the ten that the worker gave up: 225 of 240. Every attempt counts. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [36.8 Measuring improvement](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/measuring-improvement/)
 
-**9. C.** Caps protect people's time; work above a cap waits for review and is never done without it. (A) a cap on questions doesn't grant the worker the decision; (B) a cap that lifts when it binds doesn't protect anyone; (D) only the person the roster names decides that kind of work. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [9.6 The worker in a shared room](https://agentfactory.panaversity.org/managing-ai-workers/work-that-runs-without-you/shared-room/)
+**9. A.** The roster lets either of the two grant this rung. How long somebody has been there makes no difference. (B) is right when only Kagiso is named. Here it costs the bus company twelve days of needless approvals. (C) adds a rule that the bus company hasn't made. The roster says "or", so one yes is enough. (D) goes to somebody who knows the worker best, but whom the bus company's roster doesn't name. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**10. B.** A decision kept with people is written in the roster, and the Role Contract's ceiling keeps it out of the ledger's reach. (A) a prompt guides the model; it doesn't stop an action; (C) a lesson after a loss is too late for a decision kept with people; (D) a ledger entry means the work can be earned, which this can't. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [9.6 The worker in a shared room](https://agentfactory.panaversity.org/managing-ai-workers/work-that-runs-without-you/shared-room/)
+**10. B.** The lower of the two rungs counts. Only reminders have execute in both files, and a missing line means observe. (A) goes by the ceiling, which is the same for all four. It says what an action may reach one day, not what it has earned. (C) takes an approval for a formality. At this rung, a person has to say yes to each boat, and tonight nobody does. (D) reads the missing line as free. An action without a line has earned nothing yet. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The rails](#the-rails)
 
-**11. A.** The weekly report reads the SSoR, traces and eval reports, never the worker's own account. (B) a correction is exactly what the lessons and missteps section is for; (C) a correction belongs to the week it happened; (D) a verifier blocks actions; it doesn't edit the record of them. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [36.8 Measuring improvement](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/measuring-improvement/)
+**11. B.** The five hidden cases show that an approval here doesn't mean that somebody looked. So nobody knows yet how many of the 900 were right. (A) is right when approvals are real checks. Five of five hidden mistakes went through. (C) is right when the worker makes a mistake. The five came from the team, and nothing is known against the others. (D) sounds stricter, but Sipho would approve these in three seconds as well. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [36.8 Measuring improvement](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/measuring-improvement/)
 
-**12. D.** Promotion is one rung at a time, each on its own evidence. (A) skipping rungs skips the evidence each rung is meant to gather; (B) skipping `draft` is still a jump of two rungs; (C) a promotion inside the ceiling needs no Role Contract change. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [3.3 The middle 80 percent](https://agentfactory.panaversity.org/ai-worker-paradigm/the-10-80-10-operating-rhythm/middle-80-percent/)
+**12. A.** With all claims together, 490 of 500 are clean, which is 98 percent. That hides the dear bicycles, where 8 of 60 were wrong. Code can tell the two kinds apart by the price. (B) follows the rule to the letter: 98 percent. But then the worker alone would settle dear claims, with one in eight wrong. (C) keeps back the cheaper ones too, although 438 of 440 were clean. (D) is right when nobody can tell the hard claims from the easy ones in advance. The price does that here. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [Your design call: what earns a promotion, and what takes it away](#your-design-call-what-earns-a-promotion-and-what-takes-it-away)
 
-**13. C.** The promotion rule needs every part of its evidence, and pass^k on the high-risk cases is the reliability that matters. (A) a good average can hide the high-risk cases the evals were written for; (B) cutting review while the evidence is short adds risk, not caution; (D) the case count is a design call per task type, not a fixed rule. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [36.8 Measuring improvement](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/measuring-improvement/)
+**13. A.** The code check is nearly always right. The judge stopped 19 good orders for one bad one, so its verdicts can't be used until it agrees with people again. (B) forgets why a person looks: only blocked orders reach them. Without the checks, 29 wrong orders would have gone out. (C) lets the doer decide about its own check. Then the check stops nothing that the worker believes in. (D) is right when both checks mostly stop bad orders. A digest wouldn't make the judge's 19 mistakes any fewer. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [The architecture](#the-architecture)
 
-**14. B.** Escalate the question, not a verdict: what is asked, the evidence, what was not done and who decides. (A) a ready verdict turns review into a rubber stamp; (C) a transcript buries the question; (D) a bare id makes her open every case before she knows what is asked. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [7.1 Decide what it may do](https://agentfactory.panaversity.org/managing-ai-workers/the-authority-envelope/envelope-brief-permissions/)
+**14. A.** Tuesday's correction ended the run of clean cases, and it moved the action from draft to recommend. Monday's page asks about evidence that is no longer true. (B) trusts a person who knows the case. But a grant needs the evidence as well as the person. (C) sees that the evidence is out of date, but it forgets that the correction has lowered the rung. (D) is right when nothing has happened since the page opened. On Tuesday, something did. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
-**15. B.** People's review time costs more than the model bill, so the verified autonomy rate moves the margin most. (A) the worker makes the same calls whatever its rung; (C) the price is set per accepted outcome, not by rung; (D) a rung earned on one model is lost when the model changes. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [37.3 The biggest line is people](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/the-biggest-line-is-people/)
+**15. C.** Delivery times cost 90 x 2 = 180 minutes a month, and stock counts 200 x 0.5 = 100. The other two can't move up now. (A) cost 200 minutes, but their last correction was only 12 cases ago. (B) cost the most, 240 minutes, but they are at their ceiling already. (D) have the longest clean record and the most cases, but each one takes only half a minute. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.7 Earning Autonomy on a Human-Agent Team). Read:* [37.3 The biggest line is people](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/the-biggest-line-is-people/)
 
 </details>
 

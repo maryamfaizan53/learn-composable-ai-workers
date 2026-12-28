@@ -1,12 +1,14 @@
 # Step 22: Prepare for PCSF-P
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 22` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 You have built an ambient worker from bricks: duties and intake that wake it, an inbox and a model port, a runtime port it sleeps and wakes through on two runtimes, a second worker in another industry, workers that work together and with another company's agent, a browser on a short leash, earned autonomy, payments against mandates, a handover and a field pilot. This last step gets you ready for **PCSF-P, Panaversity Certified Startup Founders Professional**, the exam for this Part III of the AI-Native Founders Academy. You map the exam's 38 objectives to the work in your fork, find your weak ones from evidence rather than feeling, revise them with the work you already did, build a small scorer for your sittings, and sit two timed 70-question mocks. You finish with a readiness verdict and a booking decision. Nothing is deployed in this step.
 
 > 🧾 **Ledger Desk's ask:** Ledger Desk's larger prospects, Roshan Bakers and Indus Wholesale among them, now ask whether the people who build and hand over their AI workers hold a professional certification. Ledger Desk asks you to sit PCSF-P when your mocks show you are ready, not before.
 
 > 🏁 **Meet or beat Duet and Dots:** The exam tests the judgment behind every meet-or-beat line in this bootcamp: when contracts, runtimes, models and evidence make your worker the better choice for a company, and when they don't.
 
-> 🎓 **In a class?** This step isn't part of a class: you do it at home, on your own, after **class 17 of 17** and its milestone submission. Sit Mock A and Mock B timed, in the practice-questions skill's timed mode or on paper, at least two days apart, and keep `work/`, `PROMPTS.md` and `NOTES.md` as below. Studying on your own? Follow the step as written ([semester edition](../docs/semester-edition.md)).
+> 🎓 **In a class?** This step isn't part of a class: you do it at home, on your own, after **class 17 of 17** and its milestone submission. Sit Mock A and Mock B timed, on their own pages, in the practice-questions skill's timed mode or on paper, at least two days apart, and keep `work/`, `PROMPTS.md` and `NOTES.md` as below. Studying on your own? Follow the step as written ([semester edition](../docs/semester-edition.md)).
 
 > ⏱️ **Time.** About 14 to 20 hours: 3 for the map, 6 to 10 for revision, 1 for the scorer, and two 2-hour sittings with their reviews.
 
@@ -38,7 +40,7 @@ You are ready to book PCSF-P when both of these hold, in order:
 1. **Mock A at 75 percent or better** (53 of 70), sat under exam conditions after your revision.
 2. **Mock B at 80 percent or better** (56 of 70), with **no domain below 70 percent**, sat at least two days after Mock A and after you have revised every Mock A miss.
 
-The exam's pass mark is 72 percent (51 of 70). The gate sits above it on purpose: a mock you have revised for is easier than an exam you haven't seen.
+The exam's pass mark is 72 percent (51 of 70). The gate sits above it on purpose: a mock you have revised for is easier than an exam you haven't seen. Both mocks are Version 2 (27 December 2026), so don't compare a score with one from the first version. You sit each mock only once, but if you sat the first version, you may sit Version 2 once too. For more practice after them, ask the practice-questions skill for a new mock; its score doesn't count toward the gate.
 
 ## What you will learn
 
@@ -91,7 +93,7 @@ An honest verdict on your readiness for PCSF-P, built from evidence: every objec
 
 ### The rails
 
-- **Mocks are sat once, closed book.** No notes, no AI, no other tabs, 120 minutes, a basic calculator only. Don't open a mock's `answers.md` until its time is up, and don't let Claude open either mock before you have sat it. The one exception is the bootcamp's [practice-questions skill](../docs/practice-questions.md) in its timed mode: it shows one question at a time, word for word, gives no verdict or help until you finish, and writes your answers to `work/sittings.md` for your scorer.
+- **Mocks are sat once, closed book.** No notes, no AI, no other tabs, 120 minutes, a basic calculator only. Don't open a mock's `answers.md` until its time is up, and don't let Claude open either mock before you have sat it. The one exception is the bootcamp's [practice-questions skill](../docs/practice-questions.md) in its timed mode: it shows one question at a time, word for word, gives no verdict or help until you finish, and writes your answers to `work/sittings.md` for your scorer. Each mock's own page needs no AI: it keeps the time, shows no answer before the end, and then gives you the lines to copy into `work/sittings.md`.
 - **Revision comes from the steps, not the mocks.** A miss sends you to the step and section its explanation names.
 - **Explanations without AI.** For each weak objective, write the explanation yourself first; only then may Claude challenge it.
 - **No changes to the worker.** This step touches only `work/` and `PROMPTS.md`.
@@ -106,8 +108,8 @@ You decide how to split your revision hours across the objectives, from your evi
 2. **Score the practice questions by objective.** Sit every step's practice questions again without looking at the answers, then group your results by the PCSF-P objective each answer names. Any objective under 70 percent, or rated 1, is weak.
 3. **Revise.** For each weak objective, re-read the step's Key concepts and brief, then write in `work/revision.md`, without AI: what the rule or brick is, why it exists, the design call you made in your fork and what you would change now. Then ask Claude to challenge each explanation with a case you haven't seen.
 4. **Build the scorer.** `work/score.ts` reads a mock's answer key and domain table from its `answers.md`, and your answers from `work/sittings.md`, and prints right answers and percent per domain, the total, and whether the gate holds for that mock. Test it on a made-up sitting whose result you worked out by hand.
-5. **Sit Mock A** ([questions](mock-a/questions.md)) under exam conditions, on paper or in the practice-questions skill's timed mode (`mock a`). Score it with your scorer. Log every miss in `work/missed-a.md` with its cause, and revise each from the step its explanation names.
-6. **Sit Mock B** ([questions](mock-b/questions.md)) at least two days later, the same way. Score it and log misses in `work/missed-b.md`.
+5. **Sit Mock A** ([questions](mock-a/questions.md)) under exam conditions, on [its own page](https://panaversity.github.io/learn-composable-ai-workers/practice/mock-a.html), on paper or in the practice-questions skill's timed mode (`mock a`). Score it with your scorer. Log every miss in `work/missed-a.md` with its cause, and revise each from the step its explanation names.
+6. **Sit Mock B** ([questions](mock-b/questions.md), [its own page](https://panaversity.github.io/learn-composable-ai-workers/practice/mock-b.html)) at least two days later, the same way. Score it and log misses in `work/missed-b.md`.
 7. **Decide.** In `work/booking.md`: the gate, met or not; your weakest domain on each mock; and either your booking date or a dated plan for what you will revise before you sit the exam.
 
 ### Evidence to commit
@@ -120,6 +122,14 @@ Everything in `work/`, your prompts in `PROMPTS.md`, and a short `NOTES.md` with
 - Every one of the 38 objectives appears in `work/objectives.md` with a file in your fork, not a step README.
 - Every miss in both miss logs has a cause and a revision.
 - `work/booking.md` states the gate result in numbers.
+
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Choose one objective and ask me which file of mine proves that I have done it. Then ask me why I missed the questions I missed: knowledge, reading or time. Don't open the mocks. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
 
 ## Submission checklist
 

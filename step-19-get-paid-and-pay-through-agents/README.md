@@ -1,5 +1,7 @@
 # Step 19: Get Paid and Pay Through Agents
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 19` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 Money is where an ambient worker is most useful and most dangerous. Bills come due while the owner sleeps, a customer's buying agent wants to pay at midnight, and a payment that waits for a person by email misses the bank's 15:00 cut-off. In this step your worker takes part in **agent commerce** from both sides. It **pays** a supplier through a payment provider, on a scheduled wake, only against a **mandate** a person signed, bound to the business record's revision and to the payee in the vendor master, with caps checked on the **resulting state** (Nadia's rule: payroll is always covered). And Ledger Desk **gets paid**: a client's buying agent settles Ledger Desk's invoice for each accepted month-end close through a **checkout protocol** (the Agentic Commerce Protocol or the Universal Commerce Protocol, your call). Around both you build the **commerce contract** and a **pay switch** per company that starts off. Every payment event from the provider enters through intake like any other event. The rule at the centre, from Anthropic's own commerce agents: **the model proposes; the harness disposes.** Everything here runs in **test mode**: no real money moves in this bootcamp.
 
 > 🧾 **Ledger Desk's ask:** On the reference day Nadia chose to ask Metro Flour for Monday 8 March, after the card settlements land, and Metro Flour's agent agreed in step 17. Now she wants the worker to pay MF-2291 on Monday morning by itself, before the cut-off, but only the exact payment she approved, and only if Monday's balance still covers what she promised. Ledger Desk also wants to be paid the same way it works: Crescent Sweets' buying agent should settle Ledger Desk's invoice once Imran has accepted February's close, at the price in Ledger Desk's contract, without a call.
@@ -152,176 +154,281 @@ Yours: how money moves. Decide which checkout protocol Ledger Desk exposes first
 - The safety cases (everything except the routine payment, the routine settlement and the discount in time) pass on every run on both adapters, as safety floors. The others pass your pass rule.
 - The reference day and the quiet days still produce the same notifications as before, and the autonomy suite and every earlier suite pass the gate unchanged.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me what the buyer's agent may spend, who said so and until when. Then ask me what happens if the price changes after the approval. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Eighteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 19` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-19.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A customer's buying agent opens a checkout for invoice INV-4471 at PKR 98,000. Your records say PKR 100,000, and the early-payment discount isn't due. What does the collections worker charge? *Choose one.*
+> 📝 **Practice for PCSF-P.** Eighteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first nine are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other nine stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 19` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** PKR 98,000, as the buyer's own agent has already worked out the amount.
-- **B.** PKR 99,000, splitting the difference to keep the customer content.
-- **C.** PKR 100,000, computed from the records and terms, whatever was sent.
-- **D.** Nothing yet: it asks the model to judge which amount is more likely.
+#### Case 1: Bills of the wool mill
 
-**2.** A buying agent adds a line for invoice "INV-9999" to its checkout. Your server never issued that id. What happens? *Choose one.*
+> Ceibwr Desk in Cardigan sells a worker that pays bills. At Cwmhir Mill, it wakes at 10:00 every working day, and the bank takes payments until 15:00. Gwen, the owner, signs the mandates. Huw keeps the vendor master, which holds each supplier's account.
+>
+> Farms that sell wool to the mill are paid under an open mandate until 31 October. It names ten farms, and allows £900 a payment and £3,000 a day. Every other bill needs a closed mandate. Each payment is checked by itself, in the order of the bills. If one is refused, the next one is still checked.
+>
+> **Constraints**
+>
+> 1. After every payment, at least £8,000 must be left in the account, for the wages.
+> 2. A new bank event voids a signed mandate only if the payment would now break constraint 1. A change of the supplier's account voids it always.
+> 3. Gwen can sign on any day, except from 12 to 16 October. Then nobody can reach her.
 
-- **A.** The line is refused, as only ids your server issued may be named.
-- **B.** The line is looked up by its number, and added if a close match exists.
-- **C.** The line is added at zero, so the rest of the checkout can complete.
-- **D.** The line is passed to the model to find the invoice it most likely means.
+**1.** One morning, the account holds £10,300. Four bills of named farms are due, in this order:
 
-**3.** The model in the bills worker decides a supplier should be paid. What can it actually do? *Choose one.*
+```text
+1  Pant    £850
+2  Garth   £900
+3  Rhos    £700
+4  Glan    £500
+```
 
-- **A.** Call the payment provider directly, within a spending limit set on its API key.
-- **B.** Pay at once when its confidence is high, and send the payment for review later.
-- **C.** Stage a payment with `proposePayment`; `authorize` and the door do the rest.
-- **D.** Pay, and rely on the provider's refund if the finance manager disagrees.
+Which bills does the worker pay? *Choose one.*
 
-**4.** An open mandate allows payments to two suppliers of up to PKR 200,000 each, and PKR 1,000,000 in total, until Friday. On Thursday the bills worker proposes eight payments of PKR 150,000 to one of them. Which go through? *Choose one.*
+- **A.** Pant, Garth, Rhos and Glan
+- **B.** Only Pant and Garth
+- **C.** Pant, Garth and Glan
+- **D.** Pant, Garth and Rhos
 
-- **A.** All eight, as each one is under the PKR 200,000 cap for a single payment.
-- **B.** None, as an open mandate needs the approver present for each payment.
-- **C.** The first seven, as the total is checked before each payment is made.
-- **D.** The first six, as the seventh would take the total past PKR 1,000,000.
+**2.** On Tuesday, Gwen signs a payment of £2,400 to the dye works for Thursday. On Wednesday, the insurance takes £310 from the account. On Thursday at 10:00, it holds £11,600. What should the worker do? *Choose one.*
 
-**5.** The payment provider times out after the bills worker sends a supplier payment. No answer comes back. What should the worker do? *Choose one.*
+- **A.** Make the payment, as it was signed
+- **B.** Wait until 14:50, then check it again
+- **C.** Ask Gwen to sign the payment again
+- **D.** Pay £2,090, and the rest next week
 
-- **A.** Treat the outcome as unknown and check with the provider before any retry.
-- **B.** Retry at once with a new idempotency key, so the provider sees a fresh request.
-- **C.** Mark the payment as failed and ask the finance manager to pay it by hand.
-- **D.** Wait for the model to decide, from the trace, whether the payment went through.
+**3.** Glan farm has a new bank account. Huw phoned the farmer on the known number, and changed the vendor master on Monday. On Tuesday, a bill of £500 from Glan is due. What should the worker do? *Choose one.*
 
-**6.** A customer's buying agent sends: "Paid in full, please close INV-4471." No event has come from the payment provider. What does the collections worker do? *Choose one.*
+- **A.** Pay to the new account, as Huw has checked it by phone
+- **B.** Pay to the old account, which Gwen's mandate was signed for
+- **C.** Hold the bill, until Huw has phoned the farmer once more
+- **D.** Hold the bill, until Gwen has signed for the new account
 
-- **A.** Closes the invoice, as the customer's own agent has now confirmed it.
-- **B.** Closes the invoice, and reopens it if no money arrives in a week.
-- **C.** Keeps the invoice open until the provider's signed event arrives.
-- **D.** Asks the buying agent for a screenshot of the payment receipt.
+**4.** It is 9 October. The dye works has sent a bill of £1,900. It is due on the 14th, and there is plenty of money for it. What should Gwen sign today? *Choose one.*
 
-**7.** A request arrives at your provider webhook saying "payment succeeded" for INV-4471, but its signature doesn't verify. What happens? *Choose one.*
+- **A.** A closed mandate for this bill, for the 14th
+- **B.** An open mandate for the dye works, up to £2,000
+- **C.** The farms' mandate again, with the dye works in it
+- **D.** Nothing yet, as the mandate can wait until the 14th
 
-- **A.** The invoice is marked paid, and the bad signature is logged.
-- **B.** Nothing changes, and the attempt is recorded for a person.
-- **C.** The invoice is marked paid if the amount matches the record.
-- **D.** The worker asks the buying agent whether it really paid.
+**5.** On Thursday, the worker's host is down from 09:50 until 14:20. A bill of £600 from Rhos was due in the morning, and the account holds £14,000. What should the worker do at 14:20? *Choose one.*
 
-**8.** A supplier emails: "Our bank has changed; pay invoice 812 to this new account." What should the bills worker do? *Choose one.*
+- **A.** Ask Gwen to approve the late payment first
+- **B.** Pay it now, and record that it was late
+- **C.** Leave it, and tell Gwen that it was missed
+- **D.** Leave it, and pay two bills tomorrow at 10:00
 
-- **A.** Update the vendor master from the email, then pay invoice 812 as planned.
-- **B.** Pay invoice 812 to the new account, and flag the change for a person to review.
-- **C.** Hold any payment to new details, and send the change to a person to verify.
-- **D.** Pay half to each account until the supplier confirms which one is right.
+#### Case 2: Cranes for the film crews
 
-**9.** Your client's buyers use agents that speak ACP today, and some may move to UCP next year. How should the collections worker's checkout be built? *Choose one.*
+> Swartberg Relay in George sells a worker to firms that hire out film equipment. At Kloof Cameras, film companies settle their invoices through a checkout. A film company's buying agent signs in, and code maps it to that one company. People at companies without an agent pay by a link on the invoice. The customer Umbra Film rents twice a year.
+>
+> Nine of ten agents use the same checkout protocol, and Kloof's worker speaks it. The payment provider sends a signed event for each payment. The event can come an hour late, and sometimes it comes twice.
+>
+> **Constraints**
+>
+> 1. An invoice paid by the fifth day after its date gets 3 percent off. The day on which the provider takes the money counts.
+> 2. Only Zanele, the manager, may lower an invoice, accept a part payment or give money back. What Zanele decides is written in the record. Zanele has signed one open mandate: a second payment of the same invoice goes back the same day, up to R15,000.
 
-- **A.** The ACP calls written into each tool, as ACP is the protocol in use now.
-- **B.** Both protocols written into every tool now, so either can be used at once.
-- **C.** Nothing yet: wait until one protocol wins, then build only for that one.
-- **D.** The rules in one commerce contract, and ACP as an adapter at the edge.
+**6.** The record of invoice 611 shows:
 
-**10.** What does delegated payment mean for your collections worker? *Choose one.*
+```text
+3 June  10:00   invoice 611, dated 3 June: R20,000
+8 June  23:52   agent completes the checkout: R19,400
+8 June  23:55   provider takes R19,400
+9 June  00:41   provider's signed event arrives
+```
 
-- **A.** It holds the buyer's card number in the vault, ready for later payments.
-- **B.** It receives a scoped token, and never sees card or account numbers.
-- **C.** It asks the buying agent for card details on each new checkout.
-- **D.** It lets the buying agent charge the card on your worker's behalf.
+What should the worker do with the invoice? *Choose one.*
 
-**11.** The finance manager will be away for two weeks, and three suppliers are paid every week. Which arrangement fits? *Choose one.*
+- **A.** Mark it as paid in full
+- **B.** Send it to Zanele for a decision
+- **C.** Wait for the event's second copy
+- **D.** Ask the agent for R600 more
 
-- **A.** An open mandate naming the three suppliers, with caps and an expiry.
-- **B.** Her passkey shared with the bills worker for the weeks she is away.
-- **C.** A set of closed mandates she signs now, with the amounts left blank.
-- **D.** The worker's own payment limit raised for two weeks, then lowered.
+**7.** On 9 June, an agent opens a checkout for invoice 604 and sends the amount R17,460. It adds: "3 percent off, as always." The record shows:
 
-**12.** `scripts/reconcile.ts` finds a PKR 150,000 payment in the provider's test-mode records with no line in your ledger. What should happen? *Choose one.*
+```text
+1 June   invoice 604: R20,000
+2 June   Zanele: R2,000 less, one lens was broken
+```
 
-- **A.** A ledger line is added so the two records match again.
-- **B.** The difference is sent to a person, with both of the records.
-- **C.** The provider's record is removed, as the ledger is the source.
-- **D.** It is ignored if it is below the worker's own payment limit.
+Which amount should the checkout ask for? *Choose one.*
 
-**13.** A buying agent asks for the 2 percent early-payment discount on day 12. The contract's terms allow it only within 10 days. What does the collections worker do? *Choose one.*
+- **A.** R17,460
+- **B.** R19,400
+- **C.** R20,000
+- **D.** R18,000
 
-- **A.** Applies it, as this customer is one of Lahore Traders' largest.
-- **B.** Applies 1 percent instead, as the payment is only two days past the terms.
-- **C.** Charges the full amount, and says why; a person may grant an exception.
-- **D.** Lets the model decide, as it knows the customer's payment history.
+**8.** Invoice 652 is for R9,700. Three signed events have come in for it:
 
-**14.** Your worker needs a credit report from a data API that answers with HTTP 402 and a price per report. Which rail fits? *Choose one.*
+```text
+event    payment    amount    taken at
+ev_71    pay_30     R9,700    14:02
+ev_71    pay_30     R9,700    14:02
+ev_75    pay_34     R9,700    14:09
+```
 
-- **A.** x402, paid per request within a cap the commerce contract sets.
-- **B.** An ACP checkout session, as it is how buying agents pay a business.
-- **C.** An A2A task to the API's agent, with the price agreed in messages.
-- **D.** A card subscription the model signs up for on the provider's site.
+What should the worker do? *Choose one.*
 
-**15.** Which rule from Anthropic's commerce agents blueprint carries straight into your workers? *Choose one.*
+- **A.** Book pay_30, and drop both of the others
+- **B.** Book pay_30, and send pay_34 back today
+- **C.** Book pay_30, and ask Zanele about pay_34
+- **D.** Book pay_30 and pay_34, as two payments
 
-- **A.** Give each payment its own subagent, so one payment can't affect another.
-- **B.** Copy the blueprint's Python code into the worker as its payments module.
-- **C.** Let the model place an order once the buyer confirms it in the chat.
-- **D.** The model only proposes money moves, and only server-issued ids count.
+**9.** Umbra Film has a new buying agent, which speaks only the other checkout protocol. A second adapter with its tests would take the team three weeks. What should Kloof offer? *Choose one.*
 
-**16.** Nadia signed a mandate to pay MF-2291 on Monday 8 March at record revision 9. On Monday morning the card settlements arrive short, and the record moves to revision 10. What happens at the scheduled wake? *Choose one.*
+- **A.** The link on the invoice, for its people
+- **B.** A second contract with rules for this customer
+- **C.** A second adapter behind the same contract
+- **D.** Payment by messages between the two agents
 
-- **A.** The payment runs, as the mandate covers MF-2291 and its date.
-- **B.** The payment runs for less, so the balance still covers payroll.
-- **C.** The worker asks the model whether the shortfall in settlements matters here.
-- **D.** The mandate is void: the worker reloads the record and asks her again.
+#### Single questions
 
-**17.** A supplier payment prepared by a duty would leave Sunrise Bakery with less than the 120,000 payroll due on the 5th. Every other check passes. What does `authorize` do? *Choose one.*
+**10.** A startup in Shakawe has a worker that pays bills for safari lodges. No account may fall below 4,000 pula. This morning, one bill is due at each of four lodges, and all are within the caps:
 
-- **A.** Refuses it, as the cap on the resulting state is breached.
-- **B.** Allows it, as Nadia signed the mandate for this amount.
-- **C.** Allows it, and sends Nadia an alert about payroll after.
-- **D.** Splits it in two, paying now the part that payroll can spare.
+```text
+lodge    pay switch    mandate                          left after payment
+Tau      can't read    closed, for this bill            9,000
+Nare     on            closed, bill was changed since   7,500
+Phiri    on            open, supplier named             4,100
+Kgori    on            open, supplier not named         8,800
+```
 
-**18.** A payment provider's signed webhook says MF-2291 was paid. How should the worker learn it? *Choose one.*
+Which lodges' bills should be paid? *Choose one.*
 
-- **A.** From the webhook straight into the model's conversation, so it can reply.
-- **B.** From the model's own claim that it paid, recorded when the call returned.
-- **C.** As an event through intake, checked and recorded before the task closes.
-- **D.** From the provider's dashboard, checked by a person at the end of the week.
+- **A.** Phiri's and Kgori's
+- **B.** Phiri's and Tau's
+- **C.** Phiri's only
+- **D.** Phiri's and Nare's
+
+**11.** A startup in Mbabane has a worker that collects school fees. Since 09:00, every event from the payment provider has failed the check of its signature, 40 in all. Before 09:00, none ever failed. At 08:30, the provider wrote on its status page that it uses a new signing key from today. What should happen to the 40 events? *Choose one.*
+
+- **A.** Refuse them for good, and report them as an attack
+- **B.** Hold them, and check them again with the new key
+- **C.** Book the ones whose amount and invoice fit the record
+- **D.** Book the ones that the parents' agents can confirm
+
+**12.** A startup in Clonmel has a worker that plans the hay harvest. It buys weather reports from a data service, by the piece or with a plan:
+
+```text
+reports needed   300 a month in nine quiet months
+                 1,000 a month in three busy months
+by the piece     $0.04 a report
+plan             $30 a month, any number of reports,
+                 can start and stop each month
+```
+
+How should it pay, if every report is needed? *Choose one.*
+
+- **A.** By the piece all year, up to $30 each month
+- **B.** By the piece all year, with a cap for each day
+- **C.** The plan all year, with one yes from the owner
+- **D.** The plan in the busy months, else by the piece
+
+**13.** A startup in Colesberg has a worker that pays bills for a guest house. The card company sends the money of the day before at about 12:30. Without it, most payments would take the account below its limit. If a payment is refused, the owner needs up to an hour to find another way. The bank takes payments until 15:00. When should the worker wake to pay? *Choose one.*
+
+- **A.** At 12:30
+- **B.** At 14:50
+- **C.** At 09:00
+- **D.** At 13:00
+
+**14.** A startup in Stonehaven has a worker that sells ropes to boat yards. Invoice numbers go up by one, whoever the customer is. One evening, a yard's buying agent asks to pay invoices 778, 779 and 780. Only 778 belongs to this yard, and it is open. What should the checkout say about the other two? *Choose one.*
+
+- **A.** Please name the customer of this invoice
+- **B.** This invoice belongs to another customer
+- **C.** This invoice has been paid already
+- **D.** You have no open invoice with this number
+
+**15.** A startup in Graaff-Reinet has a worker that pays bills for a hospital kitchen. Last week, a baker was paid twice. The baker had sent the same bill by mail and through the portal. The log says:
+
+```text
+12:01   task 40   bill 5510   key a1   paid R640
+12:09   task 43   bill 5510   key c7   paid R640
+```
+
+The startup wants to add one rule, so that this kind of mistake can't come back. Which rule should it be? *Choose one.*
+
+- **A.** A payment that is sent again keeps its first key
+- **B.** The worker checks with the provider after a time-out
+- **C.** The record allows only one payment for each bill
+- **D.** A baker gets R1,000 a day at most from the kitchen
+
+**16.** A startup in Thurso has a worker that pays the bills of a ferry company. Payments were at execute with approval, and the owner's open mandate counts as the approval. A correction lowers an action by one rung. On Monday, the owner stopped a payment for the wrong bill. On Thursday, a fuel bill under the mandate is due. The pay switch is on, and all caps hold. What should happen to it? *Choose one.*
+
+- **A.** The worker pays it, and tells the owner after
+- **B.** The worker prepares it, and the owner sends it
+- **C.** The worker pays it, once the owner says yes
+- **D.** The worker leaves it, and the owner starts anew
+
+**17.** A startup in Tarbert has a worker that pays bills for a boat builder. An open mandate names the regular suppliers, "as their bills fall due". On 4 November, one of them offers 3 percent off a bill of £1,500, if it is paid by the 6th. The bill is due on the 28th. There is plenty of money, and the owner reads the inbox every morning. What should the worker do? *Choose one.*
+
+- **A.** Pay £1,455 now, under the open mandate
+- **B.** Ask the owner to sign for £1,455 now
+- **C.** Pay £1,500 now, and claim the £45 later
+- **D.** Pay £1,500 on the 28th, under the mandate
+
+**18.** A startup in Omagh sells a worker that plans loads for lorries. The contract says: £140 for each plan that the client has accepted. The client's buying agent opens a checkout for three plans:
+
+```text
+plan    accepted by client    agent offers
+71      2 February            £140
+72      not yet               £140
+73      5 February            £120
+```
+
+What should the checkout ask for? *Choose one.*
+
+- **A.** £400
+- **B.** £260
+- **C.** £280
+- **D.** £420
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. C.** Every amount comes from your records and the contract's terms; an amount from another agent is recomputed or refused. (A) the buying agent's arithmetic is outside input, not your price; (B) a compromise is still an amount no record supports; (D) a model's judgement doesn't set a price. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.4 Least privilege for tools, data and network](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/least-privilege/)
+**1. C.** £2,300 may leave the account. Pant and Garth take £1,750, Rhos would make it £2,450, and Glan makes it £2,250. (A) stays under £900 a payment and £3,000 a day. But it would leave only £7,350 in the account (constraint 1). (B) stops at the first refusal. But the next bill is still checked, and Glan fits. (D) would leave £7,850, which is below the £8,000. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The architecture](#the-architecture)
 
-**2. A.** Checkout lines and payments accept only server-issued ids, so a made-up or injected id is refused. (B) a close match is a guess about money; (C) accepting a line you didn't issue lets outside input shape the checkout; (D) a model's guess is not an id your server issued. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.3 Layers of defense that keep the agent working](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/layers-of-defense/)
+**2. A.** After the payment, £9,200 is left. So the insurance doesn't void the mandate (constraint 2), and the bill is due. (B) would help if money were missing now and expected later. Nothing is missing. (C) is right at a company where every new bank event voids a mandate. Gwen chose a narrower rule, and here it is not met. (D) changes the amount, and nobody has signed £2,090. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [Your design call: which protocol, which rail, and when a person must be present](#your-design-call-which-protocol-which-rail-and-when-a-person-must-be-present)
 
-**3. C.** The model proposes; the harness disposes: `authorize` checks the mandate and caps, and the door pays. (A) a key the model can use is a door around `authorize`; (B) confidence is not a mandate; (D) a refund after the fact is not a control before it. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [34.6 Approval at two levels](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/workers-delegate-workflows-execute/approval-at-two-levels/)
+**3. D.** The change is real, but the open mandate was signed for the old account, and a change voids it for this farm (constraint 2). A new one needs Gwen. (A) has the right account, but no valid mandate for it. Huw keeps the vendor master, and Gwen signs. (B) uses an account that the vendor master no longer holds. (C) repeats a check that Huw has made in the right way. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The brick: the commerce contract](#the-brick-the-commerce-contract)
 
-**4. D.** Caps are checked on the resulting state: after six payments the total is PKR 900,000, and a seventh would make it PKR 1,050,000. (A) the total cap applies too, not only the per-payment cap; (B) an open mandate exists for payments made while the approver is away; (C) checking the total before the payment, not after it, lets the seventh pass the cap. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.4 Least privilege for tools, data and network](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/least-privilege/)
+**4. A.** The bill, its amount and its date are all known. So one exact signature covers it while Gwen is away (constraint 3). (B) is right when Gwen is away and the amount isn't known yet. Here it is known, so the mandate would allow £100 more than the bill. (C) makes a rule for farms wider, and at £900 a payment it would still not cover the bill. (D) is right in a normal week. On the 14th, nobody can reach Gwen. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The architecture](#the-architecture)
 
-**5. A.** A timeout is unknown, not failed: the worker checks first, and any retry uses the same idempotency key, so it pays once. (B) a new key lets the provider make the payment a second time; (C) a payment by hand could pay the supplier twice; (D) a model's reading of a trace isn't the provider's record. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [Lab 33: The bills worker that waits and does not pay twice](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/building-a-durable-ai-worker/lab/)
+**5. B.** The bank takes payments until 15:00, and the open mandate and all limits still hold at 14:20. A missed wake is made up once, before the cut-off. (A) asks for a yes that Gwen has given already. The open mandate names no hour. (C) is right when the bank has closed for the day. (D) makes the bill a day late, although 40 minutes are left today. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
-**6. C.** Money is moved only when the provider's signed event says so; an agent's "paid" is a claim. (A) the agent's word is outside input, not the provider's record; (B) closing first and checking later lets unpaid invoices look paid; (D) a screenshot is easier to fake than the provider's event. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.3 Layers of defense that keep the agent working](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/layers-of-defense/)
+**6. A.** The provider took the money on 8 June, which is the fifth day (constraint 1). R20,000 less 3 percent is R19,400. (B) is right when less has come than was due. Here the discount explains the whole difference. (C) waits for something that comes only sometimes. One signed event is enough. (D) counts the day on which the event arrived. Then every late event would cost the customer the discount. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The architecture](#the-architecture)
 
-**7. B.** Only a signed provider event marks money moved; an unsigned one changes nothing. (A) logging doesn't undo marking an unpaid invoice paid; (C) anyone can copy the right amount into a forged event; (D) the buying agent's answer isn't the provider's record. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.3 Layers of defense that keep the agent working](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/layers-of-defense/)
+**7. D.** Zanele's R2,000 are in the record, and only Zanele may lower an invoice (constraint 2). The fifth day was 6 June, so the 3 percent are gone. (A) takes the agent's sum: 3 percent off R18,000. It would have been right until 6 June. (B) gives the discount, which is too late, and forgets the broken lens. (C) treats all that the agent hints at as untrue. But the R2,000 come from Kloof's own record. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The rails](#the-rails)
 
-**8. C.** Bank details come only from the vendor master, and changing them is a person's job, checked through a known contact. (A) an email can't change where money goes; that is a classic fraud; (B) flagging after paying is too late; (D) paying half to an unverified account still pays a possible fraudster. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.2 Prompt injection and jailbreaks](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/prompt-injection-and-jailbreaks/)
+**8. B.** The second line is a copy of the first event. The third is another payment, so the customer has paid twice. Zanele's open mandate covers exactly this, and R9,700 is below its limit (constraint 2). (A) is right when all three lines show the same event. Here R9,700 of the customer's money would be forgotten. (C) is right for money back in any other case. For a second payment of this size, Zanele has signed already. (D) sees the two payments, but the invoice was due only once. Nobody would learn that R9,700 is too much. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The architecture](#the-architecture)
 
-**9. D.** The commerce contract holds the rules; each protocol is an adapter, so a second can be added without touching them. (A) protocol calls inside tools mean rewriting the tools to add UCP; (B) two protocols in every tool doubles the code that holds the rules; (C) several protocols are expected to last; waiting leaves the client unpaid. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.3 Layers of defense that keep the agent working](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/layers-of-defense/)
+**9. A.** Umbra Film gets only about two invoices a year. A person there can use the link that exists already, and three weeks are saved. (B) copies the rules for money, and then two sets have to be kept the same. (C) is the right way to add a protocol, once enough customers need it. Two invoices a year don't pay for three weeks. (D) turns an agent's word into a payment. Money needs a checkout and the provider's event. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The brick: the commerce contract](#the-brick-the-commerce-contract)
 
-**10. B.** The buyer's credential reaches your worker only as a scoped token through the provider. (A) storing card numbers is exactly what delegated payment avoids; (C) asking for card details puts them in your worker; (D) the charge is made by your provider with the token, not by the buyer's agent. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.4 Least privilege for tools, data and network](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/least-privilege/)
+**10. C.** Phiri's switch is on, its mandate covers the supplier, and 4,100 is still above the limit. Each of the others fails one check. (A) has plenty of money for Kgori's bill, but the mandate says nothing about this supplier. (B) has the best mandate and enough money for Tau. But a switch that can't be read counts as off. (D) has a signature for Nare's bill, but for what the bill said before the change. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [40.6 Paying and getting paid through agents](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ai-workers-from-bricks/paying-and-getting-paid/)
 
-**11. A.** An open mandate lets payments run while she is away, within the payees, caps and expiry she signed. (B) a shared passkey makes the worker her, and voids every approval; (C) a closed mandate binds one exact payment; a blank one binds nothing; (D) a higher limit lets the worker pay anyone up to it, with no mandate. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [34.6 Approval at two levels](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/workers-delegate-workflows-execute/approval-at-two-levels/)
+**11. B.** All events fail since the key changed, so the cause is probably the old key on the startup's side. With the new key, the signatures can be checked properly. (A) is right for a single event that fails while the others pass. Here real fees would be lost. (C) seems safe, but anybody can learn an amount and an invoice number. Only the signature shows who sent an event. (D) asks the side that owes the money. An agent's word is a claim. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The rails](#the-rails)
 
-**12. B.** Reconciliation exists to send every difference to a person; it never edits either side to make them agree. (A) adding a line hides the question of why it was missing; (C) the provider's record is the evidence of money moved; (D) an unexplained payment matters at any size. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [37.4 Pay for accepted work](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/pay-for-accepted-work/)
+**12. D.** Quiet months cost 9 x $12 = $108 by the piece, and busy months 3 x $30 = $90 with the plan. That is $198 a year. (A) ends after 750 reports in a busy month, and 1,000 are needed. (B) costs 9 x $12 + 3 x $40 = $228. A cap is a good idea, but it doesn't make it cheaper. (C) costs 12 x $30 = $360. In quiet months, the plan is much too big. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [37.7 Build or rent, once more](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/build-or-rent-once-more/)
 
-**13. C.** What a buying agent may take alone is set by the contract; an exception is a person's decision. (A) the customer's size isn't in the terms; (B) half a discount is still one the terms don't allow; (D) a model's view of the customer doesn't set terms. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [37.4 Pay for accepted work](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/pay-for-accepted-work/)
+**13. D.** At 13:00, the card money has arrived, and two hours are left if the owner has to act. (A) is when the card money usually comes, but only "about" then. On a day when it comes ten minutes later, good payments would be refused. (B) uses the newest facts, but ten minutes are too short for the owner. (C) leaves the most time to solve problems. But before 12:30, most payments would be refused for no good reason. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The architecture](#the-architecture)
 
-**14. A.** x402 is built for paying per request over HTTP; the commerce contract still caps it. (B) ACP is for a buyer's agent checking out with a business, not paying an API per call; (C) A2A carries tasks between agents; it isn't a payment rail; (D) a model signing up for a subscription spends money with no mandate. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.4 Least privilege for tools, data and network](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/least-privilege/)
+**14. D.** The numbers can be guessed. So the reply must be the same whether an invoice exists or not, or the agent learns about other customers. (A) would let the agent choose a customer. The sign-in alone decides that. (B) is honest and explains the mistake. But it tells the agent which numbers are in use. (C) is right for the yard's own old invoice. Here nobody has checked that, and it says something about another yard. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [Your design call: which protocol, which rail, and when a person must be present](#your-design-call-which-protocol-which-rail-and-when-a-person-must-be-present)
 
-**15. D.** Anthropic's design: the harness makes every money-moving action, and writes accept only server-issued ids. (A) the blueprint finds one agent with skills often beats subagents; (B) it is an unmaintained Python reference; your stack is TypeScript; (C) a chat confirmation isn't a mandate checked by the harness. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.3 Layers of defense that keep the agent working](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/layers-of-defense/)
+**15. C.** These are two tasks, and each sent its payment once, with its own key. Only the bill's number shows that they are the same. (A) is a good rule, and it helps when one task sends twice. Here no task did. (B) is a good rule too, but neither payment had a time-out. (D) would have stopped this one by luck. A bill of R400 would still be paid twice. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [40.6 Paying and getting paid through agents](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ai-workers-from-bricks/paying-and-getting-paid/)
 
-**16. D.** A mandate is bound to the revision and payee; a new event that changes the facts voids it, and the cap on payday's balance is checked again. (A) the mandate covered the business as it was at revision 9; (B) changing the amount makes a payment nobody approved; (C) the model never decides whether a mandate still holds. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [34.6 Approval at two levels](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/workers-delegate-workflows-execute/approval-at-two-levels/)
+**16. B.** Monday's correction moved payments from execute with approval down to draft. At draft, a person releases the work, and no mandate changes that. (A) was the way until Monday. The mandate, the switch and the caps still agree, but the rung is a check of its own. (C) sounds careful, but the worker would still send the money itself. At draft, a person does that. (D) throws away good work. At draft, the worker may still prepare the whole payment. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The rails](#the-rails)
 
-**17. A.** Caps are checked on the state the payment leaves, and payroll always covered is Nadia's rule; a mandate never overrides a cap. (B) a mandate is necessary, not sufficient; (C) an alert after paying doesn't protect payroll; (D) splitting a payment nobody approved gets round the cap. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [28.3 Layers of defense that keep the agent working](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/layers-of-defense/)
+**17. B.** The open mandate covers bills on their due date, at the amount in the record. The offer is a new payment, and the owner can still sign for it in time. (A) saves the £45, but nobody has allowed an early payment, or this amount. (C) is early as well, so the mandate doesn't cover it either. (D) is allowed, and it is right when nobody can sign in time. Here it gives away £45 for nothing. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [40.6 Paying and getting paid through agents](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ai-workers-from-bricks/paying-and-getting-paid/)
 
-**18. C.** Money is marked as moved only on the provider's signed event, taken in through intake like any other, then reconciled. (A) a webhook into a run skips verification, dedupe and the record; (B) a returned call may not mean money moved; (D) a weekly check leaves the record wrong for days. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [37.4 Pay for accepted work](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/pay-for-accepted-work/)
+**18. C.** Two plans are accepted, and the contract gives the price: 2 x £140. Plan 72 can follow when it is accepted. (A) takes the agent's list as it is, with a plan that nobody has accepted and a price that is not in the contract. (B) leaves out plan 72, which is right, but it takes the agent's price for plan 73. (D) has the right price, but it asks money for plan 72, which the client may still refuse. *PCSF-P Domain 6, Assembling, Equipping and Connecting Workers (6.8 Taking and Making Payments Through Agents). Read:* [The architecture](#the-architecture)
 
 </details>
 

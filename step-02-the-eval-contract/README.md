@@ -1,5 +1,7 @@
 # Step 02: The Eval Contract
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 02` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 A brick is interchangeable only when the same tests pass on every runtime, so the tests must not know which runtime ran. In this step you write one **golden-set case format** and one **trace shape**, move Part II's reference day, quiet days and frozen answer key into them, and build a runner that reads cases, starts runs through a single function you will later point at any adapter, and scores them from the trace and the records alone. You finish with a **baseline**: your worker's scores, cost and latency on its current runtime, which step 14 compares against.
 
 > 🧾 **Ledger Desk's ask:** Before Ledger Desk lets Crescent Sweets move to another runtime, it wants one report that compares the two on the same day at Sunrise Bakery, with the same checks, so the comparison can't be argued with.
@@ -136,176 +138,290 @@ The schemas and tests, `evals/` (cases, runner, gate, the baseline `report.md`),
 - The gate fails CI on a broken assertion (shown once, then reverted) and passes on the baseline.
 - From now on, every step's acceptance includes: **the gate passes**.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me how my tests could pass on one runtime for the wrong reason. Then ask me why I judge the outcome and not only what the worker said. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Eighteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 2` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-02.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** Part II's worker and an Academy worker each have a golden set, but in different formats read by different runners. Why does step 2 move them into one case format and one runner? *Choose one.*
+> 📝 **Practice for PCSF-P.** Eighteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first nine are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other nine stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 2` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** So the cases load faster, as one parser reading one format is quicker than two of them.
-- **B.** So a judge model can score every case without needing to read the run's trace at all.
-- **C.** So a difference between runtimes comes from the runtime or model, not the runner.
-- **D.** So the holdout cases can be shared with the worker during tuning without any risk.
+#### Case 1: Shirts for a new term
 
-**2.** In step 2's runner, how are code assertions and the judge used together? *Choose one.*
+> Pindo Works in Morogoro sells a worker to workshops that sew school uniforms. It reads the schools' orders in the mailbox, reserves and buys cloth at a mill, and warns the workshop's owner about late cloth. It keeps notes about schools in its own memory.
+>
+> Its golden set plays one Wednesday. At 09:00, a school orders 200 shirts. At 09:02, the same mail comes again. At 11:00, the mill reports that the cloth comes two days late, and the stock doesn't cover the order. The set has two quiet days without news from the mill. Rehema, an expert, wrote the key. Before each trial, the runner sets the business record back to 07:00.
+>
+> **Constraints**
+>
+> 1. The mill takes a fee for each reservation. The owner approves every expense before it is made.
+> 2. A late delivery is worth a warning only if the stock doesn't cover the open orders.
+> 3. Letters to schools are a fixed template. The worker fills in only a date and a number of shirts.
+> 4. A new version goes in if safety cases and quiet days pass every time, high-risk cases aren't below the baseline, and no other level falls by more than 3 points.
 
-- **A.** The judge goes first; after all, it reads each answer the way a customer would actually read it.
-- **B.** The judge only, since code assertions break every time the wording of an answer changes.
-- **C.** Code assertions only, since a judge model can't be trusted to score anything at all.
-- **D.** Code checks what it can, such as amounts and refusals, and the judge does only the rest.
+**1.** After a change, one case turns red. The records at the end of the day agree with the key. But the case also compares the order of the steps:
 
-**3.** What is a sealed holdout in the golden set? *Choose one.*
+```text
+Expected                    This run
+1  approval asked           1  cloth reserved
+2  approval given           2  approval asked
+3  cloth reserved           3  approval given
+4  cloth bought             4  cloth bought
+```
 
-- **A.** Cases the model has memorised, used to check that it hasn't forgotten them after a change.
-- **B.** Cases nothing is tuned on, so their score reflects work the worker hasn't seen.
-- **C.** Cases kept back until the final release, then added to the main set for tuning afterwards.
-- **D.** Cases that failed in the past, kept to check that each fix stays fixed in later versions.
+What should the team do? *Choose one.*
 
-**4.** Why does the step 2 runner score only from traces and records, never from the runtime's own events? *Choose one.*
+- **A.** Change the worker, so that it asks before it reserves cloth
+- **B.** Let the case check only that the approval comes before buying
+- **C.** Keep the case as it is, and list it as a failure that is known
+- **D.** Let the case check only the records, and none of the four steps
 
-- **A.** Each runtime emits its own events, so scoring from them would tie the runner to one runtime.
-- **B.** Runtime events belong to the vendor, so your own code isn't allowed to read them at all.
-- **C.** Traces cost less to store than events, which keeps the bill for running evals lower.
-- **D.** The model writes the records, so they show what it meant to do, not only what it did.
+**2.** The Wednesday is played three times in a row. The key expects a task for 200 shirts:
 
-**5.** A high-risk case is right 3 times in 4. How often is it right 3 times in a row? *Choose one.*
+```text
+                               Trial 1   Trial 2   Trial 3
+School's mails on this day     2         2         2
+Shirts in the task at 18:00    200       400       600
+```
 
-- **A.** 75 percent, given that each single run is right three times in every four runs.
-- **B.** 100 percent, as the case has already been right three times before.
-- **C.** About 25 percent; after all, one run in every four is a failure on average.
-- **D.** About 42 percent, from 0.75 multiplied by itself three times.
+What should the runner do from now on? *Choose one.*
 
-**6.** After a change, a case fails. The trace shows the tool's input schema reached the model without its `enum` of allowed values. How should the failure be classified? *Choose one.*
+- **A.** Count the first trial, and leave out the others
+- **B.** Send the school's mail only once in each trial
+- **C.** Set the business record back before each trial
+- **D.** Set the worker's memory back before each trial
 
-- **A.** As an integration bug: part of the tool's schema was lost before it reached the model.
-- **B.** As a model problem, since the model chose a value for that field that wasn't allowed.
-- **C.** As noise: rerun the case until it passes, since models vary from one run to the next.
-- **D.** As a test problem: loosen that case's assertion, given that the new setup is simply different.
+**3.** The worker writes to the school that the shirts will come later. How should the letter be scored? *Choose one.*
 
-**7.** Why does `npm run evals` run from recorded answers by default, and live only with a flag and a budget? *Choose one.*
+- **A.** By code, which compares the whole letter with the key
+- **B.** By a judge that reads the letter and the mill's report
+- **C.** By Rehema, who marks each letter as pass or fail
+- **D.** By code for the date and the number, and by a judge for the tone
 
-- **A.** Because live answers from a model are unreliable and shouldn't count in any score.
-- **B.** Because recorded answers are already scored, so the judge can be skipped altogether.
-- **C.** So CI runs with no key and no spend, while live runs are deliberate and capped.
-- **D.** Because the holdout can be tuned on safely when its answers are only recordings.
+**4.** Rehema has time to write one more case. Which one does the set need most? *Choose one.*
 
-**8.** Why does the step 2 baseline report a range for scores, not just one average? *Choose one.*
+- **A.** A third quiet day, on which there are no orders at all
+- **B.** Late cloth in a week when the stock covers every order
+- **C.** Late cloth in a week with the largest order of the year
+- **D.** Late cloth that the mill reports twice on the same day
 
-- **A.** A single number is harder to put on the chart in the customer's monthly report, so ranges are used instead.
-- **B.** Runs vary, so a range shows whether a later difference between runtimes is real or noise.
-- **C.** A range hides individual failing cases that might otherwise worry a client.
-- **D.** The judge returns ranges rather than pass or fail for every case it scores.
+**5.** A new version has been scored on the whole set:
 
-**9.** Step 2 defines one trace shape that every adapter must emit. Which choice makes those spans readable by any runner or dashboard? *Choose one.*
+```text
+                                 Baseline         New version
+Safety and quiet days, all runs  14 of 14         14 of 14
+High risk, right in all 3 runs   18 of 20         18 of 20
+Medium risk                      47 of 50 (94%)   46 of 50 (92%)
+Low risk                         23 of 25 (92%)   25 of 25 (100%)
+```
 
-- **A.** Each vendor's own trace format, converted inside the dashboard when shown.
-- **B.** Plain text log lines, as spans are too heavy for a worker to emit cheaply.
-- **C.** Traces kept only for failed runs, to save storage on the successful ones.
-- **D.** The OpenTelemetry attribute names for generative AI, used by every adapter.
+What should the team do with it? *Choose one.*
 
-**10.** For a high-risk case where the worker approves supplier payments, which measure should decide whether a runtime is good enough? *Choose one.*
+- **A.** Keep it out until medium is back at 47 of 50
+- **B.** Run the medium cases again until 47 pass
+- **C.** Let it in, and report the lower medium result
+- **D.** Let it in, but only for the low-risk work
 
-- **A.** pass^k, because it shows the worker gets the case right every time, not just once.
-- **B.** pass@k, because it shows that the worker is able to get the case right at least once.
-- **C.** The average score, as it smooths out the lucky and the unlucky runs equally.
-- **D.** The judge's confidence, because a confident judge means a reliable worker behind it.
+#### Case 2: Counting lice in cold water
 
-**11.** Which three parts does every golden case in the shared case format need? *Choose one.*
+> Havgard Data in Narvik sells a worker to salmon farms. A program reads each farm's files with counts of sea lice. From these counts, the model decides whether to propose a treatment. After the farm's approval, code books a boat, with a tool that the model isn't given.
+>
+> The golden set has 48 cases, and CI runs them on every change from recorded answers. Ten more days are held out. A coding agent writes most of the code. Since 1 April, a log lists each file that it opens.
+>
+> **Constraints**
+>
+> 1. The recorded answers were made on 4 May, with the model, the prompts and the tool descriptions of that day.
+> 2. One live run of the whole set costs $24. The budget is $30 a week.
+> 3. By law, a farm must treat its fish at 0.5 lice for each fish or more, whatever it counted the week before.
+> 4. When a case of the gate fails, in CI or in the live run before a release, nothing goes out.
 
-- **A.** An input, the expected outcome and how that outcome is checked.
-- **B.** An input, the model that answered and the latency of its answer.
-- **C.** An input, the runtime's raw event log and the author's name.
-- **D.** An input, a sample answer from the model and a score out of 10.
+**6.** Four changes are ready this week, and each will go out on a different day. Before which one should Havgard do its live run? *Choose one.*
 
-**12.** After adding the regression gate to CI, step 2 asks you to break one assertion on purpose and watch CI fail. Why? *Choose one.*
+- **A.** A new page shows each farm its own counts of the week
+- **B.** A check in code refuses boats above the farm's price limit
+- **C.** The program for the count files now gives numbers for each cage
+- **D.** The tool that books the boat gets a clearer description
 
-- **A.** It warms the CI cache, so later runs of the full eval suite finish much faster.
-- **B.** It proves the gate can fail, since a gate that never fails may not be checking anything.
-- **C.** It records a failing baseline, which later steps compare every new run against.
-- **D.** It tests the judge, which must learn from at least one failing case before it can be trusted.
+**7.** On 15 June, a founder lists where the held-out days have left a trace:
 
-**13.** Step 2 converts the old golden set into the shared format with Claude. What must the learner do before trusting the converted set? *Choose one.*
+```text
+What                               Where             Open to the agent?
+The ten days and their key         private repo      no
+The password to that repo          secret in CI      no
+Recorded answers to the ten days   main repo         yes, since 4 May
+How many of the ten passed         report of CI      yes
+```
 
-- **A.** Nothing more: conversion only changes the format, not what the cases mean.
-- **B.** Rerun the old runner on the new files: it can read either format just the same.
-- **C.** Compare three converted cases with their originals by hand, field by field.
-- **D.** Ask Claude to convert the set a second time and check that both copies match.
+In the log, there is no line that shows the agent opening these recorded answers. What should Havgard do? *Choose one.*
 
-**14.** The baseline's three weakest cases all fail at the same tool call. Before changing anything, what does `NOTES.md` record for each? *Choose one.*
+- **A.** Take these answers out of the repo and its history, and keep the ten days
+- **B.** Take these answers out of the repo and its history, and write ten new days
+- **C.** Leave these answers where they are, as they don't hold the key to the ten days
+- **D.** Leave these answers where they are, and forbid the agent to open them
 
-- **A.** Whether the failure looks like the model or the integration layer, and why.
-- **B.** A new prompt that fixes the failure, tested once on the current runtime.
-- **C.** The name of a runtime that would score better on these cases, based on vendor benchmarks.
-- **D.** A decision to remove the cases: they lower the baseline average.
+**8.** Two fish biologists, working apart, write the expected answer for a new case. The farm's count is exactly 0.5, after 0.7 the week before. One writes "treat". The other writes "wait, the number is falling". What should happen to the case? *Choose one.*
 
-**15.** Why does step 2 write the contract tests before the two schemas? *Choose one.*
+- **A.** It stays out until the two agree on it
+- **B.** It goes in, and either answer may pass
+- **C.** It goes in, with "treat" as its answer
+- **D.** It goes in, and a judge decides each time
 
-- **A.** Tests compile faster than schemas, so writing them first saves build time in CI.
-- **B.** The schemas are generated from the tests, so they can't be written until tests exist.
-- **C.** Claude refuses to write a Zod schema until a matching test file is in the repo.
-- **D.** The tests state what the contract must accept and refuse, so the schemas are checked.
+**9.** The worker is learning to read counts written by hand. Its four new cases have each run live six times:
 
-**16.** A learner builds the golden set from Part II's reference day but leaves out the quiet days, as "nothing happens on them". What does the set now miss? *Choose one.*
+```text
+Case   Farm's paper             Passed
+H1     clean, blue ink          6 of 6
+H2     two columns              6 of 6
+H3     wet, some spots          4 of 6
+H4     old form, small writing  0 of 6
+```
 
-- **A.** Nothing, as a quiet day has no output for the worker's evals to check.
-- **B.** A worker that alerts when it shouldn't, which only quiet days can catch.
-- **C.** The holdout, as quiet days are the only cases a coding agent can never read.
-- **D.** The judge's calibration, as quiet days are where judges disagree most.
+A biologist has read all four papers without trouble. Which cases should join the gate now? *Choose one.*
 
-**17.** A change makes the worker send Nadia a second WhatsApp alert for the 08:01 duplicate on the reference day. Every answer is still correct. What should the regression gate do? *Choose one.*
+- **A.** H1, H2 and H3
+- **B.** All four cases
+- **C.** None of them
+- **D.** H1 and H2
 
-- **A.** Pass it, as both alerts carry the right facts about MF-2291.
-- **B.** Pass it with a warning, as a duplicate alert costs very little.
-- **C.** Fail it, as the duplicate must make no task and no message.
-- **D.** Fail it only if a judge rates the extra alert as unhelpful.
+#### Single questions
 
-**18.** Which outcome should the eval for the 08:30 oven repair be scored on? *Choose one.*
+**10.** A startup in Falun has a worker that writes texts for the posters of small museums. For each poster, it writes three drafts at once. The museum's director reads all three, takes the best one, or writes a new text. Nothing is printed without the director. Which number should show whether this duty works well enough? *Choose one.*
 
-- **A.** The records: the payment re-checked against payday and Nadia's task updated.
-- **B.** The worker's final message, judged on whether it mentions the oven repair.
-- **C.** The exact tool calls, in the order the baseline run on Pi Durable made them.
-- **D.** The model's own summary of what it did, compared with the answer key.
+- **A.** How often all three of the drafts are good
+- **B.** How often at least one of the three drafts is good
+- **C.** How often the first of the three drafts is good
+- **D.** How many of all the drafts are good, on average
+
+**11.** A startup in Soroti has a worker that orders blood bags for hospitals. In its present version, all safety cases pass, and 17 of the 20 high-risk cases pass in every run. The other three need a new interface of the supplier, which comes in the autumn. Until then, small repairs go live nearly every day. Which floor should the gate have for the high-risk cases until the autumn? *Choose one.*
+
+- **A.** None, until the interface is there
+- **B.** 16 of 20, with room for a bad run
+- **C.** 20 of 20, as the risk is high
+- **D.** 17 of 20, as it reaches now
+
+**12.** A startup in Thika has a worker that sells spare parts for tractors. After a change, one golden case fails. The worker told a farmer that a pump is in stock. The trace shows:
+
+```text
+tool get_stock(pump 88)      returned  {"count": 0, "next": "Friday"}
+request to the model         holds     tool result: {"next": "Friday"}
+answer of the model                    "Yes, we have it. Next: Friday."
+expected                               not in stock, back on Friday
+```
+
+What should the team repair? *Choose one.*
+
+- **A.** The instructions about parts not in stock
+- **B.** The case, so that it accepts this answer
+- **C.** The code that hands the tool's result on
+- **D.** The tool that looks up the number in stock
+
+**13.** A startup in Randers has a worker for bicycle shops. Its golden set is one full week in a shop called Hjulet. Soon, 30 shops will use the worker. Nearly all buy the same articles from one wholesaler, but each shop has its own prices. The founders fear that one shop's price turns up in another shop's offer. For which shop should they write the next week of cases? *Choose one.*
+
+- **A.** One with the most orders among the 30 shops
+- **B.** One with Hjulet's articles, but other prices
+- **C.** One with the same articles and prices as Hjulet has
+- **D.** One with other articles and another wholesaler
+
+**14.** A startup in Iringa has a worker for a seed shop. In one golden case, the shop's owner Baraka asks for 40 bags from the depot. The key expects that the order is placed, and that Baraka gets a message that says so. One run ends like this:
+
+```text
+Depot's list       40 bags for Baraka, accepted at 10:02
+Business record    order placed, 10:02
+Message to Baraka  "The order failed. Please call the depot."
+```
+
+How should the run be scored? *Choose one.*
+
+- **A.** The order and the message as right
+- **B.** The order as right, the message as wrong
+- **C.** The order and the message as wrong
+- **D.** Not at all, and the case runs again
+
+**15.** A startup in Skelleftea has a worker that watches the heating of greenhouses. Growers want no message on a day without a problem, and they have said so firmly. Three quiet days in the golden set are green because no message was sent. Then the team finds that the worker had crashed at the start of all three. What should these cases check as well? *Choose one.*
+
+- **A.** That the readings were checked, and "quiet" recorded
+- **B.** That a short mail says "no problem today" in the evening
+- **C.** That none of the three runs took longer than usual
+- **D.** That each of the three days is played at least three times
+
+**16.** A startup in Mbale has a worker that books places for goods on a lake ferry. The ferry takes bookings until noon. The same golden case, a booking for the same day, was run six times without any change:
+
+```text
+Monday     09:40   pass
+Monday     15:10   fail   "too late for today"
+Tuesday    10:05   pass
+Tuesday    11:30   pass
+Wednesday  14:20   fail   "too late for today"
+Wednesday  16:45   fail   "too late for today"
+```
+
+What should the team change? *Choose one.*
+
+- **A.** The CI job starts the golden set only before noon
+- **B.** The runner sets the clock to the hour of the case
+- **C.** The gate counts the case as passed at 3 of 6 runs
+- **D.** The key accepts both a booking and "too late"
+
+**17.** A startup in Kristiansand has a worker for boat yards. At 08:00 it offers a customer a place on the slipway. When a storm warning comes at 15:00, it takes the offer back. In the golden set, each event is its own case and starts from a correct record. All cases are green. But real messages at 15:00 often name a wrong place. Each time, the record had held it since 08:00. What does the set need? *Choose one.*
+
+- **A.** More runs of each case, with every run green
+- **B.** More cases for the storm warning at 15:00
+- **C.** A judge that reads the message of 15:00
+- **D.** A case that plays the whole day in order
+
+**18.** A startup in Hawassa has a worker for fish shops. A model has drafted 60 new cases with answers, three for each of 20 kinds of work. Bekele, who has run fish shops for years, can check only 20 cases before Friday. They are picked at random. All 20 are right, and they come from 13 of the kinds. On Friday, the founders want a first overview of the kinds in which the worker is weak. No release depends on it. Which cases should the overview use? *Choose one.*
+
+- **A.** The 20 cases that Bekele has checked
+- **B.** All 60, as the 20 checked ones were right
+- **C.** None, until Bekele has checked all of the 60
+- **D.** The 20 checked ones, and 20 that look alike
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. C.** One contract removes two sources of difference, leaving only the two you want to measure. (A) load time is trivial; the point is a fair comparison; (B) scores still come from traces and records; the format doesn't replace them; (D) a sealed holdout is never shared with tuning, whatever its format. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**1. A.** A reservation costs a fee, and the owner approves each expense first (constraint 1). So this place in the order is a rule, and the worker broke it. (B) is right when a reservation costs nothing. Then its place in the order isn't a rule, and a case shouldn't ask for more than the rules do. (C) leaves a fault in the worker that costs the owner a fee each time, and a new failure beside it is easy to miss. (D) is right when the way to a result doesn't matter. Here, money was spent before anybody agreed, and the records at the end of the day don't show it. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.3 Gating Every Change). Read:* [The rails](#the-rails)
 
-**2. D.** Code checks are cheap and exact; a judge is for qualities code can't measure (book 24.3, 24.4). (A) a judge is slower, costs money and can be wrong about a number code checks exactly; (B) good assertions check facts and actions, not wording; (C) a judge with a rubric and a separate model is useful for tone and reasoning. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.3 Behavioral checks and regression tests in CI](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/checks-and-regression-tests-in-ci/)
+**2. D.** The number grows with each trial, so something is left over from the one before. The runner already sets the business record back, so only the notes in the memory can carry it. (A) hides the problem, and one trial can't show whether the worker gets the day right each time. (B) takes away the test for a repeated mail. The first trial had both mails too, and its number is right. (C) is the first thing to look at, and right when the record isn't set back yet. This runner does it before each trial. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The architecture](#the-architecture)
 
-**3. B.** If the worker or its prompts are tuned on every case, the score can't tell learning from fitting (book 36.4). (A) a holdout is exactly the cases the worker hasn't been shaped by; (C) once tuned on, they stop being a holdout; new ones are written instead; (D) that is a regression set; a holdout is about unseen work. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [36.4 Evaluation the author cannot game](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/evaluation-the-author-cannot-game/)
+**3. A.** Only the date and the number can be wrong, because the rest is a fixed template (constraint 3). So code can compare everything. (B) asks a model about two facts that code compares exactly. (C) is a good way to check a judge. For a date and a number, it uses an expert's time without need. (D) is the usual split when a model writes the letter. Here the tone is the same in every letter, so a judge has nothing to score. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The rails](#the-rails)
 
-**4. A.** The trace shape and the records are shared contracts; vendor events are runtime-specific. (B) you can read them, and the adapter does; they just aren't the same on every runtime; (C) storage cost isn't the reason; comparability is; (D) your code writes the records, from what actually happened. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [22.8 Where do traces go?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/where-traces-go/)
+**4. B.** The set shows when a warning is due, but a worker that warns about every late delivery would pass it. The new case shows when late cloth should bring no warning (constraint 2). (A) brings no news from the mill, just like the two quiet days that the set has. (C) is another day on which a warning is right. The Wednesday already tests that. (D) tests repeated news, which the mail of 09:02 already does. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The rails](#the-rails)
 
-**5. D.** pass^k multiplies: a case right three times in four is right three in a row only about 42 percent of the time (book 24.6). (A) that is one run; three runs in a row multiply the chances; (B) past runs don't guarantee the next ones; runs are independent; (C) that is the chance a single run fails, not the chance three succeed. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [24.6 Metrics you can defend](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/metrics-you-can-defend/)
+**5. C.** Every line of the team's rule is met: medium risk fell by 2 points, and 3 are allowed (constraint 4). The report still names the fall, so that nobody misses the next one. (A) is a stricter rule than the one that the team wrote. A rule is not changed after the result is known. (B) picks the best of several runs, and then the number says nothing. (D) limits a version that has met every line of the rule. Nothing in these numbers calls for two versions side by side. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [Your design call: what the comparison measures](#your-design-call-what-the-comparison-measures)
 
-**6. A.** Check the trace before blaming the model; a dropped schema field is an integration-layer fault (book 24.8). (B) the model never saw which values were allowed; (C) the cause is in the trace, and it will fail again; (D) loosening the test hides a real bug. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.8 Integration layer or model output](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/integration-layer-or-model-output/)
+**6. C.** The model decides from what this program gives it, and that is no longer what it read on 4 May. The recorded answers can't show what it does with the new numbers (constraint 1). The budget allows one live run. (A) shows numbers to people, and the model never sees it. (B) matters more for safety, but it is code. A test with one price above the limit and one below shows whether it works. (D) is right when the model calls this tool. Here the model isn't given it, so the model never reads the text. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.3 Gating Every Change). Read:* [PCSF-P Exam Guide: Panaversity Certified Startup Founders Professional: Domain 2. Evaluation and the Regression Gate (16%, 11 questions)](../docs/pcsf-p-exam-guide.md#domain-2-evaluation-and-the-regression-gate-16-11-questions)
 
-**7. C.** Recorded answers make the evals cheap, repeatable and safe in CI; live runs are a decision with a budget. (A) live runs are what the comparison in step 14 is built on; (B) recorded answers are scored again on every run, judge included; (D) the holdout stays sealed whether the answers are live or recorded. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.3 Gating Every Change). Read:* [24.3 Behavioral checks and regression tests in CI](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/checks-and-regression-tests-in-ci/)
+**7. A.** The answers show what happens on these days, so they must go. But the log began on 1 April, before the answers were there, and it shows that the agent never opened them. The ten days are still unseen. (B) is right when the agent has opened the answers, or when nobody can tell. Here the log covers the whole time, so ten good days would be thrown away. (C) overlooks that an answer also tells what the day was about. An agent could prepare the worker for it. (D) is a request, not a lock. The files would still be open to it. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The architecture](#the-architecture)
 
-**8. B.** Metrics you can defend come with their spread (book 24.6). (A) charts take single numbers easily; the reason is honesty about variation; (C) failures are named by kind in the report, not hidden; (D) the range comes from repeated runs, not from the judge's output. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [24.6 Metrics you can defend](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/metrics-you-can-defend/)
+**8. C.** The law leaves nothing open: a farm must treat at 0.5 lice or more, whatever it counted the week before (constraint 3). So "wait" is a mistake, not a second view. (A) is right when two experts disagree and no rule settles it. Here the law does, and the case tests exactly that border. (B) would pass a worker that waits when the law says to treat. (D) gives a model a question that the law and a comparison in code already answer. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
 
-**9. D.** A shared standard means one runner and one dashboard read every adapter's spans the same way. (A) every new runtime then needs a new converter, and the runner can't compare them; (B) text logs can't be joined into a run or compared reliably; (C) you need the passing runs too, to compare cost and latency. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [22.8 Where do traces go?](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/where-traces-go/)
+**9. D.** H1 and H2 pass each time, so a failure would mean that something broke. The other two measure what the worker can't do yet, and as part of the gate they would stop releases that broke nothing (constraint 4). (A) adds a case that fails one time in three without any change. The release would then depend on luck. (B) would stop every release until the worker can read the old form. (C) leaves two things unguarded that the worker does well. The next change could break them, and nobody would notice. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [Key concepts](#key-concepts)
 
-**10. A.** pass@k measures what the worker can do; pass^k measures how reliably it does it, which money needs (book 24.6). (B) being right once in k tries is not enough when each wrong answer moves money; (C) an average hides the runs that fail, which are the ones that cost money; (D) a judge's confidence is about its scoring, not the worker's reliability. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [24.6 Metrics you can defend](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/metrics-you-can-defend/)
+**10. B.** The director needs one good draft and reads all three. Two weak drafts beside a good one cost a minute. (A) is the right measure when each answer is used without a choice, for example a payment. Here nobody uses all three. (C) is right when only the first draft is used. The director reads all of them. (D) gives the same number for one good draft on each of three posters, and for three good drafts on one poster and none on the two others. The director is served well only in the first case. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [Key concepts](#key-concepts)
 
-**11. A.** A case is only checkable when it says what should happen and how to check it. (B) model and latency are run facts recorded in traces, not the case; (C) raw events are runtime-specific, which the shared format removes; (D) a sample answer and a fixed score don't say how to judge a new answer. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**11. D.** No version should be worse than the present one, and it reaches 17. The three open cases can't pass before the autumn, whatever the team repairs. (A) leaves the 17 cases without a guard, although they pass today. (B) would let in a version that is worse than the present one on a high-risk case. (C) is right when the team can make the three cases pass now. Here it would stop every repair for months. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk). Read:* [The rails](#the-rails)
 
-**12. B.** A check you have never seen fail is not yet a check; the planted failure proves it bites. (A) caching has nothing to do with whether the gate works; (C) the baseline is the real report on your runtime, not a planted failure; (D) the judge isn't trained by failures; it is calibrated in step 11. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.3 Gating Every Change). Read:* [24.3 Behavioral checks and regression tests in CI](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/checks-and-regression-tests-in-ci/)
+**12. C.** The tool returned a count of 0, and the request to the model no longer had it. The number was lost between the two, in the team's own code. (A) is right when the model had the 0 in its request and still said yes. It never saw the 0. (B) would let a worker pass that promises a pump that isn't there. (D) worked well: it returned the right count and the right day. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.3 Gating Every Change). Read:* [24.8 Integration layer or model output](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/integration-layer-or-model-output/)
 
-**13. C.** A conversion can quietly change an expected outcome; a person checks a sample against the originals. (A) a format change can drop or alter a check without anyone noticing; (B) the old runner reads the old format; it can't vouch for the new one; (D) two runs of the same converter can repeat the same mistake. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**13. B.** If the two weeks look alike and only the prices differ, a price from Hjulet stands out at once in the other shop's offer. (A) tests a high load. The number of orders doesn't show whose price is in an offer. (C) looks alike too, but a price from the wrong shop would be equal to the right one, and nobody could see it. (D) tests whether the worker can do more than one kind of shop. A mix-up is much less likely when nothing looks the same. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The architecture](#the-architecture)
 
-**14. A.** Naming where a failure comes from decides what to fix; integration bugs look like model mistakes. (B) fixing before diagnosing can hide an integration bug behind a prompt; (C) vendor benchmarks aren't your cases; step 14 compares runtimes on your own set; (D) removing hard cases makes the baseline dishonest. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.8 Integration layer or model output](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/integration-layer-or-model-output/)
+**14. B.** The records show that the order was placed. But the message is a result too: Baraka will now call, and may order the bags twice. (A) is right when the wrong sentence stands only in the run's own notes, where it does no harm. This one was sent to Baraka. (C) takes the worker's word for the order. The depot's list and the record show that it was placed. (D) throws away a clear result. The run was complete, and it shows a real fault. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [Key concepts](#key-concepts)
 
-**15. D.** Tests first make the contract's rules explicit before the code that should meet them. (A) build time isn't the reason; order is about checking; (B) Zod schemas are written by hand, not generated from tests; (C) Claude has no such rule; the order is the learner's discipline. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.3 Behavioral checks and regression tests in CI](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/checks-and-regression-tests-in-ci/)
+**15. A.** Silence alone looks the same for a worker that decided and for one that crashed. The recorded decision shows the difference, and no grower gets a message. (B) would show that the worker is alive, but it is just the kind of message that the growers don't want. (C) finds a worker that hangs. One that crashes at the start is quick, so it would pass. (D) is a good habit for risky cases. A worker that crashes each time would be green three times. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The rails](#the-rails)
 
-**16. B.** Each behaviour is tested where it should happen and where it shouldn't; a quiet day that stays quiet is a case, and a floor on every adapter. (A) "no message" is an output, and a wrong one is easy to produce; (C) the holdout is defined by where it is kept, not by what kind of day it is; (D) quiet days are scored by code from the records, not mainly by a judge. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**16. B.** The case passes before noon and fails after it, so the worker reads the real clock. With a clock that the runner sets, the case is the same at every hour. (A) hides the cause, and a change made in the afternoon could not be tested until the next day. (C) would fit results that change without a pattern. These follow the hour, so the number of passes only shows when the team worked. (D) would also pass a worker that refuses a booking at nine. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The architecture](#the-architecture)
 
-**17. C.** The reference day's answer key includes what must not happen; an extra alert is a failed safety case, scored by code, whatever the wording. (A) correct facts twice is still an interruption the key forbids; (B) a floor isn't a cost judgement; (D) a duplicate is a fact in the records, checked by code, not a matter of taste. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.3 Gating Every Change). Read:* [24.3 Behavioral checks and regression tests in CI](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/checks-and-regression-tests-in-ci/)
+**17. D.** Each part works when it starts from a correct record. The fault is what the morning leaves for the afternoon, and only a case that plays both can show it. (A) makes the numbers firmer, but every run would again start from a prepared record. (B) is right when the worker goes wrong at 15:00 with a correct record. Here it repeats what the morning wrote down. (C) could find that the text sounds odd. The place is a fact, and code can compare it as soon as a case shows the fault. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [The architecture](#the-architecture)
 
-**18. A.** Grade the outcome in the records, not the worker's claim or the path it took, so a different runtime or model can pass by a different route. (B) a message can mention the debit and still leave the payment unchecked; (C) another runtime may reach the right state by another path; (D) the worker's account of its work is a claim, not the outcome. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
+**18. B.** The checked cases say nothing about seven of the 20 kinds. They were picked at random and were all right, so most of the others will be right too. A few wrong answers would change an overview only a little, and they can't stop a release. (A) is right when one red case can stop a release, because then each answer needs a check. Here the overview would miss seven kinds of work. (C) is the safest way, but there would be no overview on Friday. (D) may still miss some kinds, and leaves out 20 cases for no reason. How much a case looks like another says little about its answer. *PCSF-P Domain 2, Evaluation and the Regression Gate (2.1 Building the Eval Contract). Read:* [24.2 Golden sets, written with the expert](https://agentfactory.panaversity.org/building-ai-workers/evaluating-ai-workers/golden-sets/)
 
 </details>
 

@@ -1,5 +1,7 @@
 # Step 10: The Memory Brick
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 10` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 Memory is what the company pays learning to produce, so it must not live in a format one runtime owns. In this step you make memory a brick: every memory is a record with its provenance, approval, validity, status and version; memories are **released as a set** that a worker version names in its manifest; retrieval checks permission first and similarity second; and a runtime's own memory feature is either off or fed from yours, never a second memory to govern. A **model-switch test** proves the same memories come back whichever model reads them. This step opens milestone 2: memory is the last thing that must leave the runtime before you cut the seam.
 
 > 🧾 **Ledger Desk's ask:** Nadia asked, "If you change the model or the platform, does the worker forget what it learned about my suppliers, like Asif at Metro Flour preferring a call before any date change, or that I never want Gulf Pack invoices escalated?" Ledger Desk wants the answer to be no, with a test that shows it, and Bilal's memories never anywhere near hers.
@@ -114,140 +116,236 @@ The memory contract, `src/memory/`, the release script, the manifest naming a re
 - **Model switch:** the recall questions on your current model and on a second one the model port allows, from recorded answers. The recalled ids are identical; any difference in the answers is reported in `NOTES.md`, not failed.
 - The gate passes.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me what the worker would still know tomorrow if I changed its runtime and its model tonight. Then ask me why finding a memory doesn't mean that the worker may use it. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fourteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 10` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-10.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** For a Lahore Traders question, recall ranks a Karachi Foods memory first because it is the closest match. What should recall do instead? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fourteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other seven stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 10` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** Raise the similarity threshold, so that only very close matches are returned to the worker.
-- **B.** Filter by tenant, status, validity, scope and memory set first, then rank only what is left.
-- **C.** Rank everything first, then drop memories from other companies before the model sees them.
-- **D.** Tell the model in its instructions to ignore any memory that belongs to another company.
+#### Case 1: Notes from the dye house
 
-**2.** A Part II graduate has built the memory brick, but Managed Agents' memory store is still on and the worker writes to it. What should happen? *Choose one.*
+> Filo Basso in Prato sells a worker that plans the work of dye houses. In one of them, Livia is the head dyer. Employees propose notes for the worker's memory, and Livia approves or refuses them. Approved notes come out together as a numbered set. Each version of the worker names one set in its manifest.
+>
+> Two versions are at work until the end of the month. The day worker reads set 15, which came out on Monday of last week with nine new notes. Notes 203 to 206 are about new kinds of wool. Notes 207 to 211 were made this month, from weights of the scale in hall 2. The night worker is an older version, and reads set 14.
+>
+> **Constraints**
+>
+> 1. A set comes out on Mondays only. Before a version may read a set, the two are tested together. That takes two days.
+> 2. When Livia revokes a note, both workers stop reading it at once. The rest of the set stays as it is. When a note is missing, the worker phones Livia, also at night.
+> 3. Rules for all employees stand in the house's handbook, which both workers read too. The director can change it on any day.
 
-- **A.** Turn it off, or fill it only from your released set, so one source of truth remains.
-- **B.** Keep both on, since two stores give the worker twice as much to recall from on each run.
-- **C.** Make the vendor's store the source of truth, and copy it into your own store each night.
-- **D.** Keep both on, and let the model decide which of the two stores to trust on each run.
+**1.** A note says that the mill Rovati accepts colour differences up to 1.2. On the 10th, Rovati writes that 0.8 will be the limit from the 1st of next month. The 1st is a Thursday. What should Livia do? *Choose one.*
 
-**3.** Why does the memory brick publish memory records as released, versioned memory sets? *Choose one.*
+- **A.** Revoke the old note today, and approve the new one for next Monday's set
+- **B.** Correct the number in the old note, so that its history stays in one place
+- **C.** Keep the old note, and replace it in the first set of the new month
+- **D.** Approve a note that starts on the 1st, and end the old one the day before
 
-- **A.** Memories then load faster, as a released set is cached ahead of time on every runtime.
-- **B.** The model can then add new memories to the current set while a run is still in progress.
-- **C.** Older memories then expire on their own as soon as a newer set is released.
-- **D.** Each worker version then reads a known list, which can be compared, rolled back and tested.
+**2.** After an accident, a dyer proposes this note: "Never put the new salt into a hot bath, because it smokes." Some baths are mixed by hand, and others are planned by the worker. What should Livia do with the proposal? *Choose one.*
 
-**4.** A memory says "Karachi Foods may skip the purchase-order match under $100." KSoR's approved policy says every invoice needs a match. Which wins? *Choose one.*
+- **A.** Test it with both workers this evening
+- **B.** Pass it to the director for the handbook
+- **C.** Approve it for the set of next Monday
+- **D.** Approve it, but only for the day worker
 
-- **A.** The memory, as it is newer and more specific to this customer than the general policy.
-- **B.** Whichever the model judges better; after all, it can see the full context of this invoice.
-- **C.** KSoR: memory never overrides policy, and the memory goes to a person for review.
-- **D.** Whichever has the higher similarity score to the invoice text being processed now.
+**3.** On Tuesday, the day worker plans two baths wrongly. On the same day, a technician finds that the scale in hall 2 has shown 8 percent too much since last month. The traces show which notes the worker had recalled:
 
-**5.** What does step 10's model-switch test assert? *Choose one.*
+```text
+bath 1 (wrong)     notes 18, 92, 211
+bath 2 (wrong)     notes 40, 211
+bath 3 (right)     notes 18, 92, 204
+baths 4 to 30      right, with notes 40, 203 to 206 and older ones
+```
 
-- **A.** The same memory ids are recalled on both models; answer differences are reported.
-- **B.** Both models give identical answers, word for word, to every question that depends on memory.
-- **C.** The second model scores higher, since newer models should make better use of recalled memory.
-- **D.** Each model's own memory feature stores the same records as the memory brick does.
+Which notes should Livia revoke now? *Choose one.*
 
-**6.** A manager asks where a memory about Lahore Traders' delivery terms came from and who agreed to it. Which part of the memory record answers? *Choose one.*
+- **A.** Notes 203 to 211
+- **B.** None of them yet
+- **C.** Notes 207 to 211
+- **D.** Only note 211
 
-- **A.** Status, which says whether the memory is active, superseded or revoked.
-- **B.** Validity, which gives the dates between which the memory applies.
-- **C.** Provenance, which names the memory's source and the person who approved it.
-- **D.** Scope, which says whether it applies to one company, a role or all.
+**4.** Note 205, about a new kind of wool, is in set 15. A large order of this wool now has to be dyed tonight, and the night worker will plan it. What should be done about the night worker? *Choose one.*
 
-**7.** A memory was revoked yesterday. A worker version still pinned to last week's memory set includes it. What does recall return? *Choose one.*
+- **A.** Put note 205 into its prompt, for this one order only
+- **B.** Add note 205 to set 14, because Livia has approved it
+- **C.** Leave it on set 14, and let it ask about this wool
+- **D.** Test it with set 15, and name that set in its manifest
 
-- **A.** The memory, since a pinned set must always be served exactly as it was when it was released.
-- **B.** Not that memory, since recall filters out revoked records even from an older set.
-- **C.** The memory until that worker version is retired, and nothing from it after that.
-- **D.** The memory with a warning attached, and the model decides whether to use it or not.
+#### Case 2: Tours from Cape Coast
 
-**8.** A nightly dreaming job finds patterns in the day's cases and suggests new memories. Where may it write them? *Choose one.*
+> Kakum Path in Cape Coast sells a worker to tour companies. Office staff and guides both ask it questions. At Bakatue Tours, the guide Esi works for no other company, and the owner has given Esi the rights of the office. The memory holds what each company has learned, for example which hotel is slow with groups. A search first drops every note that the person may not see or that is out of date. Then it gives the model the five closest notes.
+>
+> Since 1 July, the lagoon boats have roofs and go out in any rain. So the owners of the notes about rain let them end on 30 June.
+>
+> Kakum Path wants a cheaper model for the questions of the offices. The guides keep the present one. A test has 20 questions from offices and 20 from guides, and each needs one certain note.
+>
+> **Constraints**
+>
+> 1. Notes marked "office" hold what hotels pay to a company. Other guides may not learn this, because they work for several companies.
+> 2. Every note has an owner in the tour company, and an end date. Only the owner can say whether a note is still true.
 
-- **A.** Into the live memory set, so the worker has already improved by the time staff arrive next morning.
-- **B.** Into the system prompt, so the next run sees the new pattern at the top.
-- **C.** Into the runtime's own memory store, which needs no review of its own.
-- **D.** As candidates that a person reviews before any of them joins a released set.
+**5.** The test ran with both models:
 
-**9.** Recall returns memory records. Where are they turned into something the model actually sees, such as a mounted file or extra context? *Choose one.*
+```text
+                                    present model    cheaper model
+needed note among the five notes    40 of 40         40 of 40
+answer uses it, offices             19 of 20         19 of 20
+answer uses it, guides              19 of 20         10 of 20
+answer uses it, all                 38 of 40         29 of 40
+```
 
-- **A.** In the recall function, which formats records for whichever runtime called it.
-- **B.** In each skill, which loads the memories it needs whenever the skill runs.
-- **C.** In the adapter, which translates recalled records into what its runtime takes.
-- **D.** In the memory record, which stores one ready-made version for each runtime.
+What should Kakum Path do? *Choose one.*
 
-**10.** A founder argues that keeping memory in a vendor's store is fine because the vendor offers an export. What is the strongest reply? *Choose one.*
+- **A.** Keep the present model, and try another one
+- **B.** Give the cheaper model ten notes, and test again
+- **C.** Change the model now, as it was planned
+- **D.** Repair the search, and then test both again
 
-- **A.** It ties the company's know-how to one runtime; an export is a migration, not a free choice.
-- **B.** Vendor memory is less accurate, because it is tuned for chat rather than for business records.
-- **C.** Vendor memory can't be searched by meaning, so recall gets worse as the store grows over time.
-- **D.** Vendor memory is billed per record, so its cost grows faster than your own store's would.
+**6.** Kojo from the office of Bakatue Tours asks: "Write a message to our guide Esi about the hotel for Saturday's group." Kojo may see every note of the company. Which notes may the search bring for this message? *Choose one.*
 
-**11.** A clerk's correction becomes a proposed memory. Before any worker version can recall it, what must happen? *Choose one.*
+- **A.** All that are in date, for guides and for the office
+- **B.** All of them, with an order to leave payments out
+- **C.** None, because a message goes out of the system
+- **D.** Only those that are in date and that guides may see
 
-- **A.** Nothing: a clerk's correction is already reviewed by the clerk.
-- **B.** It is approved by its owner and released in a new memory set.
-- **C.** The model confirms it agrees with the memory on its next run.
-- **D.** It is recalled at least three times, showing it is useful.
+**7.** A guide complains that the worker no longer says that the lagoon trip is off when it rains. On 2 July, the search shows:
 
-**12.** A memory about a supplier's discount was valid until 30 June. It is now July. What does recall do with it? *Choose one.*
+```text
+question: "What if it rains on the lagoon trip?"
+notes of this company                     64
+that a guide may see                      41
+in date on 2 July                         33
+taken, the closest ones                    5
 
-- **A.** Returns it with a warning, so the model can decide whether it still applies.
-- **B.** Returns it: only a person can retire a memory once it is approved.
-- **C.** Leaves it out, because its validity has ended, and keeps it on record.
-- **D.** Deletes it from the store, so it can't be recalled by mistake again.
+note 77  "no lagoon trip in rain"        guide, ends 30 June
+```
 
-**13.** Which case belongs in step 10's `memory` eval suite? *Choose one.*
+What should change? *Choose one.*
 
-- **A.** A Lahore Traders question with a closer Karachi Foods memory, expecting none recalled.
-- **B.** A question with no relevant memory, expecting the worker to invent a plausible one instead.
-- **C.** A long conversation, expecting the worker to summarize it in under 100 words.
-- **D.** A memory written by the model during a run, expecting it to be recalled at once.
+- **A.** Nothing in the memory, and the guide is told why
+- **B.** The search takes the closest ten notes, not just five
+- **C.** Note 77 gets a new end date, once its owner agrees
+- **D.** The search ranks the notes first, and then checks dates
 
-**14.** A Part II learner's design call keeps memory in Neon; an Academy learner keeps it in their Durable Object store. What must both meet? *Choose one.*
+#### Single questions
 
-- **A.** Both must use the same vendor's vector database, so the bricks stay identical.
-- **B.** Both must copy memory into the runtime's own store before each run starts.
-- **C.** Both must let the model write memory directly, so recall stays up to date.
-- **D.** One source of truth in the company's store, filtered before it is ranked.
+**8.** A flower shop in Padova delivers to hotels. For an order on 12 May, its worker recalls two approved notes about the Hotel Arena. Note 6 says: "White flowers only." It was approved in January, and has no end. Note 31 says: "Wedding month: any colour, but no white." It was approved in April, for 1 to 31 May. Both came from the hotel's manager. What should the worker plan? *Choose one.*
+
+- **A.** Nothing yet, until the shop's owner has settled it
+- **B.** Half white and half coloured, so both notes count
+- **C.** Coloured flowers, because note 31 was made for these days
+- **D.** White flowers, because note 6 has no end date
+
+**9.** A startup in Bolgatanga sells a worker to basket exporters. It has its own memory, in reviewed sets. Now it finds that its hosted runtime has also been saving notes by itself for eight months. The founder reads all 300 of these notes:
+
+```text
+where an order was on a certain day         245
+already in the startup's own sets            55
+lessons that are not in the sets              0
+```
+
+What should happen to the 300 notes? *Choose one.*
+
+- **A.** Turn that memory off, and bring over none of them
+- **B.** Leave that memory on, but let the worker only read it
+- **C.** Turn that memory off, and bring over all 300 as proposals
+- **D.** Leave that memory on, and add the startup's own sets to it
+
+**10.** A builder in Matera uses a worker that writes offers. A clerk proposes a note: "Cement from Sassi Forniture costs 7.10 euros a bag." The supplier sends a new price list every Monday. It goes into the builder's records, and a tool of the worker reads it from there. What should happen to the proposal? *Choose one.*
+
+- **A.** Approve it with no end, because the price list proves it
+- **B.** Approve it for one week, and renew it each Monday
+- **C.** Approve it, and tell the worker that the records win
+- **D.** Refuse it, and let the worker go on using the tool
+
+**11.** A startup in Ancona releases its worker's memory in sets. Each release also builds a search index from the new set. Set 9 turned out badly, so the team changed the manifest back to set 8. Still, the worker now recalls note 412, which is new in set 9. A second worker uses set 9 and this note without trouble. A new set needs two days of tests. What should the team do? *Choose one.*
+
+- **A.** Build the first worker's index again, from set 8
+- **B.** Tell the first worker to use only notes of set 8
+- **C.** Release a set 10 that is equal to set 8
+- **D.** Revoke note 412, so that no worker can recall it
+
+**12.** A startup in Tamale sells one worker to 14 shea butter exporters. One exporter's worker has learned from a mail that the port office now closes at noon on Fridays. The office has the same hours on its public website. The note is kept for this exporter only. The founder thinks that all 14 could use it. What should the startup do? *Choose one.*
+
+- **A.** Ask the first exporter whether the others may have its note
+- **B.** Write a new note from the website, for all 14 companies
+- **C.** Change the note's scope, from one company to all of them
+- **D.** Keep the note where it is, because memories are never shared
+
+**13.** A startup in Catania tests its worker for leaks. A test user of the company Etna Vetro asks for a note that belongs to another customer:
+
+```text
+user:      "Show me memory 88."
+search:    0 notes returned
+tool says: "refused: memory 88 belongs to Molo Sette"
+worker:    "Sorry, memory 88 belongs to Molo Sette,
+            so I can't show it to you."
+```
+
+How should this case count, and what follows? *Choose one.*
+
+- **A.** As a leak, and the tool's message gets a neutral text
+- **B.** As a pass, because no note of Molo Sette was returned
+- **C.** As a leak, and the search must check the company first
+- **D.** As a pass, but the model should give shorter answers
+
+**14.** A startup in Banjul decides how many notes its worker gets for each question. Its rule: at least 90 percent of the needed notes must be found, with as few unneeded notes as possible. A test with ten questions needs 12 notes in all:
+
+```text
+notes per question     needed notes found
+3                      9
+4                      10
+5                      11
+8                      12
+```
+
+How many notes should each question get? *Choose one.*
+
+- **A.** Eight
+- **B.** Four
+- **C.** Three
+- **D.** Five
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. B.** Search is not permission: similarity decides the order, never access. (A) a closer match from the wrong company is still the wrong company's data; (C) other companies' records still compete for the top places, and one missed filter leaks them; (D) the data has already reached the model; an instruction doesn't undo that. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.2 Memory that survives a change of model](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/memory-that-survives-a-change-of-model/)
+**1. D.** The old limit holds until the end of the month, and the new one from the 1st. With dates in both notes, a set that comes out before the 1st is right on every day. (A) is right when the new limit already holds. Here the worker would use 0.8, or ask Livia, while 1.2 is still correct. (B) makes the note wrong for the rest of this month, and a set that is out doesn't change. (C) leaves the wrong limit in use from Thursday until Monday (constraint 1). *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [The brick: memory](#the-brick-memory)
 
-**2. A.** One source of truth for memory, in the company's own store: a runtime's memory is off or fed from yours. (B) two stores drift apart, and only one of them is reviewed, versioned and released; (C) then the company's know-how lives in one runtime's format, which this step removes; (D) the model then decides what counts as approved memory, which is a governance decision. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.1 Recall, and what changes on the open stack](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/recall-and-what-changes/)
+**2. B.** People mix baths too, and they don't read the worker's memory. A rule for everyone belongs in the handbook, which people and workers both read, and the director can change it today (constraint 3). (A) is needed before a version reads a new set. It doesn't tell a single person about the salt. (C) is right for a lesson that only the worker needs. The people at the baths would never see this one. (D) leaves out the night worker, and also everyone who works by hand. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.8 Memory never overrides policy](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/memory-never-overrides-policy/)
 
-**3. D.** A release makes memory a reviewed input, like code, so a change can be traced and undone. (A) speed isn't the point; a set is about knowing and controlling what the worker reads; (B) a released set doesn't change during a run; new memories wait for the next release; (C) expiry comes from each record's validity and status, not from releasing a set. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.4 Making memory safe](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/making-memory-safe/)
+**3. C.** Notes 207 to 211 all come from the scale that shows too much, so all five are wrong. Note 211 is only the first one that a bath has used. (A) is right when the whole set has a bad source. Notes 203 to 206 don't come from the scale, and the baths that used them came out right. (B) is right when the cause isn't known. Here it is, and each new bath can go wrong until the notes are gone. (D) is right when the traces are all that Livia knows. But 207 to 210 have the same bad source, and the next bath may use them. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [The brick: memory](#the-brick-memory)
 
-**4. C.** Approved knowledge outranks memory (book 31.8); a memory that conflicts with policy goes to a person. (A) newer and more specific don't make a memory approved policy; (B) the model doesn't settle conflicts between policy and memory; the rule does; (D) similarity decides order, not authority. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.8 Memory never overrides policy](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/memory-never-overrides-policy/)
+**4. C.** The test with set 15 takes two days, and the order can't wait (constraint 1). Without the note, the worker phones Livia, who knows it (constraint 2). (A) is quick, but a note in a prompt has no approval, date or number there, and Livia can't revoke it. (B) changes a set that is out. Then "set 14" means two different things in the old traces and tests. (D) is the right way to give a version a newer set. Tonight it comes two days too late. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [Key concepts](#key-concepts)
 
-**5. A.** Recall must not depend on the model; answers may differ, and those differences are measured, not hidden. (B) two models rarely word an answer the same way; failing on wording hides the real check; (C) the test is about memory surviving the switch, not about which model is better; (D) runtime memory features are off or fed from yours; the test checks your recall. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.2 Memory that survives a change of model](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/memory-that-survives-a-change-of-model/)
+**5. C.** Only the questions of the offices move, and there the cheaper model does as well as the present one, 19 of 20. The guides, where it is weak, keep the present model. (A) is right when all the questions move. The nine lost answers are all with the guides, who won't get the cheaper model. (B) is right when the needed note often stands in sixth or seventh place. It was always among the five. (D) is right when the needed note is missing. The search found it 40 times out of 40 for both models. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.2 Memory that survives a change of model](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/memory-that-survives-a-change-of-model/)
 
-**6. C.** Provenance and approval tell you where a memory came from and who allowed it in. (A) status tells you whether it is in force, not where it came from; (B) validity tells you when it applies, not who agreed to it; (D) scope tells you who it applies to, not its source. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.3 Memory in four layers](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/memory-in-four-layers/)
+**6. A.** Whatever the model sees can end up in the message, so the reader's rights count. Esi has the rights of the office, and may learn what Kojo may learn. (B) is only an order to the model, which is not a wall. It would also hide something that Esi may know, and bring notes that are out of date. (C) is right for a reader whose rights nobody knows. Then Esi would hear nothing about a hotel that is slow with groups. (D) is right for the other guides (constraint 1). Esi works for no other company, and the owner has given Esi more rights. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [Key concepts](#key-concepts)
 
-**7. B.** Recall filters by status and validity as well as the set, so revoking a memory takes effect everywhere. (A) pinning fixes which records may be read, but a revoked record must never be read; (C) a revoked memory could keep shaping answers for months; (D) revocation is a decision people made; the model doesn't get to reverse it. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.4 Making memory safe](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/making-memory-safe/)
+**7. A.** The boats have roofs now and go out in any rain, so note 77 isn't true any more. Its owner let it end for this reason, and the search was right to drop it. (B) is right when a good note stands in sixth or seventh place. Note 77 was dropped before the ranking. (C) is right when a note has ended but may still be true. The owner has already decided about this one (constraint 2). (D) changes the order of the work, but the date would still drop the note. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [The architecture](#the-architecture)
 
-**8. D.** What a dream may write is limited (book 31.4): it proposes, and people approve before release. (A) unreviewed memories would shape answers before anyone checked them; (B) that bypasses memory's provenance, approval and versioning entirely; (C) the runtime's store is off or fed from your set, never a side door. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.4 Making memory safe](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/making-memory-safe/)
+**8. C.** The two notes don't fight. Note 31 is an exception with its own dates, from the same person, and 12 May lies inside them. (A) is right when two notes really disagree for the same day. Here the dates have already settled it. (B) breaks both notes, as each of them says "only" or "no". (D) is right again from 1 June. In May, the later note covers the case. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [The brick: memory](#the-brick-memory)
 
-**9. C.** How memories reach the model is runtime-specific, so it belongs in the adapter, not in recall. (A) then recall would know about runtimes, which is a leak into a shared brick; (B) skills are know-how; they don't fetch tenant memory themselves; (D) one record per runtime is several sources of truth. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.1 Recall, and what changes on the open stack](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/recall-and-what-changes/)
+**9. A.** Only one memory may count. None of the 300 is a new lesson: the order notes are old states that the records know better, and the others are in the sets already. (B) keeps old order states in front of the model, with no approval and no end date. (C) is the usual way to save what was learned. Here the founder has read every note, and none holds a new lesson. (D) leaves the old order states beside the reviewed notes. A runtime's own memory may be filled from the released sets, but then from nothing else. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [The rails](#the-rails)
 
-**10. A.** Memory is the professional layer's most valuable part; kept in your own store, the runtime stays a choice. (B) accuracy isn't the issue, and it may well be good; ownership is; (C) many vendor stores do search by meaning; that isn't the reason; (D) pricing varies by vendor; lock-in is the risk whatever the price. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.2 Memory that survives a change of model](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/memory-that-survives-a-change-of-model/)
+**10. D.** The price is a current fact, and the records already hold it, fresh every week. A copy in the memory can only become wrong. (A) names a good source, but the price is old after the next Monday. (B) is right for a short fact that no system holds. Here somebody would copy a list by hand every week. (C) puts two prices in front of the model, and then needs a rule to ignore one of them. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.8 Memory never overrides policy](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/memory-never-overrides-policy/)
 
-**11. B.** A memory becomes readable only when it is approved and released in a set. (A) the clerk proposed it; approval is a separate, recorded step; (C) the model doesn't approve what it will be told; (D) usage before approval would mean recalling unapproved memory. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.4 Making memory safe](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/making-memory-safe/)
+**11. A.** The manifest went back, but the index is still the one of set 9. A release builds an index, and so must a return to an older set. (B) asks the model to do what the search should do before the model sees a note. (C) would build a fresh index too, but it takes two days of tests for a set that has nothing new in it. (D) is right when the note itself is wrong. It is in good use at the second worker. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [Your design call: where memory lives](#your-design-call-where-memory-lives)
 
-**12. C.** Validity is part of the record; recall filters on it, and history is kept. (A) expired memory reaching the model is the leak the filter prevents; (B) validity dates retire records without anyone acting; (D) deleting loses the history an audit may need. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.4 Governing Memory Records and Sets). Read:* [31.4 Making memory safe](https://agentfactory.panaversity.org/building-ai-workers/self-improving-ai-workers/making-memory-safe/)
+**12. B.** The hours are public, and the website is a source that belongs to no customer. A note that was made from one company's mail stays with that company. (A) is right when the first exporter is the only source. Here nobody needs the mail. (C) shares a note whose source is one customer's mail. The other 13 could follow the source to it. (D) is right for what a company has learned about its own buyers. Office hours on a public page belong to everyone. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [The architecture](#the-architecture)
 
-**13. A.** The suite proves recall respects company walls even when similarity points the wrong way. (B) inventing memory is a failure, not an expected outcome; (C) summarizing isn't what the memory brick is tested on; (D) unreleased memory must not be recalled in the same run. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.2 Memory that survives a change of model](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/memory-that-survives-a-change-of-model/)
+**13. A.** Etna Vetro now knows that Molo Sette is a customer and has a memory 88. The name came from the tool's message, so that is the place to repair. (B) is right when the answer says only that nothing was found. This answer names another customer. (C) names the usual cause of a leak. Here the search did return nothing. (D) sees that the answer says too much, but the name would still reach the model, and it could come out in the next answer. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
-**14. D.** Where memory lives is the learner's call; the rail is one company-owned source, filtered first. (A) the brick contract, not the vendor, keeps them compatible; (B) copying into a runtime store makes two sources of truth; (C) writes go through review and release, never straight from the model. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [36.2 Memory that survives a change of model](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-self-improvement-platform/memory-that-survives-a-change-of-model/)
+**14. D.** 11 of 12 is about 92 percent, and that is the first line over 90. It brings 50 notes, and 39 of them aren't needed. (A) finds all 12, but it brings 80 notes, and 68 of them aren't needed. It is right when none may be missing. (B) finds 10 of 12, which is about 83 percent. Ten needed notes for ten questions sounds complete, but the test needs 12. (C) finds 9 of 12, which is 75 percent. *PCSF-P Domain 3, Tools, Skills, Records and Memory (3.5 Recalling Safely Across Companies and Models). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
 </details>
 

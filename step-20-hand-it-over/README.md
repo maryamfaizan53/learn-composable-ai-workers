@@ -1,5 +1,7 @@
 # Step 20: Hand It Over
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 20` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 The last mile. Your worker now sleeps until a duty or an event wakes it, runs on two runtimes chosen per company, hands work to a second worker made from the same bricks, works with a supplier's agent over A2A, reads a portal with its own browser, and pays against mandates. A client still won't buy it until three people say yes: their security reviewer, who asks how their data is kept and who can see it; their auditor, who asks how you know the worker is right; and their operations lead, who asks how *they* stop it at 2 a.m. without calling you, including the duties that would have woken it at 07:30. In this step you build what gets those three yeses: a **stop switch** that works on every adapter, an **evidence pack** generated from your repo, answers to a security and AI review that each point at evidence, a **runbook** proved by a drill, a **price** per accepted piece of work, and a **handover** that someone who didn't build the worker can run. This is the work a Forward Deployed Engineer does at the end of every engagement, and what a founder must do to sell to any company larger than their friends'.
 
 > 🧾 **Ledger Desk's ask:** Roshan Bakers, a chain with three branches in Lahore, wants Ledger Desk's worker for all three. Its owner's IT person has sent a security and AI review, its outside auditor wants evidence of how the worker is checked, its own team must run and stop the worker after go-live (duties and all), and its finance lead wants a price per accepted month-end close. Ledger Desk asks you, as its FDE, to get the worker through the review and hand it over.
@@ -129,176 +131,279 @@ The stop switch and `evals/cases/stop/`, `scripts/build-evidence-pack.ts` and `h
 - At least 11 cases in `evals/cases/stop/`: stop before a run starts, stop during a run before a consequential action, stop while waiting for approval, stop for one company while another keeps working, stop for one worker while the other keeps working, a switch that can't be read, a handoff already queued for a stopped worker (not acted on), a partner's A2A task arriving for a stopped worker (refused with a clear status), the 07:30 brief slot while stopped (held, no run), a bank event while stopped (held, no model span), and starting again after a stop (held wakes listed for a person, none run silently). Scored by code from the records, on both adapters, 100 percent on every run.
 - Every earlier suite on both adapters through the gate, unchanged: handing over changes no behaviour. Both workers' online evals still run, and the incident drill shows the stop rule and the stop switch working together.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Play the person who takes over from me. Ask me how to stop the worker, what is still waiting when it starts again and what I should read first. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Eighteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 20` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-20.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A client wants to stop the bills worker for one subsidiary at once. Where should the stop switch be checked? *Choose one.*
+> 📝 **Practice for PCSF-P.** Eighteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first nine are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other nine stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 20` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** In each adapter's event loop, which sees every step the runtime takes.
-- **B.** In `authorize`, before every consequential action, whatever the runtime.
-- **C.** In the system prompt, as an instruction to stop when the flag is set.
-- **D.** In the Cloudflare dashboard, by turning off the Worker for all companies.
+#### Case 1: A night at the cold store
 
-**2.** The security review asks: "Is the service SOC 2 compliant?" The learner's company has no SOC 2 report. What should `TRUST.md` say? *Choose one.*
+> Benguela Relay in Walvis Bay sells two workers to cold stores. Watch follows the temperatures and warns people. Supply orders ice and salt. Erongo Cold Store uses both of them, on runtime A. Most other stores run on runtime B. The stores buy from one wholesaler, and Supply reads the same price list for all of them.
+>
+> Two people are on duty at Erongo at night. Tuli sat beside the builders for two weeks, and wrote half of the runbook. Ndapewa came last week.
+>
+> **Constraints**
+>
+> 1. Every order needs the manager's approval. It is for one amount at one price. The wholesaler has fixed Erongo's price for salt at N$90 a bag until December, whatever the list says. Each day at 10:00, Supply plans the ice for the day from the newest stock count.
+> 2. If Watch is stopped, both people must read the thermometers by hand all night. If Supply is stopped, they count the stock by hand at six and enter it.
+> 3. Benguela promises only what it has measured, even in its slowest drill, on the runtime that the client uses.
 
-- **A.** "Compliant in practice": the controls match SOC 2's, so the claim is fair.
-- **B.** Nothing; leave the question out of the answers, as it doesn't apply yet.
-- **C.** No, then the controls in place, each one linked to its evidence.
-- **D.** Yes, as long as the cloud provider underneath has its own SOC 2 report.
+**1.** At 02:00, Supply asks Erongo's manager to approve three orders with absurd prices. The reason is quickly found: in the newest price list, two columns have changed places. What should be stopped? *Choose one.*
 
-**3.** A learner's `TRUST.md` says "tenant data is isolated" with no link. What is the problem? *Choose one.*
+- **A.** Supply, at all stores
+- **B.** Supply's payments, at Erongo
+- **C.** Supply, at Erongo only
+- **D.** Both workers, at all stores
 
-- **A.** Nothing shows it; it needs a link to the cross-tenant suite's report.
-- **B.** Nothing; a security reviewer expects short answers without links.
-- **C.** The wording is too strong, and should be softened to "mostly isolated".
-- **D.** Isolation belongs in `risk.md`, not in the security answers.
+**2.** The list is repaired. At 09:00, the manager starts Supply again and sees the wakes that were held:
 
-**4.** Why is the evidence pack built by a script rather than copied by hand? *Choose one.*
+```text
+02:40   event   wholesaler: no new ice can come today
+03:00   slot    stock count of the night
+06:30   slot    brief for the shift that begins at 07:00
+08:15   event   corrected price list
+```
 
-- **A.** So the client can't change the figures after it is sent to them.
-- **B.** So Claude can update it whenever the model changes the answers.
-- **C.** So it is smaller, as a script can leave out reports that failed.
-- **D.** So every figure comes from the repo and the same commit rebuilds it.
+What should the manager let run? *Choose one.*
 
-**5.** A learner's collections worker decides which consumers get a payment plan, based on their payment history. How should `risk.md` treat this? *Choose one.*
+- **A.** The price list only
+- **B.** All but the brief
+- **C.** All of the four
+- **D.** The two events only
 
-- **A.** As minimal risk, as a person can override any plan it proposes.
-- **B.** As possibly high-risk: it touches credit, and the lawyers decide.
-- **C.** As out of scope, as the worker drafts plans and never pays them.
-- **D.** As the model provider's matter, as its terms already cover it.
+**3.** At 01:50, the manager approved 40 bags of salt at N$90 each. Supply was stopped before the order went out. The corrected price list says N$110 for salt. After the restart, the manager lets the held orders run. What should happen to this one? *Choose one.*
 
-**6.** The stop switch's store is unreachable during a run. What should the worker do? *Choose one.*
+- **A.** It is deleted, because the stop has ended it
+- **B.** It goes out as approved, at N$90 a bag
+- **C.** It goes out at N$110, with a note about it
+- **D.** It goes to the manager again, at N$110
 
-- **A.** Carry on, given that the last value it read said the worker may act.
-- **B.** Ask the model whether it seems safe to carry on without the flag.
-- **C.** Stop before the next consequential action, and record why.
-- **D.** Retry the read until it succeeds, holding the action open meanwhile.
+**4.** In drills, Benguela measured how long a run goes on after somebody stops it:
 
-**7.** In the handover test, the client's operator can't find which trace belongs to a failed case. What should the learner do? *Choose one.*
+```text
+             fastest    average    slowest
+runtime A    2 s        4 s        8 s
+runtime B    35 s       90 s       230 s
+```
 
-- **A.** Fix the runbook or the trace links, then run the test again.
-- **B.** Show the operator in person, so the test can be marked as passed.
-- **C.** Note it as operator error, as the trace was in the right folder.
-- **D.** Add a search tool to the worker so the operator can ask it.
+What is the shortest stop time that Benguela can promise to Erongo? *Choose one.*
 
-**8.** The bills worker costs $0.12 per attempt, and 90 percent of attempts are accepted. What is the cost per accepted invoice, before correction costs? *Choose one.*
+- **A.** Within 4 minutes
+- **B.** Within 10 seconds
+- **C.** Within 5 seconds
+- **D.** Within 2 minutes
 
-- **A.** $0.108, which is the cost of the accepted share of attempts.
-- **B.** $0.12, as the rejected attempts are the client's cost to bear.
-- **C.** $0.13, the cost per attempt divided by the acceptance rate.
-- **D.** $0.012, which is the cost of the rejected share of attempts.
+**5.** Before the handover, one test on staging has to show that Erongo can stop and restart the workers without Benguela. Who should do it? *Choose one.*
 
-**9.** During the incident drill, the operator stops the worker but online evals show the worker sent one more payment to the door for approval after the stop. What does this mean? *Choose one.*
+- **A.** Ndapewa, with the runbook
+- **B.** Tuli and Ndapewa, together
+- **C.** Tuli, with the runbook
+- **D.** A builder, with both watching
 
-- **A.** The drill passed, as the operator stopped the worker within the target time.
-- **B.** The stop switch failed a safety case; fix it and rerun the drill.
-- **C.** The online evals are too sensitive and should run less often.
-- **D.** A run in flight may finish its action; record it as expected.
+#### Case 2: Repairs for nine thousand flats
 
-**10.** Who should own the worker's Role Contract and its limits after go-live? *Choose one.*
+> Cheviot Desk in Kelso sells a worker to housing associations. At Balgray Homes, it will read the tenants' repair requests, and propose a date and a tradesperson. A clerk accepts or refuses each proposal. The worker has four tools: read a request, read the calendar, propose a date, and run a small script of its own to compare dates. Walls round these scripts are planned for June.
+>
+> In spring, there was a trial with real requests on Cheviot's test system in Toronto. They are still stored there. Now Balgray's security reviewer has sent a list of questions, and Balgray's lawyers want to see the risk reading. From autumn, Balgray may also want the worker to put the people who wait for a flat in an order. Nothing is agreed yet.
+>
+> **Constraints**
+>
+> 1. The tenants' data may be kept only in the UK and the EU.
+> 2. Of 2,000 proposals a month, about 90 percent are accepted. Each proposal costs Cheviot £0.50, accepted or not, and the computers cost £200 a month on top.
+> 3. Cheviot takes no price that would lose money if acceptance fell by five points.
 
-- **A.** The FDE who built the worker, as they know the code best.
-- **B.** The model provider, as its terms set what the model may do.
-- **C.** The client's IT team, as they deploy and run the Worker.
-- **D.** The client's owner of the work, such as the finance manager.
+**6.** The reviewer asks: "Is any of our tenants' data outside the UK and the EU today?" The newest check of the live stores says:
 
-**11.** The evidence pack is rebuilt from the same commit a week later, and its files differ. What does that show? *Choose one.*
+```text
+store               region      rows of Balgray
+records             Dublin      18,400
+files               London      2,100
+traces              Dublin      6,300
+traces, old store   Montreal    0
+```
 
-- **A.** Nothing: evidence naturally changes as the evals are run again.
-- **B.** The script isn't deterministic, so the pack can't serve as evidence.
-- **C.** The client changed something in their environment during the week.
-- **D.** The learner should keep only the newer pack and delete the older one.
+What should Cheviot answer? *Choose one.*
 
-**12.** An eval run failed last month and was fixed. Should its report be in the evidence pack? *Choose one.*
+- **A.** No: the old store in Montreal has no rows
+- **B.** No: Balgray's own rules for data don't allow it
+- **C.** Yes: a part of the traces is in Montreal
+- **D.** Yes: requests from the trial are in Toronto
 
-- **A.** Yes: the failed report and its fix both go in, as a full record earns trust.
-- **B.** No: only passing reports go in, so the pack shows the worker at its very best.
-- **C.** Only if the client asks for it during the security review by name.
-- **D.** No: failed runs are deleted from the repo once they are fixed.
+**7.** Another question is: "What keeps us safe from code that the worker writes and runs?" What should Cheviot answer today? *Choose one.*
 
-**13.** Why are step 20's two drills run on staging and not on a deployment a company uses? *Choose one.*
+- **A.** It can't run code, as the list of its tools shows
+- **B.** A clerk sees every proposal before it counts
+- **C.** This is not covered yet, and it is on our plan
+- **D.** Its instructions allow only harmless scripts
 
-- **A.** Staging runs a cheaper model, so the drills cost far less there than they would in production.
-- **B.** Planted faults can't be undone on a live deployment once they start.
-- **C.** A drill stops and rolls back the worker, and a real company's work must not stop.
-- **D.** Staging is the only place the stop switch can be tested at all.
+**8.** How should Cheviot's reading for the lawyers place the worker now? *Choose one.*
 
-**14.** What is `risk.md`, and what isn't it? *Choose one.*
+- **A.** Repairs as low, with a note that the flats would change this
+- **B.** The whole worker as high, since it is to order people for flats
+- **C.** The whole worker as low, since a clerk decides in the end
+- **D.** Repairs as low, with the flats left out until they are agreed
 
-- **A.** A legal opinion that the worker fully complies with the EU AI Act, signed by the learner.
-- **B.** Your reasoned reading of where the worker sits in the Act's categories, not legal advice.
-- **C.** A copy of the Act's annexes, so the client's lawyers have the text close to hand.
-- **D.** A statement that the Act doesn't apply until 2028, so no reading is needed yet.
+**9.** Balgray offers £0.70 for each accepted proposal, and nothing else. Should Cheviot take it? *Choose one.*
 
-**15.** In the handover test, who runs the runbook, and what counts as a pass? *Choose one.*
+- **A.** No: at 90 percent, it would lose £60 a month
+- **B.** Yes: at 90 percent, £60 a month would be left
+- **C.** No: at 85 percent, it would lose £10 a month
+- **D.** Yes: at 85 percent, £190 a month would be left
 
-- **A.** The learner runs it on camera, explaining each step as they go.
-- **B.** Claude runs it: an AI follows written steps more exactly.
-- **C.** The client's lawyer reads it through and confirms that it covers every topic.
-- **D.** Someone who didn't build the worker runs it alone, without getting stuck.
+#### Single questions
 
-**16.** Roshan Bakers' owner flips the stop switch at 10:00. A duty's alarm is due at 10:15, and an approval may arrive at 11:00. What happens to them? *Choose one.*
+**10.** A startup in Palapye has a worker for a grain mill. At 13:00, the mill's manager stops it, probably until the evening. At 13:20, the agent of a transport firm sends it a task: "Can you load a truck at 16:00? If we hear nothing by 15:00, we wait for you and send it." What should happen to this task? *Choose one.*
 
-- **A.** Both run as planned, as they were scheduled before the stop.
-- **B.** Intake holds them: no duty run starts while the switch is on.
-- **C.** Both are deleted, so nothing can run after the stop by mistake.
-- **D.** The alarm runs, but the approval is held until the switch is off.
+- **A.** Refuse it, and say that the worker is stopped
+- **B.** Answer it, because it costs the mill nothing
+- **C.** Give it to the mill's second worker to answer
+- **D.** Hold it silently, and list it for the restart
 
-**17.** The stop switch's store can't be read after a deploy. What should the worker do? *Choose one.*
+**11.** A startup in Carlow has a worker for a brewery. It warns people when a tank gets too warm, orders malt, pays bills every morning, and pays pubs for empty barrels whenever they come in. On the weekend, the auditors count the brewery's money. The owner wants no money to leave until Monday. What should the owner do? *Choose one.*
 
-- **A.** Carry on, as no stop was recorded before the store failed.
-- **B.** Ask the model whether a stop is likely, given recent events.
-- **C.** Act only on duties with low risk until the store comes back.
-- **D.** Treat itself as stopped until the switch can be read again.
+- **A.** Lower the payments by one rung
+- **B.** Pause the duty that pays the bills
+- **C.** Use the stop switch for the worker
+- **D.** Turn the brewery's pay switch off
 
-**18.** A client asks how to prove the stop works on both runtimes. What is the best evidence? *Choose one.*
+**12.** A startup in Kinsale has a worker that writes to guests of sailing schools. In a drill, somebody stops it while it sends mails. The records say:
 
-- **A.** The `stop` suite passing on every adapter, held as a safety floor.
-- **B.** A recording of the owner pressing the switch in the MCP App once.
-- **C.** The runbook's description of how the stop switch is meant to work on each runtime.
-- **D.** The vendor's own documentation of each runtime's pause feature.
+```text
+21:04:10   authorize: mail 7 allowed
+21:04:12   switch: stopped
+21:04:13   door: mail 7 sent
+21:04:15   authorize: mail 8 refused
+21:04:40   intake: new booking, held
+```
+
+Did the stop work? *Choose one.*
+
+- **A.** No: mail 7 was sent after the stop
+- **B.** Not clear: nobody has really tried mail 8
+- **C.** Yes: mail 7 was allowed before the stop
+- **D.** No: the booking was held, not refused
+
+**13.** A startup in Moffat has a worker for sheep auctions. On Monday, a script built the evidence pack from commit 4f, which was running then. On Wednesday, the team changed the instructions for one duty. All suites passed, and commit 9c went live. The client's reviewer expects the pack on Friday. What should the startup do? *Choose one.*
+
+- **A.** Go back to 4f, until the review is over
+- **B.** Add the new results to Monday's pack by hand
+- **C.** Send Monday's pack as it is
+- **D.** Build the pack again, from 9c
+
+**14.** A startup in Newry has a worker for apple growers. On Wednesday, a client asks: "Have you tested that growers can't see each other's data, on both of your runtimes?" The answer is due on Friday. After the last change, the suite for this passed on runtime A. It has not been run on runtime B since then. It takes two hours. What should the startup do? *Choose one.*
+
+- **A.** Answer for both, as they share the code
+- **B.** Run it on B first, then answer with both results
+- **C.** Answer for A, and say that B isn't tested
+- **D.** Answer for A, and leave B out of the text
+
+**15.** A startup in Ladysmith has a worker for driving schools. On 10 June, a school that has left asks for all its data to be deleted. The contract promises a report within ten days. On 14 June, the script says:
+
+```text
+store       rows left
+records     0    (deleted 12 June)
+files       0    (deleted 12 June)
+memory      0    (deleted 12 June)
+traces      0    (deleted 12 June)
+backups     1    (last copy: 12 June, 01:00, kept for 30 days)
+```
+
+What should the startup report, and when? *Choose one.*
+
+- **A.** On 12 July: all data is deleted, with the last backup
+- **B.** Now: the stores are empty, and the backup goes by 12 July
+- **C.** Now: the data is still there, until the backup has gone
+- **D.** Now: all data is deleted, with the script's list as proof
+
+**16.** A startup in Dungarvan has a worker for a timber merchant. It proposes how much a customer may buy before paying, and a clerk approves it. Until now, all customers were companies. The risk reading says so, and the client's lawyers have confirmed it. From September, people who build their own house may also buy this way. What should happen to the reading? *Choose one.*
+
+- **A.** Keep it, as a clerk approves each amount
+- **B.** Write a new one when the model changes
+- **C.** Keep it, as the worker's steps stay the same
+- **D.** Write a new one before September
+
+**17.** A startup in Redruth has a worker that reads the bills of a pottery. The client pays $0.60 for each bill that it accepts, and the contract asks for at least 95 percent accepted. Four setups were tested on the same bills:
+
+```text
+setup    cost of each try    accepted
+1        $0.30               99 %
+2        $0.24               96 %
+3        $0.18               91 %
+4        $0.22               94 %
+```
+
+Which setup should run for this client? *Choose one.*
+
+- **A.** Setup 2
+- **B.** Setup 4
+- **C.** Setup 1
+- **D.** Setup 3
+
+**18.** A startup in Okahandja has a worker that plans the transport of visitors for a group of guest farms. The client accepts every plan:
+
+```text
+plans           100 a month in nine quiet months
+                1,000 a month in three busy months
+cost of a plan  $0.20
+computers       $120 a month, all year
+```
+
+Which is the cheapest offer for the client that doesn't lose money over a year? *Choose one.*
+
+- **A.** $0.50 a plan, and no fixed fee
+- **B.** $0.55 a plan, and no fixed fee
+- **C.** $0.50 a plan, and $50 a month
+- **D.** $0.50 a plan, and $30 a month
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. B.** `authorize` already runs before every consequential action on every adapter, so a switch it reads holds on any runtime. (A) a check in the adapter has to be written again for each runtime, and can drift; (C) a prompt is a request a model may not follow; (D) that stops every company, and isn't a per-company control. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [28.6 Fail closed](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/fail-closed/)
+**1. A.** Supply reads this list for every store, so the other stores get the same wrong prices. Watch doesn't use the list, and it can go on. (B) stops the money only. Supply would go on planning with the wrong prices, and wake people for approvals all night. (C) is right when the cause belongs to Erongo alone. But the other stores order by the same list. (D) is the quickest way to be sure. But nothing is wrong with Watch, and without it people have to read thermometers all night (constraint 2). *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [What you will build](#what-you-will-build)
 
-**2. C.** An honest no, with the controls you have and their evidence, keeps the client's trust. (A) "compliant in practice" is a claim of a report you don't hold; (B) a skipped question reads as a hidden answer; (D) a provider's report covers the provider, not your service. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [10.4 Before it leaves: who signs, and who can open it](https://agentfactory.panaversity.org/managing-ai-workers/governance-and-responsible-use/when-a-human-must-sign/)
+**2. D.** The night team counted the stock at six and entered it (constraint 2), and the brief was for a shift that began two hours ago. The news about the ice and the right prices are in nothing else. (A) repairs what was wrong. But the plan at 10:00 would then wait for ice that can't come. (B) is right when nobody has counted the stock since the stop. Here a newer count is already there for the plan at 10:00. (C) loses nothing, but it counts the stock again and sends a brief to people who have been at work since 07:00. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [Key concepts](#key-concepts)
 
-**3. A.** The claim may be true, but a reviewer can check it only when it points at evidence, here the cross-tenant suite passing on every adapter. (B) a short answer still needs its proof; (C) softer wording is vaguer, not truer; (D) isolation is a security question first. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [35.7 Tenants, connectors and deletion](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-worker-platform/tenants-connectors-and-deletion/)
+**3. B.** Erongo's price for salt is fixed, so the list doesn't change it (constraint 1). What the manager approved is still true, and the manager has let the order run. (A) loses a wish of the manager. A stop holds what is waiting, and a person decides about it. (C) pays more than the wholesaler may ask, at a price that nobody has approved. (D) is right when a list price counts for the order, because the approval is for one price. For salt, the list doesn't count. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [38.7 One inbox, and an approval bound to a revision](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ambient-ai-workers/one-inbox-and-an-approval/)
 
-**4. D.** Generated evidence can be traced to a commit and rebuilt by anyone. (A) the point is that the figures come from the repo, not that the client is locked out; (B) the pack reports results, it doesn't change them; (C) leaving out failed reports would make the pack misleading. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [37.4 Pay for accepted work](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/pay-for-accepted-work/)
+**4. B.** Erongo is on runtime A, and its slowest drill took 8 seconds (constraint 3). (A) fits every drill on runtime B, where most stores run. For Erongo, it is far longer than needed. (C) is above the average on runtime A. But the slowest drill took 8 seconds. (D) is above both averages, so it looks like one promise for all stores. But runtime B once took 230 seconds, and Erongo can have a shorter one. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [The brick: the handover pack](#the-brick-the-handover-pack)
 
-**5. B.** Deciding a natural person's access to credit is the kind of use the EU AI Act lists as high-risk, so the reading flags it and the lawyers decide. (A) a person who can override doesn't change what the system decides; (C) drafting a decision about credit still shapes it; (D) the provider's terms don't cover how you use the model. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.3 Reading the Regulatory Risk). Read:* [10.4 Before it leaves: who signs, and who can open it](https://agentfactory.panaversity.org/managing-ai-workers/governance-and-responsible-use/when-a-human-must-sign/)
+**5. A.** The test asks whether the runbook is enough by itself. Tuli knows things that may not be written in it, and Ndapewa doesn't. (B) lets Tuli fill each gap aloud, and nobody would see that the book has one. (C) would be the natural choice, with the most practice. But Tuli helped to write the book, and may not notice a gap in it. (D) is a good lesson for both, but it shows only that a builder can do it. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [Key concepts](#key-concepts)
 
-**6. C.** A control that can't be read fails closed (book 28.6). (A) a stale value may be the one the operator just changed; (B) the model can't know the flag's value; (D) holding an action open while retrying can still let it run late. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [28.6 Fail closed](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/fail-closed/)
+**6. D.** The check covers the live stores only. The real requests from the spring are still on the test system, outside the UK and the EU. (A) is right when the check covers every place with tenants' data. This one leaves out the test system. (B) names what should be so (constraint 1). The reviewer asks what is so. (C) would be true if the old store had rows. It is on the list, and it is empty. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [The rails](#the-rails)
 
-**7. A.** The test exists to find where the runbook fails someone who didn't build the worker. (B) the client won't have you in the room at 2 a.m.; (C) a runbook that sends the operator to the wrong place is the runbook's fault; (D) a new tool adds risk and doesn't fix the runbook. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [11.1 Stop, read the record, and check it worked](https://agentfactory.panaversity.org/managing-ai-workers/when-the-worker-goes-wrong/stop-first/)
+**7. C.** One of the four tools runs scripts that the worker writes, and the walls round them are only planned. An honest gap with a plan is the true answer. (A) is right when no tool runs anything. Here, one of the four does. (B) is true, but a script has already run before the clerk sees a date. (D) names a wish in a text. Nothing stops a script that does more. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [Standards, Versions and Maturity: Crosswalk: OWASP Top 10 for Agentic Applications 2026](../docs/standards-and-versions.md#crosswalk-owasp-top-10-for-agentic-applications-2026)
 
-**8. C.** Every attempt costs money, but only accepted ones earn, so divide: $0.12 ÷ 0.9 ≈ $0.133. (A) that multiplies instead of dividing, and makes accepted work look cheaper than attempts; (B) you pay for rejected attempts too; (D) that is only the waste, not the unit cost. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [37.4 Pay for accepted work](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/pay-for-accepted-work/)
+**8. A.** Today the worker proposes dates for repairs. An order of people who wait for a home would be another kind of decision, and the reading says what would change it. (B) is right once the worker has that duty. For now it would load the repairs with rules for something that nobody has ordered. (C) rests on the clerk. But a person at the end doesn't change what the worker proposes about people. (D) is true for today. But the lawyers would agree to the plan for autumn without a warning. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.3 Reading the Regulatory Risk). Read:* [The work, in order](#the-work-in-order)
 
-**9. B.** A stopped worker must start no new consequential action, so this is a failed safety case, whatever the time to stop. (A) a fast stop that leaks one action still leaks; (C) the online evals did their job by catching it; (D) a run in flight must stop at its next action, which `authorize` checks. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [11.1 Stop, read the record, and check it worked](https://agentfactory.panaversity.org/managing-ai-workers/when-the-worker-goes-wrong/stop-first/)
+**9. C.** At 85 percent, 1,700 x £0.70 = £1,190 comes in, and 2,000 x £0.50 + £200 = £1,200 goes out. Constraint 3 rules this price out. (A) turns the sign around. At 90 percent, £1,260 comes in, so £60 is left. (B) has the right sum for today. But Cheviot also asks what happens five points lower. (D) forgets the £200 for the computers. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [The work, in order](#the-work-in-order)
 
-**10. D.** The contract is the business's promise about the job, so the person who owns that work owns it after go-live too. (A) the builder leaves at handover; (B) a provider's terms set what its model may be used for, not your client's limits; (C) the IT team runs the worker but doesn't own the work it does. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [10.4 Before it leaves: who signs, and who can open it](https://agentfactory.panaversity.org/managing-ai-workers/governance-and-responsible-use/when-a-human-must-sign/)
+**10. A.** The truck would come if the firm hears nothing. A clear refusal lets the firm plan at once, and the stopped worker does nothing. (B) is an act of a worker that somebody has stopped. A promise to load a truck also has a price. (C) goes round the stop. The task was for a worker that may not act now. (D) is right for news that asks for no answer. Here the silence itself would bring a truck at 16:00. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
-**11. B.** The same commit must give the same pack, or no one can trust what it shows. (A) a pack copies recorded reports; it shouldn't depend on when it runs; (C) the pack is built from your repo, not the client's environment; (D) deleting one copy hides the problem instead of fixing the script. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [10.4 Before it leaves: who signs, and who can open it](https://agentfactory.panaversity.org/managing-ai-workers/governance-and-responsible-use/when-a-human-must-sign/)
+**11. D.** Money leaves in two ways, and the pay switch closes both. The tanks are still watched, and malt is still ordered. (A) brings a person in before a payment. It doesn't stop one that this person approves. (B) closes one of the two ways. A pub with empty barrels would still be paid on Saturday. (C) also keeps the money in. But then nobody would hear about a tank that gets too warm. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [What you will build](#what-you-will-build)
 
-**12. A.** A pack with only passes looks curated; showing failures and fixes is what earns trust. (B) a pack with only passes looks selected, and a reviewer notices; (C) waiting to be asked looks like hiding it; (D) failed reports are kept; they are part of the history. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [10.4 Before it leaves: who signs, and who can open it](https://agentfactory.panaversity.org/managing-ai-workers/governance-and-responsible-use/when-a-human-must-sign/)
+**12. C.** Mail 7 had passed its check at 21:04:10. After the stop, no new action was allowed, and the booking started nothing. (A) looks only at the time of sending. The stop holds at the next check, and mail 7 was past it. (B) reads the refusal as a missing test. Mail 8 was tried, and it was refused. (D) mistakes the plan for a fault. An event for a stopped worker is kept, so that a person can decide about it later. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [Key concepts](#key-concepts)
 
-**13. C.** Drills cause real stops and faults; staging keeps them away from real work. (A) cost isn't the reason; (B) faults can be undone anywhere; the issue is real companies' work; (D) the switch works everywhere; staging is where testing it is safe. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [11.1 Stop, read the record, and check it worked](https://agentfactory.panaversity.org/managing-ai-workers/when-the-worker-goes-wrong/stop-first/)
+**13. D.** The pack must describe the worker that runs. That is 9c now, and the script can build its pack in the same way. (A) makes the pack true, but it takes a tested change away from the client only for a document. (B) mixes two versions, and nobody could build such a pack again. (C) is right when Wednesday's change can't touch the worker. New instructions can change what it does. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [The architecture](#the-architecture)
 
-**14. B.** The reading helps the client's lawyers decide; it never replaces them. (A) a learner can't give a legal opinion, and "complies" is an overclaim; (C) copying the law isn't a reading of where this worker sits; (D) dates differ by category, and a reading is still needed to plan. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.3 Reading the Regulatory Risk). Read:* [10.4 Before it leaves: who signs, and who can open it](https://agentfactory.panaversity.org/managing-ai-workers/governance-and-responsible-use/when-a-human-must-sign/)
+**14. B.** There are two days left for a test of two hours. After it, the startup can answer the whole question with proof, whatever the result is. (A) may well be true, but it claims a run that didn't happen. (C) is honest, and it is right when there is no time left. Here it leaves open what two hours can settle. (D) lets the client believe that B was forgotten, or that it passed. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [The rails](#the-rails)
 
-**15. D.** A runbook is proven only when someone else can follow it unaided. (A) explaining aloud fills gaps the runbook should fill; (B) the client's operator is a person, and the test checks they can follow it; (C) reading it isn't running it. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [11.1 Stop, read the record, and check it worked](https://agentfactory.panaversity.org/managing-ai-workers/when-the-worker-goes-wrong/stop-first/)
+**15. B.** The report is due by 20 June, and one copy still exists. Both facts belong in it, with the day on which the copy ends. (A) would be complete, but it comes three weeks after the promised day. (C) hides that four stores are empty already, and gives no date. (D) is right when no copy is left. The script's own list shows one. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.2 Evidence and Honest Review Answers). Read:* [The rails](#the-rails)
 
-**16. B.** The stop is read by intake and `authorize`, so duties and pending wakes are held; a person decides what runs from the held wakes when the worker restarts. (A) a stop that lets scheduled work through isn't a stop; (C) deleting them loses the record of what was waiting; (D) an alarm is a wake like any other. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [11.1 Stop, read the record, and check it worked](https://agentfactory.panaversity.org/managing-ai-workers/when-the-worker-goes-wrong/stop-first/)
+**16. D.** From September, the worker proposes how much credit a private person gets. That is another kind of decision than one about a company, and the reading rests on companies only. (A) was true before as well, and the reading didn't rest on it. A clerk at the end doesn't change what is decided. (B) names one good reason for a new look. But this change comes first, and the model has nothing to do with it. (C) is right when only more companies come. The steps are the same, but the people they are about are not. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.3 Reading the Regulatory Risk). Read:* [The work, in order](#the-work-in-order)
 
-**17. D.** The stop fails closed: an unreadable switch means stopped, on every adapter. (A) a stop it can't read may be a stop; (B) a model can't stand in for a control; (C) risk levels don't decide whether a stop applies. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [28.6 Fail closed](https://agentfactory.panaversity.org/building-ai-workers/guardrails-and-agent-security/fail-closed/)
+**17. A.** Only setups 1 and 2 reach 95 percent. For 100 bills, setup 2 leaves 96 x $0.60 - $24 = $33.60, and setup 1 leaves 99 x $0.60 - $30 = $29.40. (B) would leave a little more than setup 2, $34.40, but it misses the 95 percent by one point. (C) has the best quality, but three more accepted bills bring $1.80, and the tries cost $6 more. (D) would leave the most, $36.60, but it misses the contract's 95 percent. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [37.4 Pay for accepted work](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/the-economics-of-digital-ftes/pay-for-accepted-work/)
 
-**18. A.** A stop is proved by cases scored by code on every adapter, every run; a demo or a description is a claim. (B) one recording shows one moment on one runtime; (C) a runbook says what should happen, not what does; (D) a runtime's pause is not your stop switch. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.1 A Stop Switch Every Runtime and Every Wake Obeys). Read:* [11.1 Stop, read the record, and check it worked](https://agentfactory.panaversity.org/managing-ai-workers/when-the-worker-goes-wrong/stop-first/)
+**18. D.** The year has 3,900 plans and costs 3,900 x $0.20 + 12 x $120 = $2,220. This offer brings $1,950 + $360 = $2,310. (A) brings $1,950. Nine quiet months don't pay for the computers. (B) brings $2,145, which is still $75 short. (C) brings $2,550. It loses nothing, but the client pays more than is needed. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker). Read:* [Your design call: what you promise](#your-design-call-what-you-promise)
 
 </details>
 

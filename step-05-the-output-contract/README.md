@@ -1,5 +1,7 @@
 # Step 05: The Output Contract: One Result Shape, Every Runtime
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 05` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 Every run ends with something your code acts on: an alert for Nadia, a draft reply to Metro Flour, options for a payment, or nothing at all. Today your runtime hands that back its own way, as free text, as a structured output or as the arguments of a last tool call, and the code downstream copes. In this step the result becomes a brick: one **result schema** per role, written once in Zod 4 and named in the role manifest, enforced through whatever mechanism your runtime offers, and **validated again before any code uses it**. A refusal, a cut-off answer, free text or a result that doesn't fit the schema never reaches an action; it goes to a person, with the raw output kept.
 
 > 🧾 **Ledger Desk's ask:** Last month one duty run ended with "I think paying Metro Flour on Thursday is fine" instead of options, and a script nearly read it as a decision. On another, a quiet day ended with an empty string the inbox showed as a blank alert. Ledger Desk wants every result in one checked shape, on any runtime, quiet included, and anything else sent to a person.
@@ -129,149 +131,230 @@ The schemas and tests, the registry and manifest change, `parseResult()`, the bo
 - A `completed` result whose amount or payday balance differs from the record or the code's computation is caught before use.
 - **The gate passes.**
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Give me one broken result at a time and ask me what my code does with it. Then ask me why a result that passes the schema can still be refused. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 5` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-05.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A run of the bills worker ends with the text "I think this one is fine to pay." A script downstream looks for the word "pay" and marks the invoice approved. What does step 5 put in its place? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other eight stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 5` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** A longer prompt that tells the model to answer with one word: pay or hold.
-- **B.** One result schema, checked by `parseResult()`; free text goes to a person.
-- **C.** A second model that reads the text and turns it into a clean decision.
-- **D.** A regular expression that matches "fine to pay" as well as plain "pay".
+#### Case 1: Lime for the fields
 
-**2.** The Claude Agent SDK is set up with `outputFormat` and a JSON schema, and returns `structured_output`. Should the worker's code still validate it? *Choose one.*
+> Terra Medida in Londrina sells a worker to farmers. A farmer sends both sides of a laboratory's sheet about the soil. For each field, the sheet shows the measured values, and the tonnes of lime that follow from them by a fixed formula. The worker copies both into a plan. Its instructions tell it to read the table on the front. Code then works out the tonnes again from the copied values. If the two numbers differ, the plan stops.
+>
+> There are about 200 sheets a day. Davi, an agronomist, looks at the plans that stop, and has time for 15 a day.
+>
+> **Constraints**
+>
+> 1. Farmers show the plan to their bank to get a loan. They wait for a dated plan for every sheet they send.
+> 2. A result that doesn't fit the schema goes back to the same run once, with the error. After that, it goes to Davi.
+> 3. The depth of the sample is a required number in the schema, because the banks ask for it. Some laboratories print it only on the back of the sheet.
 
-- **A.** No: the SDK has already checked it against the schema it was given.
-- **B.** Only for the high-risk cases, where a mistake would move real money.
-- **C.** Yes: validate in your own code before anything downstream uses it.
-- **D.** Only when the runtime reports that it needed a retry to produce it.
+**1.** Yesterday, 52 plans went to Davi:
 
-**3.** A team writes the result schema in Zod for its code and a separate JSON Schema by hand for the runtime. What goes wrong first? *Choose one.*
+```text
+reason                             plans
+depth missing in both answers        41
+tonnes differ from the formula        9
+answer cut off                        2
+```
 
-- **A.** Zod schemas can't express enums, so the decision field must be text.
-- **B.** The runtime refuses JSON Schemas that weren't made by its own tools.
-- **C.** The two drift apart, and the runtime enforces a shape the code rejects.
-- **D.** Hand-written JSON Schemas are slower for the model to read and to follow.
+What should Terra Medida change first? *Choose one.*
 
-**4.** A run stops because it hit the token limit halfway through the result's `reasons` list. What should `parseResult()` return? *Choose one.*
+- **A.** The reviews, with a second agronomist beside Davi
+- **B.** The number of tries, from one repair to two
+- **C.** The instructions, so that they name the back too
+- **D.** The schema, so that the depth may be empty
 
-- **A.** `completed`, with the reasons that did arrive before the token limit was hit.
-- **B.** `completed`, after the missing brackets are added to close the JSON.
-- **C.** `failed`, and the run is deleted so that it doesn't distort the evals.
-- **D.** `needs_review`, marked as cut off, with the raw output kept for a person.
+**2.** The log of one sheet:
 
-**5.** A completed result says "pay invoice 4471, PKR 412,000". The invoice record says PKR 241,000. What happens? *Choose one.*
+```text
+09:40:05   first answer    the date of the sample is missing
+09:40:06   the error is sent back to the run
+09:40:31   second answer   the date is right
+                           tonnes for field 3: "4,5 t"
+                           (the schema wants a number)
+```
 
-- **A.** The payment of PKR 412,000 goes ahead, as the result passed its schema.
-- **B.** The amount is corrected to the record's PKR 241,000, then paid at once.
-- **C.** The mismatch is caught before use, and the case goes to a person.
-- **D.** The result is sent back to the model and asked for the right amount.
+Davi has already looked at 15 plans today. What should happen next? *Choose one.*
 
-**6.** With the result checked by its schema, the worker proposes paying a supplier above its own limit. What stops the payment? *Choose one.*
+- **A.** A new run starts from the sheet, with no old answers
+- **B.** The plan goes back to the run, with the new error
+- **C.** Code takes out the letter, and the plan goes on with 4.5
+- **D.** The plan waits for Davi, with the raw answer beside it
 
-- **A.** The schema, which caps the amount field at the worker's limit.
-- **B.** `authorize`, which checks the role contract before the action.
-- **C.** The model, which was told the limit plainly in its instructions.
-- **D.** Nothing; a schema-valid result is safe to act on directly.
+**3.** In one month, 180 plans stopped because the tonnes differed. Davi looked at all of them. The sheets were right, and in most cases the worker had misread a soil value. Terra Medida wants to give Davi less of this work. What should change? *Choose one.*
 
-**7.** The worker declines a case: "I can't decide this; the invoice is in a language I can't read." Which `RunResult` fits? *Choose one.*
+- **A.** Davi looks at every fifth of these plans, and the others go on
+- **B.** The worker copies only the values, and code fills in the tonnes
+- **C.** Code accepts a difference of up to 5 percent between the two
+- **D.** The plan goes back to the run once, to read the sheet again
 
-- **A.** `completed`, with the decision set to hold and the text as a reason.
-- **B.** `failed`, as the run didn't produce the decision it was asked for.
-- **C.** `refused`, with a reason code the case file and dashboard can count.
-- **D.** No result at all; the case waits until the model tries the case again.
+**4.** A farmer sends a sheet for three fields. The values are so good that no field needs lime. Which result should the run end with? *Choose one.*
 
-**8.** A runtime the team adds in step 13 has no structured output option. How is the same contract enforced there? *Choose one.*
+- **A.** Completed, with a plan of 0 tonnes for each field
+- **B.** Quiet, with a short reason, as nothing is needed
+- **C.** Needs review, so that Davi confirms the three zeros
+- **D.** Refused, with the reason that no plan is possible
 
-- **A.** The contract is relaxed for that runtime and recorded as a gap.
-- **B.** The model is asked for JSON in its instructions, and parsed as text.
-- **C.** A different, looser schema is kept just for that one runtime.
-- **D.** A final `submit_result` tool whose input schema is the contract.
+#### Case 2: Seventy boats for the regatta
 
-**9.** Where does the code that tells the Claude Agent SDK about the schema belong once the runtime port is built in step 12? *Choose one.*
+> Doca Clara in Horta sells a worker to harbours. Every evening, a run gives a berth to each boat that will arrive the next day. A run takes four minutes. On its last lines, it moves boats for which it has found a better berth. The harbour's system then takes over the plan at nine, boat by boat. The harbour master is on duty until ten, and can give berths by hand.
+>
+> The harbour has two piers. Long boats go to the north pier and short boats to the south pier, so no berth fits both groups.
+>
+> **Constraints**
+>
+> 1. An answer can have 2,000 tokens at most. Doca Clara can't raise this limit before next month. One boat takes 40 tokens.
+> 2. Since June, the harbour has berths for boats with two hulls. Before, it had to send them away. Version 2 of the schema came on the same day, with the new field `two_hulls`, yes or no.
 
-- **A.** In the Claude Agent SDK adapter, as it is runtime-specific.
-- **B.** In `parseResult()`, so it can set up every runtime the same way.
-- **C.** In the role manifest, beside the schema id and its version.
-- **D.** In the tool registry, as the result is treated like a tool.
+**5.** Tomorrow, 70 boats will arrive for a regatta, 35 for each pier. At 20:20, the run stops at the token limit. Its text is valid JSON, and shows 49 boats. What should happen next? *Choose one.*
 
-**10.** The Claude Agent SDK returns a result with the subtype `error_max_structured_output_retries`. What should `parseResult()` do? *Choose one.*
+- **A.** No new run, but the 49 boats for the harbour master
+- **B.** One new run, for the 21 boats that are missing
+- **C.** One new run, for all of the 70 boats
+- **D.** Two new runs, one for each of the piers
 
-- **A.** Retry the whole run, as many times as it takes, until the SDK produces a valid result.
-- **B.** Return `needs_review` with that reason, keeping whatever output there was.
-- **C.** Return `completed` with an empty payload, so the case closes cleanly.
-- **D.** Ignore it, as the SDK will log the error in its own session record.
+**6.** It is 20:58. A plan for 30 boats fits the schema. Code compares it with the harbour's record, and finds one mistake: the boat Garajau is 14 metres long, and its berth holds 12. What should happen? *Choose one.*
 
-**11.** Your design call allows one repair attempt: a result that fails the schema is sent back to the same run once, with the validation error. Which risk must the challenge test? *Choose one.*
+- **A.** Garajau gets the next free berth of 14 metres, chosen by code
+- **B.** The whole plan waits, until the harbour master has checked it
+- **C.** 29 boats go on at nine, and Garajau goes to the harbour master
+- **D.** The plan goes back to the run, with Garajau's length in the error
 
-- **A.** That the repair turns a refusal into a decision the worker did not make.
-- **B.** That the repair attempt makes the trace too long to store in the backend.
-- **C.** That the validation error message is longer than the original result.
-- **D.** That the repaired result will use a newer version of the result schema.
+**7.** In winter, the harbour's board wants to know how many boats of each kind got a berth in the last two years. Most of the plans have version 1 of the schema. How should the report's code read these? *Choose one.*
 
-**12.** The team changes the decision field from `pay | hold` to `pay | hold | reject`. What does step 5 require? *Choose one.*
+- **A.** As version 1, with the hulls shown as not known
+- **B.** As version 2, with the hulls that a model finds likely
+- **C.** As version 2, with `two_hulls` set to no by a script
+- **D.** As version 2, after the harbour has run them again
 
-- **A.** Edit the schema in place, as long as `npm test` still passes afterwards.
-- **B.** A new schema version, the `output` suite run on it, old results still parsed.
-- **C.** A new runtime, as the old runtime was set up for the old schema only.
-- **D.** Nothing beyond the schema edit, as Zod updates the JSON Schema itself.
+#### Single questions
 
-**13.** A downstream report script reads the raw runtime output directly to save time. How does step 5 catch this? *Choose one.*
+**8.** A worker in Izamal reads damage reports for a car rental firm. Each result carries the worker's own confidence, from 0 to 1. The team compared 200 results with people's answers. Every wrong result costs the firm about the same.
 
-- **A.** A code review by the next person who happens to open the file.
-- **B.** The model, which refuses to return output to unknown scripts.
-- **C.** The trace store, which flags any script that reads data it didn't send.
-- **D.** The architecture check, as only `parseResult()` may read raw output.
+```text
+confidence        results    right
+0.90 to 1.00      120       102
+0.70 to 0.89       60        51
+below 0.70         20        17
+```
 
-**14.** The bills worker's result could be a structured output, or the arguments of a final `submit_result` tool. When is a final tool the better choice? *Choose one.*
+People can check 40 results a day. How should the team use the confidence to choose them? *Choose one.*
 
-- **A.** Whenever the result has more than three fields in its schema definition.
-- **B.** Only for refusals, as completed results must be structured output.
-- **C.** When the model is small, as tools use fewer tokens than outputs.
-- **D.** When the runtime has no structured output, or the result is an act.
+- **A.** Take only results between 0.70 and 0.89
+- **B.** Take the results with less than 0.70 first
+- **C.** Take the results with 0.90 or more first
+- **D.** Not at all, and choose the 40 another way
 
-**15.** `completed` results carry the worker's own `confidence` from 0 to 1. What can that number tell you? *Choose one.*
+**9.** A startup in Paraty has a worker for a laundry that serves hotels. At the end of each run, the worker writes the list of tomorrow's bags. A program reads the list and shows it on a screen in the van. The runtime offers two ways to hold a result to a schema: on the final answer, or on the inputs of a tool. How should the list be returned? *Choose one.*
 
-- **A.** The worker's own guess, which must be checked against evals before use.
-- **B.** The share of past runs on similar cases where the worker was right.
-- **C.** The probability the payment is correct, as computed by the model.
-- **D.** Whether the result passed its schema on the first try or a retry.
+- **A.** As the inputs of a tool called `submit_list`
+- **B.** As the final answer and a tool call, then compared
+- **C.** As the final answer, with the schema on it
+- **D.** As plain text, with the schema in the prompt
+
+**10.** A startup in Ibague writes its result schema in Zod. One field is `seats`, from 1 to 40, because the client's largest bus has 40 seats. The runtime takes a JSON Schema for the final answer. But it refuses every schema that has a range of numbers in it. What should the team do? *Choose one.*
+
+- **A.** Write a second schema for this runtime by hand, without the range
+- **B.** Leave the range out for the runtime, and keep it in the code's check
+- **C.** Leave the runtime without a schema, and let the code check it all
+- **D.** Take the range out of the Zod schema, and generate the JSON again
+
+**11.** A worker in Barquisimeto sorts repair requests for lifts. Of 1,000 results, 100 don't fit the schema. Each of these can go back to the run before it goes to a person. One try costs $0.10, and a person needs $2.00 of time for one result. A test on these 100 shows:
+
+```text
+after the first try       60 of 100 are repaired
+after the second try       1 of the other 40
+after the third try        0 of the other 39
+```
+
+How many tries cost the least? *Choose one.*
+
+- **A.** None
+- **B.** Two
+- **C.** Three
+- **D.** One
+
+**12.** A worker in Chiclayo writes delivery slips for a fruit exporter. It must read the order from the record before it writes a slip. The log of four runs:
+
+```text
+run   how it stopped          fits the schema   read the order first
+61    finished                yes               yes
+62    token limit reached     yes               yes
+63    finished                yes               no
+64    finished                no                yes
+```
+
+Which slips must not go on to the next check? *Choose one.*
+
+- **A.** Those of runs 62, 63 and 64
+- **B.** That of run 64 only
+- **C.** Those of runs 62 and 64
+- **D.** Those of runs 63 and 64
+
+**13.** A worker in Esteli refuses about 90 claims a month for a cigar maker. Each refusal has a code from a fixed list, and the owner's report counts the codes. Last month, 55 of the 90 had the code "other". The raw answers show that 48 of these had a photo too dark to read. What should the startup change? *Choose one.*
+
+- **A.** Take "other" off the list, in a new version of the schema
+- **B.** Send each "other" to a person, who writes a code for it
+- **C.** Replace the codes by free text, which the report then groups
+- **D.** Add a code for dark photos, in a new version of the schema
+
+**14.** A worker in Leiria reads freight bills for a glass maker. For one bill, its result says 412 euros. The result fits the schema, and code finds the same 412 printed on the bill. The order in the record says 380. What should happen to the result? *Choose one.*
+
+- **A.** Send it back to the run, with the 380 in the error
+- **B.** Mark it as failed, because it doesn't match the record
+- **C.** Accept it with 380, because the record comes first
+- **D.** Accept it as read, and show the buyer the difference
+
+**15.** A worker in Cuernavaca answers parents' mails for a school. Results that fail the check wait for a secretary, sometimes for a week. The secretary often needs the worker's full answer to see what went wrong. The runtime deletes each run after two days. What should the secretary's page show? *Choose one.*
+
+- **A.** A new answer from the worker to the same mail
+- **B.** The raw answer that was stored in the case file
+- **C.** The raw answer that the runtime has for this run
+- **D.** The reason for the stop, without the raw answer
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. B.** A result is acted on only once it is a checked `RunResult`; free text is a named failure sent to review (book 25.10). (A) a prompt asks for a shape but can't guarantee it; (C) a second model guessing an approval from prose is still guessing; (D) a wider pattern turns more polite sentences into approvals. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.10 Defensive parsing: refusals, truncation and free text](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/defensive-parsing/)
+**1. C.** The worker is told to read the front, and some laboratories print the depth on the back (constraint 3). The number is there, and the run has only to look in the right place. (A) pays a second person for 41 plans in which there is nothing to decide. (B) repeats the same look at the front. These 41 have already failed two times. (D) is right when a laboratory doesn't give the depth at all. Here it is printed, and a plan without it is of no use to the bank. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.3 Clear instructions and output constraints](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/clear-instructions-and-output-constraints/)
 
-**2. C.** A constrained output is still checked before use, so the contract holds on every runtime (book 25.9). (A) the SDK's check is one runtime's promise; your code holds the contract; (B) a low-risk result that doesn't fit can still break downstream code; (D) a first-try result can still be wrong for your schema version. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.9 Validate before downstream code uses it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/validate-before-use/)
+**2. D.** The one repair has been used, for the date. After that, a result that doesn't fit goes to Davi (constraint 2), even if it has to wait until tomorrow. (A) gives the sheet two more tries under another name. The rule sends it to a person now. (B) is right after a first answer. The error is new, but this run has had its one repair. (C) works for this text, but "4,5" can be 4.5 or 45 to a program. Code never guesses what a bad result meant. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [Your design call: what happens when a result doesn't fit](#your-design-call-what-happens-when-a-result-doesnt-fit)
 
-**3. C.** Write it once and generate the JSON Schema with `z.toJSONSchema()`, so there is one source of truth. (A) Zod has enums, and the JSON Schema it makes keeps them; (B) runtimes accept any valid JSON Schema; (D) speed isn't the problem; two copies of one rule are. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.7 Structured outputs: a schema on the response](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/structured-outputs/)
+**3. D.** The right value is printed on the sheet, so a second look can correct the mistake. Code then compares the two numbers again. (A) is right when most of the stopped plans are good. Each of these has a number that is not on the sheet. (B) is right when only the tonnes are misread. Here a misread value would give wrong tonnes, and nothing would show it. (C) fits numbers that are estimated. Here the formula is fixed, so a small difference is also a misread number. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.9 Validate before downstream code uses it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/validate-before-use/)
 
-**4. D.** A cut-off answer is a named outcome, not something to repair by guessing (book 25.10). (A) a partial list can drop the reason that mattered; (B) closing the JSON makes a broken answer look whole; (C) deleting it hides a failure the evals must count. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.10 Defensive parsing: refusals, truncation and free text](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/defensive-parsing/)
+**4. A.** The farmer waits for a dated plan for the bank (constraint 1). A plan with three zeros is what they asked for. (B) is right when a duty looks for problems by itself and finds none. Here somebody asked, and would get nothing. (C) is right when the zeros are in doubt. The formula checks them like any other number. (D) is for work that the worker may not or can't do. The plan is possible, and it says zero. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [The brick: the output contract](#the-brick-the-output-contract)
 
-**5. C.** A valid result is a proposal; its numbers are checked against the record before anything uses them. (A) a valid shape says nothing about whether the numbers are true; (B) a silent fix hides a result that was wrong about money; (D) asking the model again lets it guess until it matches. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.9 Validate before downstream code uses it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/validate-before-use/)
+**5. D.** 70 boats need 2,800 tokens, and the limit is 2,000 (constraint 1). 35 boats need 1,400, and the two piers share no berth, so each run can stand alone. (A) is right when nothing else can be tried. There is time for two runs before nine, and an answer that was cut is no plan. (B) builds on an answer that was cut. Its last lines are missing, so some of the 49 boats may have the wrong berth. (C) is right after a cut that came by chance. This one would be cut again at the same place. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.10 Defensive parsing: refusals, truncation and free text](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/defensive-parsing/)
 
-**6. B.** A valid result is a proposal, not authority: `authorize` and later the door decide. (A) a limit in a schema is one copy of a rule that belongs in the contract; (C) instructions guide the model; they don't enforce anything; (D) schema-valid means well formed, not allowed. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.3 Clear instructions and output constraints](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/clear-instructions-and-output-constraints/)
+**6. C.** The system takes each boat on its own, so 29 good berths need not wait for one bad one. A new run takes four minutes, and it is two minutes to nine. (A) gives the boat a berth that the run didn't propose and nobody has approved. If there is a free one, the harbour master can give it. (B) is right when one mistake makes the others doubtful. The other 29 boats agree with the record. (D) is right when there is time. The error names what the model can correct, but the answer would come at 21:02. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [The architecture](#the-architecture)
 
-**7. C.** A refusal is its own status with a reason, so it is handled and counted, not hidden as a decision. (A) turning a refusal into a hold invents a decision nobody made; (B) `failed` is for a run that broke, not one that declined; (D) no result leaves the case stuck with nobody told. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.10 Defensive parsing: refusals, truncation and free text](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/defensive-parsing/)
+**7. C.** Before June, no boat with two hulls could get a berth (constraint 2). So the "no" is a fact, and a short script can write it for every old plan. (A) is right when nobody can tell what the old plans held. Here it would leave most boats out of the board's numbers for no reason. (B) asks a model for something that is already certain, and it may get some of them wrong. (D) makes new plans for boats that left long ago, and the report is about the old ones. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [The rails](#the-rails)
 
-**8. D.** Where a runtime can't constrain the response, a final tool call carries the result, and `parseResult()` still validates it. (A) the contract is the same on every runtime, or the brick isn't shared; (B) asking for JSON is a request, not a constraint; (C) two schemas mean downstream code sees two shapes. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.8 Strict tool use or structured output](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/strict-tool-use-or-structured-output/)
+**8. D.** In each of the three groups, 85 percent are right: 102 of 120, 51 of 60, 17 of 20. So the number doesn't show where the mistakes are. (A) is no better than the other groups. 9 of these 60 are wrong, which is 15 percent again. (B) is right when low numbers go with more mistakes. Here only 3 of these 20 are wrong, the same share as everywhere else. (C) finds 6 wrong results in 40 checks. Any other 40 results would give about the same. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [Your design call: what happens when a result doesn't fit](#your-design-call-what-happens-when-a-result-doesnt-fit)
 
-**9. A.** How a runtime is told the schema is runtime-specific, so it lives in that adapter; the schema and the check are shared. (B) `parseResult()` is shared code and must not import a runtime; (C) the manifest names the schema; it holds no runtime code; (D) the registry holds tools, not how one runtime is configured. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.11 How today's tools realize it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/how-todays-tools-realize-it/)
+**9. C.** Nothing happens because of the list. Code only reads it, so it is data, and the runtime can hold the final answer to the schema. (A) is right when the runtime can't hold the final answer to a schema, or when the result makes something happen. (B) pays for the same list twice. The code checks the list against the schema anyway. (D) asks for the shape but holds nothing. The runtime has a better way. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.8 Strict tool use or structured output](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/strict-tool-use-or-structured-output/)
 
-**10. B.** The runtime's own failure maps to a named outcome in the shared contract, and a person sees it. (A) an unbounded retry spends money and hides the failure; (C) an empty payload pretends a decision was made; (D) the vendor's log is not your contract or your case file. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.11 How today's tools realize it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/how-todays-tools-realize-it/)
+**10. B.** The JSON for the runtime still comes from the one Zod schema. The code checks each result again anyway, and there the range from 1 to 40 stays. (A) is a second copy, and it will be forgotten when the first one changes. (C) gives up the runtime's help with all the other fields, because of one range. (D) is right when nobody needs the range. Here a result with 400 seats would pass every check. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.9 Validate before downstream code uses it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/validate-before-use/)
 
-**11. A.** Repair can pressure the model into producing a decision; a refusal must stay a refusal. (B) trace size is manageable and not the danger; (C) the message's length doesn't matter; (D) the repair is checked against the manifest's one version. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.9 Validate before downstream code uses it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/validate-before-use/)
+**11. D.** One try costs $10, and 40 results for a person cost $80, so $90 in all. With none it is $200, and with two it is 10 + 4 + 78 = $92. (A) sends all 100 to a person, for $200. It would be right if a try repaired almost nothing. (B) adds $4.00 for 40 more tries, and saves one review of $2.00. (C) costs 39 more tries than two, and it repairs nothing. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [Your design call: what happens when a result doesn't fit](#your-design-call-what-happens-when-a-result-doesnt-fit)
 
-**12. B.** A result schema is code with a version: changed deliberately, tested by its suite, compatible with what was recorded (book 25.1). (A) an edit in place changes what old results mean without a trace of it; (C) the runtime is told the schema at each run; no new runtime is needed; (D) the conversion is automatic, but the version and the suite are not. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.1 A prompt is code: versioned, reviewed and tested](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/a-prompt-is-code/)
+**12. A.** Run 62 was cut, so something may be missing, even though it fits. Run 63 never read the order, so its slip has no source. (B) looks only at the shape. The shape doesn't say how the slip was made. (C) misses run 63. A slip can have the right shape and be made without the order. (D) misses run 62. The model was still writing when the limit came. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.10 Defensive parsing: refusals, truncation and free text](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/defensive-parsing/)
 
-**13. D.** The rule is a boundary a script checks in CI, so it doesn't depend on someone noticing. (A) a review may miss it; a check doesn't; (B) the model doesn't know which code reads its output; (C) the trace store doesn't watch what scripts read. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.1 A prompt is code: versioned, reviewed and tested](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/a-prompt-is-code/)
+**13. D.** 48 of the 55 have one clear reason, and it has no code yet. With a new code, the report can count it. (A) forces the model to pick a wrong code for a reason that is not on the list. Seven claims had other reasons. (B) is right for a few odd cases. These 48 are the same case again and again. (C) gives the owner nothing to count. The same reason would come in 48 different sentences. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [The architecture](#the-architecture)
 
-**14. D.** Book 25.8: use a tool when the result is an action in the loop or the runtime can't constrain its response. (A) the number of fields doesn't decide between them; (B) both can carry every status of the result; (C) token use isn't the deciding difference. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.8 Strict tool use or structured output](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/strict-tool-use-or-structured-output/)
+**14. D.** The worker has read the bill correctly. That the bill is 32 euros over the order is news about the freight firm, and the buyer decides about it. (A) is right when the bill says 380 and the model has misread it. Here it would push the model to write a number that isn't there. (B) calls a good reading a failure, and the buyer would hear nothing about the 32 euros. (C) hides that the firm has asked for more than was ordered. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.9 Validate before downstream code uses it](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/validate-before-use/)
 
-**15. A.** A self-reported confidence is a claim; only measured results show whether it tracks being right. (B) the model doesn't see its own track record; (C) a model's stated number is not a calibrated probability; (D) retries are recorded in the trace, not in the confidence. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [25.3 Clear instructions and output constraints](https://agentfactory.panaversity.org/building-ai-workers/prompts-and-structured-output/clear-instructions-and-output-constraints/)
+**15. B.** The secretary needs the full answer, up to a week later. Only the case file still has it then. (A) doesn't show what went wrong. The question is why the first answer was stopped. (C) is gone after two days, and it would let a second place read the runtime's output. (D) is tidy, and it is right when the raw answer must not be seen. Here the secretary can't work without it. *PCSF-P Domain 1, Bricks, Contracts and the Runtime Seam (1.5 Holding the Result to a Contract). Read:* [The architecture](#the-architecture)
 
 </details>
 

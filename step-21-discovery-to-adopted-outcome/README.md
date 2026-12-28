@@ -1,5 +1,7 @@
 # Step 21: From Discovery to Adopted Outcome
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 21` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 The field step. Everything so far started from a role someone had already written down. A real engagement starts earlier and ends later: with a vague line from a prospect ("exceptions eat the team's week, we think AI can help"), two people who see the work differently, systems you don't control, and clerks who may or may not use what you build. In this step you take the bricks into the field. You run **discovery** with two people, map the work as it really happens, write an **outcome contract** before any evidence exists, run a short pilot of your worker on the prospect's case, measure **adoption** separately from access, turn what goes wrong into eval cases, and give the person with the budget an **executive readout** that recommends expand, revise or stop. An ambient worker adds one measure most pilots forget: how often it interrupts people, and whether they still read what it sends after a month. This is most of a Forward Deployed Engineer's job, and the part no runtime can do for you.
 
 > 🧾 **Ledger Desk's ask:** Indus Wholesale, a distributor in Lahore and Karachi and far bigger than Sunrise Bakery, wrote one line to Ledger Desk: its finance operations are too slow and exceptions eat the team's week. Ledger Desk asks you, as its FDE, to find out what the work really is, agree what success means before the pilot, run its ambient worker on it for the agreed window, and tell the finance director, with evidence, whether to expand, revise or stop.
@@ -138,149 +140,260 @@ Everything in `field/`, `src/field/` (the contract schema), `scripts/outcome-rep
 
 > 🧱 **What you haven't built yet.** This is the last building step. Claude Duet and OpenAI Dots do things your worker doesn't, from voice in Urdu to a person's own computer, and your worker does things neither documents, from waking on the event to a budget per task. [Bricks we haven't built](../docs/bricks-not-built.md) lists both, with where each missing brick would plug in. If the pilot showed your client needs one, build it the same way as the others, with a contract and an eval suite, after this step.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Play a client who says "we want AI in our back office". Make me ask you the questions that turn this into a job worth doing. Then ask me what would tell us that people really use it. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 21` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-21.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** A prospect's finance director writes: "Exceptions eat the team's week. We think AI can help." What should your first meeting produce? *Choose one.*
+> 📝 **Practice for PCSF-P.** Fifteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first seven are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other eight stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 21` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** A demo of the bills worker on the prospect's own sample invoices, to show what AI can do for them.
-- **B.** A proposal for an exceptions worker, priced per exception closed.
-- **C.** The work as it happens today: volumes, exceptions, owners and what good means to them.
-- **D.** A list of the AI models and cloud regions the prospect's IT team is willing to approve for the work.
+#### Case 1: Seed for the farm shops
 
-**2.** In discovery, the finance director says clean invoices take most of the clerks' time; the AP lead says exceptions do. What goes in `DISCOVERY.md`? *Choose one.*
+> Chimani Desk in Mutare plans a pilot with Vumba Seeds, which sells seed to farm shops. Tendai, the director, pays for it and says: "Orders take too long." Rudo leads the five clerks. Of 1,200 orders a month, 900 are clean and take three minutes each. The other 300 are exceptions, and somebody has to ask, compare or decide. If a clerk has promised a shop an old price by mail, it still counts, and no two of these mails are worded alike. Before this August, nobody wrote down any times.
+>
+> The pilot is to run for four weeks in September. It begins in shadow mode, with orders that shops have written in their own words.
+>
+> **Constraints**
+>
+> 1. The worker may read the order system now. Before it may write there, the IT team needs six weeks for its approval.
+> 2. In September, the number of orders begins to rise. From October to January, nobody at Vumba may change how the work is done.
+> 3. The shadow bar is 50 of 60 orders right, and never a product that the shop didn't want. Rudo alone decides whether the worker may then act.
 
-- **A.** The director's view, as the director owns the budget and signs the contract.
-- **B.** Both views, the contradiction named, and the numbers that would settle it.
-- **C.** The AP lead's view, as she does the work every day and knows it best.
-- **D.** An average of the two, so that both stakeholders feel heard in the readout.
+**1.** In one month, the clerks counted the exceptions:
 
-**3.** Which discovery evidence counts for step 21? *Choose one.*
+```text
+exception                       orders   minutes each   how it is settled
+old price on the order          180      8              compare the price, then change or keep it
+order in the shop's own words   80       30             read, ask, choose the product
+product sold out                40       9              tell the shop the next date
+```
 
-- **A.** Two conversations with real people, or classmates playing the case pack's cards, labelled as such.
-- **B.** One long conversation with Claude playing both stakeholders from the opening line, with the transcript committed.
-- **C.** The prospect's website and annual report, summarized by Claude.
-- **D.** A survey sent to the prospect's staff, with no conversation needed afterwards.
+Tendai asks what should take over the 180 old prices one day. What fits best? *Choose one.*
 
-**4.** Your workflow map gives every step an owner. Which step should stay with a person, whatever the worker can do? *Choose one.*
+- **A.** The worker, as its second duty
+- **B.** A price letter to all of the shops
+- **C.** A rule in code, for every order
+- **D.** The clerks, as it is done today
 
-- **A.** Matching an invoice line to its purchase order line.
-- **B.** Drafting a chase message to a warehouse manager for a missing goods receipt.
-- **C.** Grouping exceptions by kind for the morning review.
-- **D.** Changing a supplier's bank details after a phone call on a known number.
+**2.** It is 25 August. How should the orders that the worker prepares get into the order system during the pilot? *Choose one.*
 
-**5.** Why must the baseline be measured before the worker is introduced? *Choose one.*
+- **A.** A clerk checks each one and types it in
+- **B.** The worker writes them, once IT has agreed
+- **C.** They don't, as the pilot stays in shadow mode
+- **D.** The worker writes them with a clerk's sign-in
 
-- **A.** Without it there is nothing to compare the pilot against, and any result can be claimed.
-- **B.** The prospect's auditors require a measured baseline in every system that touches supplier payments.
-- **C.** The worker's golden set is built from the baseline's measured cases.
-- **D.** Baselines are cheaper to measure before the worker is installed.
+**3.** The contract needs a number from before the pilot, to compare September with. Which one should it be? *Choose one.*
 
-**6.** When must the success and stop conditions in `OUTCOME-CONTRACT.yaml` be committed? *Choose one.*
+- **A.** Hours for all orders in own words, last September
+- **B.** Minutes for each order of any kind, in August
+- **C.** Hours for all orders in own words, in August
+- **D.** Minutes for each order in own words, in August
 
-- **A.** After the first week of the pilot, so the targets reflect what is realistic.
-- **B.** Before any pilot evidence is looked at, with the baseline measured first.
-- **C.** At the executive readout, so the director agrees to them in the room.
-- **D.** Only if the pilot fails, to explain to the client why it was stopped.
+**4.** After two weeks in shadow mode, the worker has 53 of 60 orders right. In the other seven, it wanted to ask the shop something that the order already said. The clerks had 51 right. What should Chimani do? *Choose one.*
 
-**7.** The pilot's dashboard shows 40 clerks have access to the worker. What does that tell you about adoption? *Choose one.*
+- **A.** Ask Rudo whether the worker may act now
+- **B.** Stay in shadow mode, and mend the seven first
+- **C.** Ask Tendai, who pays, if the worker may act
+- **D.** Let the worker act now, as it meets the bar
 
-- **A.** That adoption is high: 40 people is the whole finance team, and every one of them has signed in.
-- **B.** That the outcome target is met, as long as the cost per case is lower.
-- **C.** Only access: repeated use, accepted work and the outcome are measured separately.
-- **D.** That the worker is ready to be expanded to the Karachi office on the same terms as Lahore.
+#### Case 2: When a carer falls ill
 
-**8.** Clerks use the worker daily but correct half of its drafts. What does the adoption plan say to do? *Choose one.*
+> Lismoyle Works in Ennistymon runs a pilot at Kilfenora Care, which sends carers to old people at home. When a carer falls ill, the visits must be given to others. The worker proposes a new plan, and alerts one of the four coordinators to each visit that is at risk in the next three hours. A coordinator can also make the new plan by hand, as before. On the first day, the coordinators had a lesson on the worker. Fergal was ill that day, and has asked twice since for the same lesson.
+>
+> Until the pilot, one such change took 45 minutes on average. The window ends on 30 June.
+>
+> **Constraints**
+>
+> 1. Target: a change takes 20 minutes or less on average, over all changes, by hand or not.
+> 2. Guardrails: no visit is missed because of the worker, and no coordinator gets more than six alerts a day.
+> 3. Kilfenora expands if the target is met. It stops if a guardrail is crossed. In every other case, the worker is revised.
 
-- **A.** Count the corrections as use: the worker is part of the daily routine.
-- **B.** Remove the clerks' ability to edit drafts, so that the worker's output is used as it is written.
-- **C.** Treat the correction rate as operator burden, find its cause, and revise before expanding.
-- **D.** Stop the pilot at once: a worker that needs corrections has failed.
+**5.** On 30 June, the script writes its report:
 
-**9.** The prospect's ERP can be read through a reporting database, but writes need IT's sign-off. Where does this belong? *Choose one.*
+```text
+changes made                       200
+time for a change, on average      24 minutes
+plans accepted with no correction  88 percent
+visits missed                      1  (accepted plan was right,
+                                      the carer's car broke down)
+alerts                             5 a day for each person
+```
 
-- **A.** In `ENTERPRISE-MAP.md`, with the write path, its approver and the manual fallback.
-- **B.** Nowhere: the worker only reads, so integration limits don't matter.
-- **C.** In the worker's system prompt, so that the model never tries to write to the ERP on its own initiative.
-- **D.** In `PRICE.md`, as a reason to charge more for the deployment.
+What should Lismoyle recommend? *Choose one.*
 
-**10.** A clerk reports the worker grouped two different suppliers' invoices as duplicates. What does the field loop require? *Choose one.*
+- **A.** Go on until the average is 20 minutes
+- **B.** Expand it, as the time is nearly halved
+- **C.** Stop it, because a visit was missed
+- **D.** Revise the worker, and measure again
 
-- **A.** A note in the runbook telling clerks to check groupings by hand from now on.
-- **B.** A new prompt line telling the model that suppliers' names and tax numbers must match exactly before grouping.
-- **C.** Reproduce it, add a case to the golden set, fix it, pass the gate and update the evidence.
-- **D.** Nothing, unless the same mistake is reported at least three times.
+**6.** The same 200 changes, for each coordinator:
 
-**11.** The pilot ran on role-played discovery and synthetic invoices. How should `RESULTS.md` present it? *Choose one.*
+```text
+            changes   with the worker   minutes on average
+Grainne     50        47                17
+Brona       50        44                18
+Cathal      50        45                20
+Fergal      50        1                 41
+```
 
-- **A.** As the expected result for Indus Wholesale once it goes live.
-- **B.** As simulation evidence, labelled in every table, with what a real pilot would have to show.
-- **C.** As customer validation: the case pack was written to match a real business.
-- **D.** Leave it out of the readout: only real data belongs in front of an executive.
+What should Lismoyle do first? *Choose one.*
 
-**12.** What is the executive readout's job? *Choose one.*
+- **A.** Find out what makes the worker slow for Fergal
+- **B.** Take Fergal's 50 changes out of the average
+- **C.** Teach Fergal how to work with the worker
+- **D.** Ask Fergal why the changes are made by hand
 
-- **A.** To walk the director through every eval report, trace and suite result from steps 2 to 16, one by one.
-- **B.** To thank the client's team for their time and summarize the technology and architecture behind the worker.
-- **C.** To decide expand, revise or stop from the measured outcome, with the risks that remain.
-- **D.** To present the price and ask for the contract to be signed.
+**7.** In the third week, flu goes round, and the worker would send each coordinator nine alerts a day. What should Lismoyle do? *Choose one.*
 
-**13.** A founder's discovery shows the buyer wants a pilot, but the work differs a lot from one customer to the next. What should `COMMERCIAL.md` conclude? *Choose one.*
+- **A.** Allow nine alerts a day while the flu lasts
+- **B.** Agree on a new limit, and begin the pilot again
+- **C.** Put the less urgent alerts into one daily list
+- **D.** Send the first six alerts, and drop the others
 
-- **A.** That the segment is proven: one buyer agreed to a pilot.
-- **B.** That every customer should get a separately built worker, priced per seat, so each one fits its own way of working.
-- **C.** Nothing yet: commercial conclusions can only be drawn after the third paying customer has signed.
-- **D.** Which parts would repeat as bricks and which stay custom, and whether the segment is worth it.
+#### Single questions
 
-**14.** A founder makes a priced pilot offer, and the buyer says no. How is step 21 graded? *Choose one.*
+**8.** A startup in Buxton wants to help a quarry with its phone calls. It has spoken with the director, who pays, and with the team lead, who wrote the rules for calls. The team lead last took calls before the new phone system came. The IT lead has already sent a list of who approves access to that system. The quarry offers one more hour with one person this week. Who should it be? *Choose one.*
 
-- **A.** It fails: the commercial ask must be accepted for the step to pass.
-- **B.** It passes if the ask was real and the reason for the no is recorded with what it changes.
-- **C.** It passes only if the founder lowers the price and asks again until it is accepted.
-- **D.** It fails unless the buyer gives a written reason for saying no.
+- **A.** The team lead, with more questions
+- **B.** The IT lead, who runs the phone system
+- **C.** The director, with a first design
+- **D.** A clerk who takes the calls today
 
-**15.** The pilot meets its targets in Lahore. The director asks to roll out to Karachi next week. What should the readout recommend? *Choose one.*
+**9.** A startup in Kwekwe ran a pilot for a firm that repairs tractors. The firm wants to know how much time it saves each month:
 
-- **A.** Expand to Karachi at once, as the targets were met and the director agrees.
-- **B.** Wait until Karachi's clerks ask for the worker themselves.
-- **C.** Rebuild the worker for Karachi first, as each office has its own way of working and its own exceptions to handle.
-- **D.** Measure a Karachi baseline first, then expand there as a canary under the same stop rule.
+```text
+job reports a month                     500
+before: a clerk writes a report         12 minutes
+now: a clerk checks the worker's draft  3 minutes
+now: a clerk also mends a bad draft     15 minutes more
+bad drafts                              100
+```
+
+Which number belongs in the readout? *Choose one.*
+
+- **A.** 75 hours
+- **B.** 80 hours
+- **C.** 100 hours
+- **D.** 50 hours
+
+**10.** A startup in Wrexham runs a four-week pilot for a firm that reads water meters. The firm's budget is fixed on 31 August, and by then the director needs the report. The record shows:
+
+```text
+1 August   contract signed: target 30 minutes for each complaint
+3 August   first run of the pilot
+6 August   both sides agree on a harder target: 25 minutes
+```
+
+Which target should the report on 31 August use? *Choose one.*
+
+- **A.** 25 minutes, for the pilot from 3 August
+- **B.** 30 minutes until 6 August, and 25 after it
+- **C.** 25 minutes, for a new pilot from 6 August
+- **D.** 30 minutes, for the pilot from 3 August
+
+**11.** A founder in Mbombela offers a pilot for R18,000 to a firm that packs fruit. The firm's owner answers: "No. The price is fair, but this year's money is spent, and the new year begins in March. And half of our delivery notes are in Portuguese. Can it read them?" It can't yet. What should the founder do? *Choose one.*
+
+- **A.** Offer the pilot free of charge until March
+- **B.** Ask another firm, as this one said no
+- **C.** Offer a smaller pilot now, for R9,000
+- **D.** Agree on a day in March, and test Portuguese notes
+
+**12.** A startup in Penzance plans a pilot with a builders' yard. The yard's IT team allows one thing: a copy of the order system, made every night at 02:00. It has four wishes:
+
+```text
+wish                                              hours saved a month
+check each lorry's order at the gate              60
+tell drivers which loading slots are free today   35
+warn when a customer passes the limit today       25
+list the orders unpaid for over 30 days           12
+```
+
+Which wish should the pilot begin with? *Choose one.*
+
+- **A.** The free loading slots
+- **B.** The warning at the limit
+- **C.** The list of unpaid orders
+- **D.** The check at the gate
+
+**13.** A startup in Upington has a worker in shadow mode at a firm that sorts raisins. The contract's bar: the worker must sort at least as many samples right as the clerks. Both have sorted the same 100. A third person then checked every sample:
+
+```text
+same answer from both     88   all right
+different answers         12   worker right in 9, clerks in 3
+```
+
+What does this mean for the bar? *Choose one.*
+
+- **A.** 88 of 100, so it is missed
+- **B.** 97 against 91, so it is met
+- **C.** 9 against 3, so it needs more samples
+- **D.** 91 against 97, so it is missed
+
+**14.** A startup in Whitby has a worker for a firm that repairs boilers. One of four teams will use it first. North can't wait, but does only new houses. The others all do the same usual repairs. East is in its busiest month. West's lead doubts the worker and notes every mistake. South gets a new lead next week. Which team should begin? *Choose one.*
+
+- **A.** West
+- **B.** East
+- **C.** South
+- **D.** North
+
+**15.** A startup in Bideford has a worker that watches the fridges of fish shops. A shop lead gets its alerts on the phone. The report shows, for each week:
+
+```text
+          alerts sent   worth it   read
+week 1    40            14         39
+week 2    41            15         30
+week 3    39            14         17
+week 4    40            14         9
+```
+
+What should the startup change first? *Choose one.*
+
+- **A.** The channel for the alerts
+- **B.** Which alerts it sends at all
+- **C.** The hour at which they are sent
+- **D.** The wording of each alert
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. C.** Discovery comes before any solution: you can't scope a worker for work you haven't seen. (A) a demo answers a question nobody has asked yet; (B) pricing a worker for an unmapped job guesses the job; (D) model approval matters later; it doesn't tell you what the work is. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Exceptions and results](https://agentfactory.panaversity.org/automating-repeatable-processes/exceptions-and-results/)
+**1. A.** Somebody has to find the mail and judge whether it promises this price. That is work for the worker, and a clerk can check the result against the mail. (B) is right when shops just don't know the new prices. Here an old price can rest on a promise, and somebody has to look for it. (C) is cheaper and more certain when the price list alone settles a case. But here a promise in free text can keep an old price valid. (D) is right when the cases are too few to matter. These cost 24 hours a month, and Tendai wants faster orders. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**2. B.** A contradiction is a finding: record it with the data that resolves it, rather than picking a side or blending. (A) the budget owner can still be wrong about how the work runs; (C) she may be right, but the file should show why, with numbers; (D) averaging two claims hides which one is true. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Exceptions and results](https://agentfactory.panaversity.org/automating-repeatable-processes/exceptions-and-results/)
+**2. A.** IT's approval would come in October (constraint 1), and by then no change is allowed (constraint 2). A clerk may write there today. (B) is the better way when there is time for it. Six weeks from now, the pilot month is over. (C) is right when a pilot only has to show how often the worker is right. This one only begins in shadow mode, and Tendai wants faster orders. (D) works at once, but it goes round IT, and the records would name a clerk who did nothing. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**3. A.** Discovery needs people who hold the knowledge; role-played evidence is allowed only when labelled as simulation. (B) an AI playing a stakeholder can't reveal what a real one knows; (C) public pages don't show how the work runs inside; (D) a survey can't follow up on a surprising answer. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [9.1 Decide what runs without you, and who does each step](https://agentfactory.panaversity.org/managing-ai-workers/work-that-runs-without-you/fit-the-workflow/)
+**3. D.** The number of orders rises in September (constraint 2), and the time for each order doesn't depend on that. August is the only month with times. (A) would be a fair month to compare. But nobody wrote down any times then. (B) mixes in 900 clean orders that the pilot doesn't touch, and a gain would hardly show. (C) is what Tendai feels. But with more orders in September, the hours can rise although each order gets faster. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Key concepts](#key-concepts)
 
-**4. D.** A changed bank detail is where fraud happens; the prospect's own rule keeps the call and the change with people. (A) matching is checkable work a worker can do with a code check behind it; (B) a draft is a proposal a person can send or not; (C) grouping changes nothing in the world. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The ladder and the target design](https://agentfactory.panaversity.org/automating-repeatable-processes/the-ladder-and-the-target-design/)
+**4. A.** The bar is met: 53 is above 50, and no wrong product was chosen. The next step is a decision, and it is Rudo's (constraint 3). (B) is right when the bar is missed. The seven needless questions can be mended later as well. (C) asks the person with the money. The contract names somebody else for this. (D) sees that the numbers are good enough. But the bar only opens the question, and a person answers it. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**5. A.** An outcome is a change from a starting point; measured after the fact, the starting point gets guessed. (B) auditors may ask, but the reason is the comparison itself; (C) the golden set tests the worker; the baseline measures the business; (D) cost isn't the reason; honesty of comparison is. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Exceptions and results](https://agentfactory.panaversity.org/automating-repeatable-processes/exceptions-and-results/)
+**5. D.** 24 minutes is above the target, and no guardrail is crossed: the car caused the missed visit. For this case, the contract says revise (constraint 3). (A) moves the end of the window after the result is known. (B) praises a real gain, from 45 to 24. But both sides had agreed on 20. (C) is right when the worker is the cause. The plan was right here. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The brick: the outcome contract](#the-brick-the-outcome-contract)
 
-**6. B.** Conditions written after the data can always be made to fit it; written first, they make the decision honest. (A) targets set after seeing results drift toward the results; (C) agreeing at the readout is agreeing after the fact; (D) a stop rule written after failing isn't a rule. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [A playbook for the next process](https://agentfactory.panaversity.org/automating-repeatable-processes/a-playbook-for-the-next-process/)
+**6. C.** Fergal made 49 of 50 changes without the worker, and that keeps the average high. The reason is known: Fergal missed the lesson, and has asked for it twice. (A) is right when Fergal uses the worker and is still slow. There is just one such change. (B) brings the average under 20. But the target counts all changes, by hand or not (constraint 1). (D) is the right start when nobody knows the reason. Here Fergal has already said what is missing. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Key concepts](#key-concepts)
 
-**7. C.** Access, repeated use, accepted work and business outcome are separate measures, and only the last is the goal. (A) access counts accounts, not people choosing to use it; (B) cost says nothing about whether anyone uses it; (D) expanding on access alone spreads a tool nobody may use. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Exceptions and results](https://agentfactory.panaversity.org/automating-repeatable-processes/exceptions-and-results/)
+**7. B.** Every alert is about a visit in the next three hours, so none can wait, and nine are more than the guardrail allows (constraint 2). A new limit starts a new pilot. (A) sounds sensible in a wave of flu. But it moves a guardrail in the middle of the pilot. (C) is right when some alerts are about later visits. Here even the least urgent one is about a visit in the next three hours. (D) keeps the number, but the seventh alert is also about a visit that somebody would miss. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The rails](#the-rails)
 
-**8. C.** High use with heavy correction means the work moved, not that it shrank; that is a revise signal. (A) use with heavy correction can cost more time than before; (B) taking away the check removes the control, not the errors; (D) one weak measure calls for revision, not a stop, unless a stop condition was hit. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Exceptions and results](https://agentfactory.panaversity.org/automating-repeatable-processes/exceptions-and-results/)
+**8. D.** The startup has heard who owns the result, but nobody who does the work as it is now. The team lead knows only the time before the new system. (A) knows the rules. What really happens in a call today, the lead hasn't seen. (B) is right when nobody knows who approves access. The IT lead has already written that down. (C) can say yes to a design, but it would rest on work that nobody has described. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**9. A.** The brownfield map names each system, who approves access, and what happens when it isn't available. (B) a worker that never writes still needs its read path approved and owned; (C) a prompt asks; the door and IT's approval decide; (D) it may affect cost, but first it is a dependency to map. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Starting an AI-native services firm](https://agentfactory.panaversity.org/from-skills-to-income/starting-an-ai-native-services-firm/)
+**9. D.** Before, 500 x 12 minutes were 100 hours. Now 500 x 3 = 25 hours go into checks, and 100 x 15 = 25 hours into repairs. (A) counts the checks, but not the 25 hours for the bad drafts. (B) counts the 400 good drafts as if nobody had to read them. (C) is what the work took before. It would be saved only if nobody had to look at a draft. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Key concepts](#key-concepts)
 
-**10. C.** Every field failure becomes a case, so the fix is proved and stays proved. (A) a manual check moves the cost to people and proves nothing; (B) a prompt line without a case can't be shown to work or to keep working; (D) a wrong grouping can cause a missed duplicate payment the first time. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [A playbook for the next process](https://agentfactory.panaversity.org/automating-repeatable-processes/a-playbook-for-the-next-process/)
+**10. D.** The target from before the first run is the only one that no result can have touched. Four weeks from 6 August would end after the budget is fixed. (A) looks stricter, and both sides want it. But a target that changes after the start doesn't fit this pilot, harder or not. (B) seems fair to both agreements. But it judges one pilot by two targets, and the second one was set after the first runs. (C) is the clean way to use the new target. It would end on 2 September, too late for the budget. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The rails](#the-rails)
 
-**11. B.** Simulated evidence is useful when labelled; presented as a customer's result, it is a false claim. (A) a simulation can't predict a real client's result; (C) a realistic case pack is still not a customer; (D) labelled simulation is still worth showing, with its limits. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/)
+**11. D.** The answer has two reasons, the date and the language. Both can be met by March, and the owner finds the price fair. (A) would bring a user, but no proof that somebody pays. The notes would still be a problem. (B) takes the no for the end. The owner has said what would make it a yes. (C) is right when the price is the reason. Here it gives away R9,000, and there is still no money this year. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**12. C.** A readout turns evidence into a decision the owner can make in minutes. (A) the evidence pack holds the detail; the readout decides; (B) technology is the least of what an owner needs to decide; (D) a price belongs in the commercial ask, after the decision it rests on. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [A playbook for the next process](https://agentfactory.panaversity.org/automating-repeatable-processes/a-playbook-for-the-next-process/)
+**12. C.** The copy shows how things were at 02:00. For orders that are unpaid for a month, a few hours make no difference. (A) needs to know what was booked a minute ago, and the copy is from the night. (B) is about what a customer buys today, and the copy ends at 02:00. (D) would save the most. But an order that was changed or made this morning isn't in the copy. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**13. D.** A pilot can be custom services or the start of a product; the founder must say which, from the evidence. (A) one yes shows interest, not a repeatable product; (B) separate workers per customer is the cost the bricks exist to avoid; (C) waiting avoids the question the step asks you to answer now. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Starting an AI-native services firm](https://agentfactory.panaversity.org/from-skills-to-income/starting-an-ai-native-services-firm/)
+**13. B.** The worker has 88 + 9 = 97 right, and the clerks have 88 + 3 = 91. (A) counts how often the two agree. Agreeing with the clerks isn't the bar, as the clerks can be wrong too. (C) looks only at the 12 differences. The 88 were checked as well, and they count. (D) gives each side the other one's number. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Key concepts](#key-concepts)
 
-**14. B.** The step tests making a real ask and learning from the answer, not closing a sale. (A) a no with its reason is evidence; not asking is the failure; (C) discounting until yes teaches the wrong price; (D) the founder records the reason; the buyer owes no document. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/)
+**14. A.** West's work is like that of the others, so its result says something about them. And a lead who notes every mistake helps to find them. (B) has the most to gain, but no time to learn something new or to report mistakes this month. (C) has the usual work, but a new lead has to learn the team first. (D) would use it gladly, which is worth a lot. But its result with new houses says little about the other teams. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [The work, in order](#the-work-in-order)
 
-**15. D.** An expansion is a new rollout: measure its starting point and keep the same stop rule. (A) targets met in one office don't prove another office's work is the same; (B) waiting for requests isn't a plan; an introduction plan is; (C) rebuilding throws away the bricks the pilot proved. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [A playbook for the next process](https://agentfactory.panaversity.org/automating-repeatable-processes/a-playbook-for-the-next-process/)
+**15. B.** In week 1, nearly all alerts were read, so they arrive well. But two of three weren't worth it, and week by week the lead stops looking. (A) is right when good alerts don't get seen. In week 1, this channel worked for 39 of 40. (C) could matter if alerts came at a bad time. But nothing in the report says so, and in week 1 nearly all of them were read. (D) can make an alert clearer, but a clear alert about nothing is still about nothing. *PCSF-P Domain 7, Handing a Worker Over and Adopting It (7.5 From Discovery to Adopted Outcome). Read:* [Key concepts](#key-concepts)
 
 </details>
 

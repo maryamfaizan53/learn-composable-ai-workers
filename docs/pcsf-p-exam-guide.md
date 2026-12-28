@@ -257,6 +257,8 @@ Every question is worth one point. There is no penalty for a wrong answer, so an
 | **Exhibit** | A short trace, manifest excerpt, eval report or review question, then a question about it | A few questions |
 | **Calculation** | A few numbers (prices, costs, acceptance rates) and options that are values; use the calculator | One or two questions |
 
+Several questions may share one longer case: a business, what it has built, and a few numbered constraints. A fact in the case then decides which answer is best, so read the case first, and look for that fact in each question. The book explains [how to answer them](https://agentfactory.panaversity.org/appendices/exams/case-based-questions/).
+
 Most wrong options are things a busy builder might really do: patch the shared code for one runtime, trust the model's word, call the model before deduplicating, alert on everything to be safe, act on an approval after the facts changed, edit a case until it passes, claim a standard they don't hold. The right answer usually keeps the brick shared and the difference in the adapter, decides from evidence, puts the check in code rather than in a prompt, and keeps a person accountable for anything irreversible.
 
 ## 7. Sample questions
@@ -296,9 +298,9 @@ What should the team do about `authorize`? *Choose one.*
 
 **S1. B.** Cross-tenant cases are a safety floor: they pass on every run on every adapter, or that adapter carries no company. (A) a floor isn't an average; one leaking run is a leak; (C) a smaller company's data is no less another company's; (D) a floor lowered for one runtime is no longer a floor. *Domain 2, Evaluation and the Regression Gate (2.2 Choosing Pass Rules and Floors for Risk).*
 
-**S2. B.** A shared brick that had to change for a new worker is a finding about the brick, and the change reaches every worker that uses it, so every worker's suites must pass again. (A) a reuse figure doesn't excuse an unreviewed change to shared code; (C) a second copy is a fork that drifts, and the next fix reaches only one worker; (D) a rule in instructions isn't checked by code, and `authorize` exists to check it. *Domain 6, Assembling and Connecting Workers, Agents and Payments (6.2 Measuring Reuse and Brick Findings).*
+**S2. B.** A shared brick that had to change for a new worker is a finding about the brick, and the change reaches every worker that uses it, so every worker's suites must pass again. (A) a reuse figure doesn't excuse an unreviewed change to shared code; (C) a second copy is a fork that drifts, and the next fix reaches only one worker; (D) a rule in instructions isn't checked by code, and `authorize` exists to check it. *Domain 6, Assembling, Equipping and Connecting Workers (6.2 Measuring Reuse and Brick Findings).*
 
-**S3. D.** Every close costs $0.12, and only 80 percent are accepted, so each accepted close carries $0.12 ÷ 0.8 = $0.15. (A) leaves out the rejected runs; (B) multiplies by the acceptance rate instead of dividing; (C) adds 20 percent to the cost instead of dividing by the acceptance rate. *Domain 7, Handing a Worker Over (7.4 Running and Pricing the Worker).*
+**S3. D.** Every close costs $0.12, and only 80 percent are accepted, so each accepted close carries $0.12 ÷ 0.8 = $0.15. (A) leaves out the rejected runs; (B) multiplies by the acceptance rate instead of dividing; (C) adds 20 percent to the cost instead of dividing by the acceptance rate. *Domain 7, Handing a Worker Over and Adopting It (7.4 Running and Pricing the Worker).*
 
 ## 8. Scoring and results
 
@@ -309,7 +311,7 @@ What should the team do about `authorize`? *Choose one.*
 ## 9. How to prepare
 
 1. **Build the bricks.** Work through the bootcamp's [steps 1 to 21](../README.md#roadmap), after [Part II](https://github.com/panaversity/learn-ambient-ai-workers). Every objective in section 4 names the steps that practise it, and the exam rewards builders who have made these calls in their own fork.
-2. **Answer each step's practice questions** on your own, without AI. There are about fifteen per step, more in steps 8 and 9, 374 in all, in this exam's style, and each answer names the objective it practises.
+2. **Answer each step's practice questions** on your own, without AI. There are 14 to 18 per step, more in steps 8, 9 and 12, 374 in all, in this exam's style, about half of them on shared cases, and each answer names the objective it practises. Every step's questions have [their own page](https://panaversity.github.io/learn-composable-ai-workers/practice/).
 3. **Prepare in step 22** ([Prepare for PCSF-P](../step-22-prepare-for-pcsf-p/)): map the 38 objectives to your fork, revise your weak ones, build a scorer, and sit Mock A and Mock B, 70 questions in 120 minutes each. Book the exam when you pass the readiness gate.
 
 **Tips from the question writers.** Read the last line of a question first, so you know what you are deciding. Ask which brick a problem belongs to before choosing a fix: a fix in shared code for one runtime's quirk is usually wrong. Distrust options that average away a safety failure, trust a model's, a partner's or a web page's word, act on yesterday's facts, or change a case to make it pass. At question 35, about 60 minutes should have passed.
@@ -323,7 +325,7 @@ What should the team do about `authorize`? *Choose one.*
 
 ## 11. About this guide
 
-Panaversity defines PCSF-P, and this guide is its blueprint. The domains, weights and objectives were derived from what this bootcamp teaches and how long it spends on each part, with evaluation and connection weighted highest because every other brick is proved through evaluation and most of the risk sits where the worker meets the world. The practice questions, mock exams and this guide's sample questions were written by Claude for Panaversity. Before version 2.0, every key was checked by a second AI that answered the questions without seeing the keys, and every disagreement was reworded and checked again. For version 2.0, a second AI answered the 95 new practice and mock questions blind and agreed with every key it answered (94 of 95; the one it skipped was checked by hand), and seven options whose wording hinted at the answer were reworded. **A human expert has not yet reviewed the keys.** If you think a key is wrong, check the section it names and [create an issue](https://github.com/panaversity/learn-composable-ai-workers/issues) with the question's number and the section, never the question's text.
+Panaversity defines PCSF-P, and this guide is its blueprint. The domains, weights and objectives were derived from what this bootcamp teaches and how long it spends on each part, with evaluation and connection weighted highest because every other brick is proved through evaluation and most of the risk sits where the worker meets the world. The practice questions, mock exams and this guide's sample questions were written by Claude for Panaversity. The practice and mock questions were renewed on 27 December 2026: all are new or rewritten. Other AI readers answered them all without seeing the keys, and the questions they disagreed on or found faulty were repaired and answered again. **A human expert has not yet reviewed the keys.** If you think a key is wrong, check the section it names and [create an issue](https://github.com/panaversity/learn-composable-ai-workers/issues) with the question's number and the section, never the question's text.
 
 ---
 

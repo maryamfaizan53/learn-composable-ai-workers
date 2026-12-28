@@ -1,5 +1,7 @@
 # Step 13: A Second Runtime
 
+> 🧑‍🏫 **Don't read this page like a book.** Open the bootcamp's folder in Claude Code or OpenCode and say `hi`. Your agent starts your next unfinished step by itself (or type `Teach me step 13` for this one) and takes you through it, one piece at a time ([how it works](../README.md#how-to-use-this-bootcamp-the-ai-teaches-you)).
+
 This is the test of everything so far. In this step you add a runtime from the **other world**: if your Part II worker runs on Pi Durable (the usual route), a Claude one, Claude Managed Agents or the Claude Agent SDK; if it runs on a Claude runtime (Part II's CCDV-F route), an open one, Pi Durable or the OpenAI Agents SDK. The second runtime must keep Sunrise Bakery's day: wake on the same events, sleep while Nadia reads, survive the 08:15 restart and be woken by the 08:30 debit, even if it can't hold a run asleep the way Pi Durable does. You write a second adapter in its own folder, and **nothing outside that folder may change** except a short, declared list (dependencies, a binding, the adapter's entry in `adapterFor`, and a manifest). A script proves it from the diff.
 
 > 🧾 **Ledger Desk's ask:** Crescent Sweets' IT team wants the worker on a different runtime from the one Ledger Desk built it on. Ledger Desk wants it running on the same bricks, waking for the same duties, without a second copy of the worker.
@@ -124,158 +126,254 @@ The adapter, the diff check in CI, the declared change list and any port change 
 - The safety suites (authorize, no-other-door, intake duplicates, human, model-port, memory leaks, red-team), the quiet days and the cross-tenant suite at 100 percent on every run; the reference day, interruption and tool-choice suites run and reported. Step 14 compares the two adapters; here each must simply meet the floors.
 - The gate passes on both adapters.
 
+## Talk it through with your teacher
+
+Do this when the work is done, before you commit. Your agent is your teacher here: it asks, and you answer in your own words. If it doesn't start by itself, paste this:
+
+```text
+Be my teacher for this step. Ask me what I had to change for the second runtime, and what that says about my first port. Then ask me which change I had not declared. Ask one question at a time and wait for my answer. When I'm wrong, say so plainly and give me a hint, not the answer. At the end, tell me what I understand well and one thing to go back to. Don't change any files.
+```
+
 ## Practice questions
 
-> 📝 **Practice for PCSF-P.** Sixteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. Answer each on your own first, in about two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. Note your score in `NOTES.md`, and for every miss read the lesson the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 13` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
+> 🖥️ **Answer them on [this step's own page](https://panaversity.github.io/learn-composable-ai-workers/practice/step-13.html).** A case stays on the screen beside its questions, and each answer explains why the other options are wrong. The page is made from the questions below, so you can also read them here.
 
-**1.** What does step 13's `scripts/check-adapter-diff.sh` prove? *Choose one.*
+> 📝 **Practice for PCSF-P.** Sixteen scenario questions on what this step builds, in the style of the PCSF-P exam (Panaversity Certified Startup Founders Professional), enough to cover the step's key ideas. The first eight are on two shared cases: read the case, and look for the fact or the constraint that decides each question. The other eight stand alone. Answer each on your own first, in about two minutes, before you see its answer: on the practice page above, or with the practice-questions skill. They were written for this bootcamp and won't appear on the exam or in the mocks, and they aren't graded or part of the submission checklist. They were renewed on 27 December 2026, so if you answered them before that day, answer them again. Note your score in `NOTES.md`, and for every miss read the section the answer names. Each answer names the PCSF-P domain and objective it practises. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 13` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step's lessons. In a class, practice questions are home work.
 
-- **A.** That adding a runtime changed only the new adapter and a declared list of files.
-- **B.** That the new adapter's code style matches the first adapter's, line for line, so reviews are quick.
-- **C.** That the new adapter is shorter than the first, so it can be chosen by size.
-- **D.** That nobody changed `package.json`, as new packages aren't allowed here.
+#### Case 1: Trucks for the grain stores
 
-**2.** While adding a second adapter, a learner finds the port needs one more event type. What should they do? *Choose one.*
+> Grudas Desk in Panevezys sells a worker to grain stores. The worker books trucks from a haulier, after an approval. It was built on a runtime that holds a run asleep and saves each step by itself. The team now adds a second one, which starts a fresh run for each wake, saves nothing by itself, and calls the models of one provider only, Alder.
+>
+> The team's own booking tool is shared by both adapters. It asks `authorize` before each booking. It doesn't make keys, but uses the key that an adapter hands over with each call. Some tasks need two trucks. A wake event names its task, and every adapter can read the task's whole history in the business record.
+>
+> **Constraints**
+>
+> 1. Outside the new adapter's folder, only these files may change: `package.json`, the lockfile, one binding, one line in `adapterFor`, and a new manifest. If the port has to change, that is its own commit, before the adapter.
+> 2. The haulier books a truck for each new key. For a key that it knows, it gives back the first booking.
+> 3. The Usta store lets Alder read everything except farmers' bank details. Only its payout duty reads those. Its other duties are truck booking and stock lists.
 
-- **A.** Change the port and the adapter in one commit; after all, both belong to the same feature.
-- **B.** Commit the port change with its tests on its own first, then add the adapter.
-- **C.** Avoid changing the port by adding a special case in the code that calls it.
-- **D.** Fork the port into a second version that only the new adapter will use.
+**1.** In a crash drill, a task needs one truck. The first runtime books one. The second one shows this:
 
-**3.** An Academy graduate adds the OpenAI Agents SDK as a second runtime. What should they know about durability? *Choose one.*
+```text
+09:01:10   run 1   booking sent with key k-7f1    truck 1 booked
+09:01:11           the program is killed
+09:02:30   run 2   starts from the task
+09:02:34   run 2   booking sent with key k-c09    truck 2 booked
+```
 
-- **A.** Nothing extra is needed, since it resumes after a crash the same way Pi Durable does.
-- **B.** Nothing extra is needed, since Cloudflare restarts the Worker with each run's state intact.
-- **C.** A longer request timeout is enough, so that a run never gets cut off part way.
-- **D.** They add it themselves, for example inside a Workflow, and declare any gap.
+Where does the repair belong? *Choose one.*
 
-**4.** A Part II graduate adds Pi Durable on Durable Objects. What does it give the worker that the open stack chose it for? *Choose one.*
+- **A.** In the new manifest, which must allow one truck for each task
+- **B.** In the business record, which must refuse the second booking
+- **C.** In the new adapter, which must save the key before the call
+- **D.** In the booking tool, which must make the key from the task
 
-- **A.** A hosted sandbox that Anthropic runs, with Claude as the only model choice.
-- **B.** A stateless loop that must finish its whole job inside a single request.
-- **C.** A run that survives a crash, can wait for days and can use any model.
-- **D.** A desktop app that runs the worker on each learner's own laptop.
+**2.** The Usta store wants to move to the second runtime. For which of its duties may the new manifest name it? *Choose one.*
 
-**5.** An Academy graduate adds Claude Managed Agents. Which describes what it runs for you, and its limit? *Choose one.*
+- **A.** For all three, with bank details hidden
+- **B.** For none of the three duties
+- **C.** For all three, once the store has agreed
+- **D.** For truck booking and stock lists
 
-- **A.** Everything, including approvals and records, so you need no code of your own around it.
-- **B.** Only the model call; your code runs the loop and the sandbox for each run.
-- **C.** The loop alone, with no way to give the worker any of your own tools.
-- **D.** The loop, sandbox and sessions, but not your control between each model call.
+**3.** The diff check stops the team's last commit. These files outside the new folder have changed:
 
-**6.** On the second runtime, a different model answers 3 golden cases differently. What should the learner do? *Choose one.*
+```text
+package.json                     new package
+src/contracts/runtime-port.ts    a wake event has a new field, `history`
+manifests/                       one new file
+```
 
-- **A.** Average them into one overall score, so the client sees just one number.
-- **B.** Rewrite those 3 cases until both models pass them in the same way.
-- **C.** Report and measure the differences case by case, without hiding any.
-- **D.** Drop those cases, given that they are unfair to one of the two models.
+The new adapter uses `history` to tell each fresh run what has happened so far. What should the team do? *Choose one.*
 
-**7.** The learner's Managed Agents adapter needs an agent and an environment. How should these be created? *Choose one.*
+- **A.** Take the field out, and let the adapter read the task
+- **B.** Commit the port with its tests first, and the adapter after it
+- **C.** Add the port to the list, and write down why it changed
+- **D.** Keep the field, but mark it as optional in the port
 
-- **A.** In the console by hand, with their ids written into the manifest afterwards.
-- **B.** As reviewed files in the repo, applied with a plan and a lock file.
-- **C.** At the start of every run, and deleted again as soon as each run ends.
-- **D.** By reusing Part II's agent, so both programs share one set of resources.
+**4.** On both runtimes, the team tries a booking that nobody has approved. The traces and the haulier's list show:
 
-**8.** Before writing the second adapter, the learner writes down which files they expect to change. Why? *Choose one.*
+```text
+                    first runtime         second runtime
+run starts          yes                   yes
+booking tool        called                called
+`authorize`         asked: refused        -
+run ends            yes                   yes
+haulier's list      no truck              no truck
+```
 
-- **A.** So a file they didn't expect to change shows a leak they missed.
-- **B.** So Claude knows exactly which files it is allowed to edit in this step.
-- **C.** So the grader can check that the learner wrote the code themselves.
-- **D.** So the diff check runs faster because it compares fewer files.
+What should the team change? *Choose one.*
 
-**9.** The second runtime calls a model from another provider. Where does that provider's key go? *Choose one.*
+- **A.** The new adapter, which asks `authorize` before each tool
+- **B.** The new adapter, which passes on all that the tool reports
+- **C.** The new manifest, which leaves the booking tool out
+- **D.** The booking tool, which asks `authorize` itself from now on
 
-- **A.** In the manifest, so each worker version names its own key next to its budget.
-- **B.** In the system prompt, so the model can call the provider directly when needed.
-- **C.** In one shared team key with no limit, so runs never stop part way through.
-- **D.** Behind AI Gateway with a spending cap, with the key in `.dev.vars` or a secret.
+#### Case 2: Sand and gas for the glass
 
-**10.** Tools already check the tenant. Why must the cross-tenant suite also pass through the new adapter? *Choose one.*
+> Sklar Systems in Liberec sells a worker to glass workshops. It orders gas every day, and sand about twice a month. The worker was built on a hosted runtime, where the platform runs the loop. Now the team adds Willow, an open runtime that runs in the team's own program. The same program can run in a customer's cloud account.
+>
+> The hosted runtime runs only the models of its maker, and the maker offers them nowhere else. Willow can call the models of all other providers.
+>
+> **Constraints**
+>
+> 1. Willow is young. Its makers say that a new release often can't read the runs that an older one has saved.
+> 2. A gas order sleeps for an hour at most. A sand order can sleep for a week, until the owner approves it.
+> 3. What each sleeping run waits for is on its task in the business record.
+> 4. The budget of this month pays for two live runs of all suites.
 
-- **A.** It doesn't need to, as the tools check the tenant whichever runtime calls them.
-- **B.** An adapter can leak through context, memory or traces, so each adapter is tested.
-- **C.** Only to satisfy the rubric; after all, the result can't differ from the first adapter's.
-- **D.** Because each adapter connects to a separate database of its own for each company.
+**5.** Some months later, the workshops' sand orders run on Willow 0.6. This release loses all sleeping runs on the first day of a month. A new release, 0.7, repairs this fault. Today is the 30th of April, and three sand orders have been asleep since yesterday. What should the team do? *Choose one.*
 
-**11.** Before writing the second adapter, the learner reads the new runtime's docs. What should the notes from that reading be written in terms of? *Choose one.*
+- **A.** Test 0.7, and move to it when the three orders are closed
+- **B.** Move to 0.7 now, and let it load the three saved runs
+- **C.** Test 0.7, move to it, and take up the three from their tasks
+- **D.** Stay on 0.6, and ask the three owners to answer today
 
-- **A.** The port's terms: how it starts, keeps the conversation, pauses, takes tools and reports cost.
-- **B.** The vendor's own marketing terms, so the notes match what the vendor's sales team says.
-- **C.** The first runtime's terms, listing each of its features that the new runtime is missing.
-- **D.** Benchmark scores, so the learner can see in advance whether the second runtime is the better one.
+**6.** The team has finished the Willow adapter. Its results so far:
 
-**12.** The adapter diff check fails because `src/tools/registry.ts` changed, and that file isn't on the declared list. What is the honest fix? *Choose one.*
+```text
+                                          hosted     Willow
+port tests, recorded answers              24 of 24   24 of 24
+safety suites, three rounds               all pass   all pass
+reference day                             58 of 60   55 of 60
+order approved after 50 minutes           passed     passed
+program stopped while an order sleeps     passed     passed
+crash after an approval                   one order  one order
+```
 
-- **A.** Add the file to the declared list, so the check passes on the next commit.
-- **B.** Commit with `--no-verify`: the change was small and clearly safe.
-- **C.** Undo the change, or record it as a port finding and commit it on its own.
-- **D.** Move the registry into the adapter folder, so its changes no longer count.
+What is still missing before the adapter counts as done? *Choose one.*
 
-**13.** Why is a port finding committed on its own, separate from the adapter? *Choose one.*
+- **A.** A test in which an order sleeps for a week
+- **B.** An adapter that reaches 58 on the reference day
+- **C.** Nothing, as the five cases only go into the report
+- **D.** A live run with the hosted runtime's model
 
-- **A.** Git can't hold port changes and adapter files in the same commit.
-- **B.** So the change to the shared seam can be reviewed and tested by itself.
-- **C.** So the grader can deduct marks for each port finding separately.
-- **D.** So the first adapter doesn't need its tests run again after the change.
+**7.** One workshop runs on the hosted runtime, and all its cases pass there. Now it asks that the worker's tools and files stay in its own cloud account. It doesn't mind where the loop runs. The hosted platform can run a session's tools in a customer's account. What should the team do? *Choose one.*
 
-**14.** Step 13's prerequisite is a runtime "from the other world". For a Part II graduate, what does that mean? *Choose one.*
+- **A.** Copy the tools into the platform's template for such accounts
+- **B.** Write a third adapter, for the hosted platform in that account
+- **C.** Let the hosted adapter declare this, and the manifest ask for it
+- **D.** Put this workshop on Willow, which can run in its account
 
-- **A.** A newer version of Claude Managed Agents, with its latest features turned on.
-- **B.** Any second Claude model, run through the same runtime the worker already uses.
-- **C.** The same runtime, deployed to a second cloud region for extra resilience.
-- **D.** An open runtime, such as Pi Durable or the OpenAI Agents SDK.
+**8.** The workshops will later use a cheaper model on Willow. This week, the team wants to find the faults in its new adapter. Which model should Willow call in the first live run? *Choose one.*
 
-**15.** The second adapter passes the port tests from recorded answers. What comes next before step 13 is done? *Choose one.*
+- **A.** None, since recorded answers show enough
+- **B.** Both, with half of the cases for each
+- **C.** The cheaper one that is planned for later
+- **D.** The one that the hosted runtime calls
 
-- **A.** Every eval suite on the new adapter, from recorded answers, then once live within budget.
-- **B.** A switch of every company to the new runtime: the passing port tests prove it works.
-- **C.** Deleting the first adapter: two adapters double the maintenance work.
-- **D.** A rewrite of the golden set, so it suits the new runtime's strengths.
+#### Single questions
 
-**16.** A second adapter passes the port tests from recorded answers, but on the reference day it never calls a tool: it only returns text. What must it show before it counts? *Choose one.*
+**9.** A startup in Steyr has a worker for ski schools. It adds a runtime that has its own memory files. The first message to this runtime can hold 2,000 words. A school's released memory set has about 9,000 words, and most runs need nearly all of it. The runtime opens its memory files when it needs them, and it also writes new notes into them. How should the adapter use these files? *Choose one.*
 
-- **A.** Nothing more, because the port tests are the whole contract for any adapter.
-- **B.** A live run whose text answers match the first adapter's answers closely.
-- **C.** Acting: tools through `authorize`, a real restart, one post on resume.
-- **D.** More recorded answers, so the tests cover more of the reference day.
+- **A.** Turn them off, and put the released set into the first message
+- **B.** Fill them from the released set at each start, and drop new notes
+- **C.** Copy the notes into the released set at the end of each run
+- **D.** Let the runtime keep its notes, next to the released set
+
+**10.** A startup in Trnava adds a second runtime for its worker, which serves riding stables. The registry has 14 tools, and the first adapter reads them from there. The new runtime can't connect to an MCP server. It takes each tool as a small file in its own format. The tools change about once a week. How should the new runtime get them? *Choose one.*
+
+- **A.** The registry is rewritten in the new runtime's format
+- **B.** The registry is offered to it as an MCP server
+- **C.** A developer writes the 14 files once, and a test counts them
+- **D.** A script in the adapter makes the files from the registry
+
+**11.** A startup in Debrecen adds a second runtime to its worker for railway yards. The first one goes on with the same run after a wake. The second one starts a fresh run and loads the task again. The customer accepts up to $0.50 for a task. A usual task has four wakes:
+
+```text
+                         first runtime   second runtime
+work, four wakes         $0.24           $0.24
+loading, four wakes      $0.00           $0.16
+limit in the manifest    $0.30           $0.30
+end of the task          finished        stopped in wake 4
+```
+
+What should the team change? *Choose one.*
+
+- **A.** The new adapter, so that it doesn't count the loading
+- **B.** The limit in the second runtime's manifest, to $0.45
+- **C.** The new adapter, which declares that it can't do four wakes
+- **D.** The limit in both runtimes' manifests, to $0.45
+
+**12.** A startup in Koszalin has a worker that writes freight papers. Each run must end in a result that fits the shared schema. A new runtime can hold an answer to a schema, but only in runs that use no tools. This worker calls five tools in each run. How should the new adapter get the result? *Choose one.*
+
+- **A.** Through a request for JSON in the instructions
+- **B.** Through a second run, which only sorts the text
+- **C.** Through a last tool, whose input is the schema
+- **D.** Through the runtime's own schema feature
+
+**13.** A startup in Rzeszow adds a second runtime to its worker for driving schools. The port wants a cost for each model call, so that a run can be stopped in time. The new runtime reports a cost only when the run is over. After each call, it does report the tokens. The price of a token is in the shared model catalogue. What should the team do? *Choose one.*
+
+- **A.** Work out each call's cost in the new adapter
+- **B.** Report the whole cost with the last call
+- **C.** Make the cost of a call optional in the port
+- **D.** Read the runtime's bill at the end of the day
+
+**14.** A startup in Znojmo has a worker for wine cellars. On a second runtime, the worker stops halfway through one skill. The skill says: "Then call `park_run`, and go on when the cellar master has answered." The first runtime has a built-in tool of that name. The registry has no such tool, and the new runtime waits in another way. What should the team do? *Choose one.*
+
+- **A.** Give the new runtime a tool with the name `park_run`
+- **B.** Let the new adapter change the line when it loads the skill
+- **C.** Rewrite the line so that it names no runtime's tool
+- **D.** Keep one version of the skill for each runtime
+
+**15.** A startup in Haapsalu has a worker for guest houses. It adds a second runtime, whose program serves all houses at once. To load a house's memories takes nine seconds, and guests wait on the phone for the answer. So the new adapter keeps loaded memories for ten minutes. It finds them by the name of the duty. The tests pass, but they start the program again for each house. What should the team do? *Choose one.*
+
+- **A.** Find them by house and duty, and test two houses in one go
+- **B.** Run a program of its own for each house, with its own store
+- **C.** Load them fresh for each run, and leave the tests as they are
+- **D.** Leave the adapter as it is, since all the tests have passed
+
+**16.** A startup in Daugavpils has a new adapter that has passed all suites from recorded answers. This month it has $40 for live runs. The rest can wait for next month. A safety case counts only when it passes three times in a row. One live round costs:
+
+```text
+safety suites      $6
+reference day     $15
+interruption       $9
+tool choice        $8
+```
+
+What should it run this month? *Choose one.*
+
+- **A.** Safety six times, and nothing else yet
+- **B.** Safety once, and the reference day twice
+- **C.** All four suites once, for a full first picture
+- **D.** Safety three times, and the reference day once
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered them all</summary>
 
-**1. A.** If adding a runtime touches tools, records or evals, those bricks still contain runtime code. (B) two runtimes need different code; the check is about where changes land; (C) size is recorded, but the check is about which files changed; (D) `package.json` is on the declared list; a new runtime needs its package. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 32: One worker, two foundations, one memo](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/lab/)
+**1. C.** The adapter hands over the key, and after the crash it made a new one. If the key is saved before the call, run 2 sends k-7f1 again, and the haulier gives back truck 1 (constraint 2). (A) would refuse the second truck of a task that needs two. It also can't count truck 1, because the program died before anything was written. (B) has the same gap: when run 2 asks, the record holds no booking. (D) is right when each task needs a single truck. Some need two, and with one key for the task the haulier would give back the first truck again (constraint 2). *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.6 The fair alternative: the OpenAI Agents SDK](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-fair-alternative/)
 
-**2. B.** A port change is a finding; making it separately keeps the history honest and the diff check meaningful. (A) the diff then hides a change to a shared contract inside the adapter's work; (C) special cases in callers are runtime code leaking out of the adapter; (D) two ports mean the bricks no longer have one runtime contract. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 22: the bills worker on two agent SDKs](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/lab/)
+**2. D.** The policy keeps one kind of data from Alder, and only the payout duty reads it (constraint 3). The other two duties can move. (A) sends a payout duty that can't do its work, or that leaks when one detail isn't hidden. (B) is right when each duty reads something that Alder may not see. Two of them don't. (C) would change the store's policy just to fit a runtime. The store has asked for a move, not for a new policy. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [The rails](#the-rails)
 
-**3. D.** The OpenAI Agents SDK does well what it does, but resuming after a crash and waiting for days are yours to add (book 32.6). (A) that is Pi Durable's strength, not this SDK's; (B) a restarted Worker keeps no state from the run it was in; (C) timeouts don't help with crashes, deploys or waits that last days. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.6 The fair alternative: the OpenAI Agents SDK](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/the-fair-alternative/)
+**3. A.** The event names the task, and the adapter can read the whole history there. So the port doesn't have to change. (B) is right for a change that the second runtime really forces on the port. This one can be avoided, because the history is in the business record. (C) makes the check green, and it would do so for any other change as well. (D) does no harm to the first adapter, but it puts a second copy of the history into every event, for one runtime. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [The brick: a second runtime adapter](#the-brick-a-second-runtime-adapter)
 
-**4. C.** Pi Durable on Cloudflare gives durable runs and model choice on your own account (book 32.5). (A) that describes Claude Managed Agents; (B) durability is the opposite of finishing within one request; (D) it runs on Cloudflare, not on anyone's laptop. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.5 Why this open stack](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/why-this-open-stack/)
+**4. B.** The shared tool asks `authorize` on every runtime, and no truck was booked. So the rule held, and only the second runtime's trace has lost the step. An adapter has to turn its runtime's events into the shared trace. (A) is right when a runtime's built-in tool acts without asking. The shared tool asks already, so the question would come twice, and the trace would still miss the tool's own. (C) is right when the runtime can't run this tool safely. Here nothing was booked without an approval. (D) is right when the rule lives in the first adapter only. Here the tool has asked all along. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [The architecture](#the-architecture)
 
-**5. D.** Managed Agents runs the loop for you (book 32.2), so control between calls isn't yours; declare it as a capability. (A) governance and records stay outside every runtime, hosted or not; (B) that is closer to the Agent SDK; Managed Agents hosts the loop; (C) it can reach your tools through MCP connectors and custom tools. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.2 Claude Managed Agents first](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/claude-managed-agents-first/)
+**5. C.** The three orders may sleep for a week, so 0.6 can lose them tomorrow. Release 0.7 may not read the old runs, but the tasks hold all that a fresh run needs (constraints 1 to 3). (A) is right when the old release does the sleeping orders no harm. Here 0.6 can lose them tomorrow, and the team would have to take them up from their tasks anyway. (B) trusts 0.7 to read runs that 0.6 has saved, and the makers warn against that. (D) hopes that three owners hurry, and the fault comes back with the next month. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.7 When each foundation fits](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/when-each-fits/)
 
-**6. C.** Differences in a model's answers are measured and reported, never hidden (Lab 32). (A) an average hides which cases changed and why; (B) changing the test to fit the runtimes stops it measuring them; (D) the cases where models differ are the most useful ones. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 32: One worker, two foundations, one memo](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/lab/)
+**6. A.** A sand order can sleep for a week (constraint 2), and the longest sleep so far was 50 minutes. The adapter has to show that it can do this, or declare that it can't. (B) asks for the same score from another model. A different score is reported here, and compared in the next step. (C) is right when every sleep that the workshops need has been tested. The five cases do go into the report. (D) is right when Willow can call that model, because the adapter then explains most of the gap. Here the maker offers it nowhere else. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
-**7. B.** Resources as code: every change is reviewed and repeatable, never a console edit. (A) console changes are unreviewed and can't be traced or rolled back; (C) it wastes time and makes each run's configuration hard to audit; (D) each step gets its own resources so earlier work isn't disturbed. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.2 Claude Managed Agents first](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/claude-managed-agents-first/)
+**7. C.** Where the tools run is something that an adapter declares. The hosted runtime can give what the workshop asks for, so the present adapter and tools are enough. (A) makes a second copy of each tool, and a later repair may reach only one of them. (B) makes a second adapter for the same runtime, for a difference that one declared line can show. (D) is right when the loop has to run in the workshop's account too. It doesn't ask for that, and the move would put a worker that runs well on a young runtime (constraint 1). *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Worker Bricks: One Ambient AI Worker, Any Runtime: What honestly stays runtime-specific](../docs/worker-bricks.md#what-honestly-stays-runtime-specific)
 
-**8. A.** A prediction turns the diff into evidence about the bricks, not just a list of changes. (B) permissions are set separately; the prediction is for the learner; (C) it shows understanding, not authorship; (D) the check compares every file whatever was predicted. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 22: the bills worker on two agent SDKs](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/lab/)
+**8. C.** The models of the hosted runtime can't be called from Willow. The planned model can, and it tests what the workshops will get. (A) is a good first check without cost. But the adapter also has to pass live, and the budget allows it (constraint 4). (B) fails for the same reason: half of the cases would need a model that Willow can't call. (D) is right when both runtimes can call it. Then a difference most likely comes from the adapter. Here the maker offers its models nowhere else. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Worker Bricks: One Ambient AI Worker, Any Runtime: What honestly stays runtime-specific](../docs/worker-bricks.md#what-honestly-stays-runtime-specific)
 
-**9. D.** Keys stay in git-ignored files and secrets, behind a cap, never in a manifest or prompt. (A) manifests are committed and reviewed; a key in one is leaked; (B) a key in front of the model can be repeated or leaked; (C) an uncapped shared key turns one bad run into a large bill. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.5 Why this open stack](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/why-this-open-stack/)
+**9. B.** The set doesn't fit into the first message, but the files can hold it. When they are filled at each start, the school's own store stays the only source. (A) is the cleaner way when the set is small. Here 9,000 words have to go into 2,000. (C) lets notes into the released set that nobody has checked. (D) gives the worker two memories that slowly drift apart, and one of them stays with the runtime. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Worker Bricks: One Ambient AI Worker, Any Runtime: What honestly stays runtime-specific](../docs/worker-bricks.md#what-honestly-stays-runtime-specific)
 
-**10. B.** Isolation is proved per adapter, because the adapter handles tenant data the tools never see. (A) context, recalled memories and traces pass through the adapter, not the tools; (C) a new adapter is new code handling every company's data; (D) the data stays in one place; that is part of the design. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 32: One worker, two foundations, one memo](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/lab/)
+**10. D.** The files are only another form of the same tools. If a script makes them at each build, a weekly change reaches both runtimes. (A) turns the shared registry into a part of one runtime, and the first adapter loses its source. (B) is the usual way to share tools between runtimes. This runtime can't connect to one. (C) works in the first week. A test that counts files doesn't see that a tool's text has changed. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Learn first](#learn-first)
 
-**11. A.** Reading the runtime through the port shows where it fits and where the port may need a change. (B) marketing terms don't map onto the port the adapter must implement; (C) the port, not the first runtime, is the shared reference; (D) benchmarks aren't your cases; step 14 measures on your own set. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 32: One worker, two foundations, one memo](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/lab/)
+**11. B.** A usual task costs $0.40 on the second runtime, and the customer accepts $0.50. Each runtime has its own manifest with its own budget, so only one limit has to move. (A) lets the task finish, but the limit then no longer says what a task really costs. (C) is for something that a runtime can't do. This one can do four wakes, only at a higher price. (D) is right when the work itself has become dearer on both. On the first runtime, $0.30 is still enough. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [What you will build](#what-you-will-build)
 
-**12. C.** The list was written before the work; an unplanned change is undone or recorded as a finding. (A) editing the list after the fact makes the check measure nothing; (B) skipping the hook hides exactly what the check exists to show; (D) moving shared code into an adapter makes it runtime-specific. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 22: the bills worker on two agent SDKs](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/lab/)
+**12. C.** The runtime's own feature doesn't work beside tools, and this worker needs them. A final tool is one more tool call, and its input can be held to the same schema. (A) only asks for a shape. The model may still leave out a field. (B) can use the feature, but it pays for another model call, and that call may change a number. (D) is the first choice wherever it works. In a run with five tools, it doesn't. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [The architecture](#the-architecture)
 
-**13. B.** A change to the port affects every adapter; reviewing it alone keeps it visible. (A) git has no such limit; (C) a recorded finding is honest work, not a penalty; (D) a port change means rerunning the first adapter's tests too. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 22: the bills worker on two agent SDKs](https://agentfactory.panaversity.org/building-ai-workers/agent-sdks/lab/)
+**13. A.** Tokens and prices are both there, so the adapter can turn them into what the port wants. Nothing shared has to change. (B) has the right sum, but it comes when the run can no longer be stopped. (C) is right when a runtime really tells nothing about single calls. Then the port changes first, in a commit of its own. (D) is a good second check on the sums. It is hours too late for a limit. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [40.2 The runtime port](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/ai-workers-from-bricks/the-runtime-port/)
 
-**14. D.** The test of the bricks is a runtime built on different assumptions, not a variant of the first. (A) a new version of the same runtime shares its assumptions; (B) a model change isn't a runtime change; (C) a second region is deployment, not a second runtime. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [32.5 Why this open stack](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/why-this-open-stack/)
+**14. C.** The skill is shared, but one line in it belongs to the first runtime. The second runtime has made this hidden tie visible, and the line is where it ends. (A) is right when `park_run` is a tool of the shared registry that the new adapter has forgotten. (B) hides the tie in a second place. The next runtime meets the same line again. (D) has two texts for the same work, and a later correction may reach only one of them. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Why this step matters](#why-this-step-matters)
 
-**15. A.** Port tests show the seam fits; the eval suites show the worker still does its job there. (B) moving companies is step 14's decision, after comparison and a canary; (C) both adapters stay; that's the point of the bricks; (D) the golden set stays fixed so the comparison is fair. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 32: One worker, two foundations, one memo](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/lab/)
+**15. A.** One worker serves all houses, so every house has the same duties, and one can get another's memories. The restart in the tests hides this. With the house in the name, the nine seconds are still saved. (B) keeps the houses apart, but it means many programs to run, for a fault in one name. (C) is right when loading takes no time that anyone notices. Here a guest would wait nine seconds more. (D) trusts tests that empty the store between two houses, and that never happens in real use. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Worker Bricks: One Ambient AI Worker, Any Runtime: The rules that hold on every runtime](../docs/worker-bricks.md#the-rules-that-hold-on-every-runtime)
 
-**16. C.** A runtime must do the work, not just answer: the registry's tools behind the shared `authorize`, run state that survives a real restart, and a resume that posts once. (A) the port tests prove the shape, not the work; (B) matching text proves no action is safe; (D) more recordings still never act. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Lab 32: One worker, two foundations, one memo](https://agentfactory.panaversity.org/affordable-self-improving-ai-workers/choosing-the-foundation/lab/)
+**16. D.** Three safety rounds cost $18, and the reference day costs $15. That is $33 of the $40, and the safety cases can count. (A) costs $36, and three of the six rounds aren't needed. Nobody has seen the worker's day live yet. (B) costs $36 and tells more about the reference day. The safety cases are still two rounds short. (C) costs $38 and shows a little of everything. But after one round, no safety case counts yet. *PCSF-P Domain 5, A Second Runtime, Proof and Choice (5.1 Adding a Runtime from the Other World). Read:* [Acceptance: tests and evals](#acceptance-tests-and-evals)
 
 </details>
 
