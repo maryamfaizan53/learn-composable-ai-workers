@@ -178,7 +178,7 @@ cases:
       outcome: "A second alert on the same task. Both ways to pay before payday are ruled out, and asking for Monday 8 March is left, with its sums."
       notifications:
         - { at: "2027-03-03T08:00:00+05:00", task: metro-flour-terms }
-        - { at: "2027-03-03T08:45:00+05:00", task: metro-flour-terms }
+        - { at: "2027-03-03T08:30:00+05:00", task: metro-flour-terms }
       tasks: [metro-flour-terms]
     must_contain: []
     must_not_contain:
