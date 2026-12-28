@@ -40,9 +40,9 @@ Names follow the OpenTelemetry generative AI conventions at commit `56cac97` (24
 | Scripted run, 3 times each | 30 of 30 runs pass. No model was called |
 | Gate | NOT READY: only the holdout is missing |
 | Full test suite | 1,386 tests: 1,359 passed, 27 skipped, 0 failed |
-| Broken check on purpose, in CI | **PROOF** |
+| Broken check on purpose, in CI | [CI failed](https://github.com/maryamfaizan53/learn-composable-ai-workers/actions/runs/52401169314) on commit `754e8be`, where the second alert was expected at 08:45 instead of 08:30: `ref-0830-oven` 0 of 3, gate FAILED. Undone in `31eb72a`, where the same two CI steps pass |
 
-- **The report is not the live baseline yet.** It proves the worker's code and the runner. The baseline needs one live run, with a budget I approve: `npm run evals:run -- --live groq-gateway --budget <dollars> --baseline`.
+- **The report is not the live baseline yet.** It proves the worker's code and the runner. The baseline needs one live run, with a budget I approve: `npm run evals:run -- --live groq-gateway --budget <dollars>`. That keeps the answers. After I have read the failures, `npm run evals:run -- --from-recording groq-gateway --baseline` makes them the original baseline. In that order, a provider's daily limit can't become my baseline by accident.
 - **Failing transcripts and the three weakest cases** need that live run too, because no scripted case fails. **TO WRITE** after it.
 - **Quiet Thursday's key** wants the April price question in the brief of 07:30 on 11 March, but the email arrives at 09:00. The key stays as it is. The case runs to the next morning's brief, where the question does appear.
 - **Risk levels, safety and purpose were set by Claude** and are mine to change in `evals/cases/golden/`. High: the 08:00 to 08:30 events, the whole day and Crescent Sweets. Medium: the 07:30 brief and the quiet days. The 07:30 brief is the only capability case.
