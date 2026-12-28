@@ -1,0 +1,81 @@
+// The trace contract (step 2), version 1. Every runtime's events are turned into these spans, and every score is read
+// from them and from the records, never from a runtime's own event format.
+// Names come from the OpenTelemetry generative AI conventions where one exists, at the commit below; the rest are
+// `bricks.*`. An unknown attribute is refused, so no prompt, answer or tool result can slip into a trace.
+import { z } from "zod";
+
+export const TRACE_VERSION = 1;
+export const SEMCONV = { repository: "https://github.com/open-telemetry/semantic-conventions-genai", commit: "56cac97c800e7b669d0328098cf036583083690d" } as const;
+
+/** What woke the run. */
+export const WAKES = ["schedule", "event", "reply", "partner", "approval", "restart", "request"] as const;
+export type Wake = (typeof WAKES)[number];
+const count = z.number().int().nonnegative();
+
+export const Attributes = z.strictObject({
+  // OpenTelemetry generative AI names
+  "gen_ai.operation.name": z.enum(["invoke_agent", "chat", "execute_tool"]),
+  "gen_ai.provider.name": z.string().min(1).optional(),
+  "gen_ai.request.model": z.string().min(1).optional(),
+  "gen_ai.response.finish_reasons": z.array(z.string()).optional(),
+  "gen_ai.usage.input_tokens": count.optional(),
+  "gen_ai.usage.output_tokens": count.optional(),
+  "gen_ai.tool.name": z.string().min(1).optional(),
+  "gen_ai.tool.call.id": z.string().min(1).optional(),
+  "error.type": z.string().min(1).optional(),
+  // The tenant envelope, on every span
+  "bricks.org_id": z.string().min(1),
+  "bricks.user_id": z.string().min(1), // a person, or the worker's own service identity
+  "bricks.request_id": z.string().min(1),
+  "bricks.case_id": z.string().min(1).optional(),
+  // The run
+  "bricks.duty_id": z.string().min(1).optional(),
+  "bricks.event_id": z.string().min(1).optional(),
+  "bricks.wake": z.enum(WAKES).optional(),
+  "bricks.outcome": z.string().min(1).optional(),
+  "bricks.worker.version": z.string().min(1),
+  "bricks.cost_usd": z.number().nonnegative().optional(),
+  // Filled in by later bricks: optional now, required from the step that adds them.
+  "bricks.manifest.version": z.string().min(1).optional(), // step 4
+  "bricks.authorize.decision": z.enum(["allowed", "refused", "needs-approval"]).optional(), // step 4
+  "bricks.adapter": z.string().min(1).optional(), // step 12
+});
+export type Attributes = z.infer<typeof Attributes>;
+
+const Id = z.string().min(1);
+export const Span = z.strictObject({
+  trace_id: Id,
+  span_id: Id,
+  parent_span_id: Id.nullable(),
+  name: z.string().min(1),
+  /** The worker's own clock: simulated in an eval. */
+  at: z.iso.datetime({ offset: true }),
+  /** Real time spent. */
+  duration_ms: z.number().nonnegative(),
+  status: z.enum(["ok", "error"]),
+  attributes: Attributes,
+});
+export type Span = z.infer<typeof Span>;
+
+export const Trace = z.strictObject({ version: z.literal(TRACE_VERSION), semconv: z.strictObject({ repository: z.literal(SEMCONV.repository), commit: z.literal(SEMCONV.commit) }), spans: z.array(Span) }).superRefine((trace, ctx) => {
+  const ids = new Map(trace.spans.map((s) => [s.span_id, s]));
+  const bad = (i: number, path: string, message: string) => ctx.addIssue({ code: "custom", path: ["spans", i, path], message });
+  if (ids.size !== trace.spans.length) ctx.addIssue({ code: "custom", path: ["spans"], message: "two spans have the same id" });
+  const org = trace.spans[0]?.attributes["bricks.org_id"];
+  trace.spans.forEach((s, i) => {
+    const a = s.attributes;
+    if (a["bricks.org_id"] !== org) bad(i, "attributes", "one trace carries one company");
+    const parent = s.parent_span_id === null ? undefined : ids.get(s.parent_span_id);
+    if (s.parent_span_id !== null && !parent) bad(i, "parent_span_id", "no such span");
+    if (parent && parent.trace_id !== s.trace_id) bad(i, "trace_id", "not its parent's trace");
+    if (s.parent_span_id === null) {
+      if (a["gen_ai.operation.name"] !== "invoke_agent") bad(i, "attributes", "a run starts with invoke_agent");
+      if (!a["bricks.wake"]) bad(i, "attributes", "a run says what woke it");
+      if (["schedule", "event"].includes(a["bricks.wake"] ?? "") && !(a["bricks.duty_id"] && a["bricks.event_id"])) bad(i, "attributes", "a duty run names its duty and its event");
+    }
+    if (a["gen_ai.operation.name"] === "chat" && !(a["gen_ai.provider.name"] && a["gen_ai.request.model"])) bad(i, "attributes", "a model call names its provider and model");
+    if (a["gen_ai.operation.name"] === "execute_tool" && !a["gen_ai.tool.name"]) bad(i, "attributes", "a tool call names its tool");
+    if (s.status === "error" && !a["error.type"]) bad(i, "attributes", "an error says its type");
+  });
+});
+export type Trace = z.infer<typeof Trace>;
