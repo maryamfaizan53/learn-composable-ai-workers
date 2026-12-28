@@ -74,20 +74,22 @@ My words, 28 December 2026.
 >
 > Abhi main ye claim nahi karungi ke mera worker poori tarah runtime-independent hai, kyun ke abhi naye runtime par complete migration aur live model ke saath poore din ki working prove nahi hui hai.
 
-## Inventory rows: not verified yet
+## Inventory rows: my review
 
-What I expect of each row, in my words. I haven't matched them with the source code yet, so none of them is verified.
+Five clean rows and two leaks rows, reviewed on 28 December 2026 with AI help. My words, as I sent them:
 
-- `src/models/`: "Ye clean hona chahiye, kyun ke model interface kisi specific runtime par dependent nahi hona chahiye."
-- `src/dsor/`: "Ye clean hona chahiye, kyun ke business records mein changes runtime se independent hone chahiye."
-- `src/policy/`: "Business policies runtime change hone se change nahi honi chahiye."
-- `src/browser/`: "Browser capability ko kisi specific runtime ke saath tightly connect nahi hona chahiye."
-- `src/duties/`: "Duties independent honi chahiye, lekin `level0.ts` ki separate leak row hai."
-- `src/duties/level0.ts`: "Iski runtime dependency ko remove karna hoga."
-- `src/worker/index.ts`: "Ismein identified runtime dependency ko isolate karna hoga."
-- `src/triggers/approval-wait.ts`: "Approval ka mechanism kisi ek runtime par dependent nahi hona chahiye."
+> 1. src/models/ — Isko main completely clean nahi kahungi. `index.ts` ki lines 5, 18 aur 27 mein Pi ka Models type import, export aur return ho raha hai. Provider library ka import allowed hai, lekin public type abhi bhi Pi se coupled hai. Isliye main isko clean with qualification rakhungi.
+> 2. src/dsor/ — Is folder mein direct runtime imports nahi mile. `door.ts` ki line 42 par har call ke liye authority dobara check hoti hai. Main isko clean rakhungi, lekin Step 7 mein single door wali requirement address karungi.
+> 3. src/policy/ — `authorize.ts` ki lines 54 aur 75–97 mein authorization aur approval checks code level par ho rahe hain. Ye directly Pi runtime par dependent nahi hain, isliye main isko clean rakhungi.
+> 4. src/browser/ — `session.ts` ki line 4 mein agents/browser import ho raha hai, jo Cloudflare ki browser library hai, AI runtime nahi. `runner.ts` ki line 27 mein browser ka apna alarm bhi hai. Isliye main isko clean rakhungi.
+> 5. src/duties/ — `store.ts` ki lines 76, 84 aur 96 se confirm hota hai ke duties aur unki versions Neon mein store hoti hain. Main folder ko clean rakhungi, lekin level0.ts ko separate leak hi rakhungi.
+> 6. src/worker/index.ts — Lines 10–11, 469 aur 475 mein Pi ka Wake, SQLite storage aur onWake mechanism use ho raha hai. Ye actual runtime leak hai. Main conversation dependency Step 10 aur runtime host Step 12 mein address karungi.
+> 7. src/triggers/approval-wait.ts — Lines 6, 22 aur 35–39 mein Pi ka Harness, signals aur sleeping state use ho rahi hai. Is file ke import references do scripts aur do test files mein mile hain, production worker ke source mein nahi. Isliye ye code-level leak hai, lekin main isko active production leak claim nahi karungi. Isko Step 8 aur Step 12 mein address karungi.
+>
+> Meri understanding ye hai ke sirf runtime import check karna kaafi nahi hai. Public types, storage, pending decisions aur wake mechanism bhi check karne chahiye, kyun ke runtime replace karte waqt ye dependencies bhi problem ban sakti hain.
+> Ye static code review hai. Maine abhi runtime replacement ya live deployment test ka claim nahi kiya hai.
 
-> Main actual imports aur inventory mein mentioned fixing steps ko source code ke saath match karungi. Jab tak verify nahi kar leti, main in rows ko verified mark nahi karungi.
+**Claude's check (not my words).** Every line I named holds what I say it holds, in this step's code. The import count for `approval-wait.ts` is right too: two scripts and two test files.
 
 ## Reflection
 

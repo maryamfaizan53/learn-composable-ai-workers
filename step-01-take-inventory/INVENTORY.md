@@ -1,6 +1,6 @@
 # Step 1 inventory: Ledger Desk's worker as bricks
 
-> **Draft by Claude, 27 December 2026, from the code. Not checked by the learner yet.** Open five "clean" rows and two "leaks" rows, read the code, and correct what you disagree with. A folder row covers every file in it except those with their own row above.
+> Drafted by Claude, 27 December 2026, from the code. I reviewed seven rows on 28 December 2026 with AI help, a static review: five clean and two leaks (`NOTES.md`, *Inventory rows: my review*). I changed one, `src/models/`. The other rows are not reviewed. A folder row covers every file in it except those with their own row above.
 
 ## Least sure, check these first
 
@@ -31,7 +31,7 @@
 | `scripts/golden.ts` | evals and traces | leaks | `import { MemoryStorage } from "@earendil-works/pi-durable";` (runtime import) | 2 |
 | `scripts/pi-rehearsal.ts` | evals and traces / runtime | leaks | `import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";` (runtime import) | 12 |
 | `scripts/idle-week.ts` | evals and traces / runtime | leaks | `import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";` (runtime import) | 12 |
-| `src/models/` | model port | clean | The only code that calls a provider. It imports `pi-ai`, which the rail allows here. Its public type is Pi's (`Models`), so callers are shaped by it: check this one | - |
+| `src/models/` | model port | clean with qualification (my change) | The only code that calls a provider. It imports `pi-ai`, which the rail allows here. Its public type is still Pi's: `index.ts` lines 5, 18 and 27 import, export and return `Models` | 12 (public type) |
 | `src/duties/` | duties | clean | Duties are versioned rows in Neon | - |
 | `src/triggers/` | event intake | clean | Signed envelope, dedupe before any model call, schedules in Neon | - |
 | `src/interrupt/` | inbox and contact | clean | Interruption classes and rules; model proposes, code checks | - |

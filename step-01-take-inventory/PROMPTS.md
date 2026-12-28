@@ -82,4 +82,6 @@ The messages I sent, word for word (27 December 2026):
 
 8. My answers on Crescent Sweets, the inventory rows, hours, reflection and what would change each decision. They are in `NOTES.md`, word for word.
 
+9. My review of seven inventory rows. It is in `NOTES.md`, word for word.
+
 I add every later prompt here as I send it.
