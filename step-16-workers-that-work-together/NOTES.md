@@ -87,6 +87,10 @@ Both ran in the suite, on a simulated clock and queue. **On staging: still to do
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Do workers ke darmiyan message aane se permission transfer nahi hoti. Receiving worker ko apne company record se task verify karna hota hai.
+> * Hard: Deadline ke bilkul waqt par task complete ho sakta tha, jab ke Nadia ko pehle hi bata diya gaya tha ke jawab nahi aaya.
+> * Next: Dead-letter queue, retries aur Cloudflare Queues ka process samajhna hai.
 
 My hours: **TO WRITE**
