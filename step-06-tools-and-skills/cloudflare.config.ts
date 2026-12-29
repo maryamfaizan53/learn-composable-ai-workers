@@ -1,0 +1,153 @@
+// Ledger Desk's Workers, in the bootcamp's format (cf 1.x). One file, five modes, each a separate Worker with its own secrets,
+// Durable Objects and Workflows:
+//   (no mode)          the dev Worker, bricks-step-06-worker
+//   --mode staging     never messages anyone on a schedule
+//   --mode production
+//   --mode free        step 19's trial on Cloudflare's free plan: one made-up bakery and the bills duty
+//   --mode sources     the sandbox sources Worker (sources/): test data only, never production
+// Nothing here deploys by itself: every deploy needs the founder's yes (docs/deploy.md). No secret is ever in this file.
+import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/config";
+
+const MODEL_ID = bindings.text("openai/gpt-oss-120b");
+const EVENTS_QUEUE = "bricks-step-06-events";
+const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "10-59/15 * * * *"; // :10, :25, :40 and :55, ten minutes behind the tick
+const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.scheduled({ schedule }));
+
+/** The worker consumes source events (step 6). What fails every retry goes to the dead-letter queue, kept for a person. */
+const events = triggers.queue({ name: EVENTS_QUEUE, maxBatchSize: 25, maxBatchTimeout: 5, maxRetries: 5, deadLetterQueue: `${EVENTS_QUEUE}-dlq` });
+
+/** Step 14: the worker's computer, for the dev Worker only. It needs the Workers Paid plan and Docker on the computer that
+ *  deploys. The machine starts only from src/computer/machine.ts, one per company, with no internet. */
+const computer = defineContainer({
+  name: "bricks-step-06-worker-workercomputer",
+  schedulingPolicy: "durable-object",
+  images: { workspace: { dockerfile: "./computer/Dockerfile", buildContext: "." } },
+});
+
+const base = {
+  compatibilityDate: "2026-12-29",
+  // global_fetch_strictly_public: without it, this Worker can't fetch the sources Worker on the same workers.dev account.
+  compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
+  entrypoint: "src/worker/index.ts",
+  // Run the Worker next to the database: without this, each /mcp call took 5 to 6 seconds of round trips to Neon.
+  placement: { mode: "smart" as const },
+  // Step 3: the trace store. Every line is kept (the sampling is mine, after redaction), and Cloudflare's own line per
+  // request is off, because it holds the whole URL, and an approval link's URL holds its token.
+  observability: { logs: { enabled: true, headSamplingRate: 1, invocationLogs: false }, traces: { enabled: false } },
+};
+
+const sqlite = () => exports.durableObject({ storage: "sqlite" });
+/** The classes and Workflows every mode has. */
+const shared = (name: string) => ({
+  env: {
+    CONVERSATION: bindings.durableObject({ worker: name, exportName: "Conversation" }),
+    COORDINATOR: bindings.durableObject({ worker: name, exportName: "WorkerCoordinator" }),
+    UDHAAR_CLOSE: bindings.workflow({ name: `${name}-udhaar-close`, worker: name, exportName: "UdhaarClose" }),
+    MORNING_REMINDER: bindings.workflow({ name: `${name}-morning-reminder`, worker: name, exportName: "MorningReminder" }),
+    DREAM: bindings.workflow({ name: `${name}-dream`, worker: name, exportName: "Dream" }),
+    // The deployed version's id, shown on /status.
+    CF_VERSION_METADATA: bindings.versionMetadata(),
+    TRACE_SERVICE: bindings.text(name),
+  },
+  exports: {
+    Conversation: sqlite(),
+    WorkerCoordinator: sqlite(),
+    UdhaarClose: exports.workflow({ name: `${name}-udhaar-close` }),
+    MorningReminder: exports.workflow({ name: `${name}-morning-reminder` }),
+    Dream: exports.workflow({ name: `${name}-dream` }),
+  },
+});
+/** Step 13: Browser Run. Sessions are opened only in src/browser/session.ts, each with its own company's list of hosts. */
+const browser = (name: string) => ({ BROWSER: bindings.browser({}), BROWSER_RUNNER: bindings.durableObject({ worker: name, exportName: "BrowserRunner" }) });
+
+// Read-only fixtures; no database. Step 11 adds two sandbox actions: their receipts live in a Durable Object, one per company,
+// and only ACTIONS_TOKENS (a second secret) may act. Secrets, never in this file: SOURCES_TOKENS (token to tenant),
+// ACTIONS_TOKENS, EVENTS_SIGNING_KEY and PORTAL_ACCOUNTS (user name to password and customer).
+const SOURCES = "bricks-step-06-sources";
+const sourcesWorker = {
+  worker: {
+    name: SOURCES, entrypoint: "sources/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
+    env: {
+      SANDBOX: bindings.durableObject({ worker: SOURCES, exportName: "SandboxState" }),
+      PORTAL: bindings.durableObject({ worker: SOURCES, exportName: "PortalState" }),
+      EVENTS: bindings.queue({ name: EVENTS_QUEUE }), // step 6: the only producer of the events queue
+      // Step 13: the stand-in Metro Flour portal (simulation) lives at /portal. Its day is fixed to the reference week, so
+      // its statement and the books agree.
+      PORTAL_NOW: bindings.text("2027-03-04T09:00:00+05:00"),
+    },
+    exports: { SandboxState: sqlite(), PortalState: sqlite() },
+  },
+};
+
+export default defineConfig((ctx) => {
+  switch (ctx.mode) {
+    case "staging": {
+      const name = "bricks-step-06-worker-staging", s = shared(name);
+      return {
+        worker: {
+          ...base, name,
+          env: { ...s.env, ...browser(name), MODEL_ID, DAILY_TOKEN_CAP: bindings.text("60000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("20000") },
+          exports: { ...s.exports, BrowserRunner: sqlite(), WorkerComputer: sqlite() },
+        },
+      };
+    }
+    case "production": {
+      const name = "bricks-step-06-worker-prod", s = shared(name);
+      return {
+        worker: {
+          ...base, name,
+          triggers: crons(MONTH_END_AND_REMINDER, NIGHTLY),
+          env: { ...s.env, ...browser(name), MODEL_ID, DAILY_TOKEN_CAP: bindings.text("180000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("36000") },
+          exports: { ...s.exports, BrowserRunner: sqlite(), WorkerComputer: sqlite() },
+        },
+      };
+    }
+    // Left out of the trial, because they need the paid plan or a domain: the computer, its bucket and the worker's own email.
+    // Left out because the trial doesn't use it: the browser. SIGNUP_ALLOWLIST is left out on purpose: nobody can sign up.
+    // Its secrets are set by npm run free:secrets, its clock by npm run free:check (scripts/free-worker.ts).
+    case "free": {
+      const name = "bricks-step-06-free", s = shared(name);
+      return {
+        worker: {
+          ...base, name,
+          triggers: [...crons(EVERY_15_MINUTES, WATCH), events], // the free plan allows 5 crons for the whole account
+          env: {
+            ...s.env, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
+            DAILY_TOKEN_CAP: bindings.text("1"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("1"), // the older chat worker isn't part of the trial
+            BETTER_AUTH_URL: bindings.text("https://bricks-step-06-free.kiryana-ai.workers.dev"),
+            SOURCES_URL: bindings.text("https://bricks-step-06-sources.kiryana-ai.workers.dev/mcp"),
+            TENANT_CLOCKS: bindings.text('[{"tenant":"sunrise-bakery","timeZone":"Asia/Karachi"}]'),
+            COMPANY_NAMES: bindings.text('{"sunrise-bakery":"Sunrise Bakery"}'),
+            // The bakery lives on 3 March 2027, so the worker's clock stands on that day. Only this mode has it.
+            MADE_UP_DAY: bindings.text("2027-03-03"),
+          },
+          exports: s.exports,
+        },
+      };
+    }
+    case "sources":
+      return sourcesWorker;
+    default: {
+      const name = "bricks-step-06-worker", s = shared(name);
+      return {
+        worker: {
+          ...base, name,
+          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events],
+          env: {
+            ...s.env, ...browser(name), MODEL_ID,
+            COMPUTER: bindings.durableObject({ worker: name, exportName: "WorkerComputer" }),
+            WORKING_FOLDERS: bindings.r2({ name: "bricks-step-06-folders" }),
+            // Step 10: mail to the worker's own address goes onto the queue, and its own email leaves through Email Sending.
+            // Once you have a domain, add WORKER_ADDRESSES ('{"bills@sunrise.<domain>":"sunrise-bakery"}').
+            WORKER_EMAIL: bindings.sendEmail({}),
+            EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
+            DAILY_TOKEN_CAP: bindings.text("180000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("36000"),
+            COMPANY_NAMES: bindings.text('{"sunrise-bakery":"Sunrise Bakery","crescent-sweets":"Crescent Sweets"}'),
+          },
+          exports: { ...s.exports, BrowserRunner: sqlite(), WorkerComputer: exports.durableObject({ storage: "sqlite", container: computer }) },
+        },
+        containers: [computer],
+      };
+    }
+  }
+});
