@@ -6,4 +6,8 @@ My own words, in order. On each I had to rewrite, and why: **TO WRITE**.
 
 From step 01, and used here: "Yes, owner approval must also pass through Event Intake. I want one consistent entry point for external actions, including approvals."
 
-My own brief for this step: **TO WRITE**.
+## My brief
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> Is step mein mera focus worker ke automatic kaam par tha. Worker khud jaagta hai, is liye pehle se clear hona chahiye ke kab jaagna hai, kis identity se kaam karna hai aur kis situation mein notification bhejni hai. WhatsApp par simple yes ko approval nahi maana jana chahiye. Approval ke liye Nadia ka sign in karna aur poora action dekh kar confirm karna zaroori hai.

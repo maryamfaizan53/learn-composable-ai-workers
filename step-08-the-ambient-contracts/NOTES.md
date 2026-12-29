@@ -116,4 +116,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe samajh aaya ke message bhejna aur proper approval dena alag cheezein hain. Approval ek specific person, revision aur action se connected honi chahiye.
+> * Hard: Mera rule tha ke approval bhi intake process se guzre. Isay code mein implement karna important tha kyun ke pehle approval ke multiple raaste thay.
+> * Next on my own: Main passkeys ke bare mein parhungi aur samajhungi ke ye approval ko kaise secure karti hain.
