@@ -94,4 +94,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe samajh aaya ke released memory set mein actual text ke bajaye IDs aur versions rakhna useful hai. Is se revoked memory purane versions se bhi remove ho sakti hai.
+> * Hard: Memory, knowledge aur settings ka difference samajhna thora confusing tha. Har cheez memory nahi hoti.
+> * Next on my own: Main Neon ki documentation se pgvector aur vector search parhungi.
