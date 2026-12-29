@@ -12,6 +12,7 @@ export const COMMAND_VERSION = 1;
 export const CONSEQUENTIAL = [
   "send-supplier-reply", "change-payment-run", "submit-remittance-advice", "send-email", "contact-person",
   "propose_udhaar", "confirm_udhaar", "import_opening_balances", "approve_shop_rules",
+  "finalise-claim", // step 15: a clinic's claim is locked in its billing system. On this list means checked and recorded; it allows nobody anything.
 ] as const;
 export type Consequential = (typeof CONSEQUENTIAL)[number];
 export const isConsequential = (a: string): a is Consequential => (CONSEQUENTIAL as readonly string[]).includes(a);
