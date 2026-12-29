@@ -97,4 +97,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Ek safety test pass hua tha, lekin us test ke paas check karne ke liye data hi nahi tha. Is se samajh aaya ke empty test bhi dangerous ho sakta hai.
+> * Hard: Dono runtimes par 264/264 results sahi thay, lekin answers pehle se likhe hue thay. Is liye ye live model ki performance prove nahi karte.
+> * Next: Canary release ka process aur stop rules clearly define karne hain.
