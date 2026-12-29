@@ -11,7 +11,7 @@ const FIXTURES = join(ROOT, "fixtures");
 
 export function bundleFixtures() {
   const items: Record<string, unknown>[] = [];
-  for (const scenario of readdirSync(FIXTURES).filter((d) => d !== "answer-key" && d !== "hostile" && d !== "close").sort()) {
+  for (const scenario of readdirSync(FIXTURES).filter((d) => d !== "answer-key" && d !== "hostile" && d !== "close" && d !== "shifa-physio" /* the clinic's day is code, not a bundle */).sort()) {
     const dir = join(FIXTURES, scenario, "v1");
     const t = Timeline.parse(parse(readFileSync(join(dir, "timeline.yaml"), "utf8")));
     for (const item of t.items) {
