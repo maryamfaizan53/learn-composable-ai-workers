@@ -120,6 +120,10 @@ The intake log's line:
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Nadia ka agle din diya hua yes usi A2A task ke saath link raha, chahe beech mein workers change ho gaye.
+> * Hard: Do sawal ek hi waqt par aane se daily limit cross ho sakti thi. Partner ne purana message bhi dobara bheja, jab ke Nadia faisla kar chuki thi.
+> * Next: Signed Agent Card aur A2A protocol ki specification parhna hai. Claude ka banaya hua partner sirf stand-in tha; real classmate agent ke saath test abhi baqi hai.
 
 My hours: **TO WRITE**
