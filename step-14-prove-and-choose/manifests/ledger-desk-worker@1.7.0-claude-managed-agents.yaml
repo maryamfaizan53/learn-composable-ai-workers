@@ -1,0 +1,25 @@
+# Version 1.7.0 of the worker on its second runtime (step 13). The same contract, duties, skills and memory; only `runtime` differs.
+# PROVISIONAL (Claude's, 28 December 2026): which limits sit here and not in the contract, and the number of runs in a day.
+schema: 4
+worker: ledger-desk-worker
+version: 1.7.0
+contract: { id: ledger-desk-worker, version: 1.3.0 }
+# Step 5: what every run ends in. The registry (src/results/registry.ts) must know it, or no run starts.
+output: { schema: bookkeeping-result, version: 1 }
+# Step 8: the duties are a registry of their own (duties/), with each company's own versions in its business record.
+duties: { registry: ledger-desk-duties, version: 1.2.0 }
+skills:
+  - { name: using-ledger-desk, version: "1", served: true }
+servers:
+  - { name: sources, tools: [mail_search, bank_transactions, calendar_list, documents_read, close_files] }
+  - { name: sandbox-actions, tools: [send-supplier-reply, change-payment-run] }
+# Step 10: the released memory a run may read. Each company has its own versions of this set, and the trace names the one used.
+memory: { set: owner-memory }
+# Step 12: which provider may see which kind of data, one file for each company.
+model_policy: model-policies
+budget: { turns: 6, seconds: 60, usd: 0.05, runs_per_day: 500 }
+# This runtime runs Claude and nothing else. So it can work only for a company whose model policy lets "anthropic" see every class of
+# data a request carries: today none does, and the port refuses all of it until an owner says so (model-policies/).
+# PROVISIONAL (Claude's): that the work may do without the two things this runtime can't promise: that our code is asked before each
+# model call, and that each model call goes through the port. A session does, as one request with a cap in dollars.
+runtime: { adapter: claude-managed-agents, needs: [waits-for-days] }
