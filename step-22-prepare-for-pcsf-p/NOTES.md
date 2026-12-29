@@ -11,5 +11,12 @@ This step deploys nothing and changes nothing in the worker. Everything is in `w
 | What | Mine to write |
 | --- | --- |
 | Verdict in two lines | TO WRITE |
-| Reflection: what I learned, what was hard, what comes next | TO WRITE |
 | Hours | TO WRITE |
+
+## Reflection
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Sirf overall score dekhna kaafi nahi. Weak domains aur repeated mistakes ko alag samajhna zaroori hai.
+> * Hard: Do options dono sahi lag rahe hon to scenario ke context ke mutabiq best option choose karna mushkil hota hai.
+> * Next: Mock A ka second version solve karna hai, phir kam az kam do din baad Mock B dena hai. Har mistake ka reason bhi record karungi.
