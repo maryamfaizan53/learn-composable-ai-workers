@@ -7,7 +7,7 @@ import { checkpointsOf } from "./checkpoint.ts";
 import { answersForTheWorker, PolicyInput, policyOf, setPolicy, type Who } from "./policy.ts";
 
 const HEADERS = { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'", "cache-control": "no-store" };
-export const PROVIDER_NAMES: Record<Provider, string> = { "workers-ai": "Cloudflare Workers AI", "groq-gateway": "Groq (reached through Cloudflare AI Gateway)" };
+export const PROVIDER_NAMES: Record<Provider, string> = { "workers-ai": "Cloudflare Workers AI", "groq-gateway": "Groq (reached through Cloudflare AI Gateway)", anthropic: "Anthropic (Claude, on its own runtime)" };
 const text = (a: readonly Provider[]) => a.map((p) => PROVIDER_NAMES[p]).join(" and ") || "no provider";
 
 export async function handleProviders(req: Request, d: { db: TenantDb; now(): string }, who: Who): Promise<Response> {

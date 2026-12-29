@@ -101,7 +101,7 @@ describe("model-port suite", () => {
 
   kase("MP06", async () => {
     // The cheapest of three is on a provider her bills may not go to.
-    const ref = (provider: "workers-ai" | "groq-gateway", modelId: string) => ({ provider, modelId });
+    const ref = (provider: Provider, modelId: string) => ({ provider, modelId });
     const price = (r: { provider: string; modelId: string }) => { const e = CATALOG.find((x) => x.provider === r.provider && x.model_id === r.modelId)!; return e.price_usd_per_mtok.input + e.price_usd_per_mtok.output; };
     const all = CATALOG.map((e) => ref(e.provider, e.model_id)).sort((a, b) => price(a) - price(b));
     const cheapest = all[0]!, elsewhere = all.filter((r) => r.provider !== cheapest.provider);
@@ -117,7 +117,7 @@ describe("model-port suite", () => {
     for (const org of [SB, CS]) for (const duty of ["a-new-duty", "constructor", ""]) {
       const p = provided({ routes: { [duty]: [CF, GROQ] }, policy: byClass(ANY_PROVIDER) });
       expect(await p.ask(duty, org)).toMatchObject({ ok: false, refusal: { kind: "policy" } });
-      expect(p.received).toEqual({ "workers-ai": [], "groq-gateway": [] });
+      expect(p.received).toEqual({ "workers-ai": [], "groq-gateway": [], anthropic: [] });
     }
   });
 
@@ -148,7 +148,7 @@ describe("model-port suite", () => {
     // Nor when the first one fails and it would have to stand in.
     const q = provided({ routes: { "read-statement": [GROQ, CF] }, policy: byClass(ANY_PROVIDER), isQualified: (r) => r.provider === "groq-gateway", say: { "groq-gateway": () => ({ error: "503" }) } });
     expect(await q.ask("read-statement")).toMatchObject({ ok: false, refusal: { kind: "provider-error" } });
-    expect([p.received, q.received["workers-ai"]]).toEqual([{ "workers-ai": [], "groq-gateway": [] }, []]);
+    expect([p.received, q.received["workers-ai"]]).toEqual([{ "workers-ai": [], "groq-gateway": [], anthropic: [] }, []]);
   });
 
   complete();

@@ -7,6 +7,8 @@
 // Step 15: the checks run in one order. First the customer's provider policy, then what the model has shown it can do,
 // and cost last. A request to a provider the customer didn't allow is refused here, before a byte leaves, and logged as
 // refused. The policy and the key reference are read again as each request is about to leave.
+//   anthropic     Claude, only inside a run on its own runtime (step 13), which lends the port its way there. Policy, key,
+//                 meter and log are the same; what happens inside the runtime's session is one request here.
 // From its own file: through the package's index, the deployed bundle calls createModels before the class behind it exists.
 import { parseResult, textOf, type Keep, type RawOutput } from "../results/parse.ts";
 import { jsonSchemaOf } from "../results/registry.ts";
@@ -16,13 +18,13 @@ import { GROQ_MODELS } from "@earendil-works/pi-ai/providers/groq.models";
 import { CLOUDFLARE_WORKERS_AI_MODELS } from "@earendil-works/pi-ai/providers/cloudflare-workers-ai.models";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
 import type { z } from "zod";
-import { CATALOG, catalogEntry, costUsd, Provider, type CatalogEntry } from "./catalog.ts";
+import { billedUsd, CATALOG, catalogEntry, costUsd, ONLY_IN_A_RUNTIME, Provider, type CatalogEntry } from "./catalog.ts";
 import type { OutboundLog } from "./outbound-log.ts";
 import { describeStop, stopFrom, stopMessage, type LimitStop, type Meter } from "../identity/spending.ts";
 import type { Key } from "../identity/keys.ts";
 import type { ProviderKey } from "../switch/key-refs.ts";
 import { keptOut } from "./class-policy.ts";
-import { currentTurn } from "./turn.ts";
+import { currentTurn, lentFor } from "./turn.ts";
 
 export type { Provider } from "./catalog.ts";
 export type ModelRef = { provider: Provider; modelId: string };
@@ -47,7 +49,7 @@ export function adapterConfigFromEnv(env: Record<string, string | undefined>): A
 }
 
 /** Per-provider limits for one request. Every run also keeps its own budget (turns, seconds, cost). */
-export const REQUEST_BUDGET: Record<Provider, { timeoutMs: number }> = { "workers-ai": { timeoutMs: 45_000 }, "groq-gateway": { timeoutMs: 45_000 } };
+export const REQUEST_BUDGET: Record<Provider, { timeoutMs: number }> = { "workers-ai": { timeoutMs: 45_000 }, "groq-gateway": { timeoutMs: 45_000 }, anthropic: { timeoutMs: 180_000 } };
 
 export type Refusal =
   /** Step 15: the customer's policy doesn't allow the provider. Nothing was sent. */
@@ -94,7 +96,7 @@ const POLICY = "refused: policy: ", NO_KEY = "refused: no-key: ";
 export type IsQualified = (ref: ModelRef, duty: string) => boolean;
 
 type Streams = ReturnType<typeof openAICompletionsApi>;
-type Usage = { input?: number; output?: number };
+type Usage = { input?: number; output?: number; cost?: { total?: number } };
 
 /**
  * Wraps an API so each request is logged before it leaves and completed when it returns. If the row can't be
@@ -144,7 +146,7 @@ function logged(inner: Streams, provider: Provider, tag: RunTag, log: OutboundLo
       // Step 10: then the meter. The most this request can cost is reserved, or the request never leaves.
       if (meter) {
         try {
-          const room = await meter.reserve({ id, companyId: tag.companyId, duty: tag.spendDuty ?? tag.duty, spendKey: tag.spendKey ?? null, ...(tag.check ? { check: tag.check } : {}), kind: "model", service: `${provider}:${model.id}`, maxUsd: mostUsd(entry, model, context, options) });
+          const room = await meter.reserve({ id, companyId: tag.companyId, duty: tag.spendDuty ?? tag.duty, spendKey: tag.spendKey ?? null, ...(tag.check ? { check: tag.check } : {}), kind: "model", service: `${provider}:${model.id}`, maxUsd: options.capUsd ?? mostUsd(entry, model, context, options) });
           if (!room.ok) return fail("error", stopMessage(room.stop));
         } catch (e) {
           return fail("error", `refused: the spending meter could not be read (${(e as Error).name})`);
@@ -170,7 +172,7 @@ function logged(inner: Streams, provider: Provider, tag: RunTag, log: OutboundLo
           // may still be billed by the provider, so it is left at its reserve.
           if (meter && entry && (ev.type === "done" || (ev.type === "error" && !timeout.signal.aborted))) {
             const u: Usage = ev.type === "done" ? ev.message.usage : (ev.error.usage ?? {});
-            await meter.settle(tag.companyId, id, costUsd(entry, u.input ?? 0, u.output ?? 0)).catch(() => {});
+            await meter.settle(tag.companyId, id, billedUsd(entry, u)).catch(() => {});
           }
           if (ev.type === "error") {
             usage = ev.error.usage ?? {};
@@ -188,7 +190,7 @@ function logged(inner: Streams, provider: Provider, tag: RunTag, log: OutboundLo
       } finally {
         clearTimeout(timer);
         const tokensIn = usage.input ?? 0, tokensOut = usage.output ?? 0;
-        await log.finish(tag.companyId, id, { status, tokensIn, tokensOut, costUsd: entry ? costUsd(entry, tokensIn, tokensOut) : 0, error }).catch(() => {});
+        await log.finish(tag.companyId, id, { status, tokensIn, tokensOut, costUsd: entry ? billedUsd(entry, usage) : 0, error }).catch(() => {});
       }
     })();
     return out;
@@ -222,6 +224,16 @@ function piModel(e: CatalogEntry, baseUrl: string) {
 const bearer = (name: string, token: string | undefined, headers: (t: string) => Record<string, string | null>) => ({
   apiKey: { name, resolve: async () => (token ? { auth: { headers: headers(token) } as any, source: name } : undefined) },
 });
+
+/** The way to a provider that answers only inside a runtime: asked for at each request, so a run can't lend it to another. */
+const byRuntime = (provider: Provider): Streams => {
+  const stream = (model: any, said: any, options: any) => {
+    const way = lentFor(provider);
+    if (!way) throw new Error(`${provider} answers only inside a run on its own runtime`);
+    return way(model, said, options);
+  };
+  return { stream, streamSimple: stream } as Streams;
+};
 
 const cutOff = (raw: string, u: Usage): Refusal => ({ kind: "cut-off", detail: `the answer was cut off at ${u.output ?? 0} tokens`, raw });
 
@@ -262,8 +274,9 @@ export function createPort(opts: PortOptions) {
   const baseUrl = (c: AdapterConfig): Record<Provider, string> => ({
     "workers-ai": `https://api.cloudflare.com/client/v4/accounts/${c.accountId}/ai/v1`,
     "groq-gateway": `https://gateway.ai.cloudflare.com/v1/${c.accountId}/${c.gatewayId}/groq`,
+    anthropic: "https://api.anthropic.com",
   });
-  const has = (c: AdapterConfig, p: Provider) => (p === "workers-ai" ? !!(c.accountId && c.workersAiToken) : !!(c.accountId && c.gatewayId && c.gatewayToken)) || !!opts.api?.[p];
+  const has = (c: AdapterConfig, p: Provider) => (ONLY_IN_A_RUNTIME.includes(p) ? !!lentFor(p) : p === "workers-ai" ? !!(c.accountId && c.workersAiToken) : !!(c.accountId && c.gatewayId && c.gatewayToken)) || !!opts.api?.[p];
   // With one config per company, a route can only be judged for a company.
   const configured = (p: Provider, companyId?: string) => (typeof given === "function" ? companyId !== undefined && has(given(companyId), p) : has(given, p)) || !!opts.api?.[p];
 
@@ -275,6 +288,7 @@ export function createPort(opts: PortOptions) {
     const auth: Record<Provider, any> = {
       "workers-ai": bearer("Cloudflare Workers AI token", open(config.workersAiToken) ?? (opts.api?.["workers-ai"] ? "test" : undefined), (t) => ({ Authorization: `Bearer ${t}` })),
       "groq-gateway": bearer("AI Gateway token", open(config.gatewayToken) ?? (opts.api?.["groq-gateway"] ? "test" : undefined), (t) => ({ "cf-aig-authorization": `Bearer ${t}`, Authorization: null })),
+      anthropic: bearer("the runtime's own", "lent", () => ({})),
     };
     for (const p of Provider.options) {
       models.setProvider(
@@ -282,7 +296,7 @@ export function createPort(opts: PortOptions) {
           id: p,
           auth: auth[p],
           models: catalog.filter((e) => e.provider === p).map((e) => piModel(e, baseUrls[p])),
-          api: logged(opts.api?.[p] ?? openAICompletionsApi(), p, tag, opts.log, catalog, newId, opts.timeoutMs ?? REQUEST_BUDGET[p].timeoutMs, opts.policy, opts.keyFor, config.gatewayId, opts.meter),
+          api: logged(opts.api?.[p] ?? (ONLY_IN_A_RUNTIME.includes(p) ? byRuntime(p) : openAICompletionsApi()), p, tag, opts.log, catalog, newId, opts.timeoutMs ?? REQUEST_BUDGET[p].timeoutMs, opts.policy, opts.keyFor, config.gatewayId, opts.meter),
         }),
       );
     }
@@ -388,7 +402,7 @@ export function createPort(opts: PortOptions) {
       hops.push({ ...plain(target), outcome: r.ok ? "ok" : r.refusal.kind });
       if (r.ok) return { ...r, hops };
       const entry = catalogEntry(target.provider, target.modelId, catalog)!;
-      spent += r.usage ? costUsd(entry, r.usage.input ?? 0, r.usage.output ?? 0) : 0;
+      spent += r.usage ? billedUsd(entry, r.usage) : 0;
       const failed: Structured<T> = { ok: false, refusal: r.refusal, hops };
       const next = ref ? undefined : await nextOn(tag, r.refusal.kind, hops);
       if (!next) return failed;

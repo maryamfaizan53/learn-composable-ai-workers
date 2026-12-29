@@ -17,7 +17,7 @@ export { CS, SB };
 export const T = (hm: string, day = DAY.date) => `${day}T${hm}:00+05:00`;
 export const GROQ: ModelRef = { provider: "groq-gateway", modelId: "openai/gpt-oss-120b" };
 export const WAI: ModelRef = { provider: "workers-ai", modelId: "@cf/openai/gpt-oss-120b" };
-export const REFS: Record<Provider, ModelRef> = { "groq-gateway": GROQ, "workers-ai": WAI };
+export const REFS: Record<Provider, ModelRef> = { "groq-gateway": GROQ, "workers-ai": WAI, anthropic: { provider: "anthropic", modelId: "claude-opus-5-6" } };
 export const NADIA = { orgId: SB, userId: "u-nadia", role: "owner" };
 const ROUTES = ["watch-bills", "classify-events", "morning-brief"];
 

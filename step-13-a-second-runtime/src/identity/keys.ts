@@ -4,8 +4,9 @@
 // Anything that prints, logs or serializes a Key gets its name.
 // Step 13: "portal-..." is the company's own sign-in at a supplier's portal: {"user":"...","password":"..."}.
 // Step 11: "actions" is the key to the two sandbox actions; "sources" can only read.
+// Step 13 of Part III: "anthropic" is the company's key to Claude's own runtime.
 // Step 8 of Part III: "approvals" signs the proof of an approval. It calls nobody.
-export type Service = "sources" | "actions" | "approvals" | "workers-ai" | "ai-gateway" | `portal-${string}`;
+export type Service = "sources" | "actions" | "approvals" | "workers-ai" | "ai-gateway" | "anthropic" | `portal-${string}`;
 
 export const keyName = (orgId: string, service: Service) => `KEY_${orgId}__${service}`.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
 
@@ -41,9 +42,9 @@ export class NoKey extends Error {}
 
 export type Vault = { key(p: { orgId: string; keyRefs: Record<string, string> }, service: Service): Key; has(p: { orgId: string; keyRefs: Record<string, string> }, service: Service): boolean };
 
-/** Step 15: the Workers AI token a company's key reference names, whichever version of it. */
+/** Step 15: the provider token a company's key reference names, whichever version of it. Groq's stays in AI Gateway. */
 export const providerSecret = (env: Record<string, unknown>) => (orgId: string, ref: string): Key => {
-  if (!isKeyName(orgId, "workers-ai", ref)) throw new NoKey(`${ref} is not ${orgId}'s key for workers-ai`);
+  if (!(["workers-ai", "anthropic"] as const).some((s) => isKeyName(orgId, s, ref))) throw new NoKey(`${ref} is not ${orgId}'s key for a model provider`);
   const v = env[ref];
   if (typeof v !== "string" || !v) throw new NoKey(`${ref} is not in the vault`);
   return new Key(ref, v);

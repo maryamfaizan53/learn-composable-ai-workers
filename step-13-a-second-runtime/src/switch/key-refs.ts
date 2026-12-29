@@ -1,5 +1,5 @@
 // Step 15: which key a company's requests use at a provider. Neon holds the key's name; the value stays in AI Gateway
-// (Groq) or in the Worker's secrets (Workers AI). A rotation is a new version of the name, so the next request uses the
+// (Groq) or in the Worker's secrets (Workers AI, Anthropic). A rotation is a new version of the name, so the next request uses the
 // new key; a revocation leaves the company with no key there, and the port refuses. An older key is never used instead,
 // and Ledger Desk's key never stands in for a customer's own.
 import type { Query, TenantDb } from "../records/db/types.ts";
@@ -13,7 +13,7 @@ export type ProviderKey = { ok: true; ref: string; alias?: string; token?: Key }
 
 /** The one name a key may have: the company is part of it, so another company's own key can never be named here. */
 export function nameFits(orgId: string, r: Pick<KeyRef, "provider" | "version" | "owner" | "ref">): boolean {
-  if (r.provider === "workers-ai") return isKeyName(orgId, "workers-ai", r.ref);
+  if (r.provider !== "groq-gateway") return isKeyName(orgId, r.provider, r.ref);
   if (r.owner === "customer") return r.ref === `${orgId}--groq--v${r.version}`;
   return r.ref === "default" || /^ledger-desk--groq--v\d+$/.test(r.ref);
 }
@@ -43,8 +43,8 @@ export function providerKeys(db: TenantDb, secret: NamedSecret): (orgId: string,
 export async function rotateKey(q: Query, orgId: string, k: { provider: Provider; owner: KeyOwner; ref?: string }, at: string): Promise<KeyRef> {
   const last = (await q(`SELECT COALESCE(max(version), 0) AS v FROM provider_key_refs WHERE org_id = $1 AND provider = $2`, [orgId, k.provider])).rows[0].v;
   const version = Number(last) + 1;
-  const base = `KEY_${orgId}__workers-ai`.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
-  const ref = k.ref ?? (k.provider === "workers-ai" ? (version === 1 ? base : `${base}_V${version}`) : `${k.owner === "customer" ? orgId : "ledger-desk"}--groq--v${version}`);
+  const base = `KEY_${orgId}__${k.provider}`.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
+  const ref = k.ref ?? (k.provider !== "groq-gateway" ? (version === 1 ? base : `${base}_V${version}`) : `${k.owner === "customer" ? orgId : "ledger-desk"}--groq--v${version}`);
   if (!nameFits(orgId, { ...k, version, ref })) throw new Error(`${ref} can't be ${orgId}'s key for ${k.provider}`);
   await q(`INSERT INTO provider_key_refs (org_id, provider, version, owner, ref, set_at) VALUES ($1, $2, $3, $4, $5, $6)`, [orgId, k.provider, version, k.owner, ref, at]);
   return { provider: k.provider, version, owner: k.owner, ref, revokedAt: null, why: null };

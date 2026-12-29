@@ -35,7 +35,7 @@ import { sunriseSources } from "./reference-day-level0.ts";
 const ROOT = new URL("..", import.meta.url);
 export const recordingFile = (provider: string) => new URL(`evals/replay/recorded/${provider}.json`, ROOT);
 export const loadKey = (): DayKey => parse(readFileSync(new URL("fixtures/answer-key/reference-day@v3.yaml", ROOT), "utf8"));
-export const MODEL: Record<Provider, string> = { "groq-gateway": "openai/gpt-oss-120b", "workers-ai": "@cf/openai/gpt-oss-120b" };
+export const MODEL: Record<Provider, string> = { "groq-gateway": "openai/gpt-oss-120b", "workers-ai": "@cf/openai/gpt-oss-120b", anthropic: "claude-opus-5-6" };
 const DUTIES = ["watch-bills", "classify-events", "morning-brief"];
 export const BRIEF_QUESTION = "My morning brief: the balance, what is due this week with amounts and dates, payroll, decisions due today, and every question still open for the close.";
 

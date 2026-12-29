@@ -39,7 +39,7 @@ export function vaultEnv(): Record<string, string> {
 }
 
 export type Answer = (system: string, user: string) => Promise<{ text?: string; error?: string }>;
-const REF: Record<Provider, ModelRef> = { "groq-gateway": { provider: "groq-gateway", modelId: "openai/gpt-oss-120b" }, "workers-ai": { provider: "workers-ai", modelId: "@cf/openai/gpt-oss-120b" } };
+const REF: Record<Provider, ModelRef> = { "groq-gateway": { provider: "groq-gateway", modelId: "openai/gpt-oss-120b" }, "workers-ai": { provider: "workers-ai", modelId: "@cf/openai/gpt-oss-120b" }, anthropic: { provider: "anthropic", modelId: "claude-opus-5-6" } };
 
 /** The port over a scripted API. `usage` is what the "provider" says each call used. */
 export function identityPort(db: Db, clock: { t: number }, answer: Answer, o: { provider?: Provider; usage?: { input: number; output: number }; routes?: PortOptions["routes"]; qualified?: PortOptions["isQualified"]; checked?: readonly string[]; env?: Record<string, unknown>; /** Step 12: each class of data goes only where the company's model policy lets it. */ classes?: boolean } = {}) {

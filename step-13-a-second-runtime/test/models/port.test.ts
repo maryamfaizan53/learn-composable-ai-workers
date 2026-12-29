@@ -46,7 +46,7 @@ describe("the catalog", () => {
       expect(e.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(e.claims.label).toBe("documented");
     }
-    expect(new Set(CATALOG.map((e) => e.provider))).toEqual(new Set(["workers-ai", "groq-gateway"]));
+    expect(new Set(CATALOG.map((e) => e.provider))).toEqual(new Set(["workers-ai", "groq-gateway", "anthropic"]));
     expect(CATALOG.filter((e) => e.provider === "workers-ai").length).toBeGreaterThanOrEqual(2);
     expect(CATALOG.filter((e) => e.provider === "groq-gateway").length).toBeGreaterThanOrEqual(2);
   });

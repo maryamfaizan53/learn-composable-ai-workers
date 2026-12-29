@@ -8,7 +8,10 @@ import type { Models } from "@earendil-works/pi-ai";
 export type Answered = Awaited<ReturnType<Models["complete"]>>;
 export type Turn = (models: Models, model: { provider: string; id: string }, said: { system: string; user: string }, options: Record<string, unknown>) => Promise<Answered>;
 
-const now = new AsyncLocalStorage<Turn>();
-export const answeredBy = <T>(turn: Turn, f: () => Promise<T>): Promise<T> => now.run(turn, f);
-export const currentTurn = (): Turn | undefined => now.getStore();
+/** Step 13: a runtime that reaches a provider by itself lends the port its way there, for as long as the run lasts. */
+export type Lent = { provider: string; stream: (model: any, said: any, options: any) => any };
+const now = new AsyncLocalStorage<{ turn: Turn; lent?: Lent }>();
+export const answeredBy = <T>(turn: Turn, f: () => Promise<T>, lent?: Lent): Promise<T> => now.run({ turn, ...(lent ? { lent } : {}) }, f);
+export const currentTurn = (): Turn | undefined => now.getStore()?.turn;
+export const lentFor = (provider: string): Lent["stream"] | undefined => { const l = now.getStore()?.lent; return l?.provider === provider ? l.stream : undefined; };
 export type { Models };

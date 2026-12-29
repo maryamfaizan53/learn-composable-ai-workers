@@ -7,7 +7,7 @@ import { CATALOG, type Provider } from "./catalog.ts";
 export type GatewayEntry = { id: string; at: string; provider: string; model: string; company: string | null; duty: string | null; request: string | null };
 export type ZeroBytes = { ok: boolean; reasons: string[]; ours: { sentToProhibited: number; refused: number; sentElsewhere: number }; gateway: { toProhibited: number; unattributed: number; ofCompany: number; matched: number } };
 
-const NAMES: Record<Provider, RegExp> = { "groq-gateway": /groq/i, "workers-ai": /workers.?ai|cloudflare/i };
+const NAMES: Record<Provider, RegExp> = { "groq-gateway": /groq/i, "workers-ai": /workers.?ai|cloudflare/i, anthropic: /anthropic/i };
 /** By the name the gateway gives the provider, or by the model: Cloudflare doesn't document every provider's name in its logs. */
 export const wentTo = (e: Pick<GatewayEntry, "provider" | "model">, p: Provider) =>
   NAMES[p].test(e.provider) || CATALOG.some((c) => c.provider === p && c.model_id === e.model) || (p === "workers-ai" && /^@cf\//.test(e.model));
