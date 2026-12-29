@@ -27,7 +27,7 @@ Everything here is **simulation**: invented clinics, invented people, a local da
 - **The bookkeeping golden set,** three runs a case: 88 of 88 cases, 3 of 3. The gate says NOT READY, only for what waits for me.
 - **The bricks' tests on the bookkeeping worker after all five changes:** 346 passed, 20 skipped (they need a database or a key).
 - The types and the architecture check pass.
-- **Full suite: still to come,** in one run after the last step.
+- **Full suite:** not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one.
 
 **Not proven yet**
 

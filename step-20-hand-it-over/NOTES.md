@@ -77,14 +77,14 @@ Nothing changed in `src/runtime/`, and no runtime knows that there is a switch.
 | `npm run evals:gate` | NOT READY, only for my parts: the false-refusal threshold, the holdout, the interruption labels and the judge labels |
 | Typecheck, architecture check, `cf build --mode staging`, `cf build --mode provider` | pass. The main mode also builds a container image, which needs Docker; this machine has none |
 
-**Which tests ran:** the parts that changed. The full suite runs once at the end, on step 21's code, which holds all of this step's tests.
+**Which tests ran:** the parts that changed. The full suite ran once at the end, on step 21's code, which holds all of this step's tests.
 
 **Not proven yet**
 
 - Nothing is deployed: no live URL, no staging drill and no Neon branch `bricks-step-20`.
 - The promise of a stop within one minute hasn't been measured on this version.
 - No lawyer and no security reviewer has read `handover/`.
-- **Full suite:** not run on this step alone. It runs once at the end, on step 21's code.
+- **Full suite:** not run on this step alone. It ran once at the end, on step 21's code.
 
 ## Before this can go live
 

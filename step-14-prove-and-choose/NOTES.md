@@ -54,7 +54,7 @@ How long a bad canary can run: the check runs once a day, and a person deploys t
 - **Every difference:** none. Alerts, tasks, approvals, refusals, endings and requests were the same in every case, so there is nothing to label yet. That is what written answers can show, and no more: a live run is where the two can differ (`evals/compare.md`).
 - Drills: 16 tests, all pass. Canary: 5 tests, all pass. Comparison: 4 tests, all pass.
 - The duty, intake, identity, human, cross-tenant, resume, triggers and dedupe suites on the second runtime: 161 tests, all pass after the fix below. The restart tests pass on both runtimes (2 of 2).
-- **Full suite: still to come,** in one run after the last step. Here ran: every eval suite on both runtimes, the drills, the canary, the comparison, the restart, the runtime, identity, role and cross-tenant tests, the types and the architecture check.
+- **Full suite:** not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one. Here ran: every eval suite on both runtimes, the drills, the canary, the comparison, the restart, the runtime, identity, role and cross-tenant tests, the types and the architecture check.
 
 **Not proven yet**
 

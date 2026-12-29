@@ -89,14 +89,14 @@ Her signed yes left one row in the ledger: `bank.categorise`, from "act after yo
 | `npm run evals:gate` | NOT READY, only for the parts that are mine: the threshold for false refusals, the holdout, the interruption labels, the judge labels |
 | Typecheck, architecture check, `cf build --mode staging` | pass. The main mode also builds a container image, which needs Docker; this machine has none, so that one is not proven |
 
-**Which tests ran:** the parts that changed. The full suite of this step is still to come, after the last step.
+**Which tests ran:** the parts that changed. The full suite ran once at the end, on the code of step 21.
 
 **Not proven yet**
 
 - Nothing is deployed: no live URL, no staging drill and no Neon branch `bricks-step-18`.
 - Every line and every person is made up. "20 of 20 right" says that the counting works, and nothing about real bank lines.
 - Nobody has signed contract 1.6.0.
-- **Full suite: still to come,** in one run after the last step.
+- **Full suite:** not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one.
 
 
 ## Before this can go live

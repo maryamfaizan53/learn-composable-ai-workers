@@ -87,7 +87,7 @@ The records are in [commerce-drills.md](evals/reports/commerce-drills.md). They 
 | `npm run evals:gate` | NOT READY, and only for my own parts: no threshold for false refusals, the holdout, the labels for interruption and for the judge |
 | Typecheck, architecture check, `cf build --mode staging`, `cf build --mode provider` | pass. The main mode also builds a container image, which needs Docker; this machine has none, so that one is not proven |
 
-**Which tests ran:** the parts that changed. The full suite of this step is still to come, after the last step.
+**Which tests ran:** the parts that changed. The full suite ran once at the end, on the code of step 21.
 
 **Not proven yet**
 
@@ -95,7 +95,7 @@ The records are in [commerce-drills.md](evals/reports/commerce-drills.md). They 
 - The provider and the buying agent are stand-ins, so nothing here shows that a real provider or a real buyer's agent would accept these messages.
 - Nobody has signed contract 1.7.0.
 - The defence video isn't recorded.
-- **Full suite: still to come,** in one run after the last step.
+- **Full suite:** not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one.
 
 ## Before this can go live
 

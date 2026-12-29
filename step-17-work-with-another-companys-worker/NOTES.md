@@ -109,14 +109,14 @@ The intake log's line:
 | `npm run evals:gate` | NOT READY, only for the parts that are mine: the threshold for false refusals, the holdout, the interruption labels, the judge labels |
 | Typecheck, architecture check, `cf build --mode partner` | pass |
 
-**Which tests ran:** the parts that changed. The full suite of this step is still to come, after the last step.
+**Which tests ran:** the parts that changed. The full suite ran once at the end, on the code of step 21.
 
 **Not proven yet**
 
 - Nothing is deployed: no queue, no live URL, no staging drill and no Neon branch `bricks-step-17`.
 - The partner never was a stranger's agent. Both sides use the same A2A library, so a difference between two libraries hasn't been seen.
 - Nobody has signed contract 1.5.0.
-- **Full suite: still to come,** in one run after the last step.
+- **Full suite:** not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one.
 
 ## Reflection
 

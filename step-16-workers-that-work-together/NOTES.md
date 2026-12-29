@@ -83,7 +83,7 @@ Both ran in the suite, on a simulated clock and queue. **On staging: still to do
 - The Workflow's wait was tested with a stand-in for Cloudflare's steps.
 - The close worker asks no model, so "on the second runtime" shows that its runs start and end there. It says nothing about a model's answers.
 - Nobody has signed the close worker's contract, and Imran hasn't read a note.
-- **Full suite: still to come,** in one run after the last step.
+- **Full suite:** not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one.
 
 ## Reflection
 

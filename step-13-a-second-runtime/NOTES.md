@@ -51,7 +51,7 @@ What the diff showed: the port's file stayed, but **what stands behind it had to
 - **The 08:15 kill and the 08:30 wake** pass on both (`AC12` and `AC11`).
 - The duty, intake, identity, human, cross-tenant, resume, triggers and dedupe suites on the second adapter: 161 of 161 pass. A cross-tenant case first failed because it only listened to the first runtime's requests; nothing had leaked, and it now reads both.
 - The adapter diff check and the architecture check pass.
-- Full suite: still to come, in one run after the last step.
+- Full suite: not run on this step alone. It ran once at the end, on the code of step 21, which grew from this one.
 
 **Not proven yet**
 
