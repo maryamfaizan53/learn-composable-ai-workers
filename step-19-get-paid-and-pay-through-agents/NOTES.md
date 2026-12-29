@@ -111,6 +111,10 @@ The link: **TO WRITE** (my video).
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Provider ka response na milne ka matlab ye nahi ke payment nahi hui. Pehle provider ke record se status verify karna zaroori hai.
+> * Hard: Mandate, approval aur payment switch teen alag cheezein hain. Inhein ek hi permission samajhna dangerous ho sakta hai.
+> * Next: Idempotency keys aur AP2 mandates ko detail mein samajhna hai.
 
 My hours: **TO WRITE**
