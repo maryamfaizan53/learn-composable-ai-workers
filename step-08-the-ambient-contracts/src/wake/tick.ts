@@ -22,7 +22,7 @@ export const slotId = (duty: string, tick: number, timeZone: string) => `${duty}
 const LATE_MS = 15 * 60_000;
 export const slotEvent = (c: TenantClock, duty: string, x: { tick: number; missed: number }, now: number): WorkerEvent => ({
   version: 1, orgId: c.tenant, source: "schedule", sender: { verified_by: "scheduler", id: "the worker's own schedule" }, eventId: slotId(duty, x.tick, c.timeZone), type: "due-slot", dutyId: duty,
-  occurredAt: new Date(x.tick).toISOString(), receivedAt: new Date(now).toISOString(), late: x.missed > 0 || now - x.tick > LATE_MS, payload: { missed: x.missed },
+  occurredAt: new Date(x.tick).toISOString(), receivedAt: new Date(now).toISOString(), late: x.missed > 0 || now - x.tick >= LATE_MS, payload: { missed: x.missed },
 });
 
 export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; runs: ScheduleStore; run: RunDuty; now: number; /** Step 3 of Part III. */ trace?: Tracer; /** Step 8 of Part III: a due slot is an event like any other. */ arrivals?: IntakeLog; results?: ResultStore; log?: (l: Record<string, unknown>) => void }): Promise<{ ran: { tenant: string; duty: string; tick: string; missed: number }[] }> {

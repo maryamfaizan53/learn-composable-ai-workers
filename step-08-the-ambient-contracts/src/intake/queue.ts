@@ -148,7 +148,7 @@ async function throughTheDoor(env: Envelope, d: IntakeDeps, attempts: number, se
       if (out === "waiting") return { value: out, decision: "parked" };
       if (out === "duplicates") return { value: out, decision: "duplicate" };
       const x = (await (await events()).outcome(env.tenant, key).catch(() => undefined))?.decision;
-      return { value: out, ...(x?.action === "skipped" ? { decision: "unwanted" as const } : {}), ...(x?.reasons.length ? { detail: `${x.by}: ${x.reasons[0]}` } : {}) };
+      return { value: out, ...(x?.action === "skipped" || x?.by === "intake" ? { decision: "unwanted" as const } : {}), ...(x?.reasons.length ? { detail: `${x.by}: ${x.reasons[0]}` } : {}) };
     },
   });
   if (r.claimed === "duplicate") seen.key = key;

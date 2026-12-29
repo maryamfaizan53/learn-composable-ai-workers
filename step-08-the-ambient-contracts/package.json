@@ -35,6 +35,8 @@
     "evals": "npm run evals:run && npm run evals:gate",
     "evals:run": "node --env-file-if-exists=.env --experimental-strip-types evals/run.ts",
     "traces": "node --experimental-strip-types scripts/traces.ts",
+    "duties:files": "node --experimental-strip-types scripts/company-duties.ts",
+    "evals:suites": "SUITE_REPORT=1 vitest run test/evals/duty.test.ts test/evals/intake.test.ts test/evals/identity.test.ts test/evals/human.test.ts",
     "contacts:seed": "node --env-file-if-exists=.env --experimental-strip-types scripts/contact-files.ts",
     "role:build": "node --experimental-strip-types scripts/build-role.ts",
     "evals:gate": "node --experimental-strip-types evals/gate.ts",
