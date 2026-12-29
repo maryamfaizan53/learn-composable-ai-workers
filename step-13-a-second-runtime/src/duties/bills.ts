@@ -30,7 +30,7 @@ import { dataBlock, DATA_RULE } from "../quarantine/data-block.ts";
 import { plainBankLine } from "../quarantine/guard.ts";
 import { asksForNewAccount } from "../quarantine/signs.ts";
 import { SpendingStop, spendKeyOf, type LimitStop } from "../identity/spending.ts";
-import { leavesNoModel, NoModelStop } from "../switch/stop.ts";
+import { isDown, leavesNoModel, NoModelStop } from "../switch/stop.ts";
 
 export const DUTY = "watch-bills";
 
@@ -736,7 +736,9 @@ export function portProposer(port: { structured: <T>(tag: { companyId: string; d
   return async (system, user, about) => {
     const r = await port.structured({ companyId, duty: DUTY, ...(about ?? {}) }, Proposal, system, user);
     if (!r.ok && r.refusal.stop) throw new SpendingStop(r.refusal.stop); // stop here: no revision is written on a guess
-    if (!r.ok && leavesNoModel(r.refusal.kind)) throw new NoModelStop(DUTY, r.refusal); // step 15: no model may do this now, so it waits and she is asked
+    // Step 12 of Part III: a provider that is down is another matter. The event is already known to matter today, so she is told now,
+    // on a task with no option, as after any other answer nobody can use. Waiting in silence for the provider would be worse.
+    if (!r.ok && leavesNoModel(r.refusal.kind) && !isDown(r.refusal.kind)) throw new NoModelStop(DUTY, r.refusal); // step 15: no model may do this now, so it waits and she is asked
     return r.ok ? { ok: true, value: r.value } : { ok: false, refusal: { kind: r.refusal.kind, detail: r.refusal.detail, ...(r.refusal.code ? { code: r.refusal.code } : {}) } };
   };
 }
