@@ -217,6 +217,23 @@ describe("scripts/check-architecture.sh", () => {
     expect(check().status).toBe(1);
   });
 
+  it.each([
+    ["a duty that queues a handoff itself", "src/duties/zz-handoff-probe.ts", 'await enqueue(queues, "close-worker", m);'],
+    ["a runtime that hands work over", "src/runtime/zz-handoff-probe.ts", 'import { handOff } from "../handoff/send.ts";'],
+    ["a close worker that reads a source", "src/close/zz-handoff-probe.ts", 'import { connectSources } from "../sources/client.ts";'],
+    ["a duty that does the close worker's work", "src/duties/zz-handoff-probe.ts", 'import { closeWork } from "../close/work.ts";'],
+  ])("fails on %s", (_what, file, line) => {
+    const probe = join(ROOT, file);
+    try {
+      writeFileSync(probe, `${line}\n`);
+      const r = check();
+      expect(r.status).toBe(1);
+      expect(r.stdout).toContain(file);
+    } finally {
+      rmSync(probe, { force: true });
+    }
+  });
+
   it("fails on I/O in src/money/", () => {
     const probe = join(ROOT, "src", "money", "zz-architecture-probe.ts");
     try {
