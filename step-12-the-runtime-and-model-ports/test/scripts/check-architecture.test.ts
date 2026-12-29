@@ -39,6 +39,10 @@ describe("scripts/check-architecture.sh", () => {
     ["the Workers AI REST API", 'await fetch(`https://api.cloudflare.com/client/v4/accounts/${id}/ai/v1/chat/completions`);'],
     ["a provider key", "const key = env.GROQ_API_KEY;"],
     ["an OpenAI subpath import", 'import { x } from "openai/resources";'],
+    ["a harness outside its adapter", 'import { Harness } from "@earendil-works/pi-durable";'],
+    ["a harness loaded another way", "const h = await import('@anthropic-ai/claude-agent-sdk');"],
+    ["the platform's agent loop", 'const { Agent } = require("agents");'],
+    ["a harness's helper package", "import { on } from '@earendil-works/chord';"],
     ["a write to the outbound log", 'await q("INSERT INTO outbound_requests (id) VALUES ($1)", [id]);'],
     ["a task written outside src/records/", 'await q("INSERT INTO tasks (org_id, id) VALUES ($1, $2)", [a, b]);'],
     ["a model named outside the port", 'const m = "@cf/openai/gpt-oss-120b";'],
@@ -165,7 +169,7 @@ describe("scripts/check-architecture.sh", () => {
     }
   });
 
-  it.each(["tools", "pi", "openai"].flatMap((dir) => [
+  it.each(["tools", "runtime/pi-durable", "runtime/openai-agents"].flatMap((dir) => [
     [dir, "a table it writes", "await q(`UPDATE company_settings SET plan = 'free'`);"],
     [dir, "a database it opens", "await db.withTenant(org, work);"],
     [dir, "a network call", 'const r = await fetch("https://metroflour.example.com/pay");'],

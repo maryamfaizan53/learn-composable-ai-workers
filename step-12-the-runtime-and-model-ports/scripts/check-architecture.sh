@@ -20,7 +20,8 @@ LOG_WRITES='INSERT[[:space:]]+INTO[[:space:]]+outbound_requests|UPDATE[[:space:]
 
 scan() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources 2>/dev/null | grep -v '^src/models/' | grep -v '^sources/node_modules/' || true; }
 
-hits=$(scan "$CLIENTS|$PROVIDERS|$KEYS|$LOG_WRITES")
+# Part III, step 12: the OpenAI Agents SDK is a runtime as well as a client, so its adapter may import it. Its models come from the port.
+hits=$(scan "$CLIENTS|$PROVIDERS|$KEYS|$LOG_WRITES" | grep -vE "^src/runtime/openai-agents/[a-z-]+\.ts:[0-9]+:.*[\"']@openai/agents[\"']" || true)
 config=$(grep -nE "bindings\.ai\(|$KEYS" cloudflare.config.ts wrangler.config.ts || true)
 [ -f cloudflare.config.ts ] || config="$config cloudflare.config.ts is missing"
 
@@ -118,18 +119,18 @@ port=$(grep -rnE --include='*.ts' '(from|import\()[[:space:]]*["'"'"'][^"'"'"']*
 RAW_READS='choices\??\.?\[|\.type[[:space:]]*===?[[:space:]]*["'"'"']text["'"'"'][[:space:]]*\)|\.finalOutput\b|\.(replace|match|split)\([[:space:]]*/[^/]*(```|`\{3\})|(indexOf|lastIndexOf)\([[:space:]]*["'"'"'][{}]["'"'"']'
 rawr=$(grep -rnE --include='*.ts' "$RAW_READS" src 2>/dev/null | grep -vE '^src/(results/parse|models/index)\.ts:|\.generated\.ts:|textOf\([a-z]+\.finalOutput\)' || true)
 # Part III, step 6: a tool is defined in src/tools/ and nowhere else, and runs only through callTool(), which asks authorize() first.
-# The two adapters (src/pi/tools.ts, src/openai/worker.ts) turn a finished list into their runtime's shape. sources/ stands in for
+# The two adapters (src/runtime/pi-durable/tools.ts, src/runtime/openai-agents/worker.ts) turn a finished list into their runtime's shape. sources/ stands in for
 # somebody else's server, so it isn't counted.
-toolr=$(grep -rnE --include='*.ts' '\b(defineTool|registerTool|registerAppTool)(<[^>]*>)?\(|[^.a-zA-Z]tool\(\{|\b(TOOLS|(book|inbox|close|shopRules|source|computer|skill|entries)Tools)\b.*\.run\(' src scripts 2>/dev/null | grep -vE '^src/(tools/|pi/tools\.ts:|openai/worker\.ts:)|\.generated\.ts:' || true)
+toolr=$(grep -rnE --include='*.ts' '\b(defineTool|registerTool|registerAppTool)(<[^>]*>)?\(|[^.a-zA-Z]tool\(\{|\b(TOOLS|(book|inbox|close|shopRules|source|computer|skill|entries)Tools)\b.*\.run\(' src scripts 2>/dev/null | grep -vE '^src/(tools/|runtime/(pi-durable/tools|openai-agents/worker)\.ts:)|\.generated\.ts:' || true)
 handler=$(grep -rnE --include='*.ts' '\bt\.run\(' src/tools 2>/dev/null | grep -vE '^src/tools/call\.ts:' || true)
 identity="$idw$actw$reveal$keyread$secrets$sends"
-money=$(grep -rnE --include='*.ts' "from[[:space:]]+[\"'](\.\./(models|db|records|sources|worker|pi)|@neondatabase|@electric-sql|@modelcontextprotocol|node:(http|https|net))|fetch\(" src/money 2>/dev/null || true)
+money=$(grep -rnE --include='*.ts' "from[[:space:]]+[\"'](\.\./(models|db|records|sources|worker|runtime)|@neondatabase|@electric-sql|@modelcontextprotocol|node:(http|https|net))|fetch\(" src/money 2>/dev/null || true)
 # Step 7: no other door. (a) Only src/records/ imports the database driver, calls a vendor's API (Meta, Intuit) or writes the
 # door's own book. (b) What a runtime runs in, and its tools, have no way out of their own: no table written, no database opened,
-# no network and no process started. Runtime imports outside src/runtime/ are still only reported, until step 12.
+# no network and no process started.
 driver=$(grep -rnE --include='*.ts' --include='*.mjs' "[\"'\`](@neondatabase/[^\"'\`]*|@electric-sql/[^\"'\`]*|pg|postgres)[\"'\`]" src scripts 2>/dev/null | grep -v '^src/records/' || true)
 vendor=$(grep -rnE --include='*.ts' 'graph\.facebook\.com|\.intuit\.com|INSERT[[:space:]]+INTO[[:space:]]+(door_lines|door_decisions|case_records|matters|udhaar_proposals|udhaar_movements|outbox)\b|UPDATE[[:space:]]+(udhaar_proposals|outbox|vendor_connections)\b' src scripts 2>/dev/null | grep -v '^src/records/' | grep -vE '^src/deletion/delete-company\.ts:' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*)' || true)
-wayout=$(grep -rnE --include='*.ts' "INSERT[[:space:]]+INTO|UPDATE[[:space:]]+[a-z_]+[[:space:]]+SET|DELETE[[:space:]]+FROM|\bwithTenant\(|\bneonTenantDb\b|[^.a-zA-Z]fetch\(|new WebSocket\(|[\"'\`](node:(net|tls|http|https|http2|dgram|child_process|worker_threads)|cloudflare:sockets)[\"'\`]" src/pi src/openai src/runtime src/tools 2>/dev/null || true)
+wayout=$(grep -rnE --include='*.ts' "INSERT[[:space:]]+INTO|UPDATE[[:space:]]+[a-z_]+[[:space:]]+SET|DELETE[[:space:]]+FROM|\bwithTenant\(|\bneonTenantDb\b|[^.a-zA-Z]fetch\(|new WebSocket\(|[\"'\`](node:(net|tls|http|https|http2|dgram|child_process|worker_threads)|cloudflare:sockets)[\"'\`]" src/runtime src/tools 2>/dev/null || true)
 door="$driver$vendor$wayout"
 # Step 8 of Part III, the ambient contracts.
 #   Only src/intake/log.ts writes the intake log, and only the wake and the queue take events in, so no work starts another way.
@@ -141,28 +142,29 @@ logw=$(grep -rnE --include='*.ts' "${W}intake_log\b" src scripts 2>/dev/null | g
 taken=$(grep -rnE --include='*.ts' '\breceive(<[^(]*>)?\(' src scripts 2>/dev/null | grep -vE '^src/(intake/(receive|queue|approval)|wake/tick|inbox/replies)\.ts:' || true)
 peoplew=$(grep -rnE --include='*.ts' "${W}(contact_contracts|contact_opt_outs|person_messages|approval_links|passkeys|passkey_challenges)\b" src scripts 2>/dev/null | grep -v '^src/inbox/' | grep -vE "$COMPANY_DELETE" || true)
 evidw=$(grep -rnE --include='*.ts' "${W}approval_evidence\b" src scripts 2>/dev/null | grep -v '^src/inbox/evidence\.ts:' | grep -vE "$COMPANY_DELETE" || true)
-wakes=$(grep -rnE --include='*.ts' '\bsetAlarm\(|\.schedule(Every)?\(|\.sendBatch\(|\bsetInterval\(' src/pi src/openai src/runtime src/tools 2>/dev/null || true)
+wakes=$(grep -rnE --include='*.ts' '\bsetAlarm\(|\.schedule(Every)?\(|\.sendBatch\(|\bsetInterval\(' src/runtime src/tools 2>/dev/null | grep -vE '^src/runtime/pi-durable/object\.ts:[0-9]+:.*this\.ctx\.storage\.setAlarm\(' || true) # step 12: the alarm a sleeping run was parked on
 around=$(for f in src/inbox/actions.ts src/inbox/approval-page.ts src/approvals/links.ts src/approvals/entry-link.ts; do grep -q 'takeApproval(' "$f" || echo "$f takes an approval without src/intake/approval.ts"; done)
 ambient="$logw$taken$peoplew$evidw$wakes$around"
 hits="$hits${memory:+$'\n'$memread$'\n'$memside}${ambient:+$'\n'$logw$'\n'$taken$'\n'$peoplew$'\n'$evidw$'\n'$wakes$'\n'$around}${door:+$'\n'$driver$'\n'$vendor$'\n'$wayout}${records:+$'\n'$records}${money:+$'\n'$money}${dutyw:+$'\n'$dutyw}${eventk:+$'\n'$eventk}${schedw:+$'\n'$schedw}${labels:+$'\n'$labels}${sinks:+$'\n'$sinks}${corrw:+$'\n'$corrw}${corri:+$'\n'$corri}${identity:+$'\n'$idw$'\n'$actw$'\n'$reveal$'\n'$keyread$'\n'$secrets$'\n'$sends}${policy:+$'\n'$polw$'\n'$perform$'\n'$actconn$'\n'$approver$'\n'$polread}${safety:+$'\n'$stopw$'\n'$lift$'\n'$quarw}${browser:+$'\n'$bopen$'\n'$bwrite$'\n'$bsubmit$'\n'$blive}${computer:+$'\n'$cstart$'\n'$cwrite$'\n'$cjobs}${switch:+$'\n'$swrite$'\n'$sset$'\n'$sany}${routes:+$'\n'$rname$'\n'$rleague}${alwrite:+$'\n'$alwrite}${port:+$'\n'$port}${toolr:+$'\n'$toolr}${handler:+$'\n'$handler}${rawr:+$'\n'$rawr}"
 
-# Part III, step 1: the two rails of docs/worker-bricks.md. The worker isn't split into bricks yet, so this part REPORTS and never
-# fails; from step 12 it fails. INVENTORY.md has a row for every line it prints.
+# Part III, step 1: the two rails of docs/worker-bricks.md. Reported until step 11; from step 12 a line under
+# either one fails the check, in every kind of quotes, as an import, a dynamic import() or a require().
 #   Rail 2a: only src/runtime/<adapter>/ imports a runtime or harness. pi-ai is also allowed in src/models/: it is the port's client.
 #   Rail 2b: only src/models/ calls a model provider.
 # Not counted, and listed on their own: agents/mcp and agents/browser (Cloudflare's connector and browser libraries, not the
 # agent loop) and Pi's helper packages (chord, pi-schema), which leave with the runtime imports beside them.
-code() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources portal computer 2>/dev/null | grep -v 'node_modules/' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*|/\*)' || true; }
+# A skill can carry scripts of its own, so skills/ is read too.
+code() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources portal computer skills 2>/dev/null | grep -v 'node_modules/' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*|/\*)' || true; }
 IMPORT="(from|import|require)[[:space:]]*\\(?[[:space:]]*[\"'\`]"
 END="[\"'\`]"
 runtime_all=$(code "$IMPORT(@anthropic-ai/claude-agent-sdk[^\"'\`]*|@earendil-works/pi-durable[^\"'\`]*|@earendil-works/pi-ai[^\"'\`]*|@openai/agents[^\"'\`]*|agents(/[^\"'\`]*)?)$END" | grep -v '^src/runtime/' | grep -vE '^src/models/[^:]+:[0-9]+:.*@earendil-works/pi-ai' || true)
 library=$(echo "$runtime_all" | grep -E "[\"'\`]agents/(mcp|browser)" || true)
 runtime=$(echo "$runtime_all" | grep -vE "[\"'\`]agents/(mcp|browser)" | grep . || true)
 helpers=$(code "$IMPORT@earendil-works/(chord|pi-schema)[^\"'\`]*$END" | grep -v '^src/runtime/' || true)
-modelcalls=$(code "$IMPORT(openai|@anthropic-ai/sdk[^\"'\`]*|@ai-sdk/[^\"'\`]+|ai|@google/genai|groq-sdk|workers-ai-provider)$END|\bAI\.run[[:space:]]*\(|https://(api\.openai\.com|api\.anthropic\.com|gateway\.ai\.cloudflare\.com|generativelanguage\.googleapis\.com|api\.groq\.com)" | grep -v '^src/models/' || true)
+modelcalls=$(code "$IMPORT(openai|@anthropic-ai/sdk[^\"'\`]*|@ai-sdk/[^\"'\`]+|ai|@google/genai|groq-sdk|workers-ai-provider)$END|\bAI\.run[[:space:]]*\(|https://(api\.openai\.com|api\.anthropic\.com|gateway\.ai\.cloudflare\.com|generativelanguage\.googleapis\.com|api\.groq\.com|api\.cloudflare\.com/client/v4/accounts/[^\"'\`]*/ai/)" | grep -v '^src/models/' || true)
 count() { [ -z "$1" ] && echo 0 || echo "$1" | grep -c .; }
 show() { [ -z "$1" ] || echo "$1" | cut -c1-200 | sed 's/^/  /'; }
-echo "REPORT (never fails before step 12)"
+echo "The two rails (a line fails the check), then what is only reported"
 echo "Runtime imports outside src/runtime/: $(count "$runtime")"; show "$runtime"
 echo "Model calls outside src/models/: $(count "$modelcalls")"; show "$modelcalls"
 echo "Pi helper imports beside them (not counted): $(count "$helpers")"; show "$helpers"
@@ -197,7 +199,12 @@ echo "Rule 6, stand-in portals not marked as simulation: $(count "$testhosts")";
 echo
 switchon=$(echo "$prod" | grep TEST_SOURCES || true)
 [ -n "$testhosts$switchon" ] && config="$config"$'\n'"$testhosts$switchon"
-if [ -n "$hits$config" ]; then
+rails="$runtime$modelcalls$helpers$dutyrt"
+if [ -n "$rails" ]; then
+  echo "Architecture check FAILED: only src/runtime/<adapter>/ imports a runtime (or its helpers), and only src/models/ calls a model:"
+  show "$runtime"; show "$modelcalls"; show "$helpers"; show "$dutyrt"
+fi
+if [ -n "$hits$config$rails" ]; then
   echo "Architecture check FAILED: a model client, provider call, provider key or outbound-log write outside src/models/, the database driver or a vendor's API outside src/records/, a runtime or tool with a way out of its own, a commitment-table write outside src/records/, a duty write outside src/duties/, event_keys outside src/intake/event-keys.ts, a schedule write outside src/wake/, a label read from src/, an HTML string written by a screen, a correction written or reachable outside src/memory/, an approval or action outside src/records/dsor/policy/, a browser session opened or a submit made outside its one path, a computer run or recorded outside its one path, a script for it that reaches out, a provider setting written or reachable outside src/switch/ and its script, a model named outside src/models/, the league in the worker, a check counted outside src/allowance/, a company's export or restore reachable from the worker, a model's raw answer read outside src/results/parse.ts, or I/O in src/money/:"
   [ -n "$hits" ] && echo "$hits"
   [ -n "$config" ] && echo "$config"
