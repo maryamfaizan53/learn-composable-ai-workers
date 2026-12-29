@@ -1,0 +1,86 @@
+# The Role Contract of Ledger Desk's worker. What isn't listed here, the worker may not do.
+# PROVISIONAL (Claude's, 28 December 2026): the extra fields, the amount limit and the way the payroll rule is written are
+# not my design call yet (NOTES.md, Decisions). The rules themselves are the ones Part II's code already enforced.
+schema: 1
+id: ledger-desk-worker
+version: 1.1.0
+title: Ledger Desk's bookkeeping worker
+purpose: Watch the bills, payroll and deadlines of one small business, keep its credit book, and prepare decisions for its owner.
+client: One small business, through its owner
+signed: null
+changed:
+  - { version: 1.0.0, by: "Claude, provisional", what: The rules of Part II's worker written as data for the first time }
+  - { version: 1.1.0, by: "Claude, provisional", what: "Step 6: the inbox tools and loading a skill are named here too, because every tool now asks this contract. Nobody may do more than Part II's code already let them" }
+
+may:
+  # What it reads.
+  - { name: mail_search, kind: read, asked_by: [duty, owner], approved_by: [] }
+  - { name: bank_transactions, kind: read, asked_by: [duty, owner], approved_by: [] }
+  - { name: calendar_list, kind: read, asked_by: [duty, owner], approved_by: [] }
+  - { name: documents_read, kind: read, asked_by: [duty, owner], approved_by: [] }
+  - { name: close_files, kind: read, asked_by: [duty, owner], approved_by: [] }
+  - { name: open-supplier-portal, kind: read, asked_by: [duty], approved_by: [] }
+  - { name: load_skill, kind: read, asked_by: [duty, owner, accountant, staff], approved_by: [] }
+  # A person's own inbox. What each role sees and may do in it is decided finer in src/inbox/views.ts.
+  - { name: read_inbox, kind: read, asked_by: [owner, accountant, staff], approved_by: [] }
+  - { name: worker_activity, kind: read, asked_by: [owner, accountant, staff], approved_by: [] }
+  - { name: act_in_inbox, kind: work, asked_by: [owner, accountant, staff], approved_by: [] }
+  # What it puts before the owner.
+  - { name: offer-payment-option, kind: offer, asked_by: [duty], approved_by: [], max_amount_pkr: 500000 }
+  # What it does outside, each time only after a yes.
+  - { name: send-supplier-reply, kind: act, asked_by: [duty, owner], approved_by: [owner], max_amount_pkr: 500000 }
+  - { name: change-payment-run, kind: act, asked_by: [duty, owner], approved_by: [owner], max_amount_pkr: 500000 }
+  - { name: submit-remittance-advice, kind: act, asked_by: [duty, owner], approved_by: [owner], max_amount_pkr: 500000 }
+  # What it does on its own computer.
+  - { name: start_computer, kind: work, asked_by: [duty, owner], approved_by: [] }
+  - { name: run_job, kind: work, asked_by: [duty, owner], approved_by: [] }
+  - { name: read_file, kind: work, asked_by: [duty, owner], approved_by: [] }
+  - { name: save_folder, kind: work, asked_by: [duty, owner], approved_by: [] }
+  - { name: stop_computer, kind: work, asked_by: [duty, owner], approved_by: [] }
+  # What people ask it for, by their role in the company. These rows are my own choices of 13 to 18 December 2026, unchanged.
+  - { name: propose_udhaar, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: confirm_udhaar, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: udhaar_balances, kind: person, asked_by: [owner, staff, system], approved_by: [] }
+  - { name: udhaar_pending, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: daily_list, kind: person, asked_by: [owner, staff, system], approved_by: [] }
+  - { name: read_audit, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: udhaar_history, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: export_books, kind: person, asked_by: [owner, system], approved_by: [] }
+  - { name: start_close, kind: person, asked_by: [owner, system], approved_by: [] }
+  - { name: approve_close, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: get_job_status, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: link_whatsapp, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: import_opening_balances, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: set_shop_rules, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: approve_shop_rules, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: show_shop_rules, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: set_connect_rules, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: connect_quickbooks, kind: person, asked_by: [owner], approved_by: [] }
+  - { name: send_feedback, kind: person, asked_by: [owner, staff], approved_by: [] }
+
+never:
+  - { name: pay, says: I never move money. A person makes every payment. }
+  - { name: approve, says: I never approve anything. Only a signed-in person can. }
+  - { name: change-own-contract, says: I can't change what I am allowed to do. }
+
+money_rules:
+  - id: payroll-first
+    says: The balance on payday must still cover payroll.
+    applies_to: [offer-payment-option]
+    keep: { figure: payday_balance, at_least: payroll }
+  - id: never-below-zero
+    says: No payment may take the balance below zero.
+    applies_to: [offer-payment-option]
+    keep: { figure: lowest_balance, at_least: 0 }
+
+processes:
+  - { name: supplier-portal-visit, started_by: [duty], may: [open-supplier-portal, mail_search, bank_transactions, calendar_list, documents_read] }
+  - { name: close-workbook, started_by: [duty], may: [close_files, mail_search, bank_transactions, calendar_list, documents_read, start_computer, run_job, read_file, save_folder, stop_computer] }
+  - { name: udhaar-close, started_by: [owner, system], may: [start_close, udhaar_balances] }
+  - { name: morning-reminder, started_by: [system], may: [] }
+  - { name: dream, started_by: [system], may: [] }
+
+asks_a_person:
+  - Whether a supplier relationship is worth more than keeping the money a few days longer.
+  - Which of two figures is right when the bank and a document disagree.
+  - Anything the worker isn't sure is allowed.
