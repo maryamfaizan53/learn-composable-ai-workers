@@ -85,3 +85,9 @@ The messages I sent, word for word (27 December 2026):
 9. My review of seven inventory rows. It is in `NOTES.md`, word for word.
 
 I add every later prompt here as I send it.
+
+## My brief
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> Mujhe sab se pehle worker ka poora structure samajhna tha ke kaunsa hissa runtime se connected hai aur kaunsa mera apna hai. Maine har file aur us ke kaam ki list banayi, taake future mein runtime change karna ho to pata ho ke kahan changes karne parenge. Abhi mera focus code fix karna nahi, sirf dependencies aur un ki boundaries samajhna tha.

@@ -116,3 +116,11 @@ I wrote this once for steps 00 and 01 together, on 28 December 2026. My words, a
 > Ab mujhe samajh aa raha hai ke mera goal sirf Pi par chalne wala agent banana nahi hai. Main aisa AI worker banana chahti hun jo runtime change hone ke baad bhi apni responsibilities perform kar sake.
 >
 > Runtime change ho sakta hai, lekin worker ki duties, permissions, business rules aur owner ka control same rehna chahiye. Aur jo cheez abhi practically prove nahi hui hai, main usko completed ya proven claim nahi karungi.
+
+### Step 01 alone
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe laga tha worker runtime par zyada depend karta hai, lekin 17 leak rows mein se 9 sirf scripts ki thin. Is se samajh aaya ke har dependency runtime ki nahi hoti.
+> * Hard: Runtime, wake source aur bricks ka difference samajhna thora mushkil tha.
+> * Next on my own: Main Cloudflare Durable Objects aur Cron Triggers ki documentation parhungi.
