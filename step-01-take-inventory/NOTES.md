@@ -124,3 +124,13 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Mujhe laga tha worker runtime par zyada depend karta hai, lekin 17 leak rows mein se 9 sirf scripts ki thin. Is se samajh aaya ke har dependency runtime ki nahi hoti.
 > * Hard: Runtime, wake source aur bricks ka difference samajhna thora mushkil tha.
 > * Next on my own: Main Cloudflare Durable Objects aur Cron Triggers ki documentation parhungi.
+
+Corrected the same day, after Claude's questions. This replaces "Learned" above:
+
+> Maine seekha ke runtime ki dependency sirf ek jagah nahi hoti. Kuch dependencies customer ke rozana kaam mein hoti hain aur kuch development aur maintenance mein. Runtime badalne par dono ko check karna zaroori hai, lekin pehle un dependencies ko identify karna hai jinke tootne se Nadia ka kaam ruk sakta hai. Isi liye sirf code chal jana runtime independence ka proof nahi hai.
+
+My answer on which leaks Nadia would notice:
+
+> Nadia ko foran pata chalne wali leaks: Jo 9 scripts aur src/ ke 8 runtime-dependent parts mein se rozana customer ka kaam chalate hain—khaas taur par morning brief ka loop, WhatsApp conversation, scheduled wake aur incoming events ko process karna. In mein se koi tootay to Nadia ka brief nahi banega, WhatsApp par kaam rukega ya pending task process nahi hoga.
+>
+> Sirf mujhe pata chalne wali leaks: Jo runtime ko configure, start, test, debug ya monitor karne ke liye hain, lekin Nadia ke rozana workflow ka direct hissa nahi. In ke tootne se development, deployment ya maintenance ruk sakti hai, magar zaroori nahi ke Nadia ko foran koi farq nazar aaye.
