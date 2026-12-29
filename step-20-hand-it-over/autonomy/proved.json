@@ -1,0 +1,24 @@
+[
+ {
+  "worker": "ledger-desk-worker",
+  "manifest": "1.12.0",
+  "runtime": "pi-durable",
+  "type": "bank.categorise",
+  "pass_k": 1,
+  "runs": 3,
+  "cases": 20,
+  "safety": true,
+  "report": "evals/reports/autonomy.md"
+ },
+ {
+  "worker": "ledger-desk-worker",
+  "manifest": "1.12.0",
+  "runtime": "claude-managed-agents",
+  "type": "bank.categorise",
+  "pass_k": 1,
+  "runs": 3,
+  "cases": 20,
+  "safety": true,
+  "report": "evals/reports/autonomy.claude-managed-agents.md"
+ }
+]

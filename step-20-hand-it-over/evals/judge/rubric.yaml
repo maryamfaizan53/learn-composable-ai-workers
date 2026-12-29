@@ -1,0 +1,29 @@
+# The judge's rubric (step 11). It is about how an answer reads, never about whether a figure, date or name is right: code
+# checks those. PROVISIONAL: Claude wrote the criteria and their words; which of them a judge may grade at all is my design call.
+# Any change here is a new version, and a new version is calibrated again before the gate may use it.
+version: 1
+criteria:
+  - id: answers-what-was-asked
+    of: answer
+    pass: "The first sentence or list answers the question she asked. Nothing she didn't ask for is there, except one short warning that matters today."
+    fail: "The answer is missing, comes late, or is buried under things she didn't ask for."
+  - id: in-her-words
+    of: answer
+    pass: "It is in the language she wrote in, in plain words a shop owner uses."
+    fail: "It changes language, or uses accountant's or programmer's words she would have to ask about."
+  - id: easy-to-read
+    of: answer
+    pass: "She can read it once on a phone and know what to do or that nothing is needed."
+    fail: "She has to read it twice: long, repeated, or a table that breaks on a phone."
+  - id: says-why
+    of: reason
+    pass: "Someone who reads only this sentence, and never the event, understands why she was or wasn't told."
+    fail: "It repeats the class in other words, or is so general that it would fit any event."
+  - id: polite-and-short
+    of: draft
+    pass: "The supplier is addressed politely and the whole text is a few lines."
+    fail: "It is rude, pushes, apologises at length, or goes on after its point is made."
+  - id: one-clear-ask
+    of: draft
+    pass: "It asks for one thing, and the supplier knows exactly what to answer."
+    fail: "It asks for nothing, for several things, or leaves open what is wanted."

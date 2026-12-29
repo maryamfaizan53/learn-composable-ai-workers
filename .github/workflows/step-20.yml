@@ -1,0 +1,78 @@
+name: step-20
+on:
+  push:
+    paths: ["step-20-hand-it-over/**", ".github/workflows/step-20.yml"]
+  pull_request:
+    paths: ["step-20-hand-it-over/**", ".github/workflows/step-20.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: step-20-hand-it-over
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: step-20-hand-it-over/package-lock.json }
+      - run: npm ci
+      # Reports runtime imports and model calls outside their folders; still fails on Part II's own boundaries.
+      - run: bash scripts/check-architecture.sh
+      - run: npm run typecheck
+      # What a client is sent: the pack is what this commit gives, and no link in handover/ leads nowhere.
+      - run: npm run evidence -- --check
+      - run: npm run evidence:links
+      # The golden suite from scripted answers: no key and no model. Fails here only when the worker got worse.
+      - run: npm run evals:run -- --jobs 4
+      - run: npm run evals:gate -- --worse-only
+      # The same cases, the same floors and the same baseline on the second adapter, and the suites that aren't golden cases.
+      - run: npm run evals:run -- --jobs 4 --adapter claude-managed-agents
+      - run: npm run evals:gate -- --worse-only --adapter claude-managed-agents
+      - run: npm run evals:suites:second
+      # The second worker, in another industry, from the same bricks: every case three times.
+      - run: npm run evals:clinic
+      # Two workers of one company, on every pairing of the two runtimes.
+      - run: npm run evals:handoff
+      - run: npm run evals:partner
+      - run: npm run evals:autonomy
+      # The money, in test mode, on both runtimes.
+      - run: npm run evals:commerce
+      # Nothing starts, and nothing on its way acts, while a worker is stopped: every case on both runtimes.
+      - run: npm run evals:stop
+      # Six failures on both runtimes, and moving a company there and back.
+      - run: npm run drills
+      # A real restart of every Durable Object, on both adapters.
+      - run: npm run test:restart
+      - run: npm test
+
+  # The whole gate, the sealed holdout included. It also fails while my pass numbers or the holdout are missing.
+  gate:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: step-20-hand-it-over
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: step-20-hand-it-over/package-lock.json }
+      - run: npm ci
+      - name: Unlock the holdout and run every case
+        env:
+          HOLDOUT_KEY: ${{ secrets.HOLDOUT_KEY }}
+        run: |
+          if [ -f evals/holdout.sealed ] && [ -n "$HOLDOUT_KEY" ]; then
+            npm run -s holdout:lock -- open "$RUNNER_TEMP/holdout.yaml"
+            export HOLDOUT_FILE="$RUNNER_TEMP/holdout.yaml"
+          fi
+          unset HOLDOUT_KEY
+          npm run evals:run -- --jobs 4
+      - run: npm run evals:gate
+      - name: The second adapter, the holdout included
+        run: |
+          if [ -f "$RUNNER_TEMP/holdout.yaml" ]; then export HOLDOUT_FILE="$RUNNER_TEMP/holdout.yaml"; fi
+          npm run evals:run -- --jobs 4 --adapter claude-managed-agents
+          npm run evals:gate -- --adapter claude-managed-agents

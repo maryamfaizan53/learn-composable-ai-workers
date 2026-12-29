@@ -1,0 +1,20 @@
+# The close worker, version 1.1.0 (step 18). PROVISIONAL (Claude's, 29 December 2026). It asks no model for anything: what a
+# checklist line says is in the record, so code can write it, and no words of a handoff ever reach a prompt.
+schema: 7
+worker: close-worker
+version: 1.1.0
+contract: { id: close-worker, version: 1.1.0 }
+output: { schema: close-result, version: 1 }
+duties: { registry: close-worker-duties, version: 1.0.0 }
+skills: []
+servers: []
+memory: { set: null }
+model_policy: model-policies
+budget: { turns: 2, seconds: 60, usd: 0.01, runs_per_day: 200 }
+runtime: { adapter: pi-durable, needs: [acts-between-model-calls] }
+other_runtimes:
+  claude-managed-agents: { needs: [] }
+# It takes work and gives none on.
+handoffs: { gives: {}, takes: [close-item-changed, correct-posted-entry], hop_limit: 3, answer_within_minutes: 240 }
+rungs: { close.checklist: execute }
+companies:

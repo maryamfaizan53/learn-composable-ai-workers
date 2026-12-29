@@ -1,0 +1,12 @@
+# Which model provider may see which kind of Sunrise Bakery's data. PROVISIONAL (Claude's, 29 December 2026): the owner decides.
+# Her balances and her private calendar stay on Cloudflare, where the worker runs. A bill or a supplier's words may also go to
+# Groq through AI Gateway. When the only provider allowed for balances is down, that work waits and she is told.
+schema: 1
+org: sunrise-bakery
+version: 1
+providers:
+  balances: [workers-ai]
+  bills: [workers-ai, groq-gateway]
+  messages: [workers-ai, groq-gateway]
+  private-calendar: [workers-ai]
+  customer-names: [workers-ai]

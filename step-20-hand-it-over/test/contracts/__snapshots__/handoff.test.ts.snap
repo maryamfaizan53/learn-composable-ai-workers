@@ -1,0 +1,726 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the handoff contract > as JSON Schema: a change here is a new version 1`] = `
+{
+  "answer": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+          "id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string",
+              },
+              "kind": {
+                "const": "close-item-written",
+                "type": "string",
+              },
+              "month": {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "item",
+              "month",
+            ],
+            "type": "object",
+          },
+          "status": {
+            "const": "done",
+            "type": "string",
+          },
+          "version": {
+            "const": 1,
+            "type": "number",
+          },
+        },
+        "required": [
+          "version",
+          "status",
+          "id",
+          "by",
+          "result",
+        ],
+        "type": "object",
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+          "code": {
+            "enum": [
+              "stale-revision",
+              "not-in-the-record",
+              "not-allowed",
+              "stopped-worker",
+              "unknown-worker",
+              "hop-limit",
+              "budget",
+              "too-late",
+              "never-taken",
+            ],
+            "type": "string",
+          },
+          "id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string",
+          },
+          "status": {
+            "const": "refused",
+            "type": "string",
+          },
+          "version": {
+            "const": 1,
+            "type": "number",
+          },
+        },
+        "required": [
+          "version",
+          "status",
+          "id",
+          "by",
+          "code",
+          "reason",
+        ],
+        "type": "object",
+      },
+    ],
+  },
+  "handoff": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "after": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "deadline": {
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+        "type": "string",
+      },
+      "envelope": {
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "dutyId": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "eventId": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "orgId": {
+            "pattern": "^[A-Za-z0-9-]{3,64}$",
+            "type": "string",
+          },
+          "processId": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "requestId": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string",
+          },
+          "service": {
+            "anyOf": [
+              {
+                "pattern": "^(worker|system):[A-Za-z0-9-]{3,64}$",
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "version": {
+            "const": 1,
+            "type": "number",
+          },
+        },
+        "required": [
+          "version",
+          "orgId",
+          "userId",
+          "service",
+          "requestId",
+          "caseId",
+          "dutyId",
+          "eventId",
+          "processId",
+        ],
+        "type": "object",
+      },
+      "expects": {
+        "enum": [
+          "close-item-written",
+          "entry-corrected",
+        ],
+        "type": "string",
+      },
+      "from": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "minLength": 1,
+            "type": "string",
+          },
+          "worker": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+        },
+        "required": [
+          "worker",
+          "version",
+        ],
+        "type": "object",
+      },
+      "hops": {
+        "maximum": 20,
+        "minimum": 1,
+        "type": "integer",
+      },
+      "id": {
+        "pattern": "^ho:[A-Za-z0-9:._-]{3,190}$",
+        "type": "string",
+      },
+      "note": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "task": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          "revision": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "id",
+          "revision",
+        ],
+        "type": "object",
+      },
+      "to": {
+        "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+        "type": "string",
+      },
+      "traceparent": {
+        "pattern": "^00-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-01$",
+        "type": "string",
+      },
+      "version": {
+        "const": 1,
+        "type": "number",
+      },
+      "work": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "invoice": {
+                    "pattern": "^[A-Z]{2,4}-\\d{2,5}$",
+                    "type": "string",
+                  },
+                  "left_run": {
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "invoice",
+                  "left_run",
+                ],
+                "type": "object",
+              },
+              "kind": {
+                "const": "close-item-changed",
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "input",
+            ],
+            "type": "object",
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "entry": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "entry",
+                ],
+                "type": "object",
+              },
+              "kind": {
+                "const": "correct-posted-entry",
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "input",
+            ],
+            "type": "object",
+          },
+        ],
+      },
+    },
+    "required": [
+      "version",
+      "id",
+      "from",
+      "to",
+      "work",
+      "expects",
+      "task",
+      "deadline",
+      "hops",
+      "after",
+      "envelope",
+      "traceparent",
+      "note",
+    ],
+    "type": "object",
+  },
+  "message": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "handoff": {
+            "additionalProperties": false,
+            "properties": {
+              "after": {
+                "anyOf": [
+                  {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+              },
+              "deadline": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                "type": "string",
+              },
+              "envelope": {
+                "additionalProperties": false,
+                "properties": {
+                  "caseId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                  },
+                  "dutyId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                  },
+                  "eventId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                  },
+                  "orgId": {
+                    "pattern": "^[A-Za-z0-9-]{3,64}$",
+                    "type": "string",
+                  },
+                  "processId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                  },
+                  "requestId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                  "service": {
+                    "anyOf": [
+                      {
+                        "pattern": "^(worker|system):[A-Za-z0-9-]{3,64}$",
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                  },
+                  "userId": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                  },
+                  "version": {
+                    "const": 1,
+                    "type": "number",
+                  },
+                },
+                "required": [
+                  "version",
+                  "orgId",
+                  "userId",
+                  "service",
+                  "requestId",
+                  "caseId",
+                  "dutyId",
+                  "eventId",
+                  "processId",
+                ],
+                "type": "object",
+              },
+              "expects": {
+                "enum": [
+                  "close-item-written",
+                  "entry-corrected",
+                ],
+                "type": "string",
+              },
+              "from": {
+                "additionalProperties": false,
+                "properties": {
+                  "version": {
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                  "worker": {
+                    "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "worker",
+                  "version",
+                ],
+                "type": "object",
+              },
+              "hops": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer",
+              },
+              "id": {
+                "pattern": "^ho:[A-Za-z0-9:._-]{3,190}$",
+                "type": "string",
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "maxLength": 500,
+                    "type": "string",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+              },
+              "task": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                  "revision": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991,
+                    "type": "integer",
+                  },
+                },
+                "required": [
+                  "id",
+                  "revision",
+                ],
+                "type": "object",
+              },
+              "to": {
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                "type": "string",
+              },
+              "traceparent": {
+                "pattern": "^00-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-01$",
+                "type": "string",
+              },
+              "version": {
+                "const": 1,
+                "type": "number",
+              },
+              "work": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "input": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "invoice": {
+                            "pattern": "^[A-Z]{2,4}-\\d{2,5}$",
+                            "type": "string",
+                          },
+                          "left_run": {
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "invoice",
+                          "left_run",
+                        ],
+                        "type": "object",
+                      },
+                      "kind": {
+                        "const": "close-item-changed",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "kind",
+                      "input",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "input": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "entry": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "entry",
+                        ],
+                        "type": "object",
+                      },
+                      "kind": {
+                        "const": "correct-posted-entry",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "kind",
+                      "input",
+                    ],
+                    "type": "object",
+                  },
+                ],
+              },
+            },
+            "required": [
+              "version",
+              "id",
+              "from",
+              "to",
+              "work",
+              "expects",
+              "task",
+              "deadline",
+              "hops",
+              "after",
+              "envelope",
+              "traceparent",
+              "note",
+            ],
+            "type": "object",
+          },
+          "is": {
+            "const": "handoff",
+            "type": "string",
+          },
+        },
+        "required": [
+          "is",
+          "handoff",
+        ],
+        "type": "object",
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          "is": {
+            "const": "answered",
+            "type": "string",
+          },
+          "orgId": {
+            "pattern": "^[A-Za-z0-9-]{3,64}$",
+            "type": "string",
+          },
+          "to": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+        },
+        "required": [
+          "is",
+          "orgId",
+          "id",
+          "to",
+        ],
+        "type": "object",
+      },
+    ],
+  },
+}
+`;

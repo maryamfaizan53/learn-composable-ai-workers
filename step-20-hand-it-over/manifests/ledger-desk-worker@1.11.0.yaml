@@ -1,0 +1,34 @@
+# How version 1.11.0 of the worker is put together. It may ask for less than its contract, never for more.
+# PROVISIONAL (Claude's, 28 December 2026): which limits sit here and not in the contract, and the number of runs in a day.
+schema: 7
+worker: ledger-desk-worker
+version: 1.11.0
+contract: { id: ledger-desk-worker, version: 1.6.0 }
+# Step 5: what every run ends in. The registry (src/results/registry.ts) must know it, or no run starts.
+output: { schema: bookkeeping-result, version: 1 }
+# Step 8: the duties are a registry of their own (duties/), with each company's own versions in its business record.
+duties: { registry: ledger-desk-duties, version: 1.5.0 }
+skills:
+  - { name: using-ledger-desk, version: "1", served: true }
+servers:
+  - { name: sources, tools: [mail_search, bank_transactions, calendar_list, documents_read, close_files] }
+  - { name: sandbox-actions, tools: [send-supplier-reply, change-payment-run] }
+# Step 10: the released memory a run may read. Each company has its own versions of this set, and the trace names the one used.
+memory: { set: owner-memory }
+# Step 12: which provider may see which kind of data, one file for each company.
+model_policy: model-policies
+budget: { turns: 6, seconds: 60, usd: 0.05, runs_per_day: 500 }
+# Step 12: what the work needs of its runtime. An adapter that lacks one of these is refused.
+runtime: { adapter: pi-durable, needs: [acts-between-model-calls, uses-the-model-port] }
+# Step 14: the other runtimes this worker is proved on, and what the work needs of each (evals/compare.md).
+other_runtimes:
+  claude-managed-agents: { needs: [waits-for-days] }
+# Step 16: the work it gives to another worker of the company, and when a person gets it instead. PROVISIONAL (Claude's, 29 December 2026).
+handoffs: { gives: { close-item-changed: close-worker }, takes: [], hop_limit: 3, answer_within_minutes: 240 }
+# Step 18: the most this version may do alone. Each company's ledger can only make it less. PROVISIONAL (Claude's, 29 December 2026).
+rungs: { payment.propose: execute_with_approval, supplier.reply: execute_with_approval, payment.advice: execute_with_approval, partner.answer: execute_with_approval, partner.ask: execute, partner.status: execute, work.hand-off: execute, bank.categorise: execute }
+# Which company runs somewhere else than `runtime`. One line moves a company, and taking the line away moves it back: its tasks, memory
+# and waiting runs are in its own records, so they stay where they are. Nobody is moved today: no company's model policy lets
+# Anthropic see anything, and the build refuses a line for a company whose policy doesn't.
+companies:
+  # crescent-sweets: claude-managed-agents
