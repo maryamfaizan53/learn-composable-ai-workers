@@ -9,7 +9,7 @@ import { skillFiles, skillsSource } from "../../scripts/build-skills.ts";
 import type { Decision } from "../../src/contracts/authorize.ts";
 import type { Run } from "../../src/role/gate.ts";
 import { JOB } from "../../src/role/job.ts";
-import { createMemoryShopRulesStore, shopRulesSkill } from "../../src/skills/shop-rules.ts";
+import { createMemoryShopRulesStore, shopRulesSkill } from "../../src/records/ksor/shop-rules.ts";
 import { SHARED_SKILLS } from "../../src/skills/shared.ts";
 import { attachSkills, createLedgerSkillSource, skillsOf } from "../../src/skills/source.ts";
 import type { Env } from "../../src/tools/define.ts";

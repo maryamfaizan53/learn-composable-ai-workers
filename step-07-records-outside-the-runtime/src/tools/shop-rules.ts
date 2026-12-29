@@ -2,7 +2,7 @@
 // draft is never served. The approval is asked in the app's own form, re-reads the role and is audited.
 import { z } from "zod";
 import { may } from "../auth/roles.ts";
-import { checkRules, NotPersonal, renderShopRules, SHOP_RULES_URI, ShopRulesInput, type ShopRulesStore } from "../skills/shop-rules.ts";
+import { checkRules, NotPersonal, renderShopRules, SHOP_RULES_URI, ShopRulesInput, type ShopRulesStore } from "../records/ksor/shop-rules.ts";
 import { no, shape, tool } from "./define.ts";
 
 export type RulesEnv = {

@@ -49,7 +49,7 @@ describe("directory rules every tool must meet (read 16 Dec 2026: Claude's conne
     const w = world();
     const server = buildMcpServer({
       door: w.door, tenant: { ctx: A, role: "owner" },
-      skills: { store: (await import("../../src/skills/shop-rules.ts")).createMemoryShopRulesStore(), audit: async () => {}, currentRole: async () => "owner" },
+      skills: { store: (await import("../../src/records/ksor/shop-rules.ts")).createMemoryShopRulesStore(), audit: async () => {}, currentRole: async () => "owner" },
       longWork: { jobs: {} as any, sealKey: "x".repeat(32), approvalLink: async () => "https://example.test", currentRole: async () => "owner" },
     });
     const client = new Client({ name: "t", version: "1" });

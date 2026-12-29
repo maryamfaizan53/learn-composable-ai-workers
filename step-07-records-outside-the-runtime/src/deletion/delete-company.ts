@@ -34,6 +34,7 @@ export const PLAN: Plan[] = [
   // Step 12: what is stopped and what was put aside.
   { store: "quarantined_items", count: "SELECT count(*) FROM quarantined_items WHERE org_id = $1", run: "DELETE FROM quarantined_items WHERE org_id = $1", action: "deleted", note: "step 12: which items were suspicious, never what they said" },
   { store: "action_decisions", count: "SELECT count(*) FROM action_decisions WHERE org_id = $1", run: "DELETE FROM action_decisions WHERE org_id = $1", action: "deleted", note: "Part III step 4: what the contract refused" },
+  { store: "door_lines", count: "SELECT count(*) FROM door_lines WHERE org_id = $1", run: "DELETE FROM door_lines WHERE org_id = $1", action: "deleted", note: "Part III step 7: the door's own book" },
   { store: "run_results", count: "SELECT count(*) FROM run_results WHERE org_id = $1", run: "DELETE FROM run_results WHERE org_id = $1", action: "deleted", note: "Part III step 5: how each run ended" },
   { store: "raw_outputs", count: "SELECT count(*) FROM raw_outputs WHERE org_id = $1", run: "DELETE FROM raw_outputs WHERE org_id = $1", action: "deleted", note: "Part III step 5: model answers nobody could use" },
   { store: "stop_records", count: "SELECT count(*) FROM stop_records WHERE org_id = $1", run: "DELETE FROM stop_records WHERE org_id = $1", action: "deleted", note: "step 12: disconnected sources, reached limits, people who may no longer approve" },
@@ -132,8 +133,8 @@ export async function deleteCompany(q: Query, companyId: string, requestId: stri
   }
   if (hadRecords) {
     await q(`INSERT INTO matters (company_id, id, kind) VALUES ($1, 'erasure', 'erasure') ON CONFLICT DO NOTHING`, [companyId]);
-    await q(`INSERT INTO case_records (company_id, id, matter_id, type, origin, body, valid_at, recorded_by)
-             VALUES ($1, $2, 'erasure', 'decision', 'observed', $3::jsonb, clock_timestamp(), 'deletion-script') ON CONFLICT DO NOTHING`,
+    await q(`INSERT INTO case_records (company_id, id, matter_id, type, origin, body, valid_at, recorded_by, runtime_adapter, worker_version)
+             VALUES ($1, $2, 'erasure', 'decision', 'observed', $3::jsonb, clock_timestamp(), 'deletion-script', 'none', 'deletion-script') ON CONFLICT DO NOTHING`,
       [companyId, `erasure:${requestId}`, JSON.stringify({ erased: true, request: requestId })]);
   }
   out.push(...OUTSIDE);

@@ -4,7 +4,7 @@
 // EVENTS_SIGNING_KEY must be this account's: waiting events are signed again with it. The worker stays off until you switch
 // it on, and every old approval stays void.
 import { readFileSync } from "node:fs";
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { restoreCompany } from "../src/portability/restore.ts";
 
 const arg = (f: string) => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : undefined; };

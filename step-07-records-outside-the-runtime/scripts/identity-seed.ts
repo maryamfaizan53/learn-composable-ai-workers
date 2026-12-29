@@ -3,7 +3,7 @@
 // Uses DATABASE_URL from .env. The real, verified addresses never go in the repo: put them in .env as
 // WORKER_PEOPLE={"sunrise-bakery":["owner@...","accountant@..."],"crescent-sweets":["owner@..."]} (the first one answers
 // for the worker). Without it the example.com placeholders are used, which can receive nothing.
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { INTRODUCTION } from "../src/identity/introduction.ts";
 import { Principal, samplePrincipals, savePrincipal } from "../src/identity/principals.ts";
 

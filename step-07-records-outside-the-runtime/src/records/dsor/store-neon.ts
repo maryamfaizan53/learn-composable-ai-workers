@@ -1,5 +1,7 @@
 // DoorStore in Neon, under forced row-level security (migrations/003_door.sql). Decisions are append-only.
 import type { TenantDb } from "../db/types.ts";
+import { createNeonKsor } from "../ksor/ksor.ts";
+import { createNeonDoorLog } from "./log.ts";
 import type { Decision, DoorStore, StoredProposal } from "./store.ts";
 
 const COLS = `id, message_id AS "messageId", name, kind, amount::text AS amount, match, state`;
@@ -7,6 +9,8 @@ const row = (r: any): StoredProposal => ({ ...r, match: typeof r.match === "stri
 
 export function createNeonDoorStore(db: TenantDb): DoorStore {
   return {
+    log: createNeonDoorLog(db),
+    ksor: createNeonKsor(db),
     putProposal: (ctx, p) =>
       db.withTenant(ctx.companyId, async (q) =>
         (

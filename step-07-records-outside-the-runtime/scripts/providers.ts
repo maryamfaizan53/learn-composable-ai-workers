@@ -8,7 +8,7 @@
 //   npm run providers -- --company sunrise-bakery --rotate groq-gateway --owner customer --yes   step 19: from now on this shop's own key
 //   npm run providers -- --company crescent-sweets --revoke groq-gateway --why "left on a laptop" --yes
 // Without --yes nothing is written. No key value is ever read, asked for or printed. Her policy is hers: she sets it at /providers.
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { Provider } from "../src/models/catalog.ts";
 import { rotateKey, revokeKey, type KeyOwner } from "../src/switch/key-refs.ts";
 import { setRoute } from "../src/switch/routes.ts";

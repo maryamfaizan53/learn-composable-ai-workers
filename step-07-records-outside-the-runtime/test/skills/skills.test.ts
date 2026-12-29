@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { buildMcpServer } from "../role/harness.ts";
-import { createMemoryShopRulesStore, createNeonShopRulesStore, renderShopRules, SHOP_RULES_URI, type ShopRulesStore } from "../../src/skills/shop-rules.ts";
+import { createMemoryShopRulesStore, createNeonShopRulesStore, renderShopRules, SHOP_RULES_URI, type ShopRulesStore } from "../../src/records/ksor/shop-rules.ts";
 import { createLedgerSkillSource } from "../../src/skills/source.ts";
 import { SHARED_SKILLS } from "../../src/skills/shared.ts";
 import { createMemoryConnectRules, mayConnect } from "../../src/tenant/connect-rules.ts";

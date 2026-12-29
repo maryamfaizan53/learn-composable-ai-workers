@@ -27,7 +27,7 @@ export async function bundledWorker(db: () => TenantDb): Promise<Handlers> {
       setup(b: any) {
         b.onResolve({ filter: /^cloudflare:/ }, (a: { path: string }) => ({ path: a.path, namespace: "cloudflare" }));
         b.onLoad({ filter: /.*/, namespace: "cloudflare" }, () => ({ contents: "export class DurableObject {} export class WorkflowEntrypoint {} export class WorkerEntrypoint {} export class RpcTarget {} export const env = {}; export const exports = {}; export class EmailMessage {} export const connect = () => { throw new Error('no sockets here') }; export const waitUntil = () => {};" }));
-        b.onLoad({ filter: /src[\\/]db[\\/]neon\.ts$/ }, () => ({ contents: "export const neonTenantDb = () => ({ withTenant: (...a) => globalThis.__bundledDb().withTenant(...a), end: async () => {}, pool: undefined });" }));
+        b.onLoad({ filter: /src[\\/]records[\\/]db[\\/]neon\.ts$/ }, () => ({ contents: "export const neonTenantDb = () => ({ withTenant: (...a) => globalThis.__bundledDb().withTenant(...a), end: async () => {}, pool: undefined });" }));
       },
     }],
   });

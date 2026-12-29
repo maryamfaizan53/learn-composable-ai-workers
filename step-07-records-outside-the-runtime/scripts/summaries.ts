@@ -1,7 +1,7 @@
 // npm run summaries            -> lists unsent month-end summaries, each with a WhatsApp link (nothing is sent)
 // npm run summaries -- --sent 12   -> after you pressed send in WhatsApp, marks summary 12 as sent
 // Uses DATABASE_URL from .env (the owner role). The summaries hold customers' names: never paste them in a chat.
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { listUnsentSummaries, markSummarySent, whatsappLink } from "../src/process/summaries.ts";
 
 if (!process.env.DATABASE_URL) console.log("DATABASE_URL is missing from .env");

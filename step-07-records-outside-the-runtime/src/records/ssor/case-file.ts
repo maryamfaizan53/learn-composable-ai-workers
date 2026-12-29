@@ -6,21 +6,14 @@
 // - decisions name what they read and the KSoR document versions relied on, recorded BEFORE the action;
 // - DSoR evidence enters by ID only; the case file never authorizes an action.
 import { randomUUID } from "node:crypto";
+import type { MadeBy } from "../../contracts/command.ts";
+import type { CaseRecord } from "../../contracts/records.ts";
+import { BY_WORKER } from "../made-by.ts";
 import type { TenantContext } from "../dsor/types.ts";
 
-export type Origin = "observed" | "confirmed" | "reported" | "inferred";
-export type RecordType = "episode" | "claim" | "decision";
-export type CaseRecord = {
-  id: string;
-  matterId: string;
-  type: RecordType;
-  origin: Origin;
-  body: Record<string, unknown>;
-  validAt: string;
-  recordedAt: string;
-  supersedes?: string;
-  recordedBy: string;
-};
+export type { CaseRecord };
+export type Origin = CaseRecord["origin"];
+export type RecordType = CaseRecord["type"];
 export type DecisionBody = { action: string; read: string[]; ksor: { doc: string; version: string }[] };
 
 /** The storage underneath: it takes a fully formed record. Only the CaseFile below decides origins. */
@@ -31,11 +24,11 @@ export interface CaseStore {
   list(ctx: TenantContext, matterId: string): Promise<CaseRecord[]>;
 }
 
-export function caseFileOver(store: CaseStore) {
+export function caseFileOver(store: CaseStore, by: MadeBy = BY_WORKER) {
   async function add(ctx: TenantContext, matterId: string, type: RecordType, origin: Origin, body: object, validAt: string, supersedes?: string) {
     if (!(await store.hasMatter(ctx, matterId))) throw new Error(`no matter ${matterId} in this company`);
     const id = randomUUID();
-    await store.append(ctx, { id, matterId, type, origin, body: { ...body }, validAt: new Date(validAt).toISOString(), recordedBy: ctx.userId, ...(supersedes ? { supersedes } : {}) });
+    await store.append(ctx, { id, matterId, type, origin, body: { ...body }, validAt: new Date(validAt).toISOString(), recordedBy: ctx.userId, ...by, ...(supersedes ? { supersedes } : {}) });
     return id;
   }
   return {

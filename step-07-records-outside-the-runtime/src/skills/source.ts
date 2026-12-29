@@ -6,7 +6,7 @@ import { SkillsExtension, skillEntry, type SkillSource } from "@modelcontextprot
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SkillFile } from "../contracts/skill.ts";
 import { SHARED_SKILLS, type SharedSkill } from "./shared.ts";
-import { shopRulesSkill, type ShopRules } from "./shop-rules.ts";
+import { shopRulesSkill, type ShopRules } from "../records/ksor/shop-rules.ts";
 
 export const SKILL_PREFIX = "ledger-desk";
 const uriOf = (path: string) => `skill://${path}/SKILL.md`;

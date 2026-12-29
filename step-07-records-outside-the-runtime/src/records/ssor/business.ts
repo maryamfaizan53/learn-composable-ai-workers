@@ -2,6 +2,9 @@
 // drafts. Only this module writes those tables (ARCHITECTURE.md). The tenant always comes from the caller's verified
 // identity, set per transaction for row-level security; never from a document, an event or the model.
 import type { TenantDb } from "../db/types.ts";
+import type { MadeBy } from "../../contracts/command.ts";
+import { BY_WORKER } from "../made-by.ts";
+import { caseTx, taskCase } from "./case-tx.ts";
 import { actTx } from "../../identity/activity.ts";
 import { spentOnTx, spendKeyOf } from "../../identity/spending.ts";
 import { createMemoryEventKeys, createNeonEventKeys, markDoneMemory, markDoneTx, type EventKeys } from "../../triggers/dedupe.ts";
@@ -250,12 +253,16 @@ const ALREADY_DONE = new Error("the event was already done");
 const sourceIn = (reason: string) => /\[([a-z0-9-]+)\]/.exec(reason)?.[1] ?? null;
 
 /** Step 10: every write below that the owner could notice also writes who did it, in the same transaction. */
-export function createNeonRecords(db: TenantDb, hooks: RecordHooks = {}, opts: { now?: () => string } = {}): Records {
+export function createNeonRecords(db: TenantDb, hooks: RecordHooks = {}, opts: { now?: () => string; by?: MadeBy } = {}): Records {
+  const by = opts.by ?? BY_WORKER;
+  /** Step 7: a line in the task's case file, in the same transaction as the change. */
+  const filed = (q: any, taskId: string, body: Record<string, unknown>) => caseTx(q, { matterId: taskCase(taskId), type: "episode", origin: "observed", body, validAt: at(), recordedBy: "worker" }, by);
   const at = opts.now ?? (() => new Date().toISOString());
   const dutyOf = async (q: any, taskId: string): Promise<string> => (await q(`SELECT duty FROM tasks WHERE id = $1`, [taskId])).rows[0]?.duty ?? "unknown";
   const revised = async (q: any, action: "open-task" | "revise-task", taskId: string, n: number, duty: string, r: NewRevision) => {
     await q(`UPDATE tasks SET cost_usd = $2 WHERE id = $1`, [taskId, (await spentOnTx(q, taskId)).toFixed(6)]);
     await actTx(q, { actionKey: `${action}:${taskId}:r${n}`, action, duty, taskId, revision: n, sourceId: sourceIn(r.reason), spendKey: taskId, detail: `${r.reason}; ${r.options.length} option(s) offered, ${r.rejected.length} dropped` }, at());
+    await filed(q, taskId, { what: action, revision: n, reason: r.reason, options: r.options.length, turned_down: r.rejected.length });
   };
   /** Inside a transaction: a revision's drafts (older ones withdrawn) and its entry, each once by its action key. */
   const writeOutputs = async (q: any, out: Outputs): Promise<boolean> => {
@@ -328,6 +335,7 @@ export function createNeonRecords(db: TenantDb, hooks: RecordHooks = {}, opts: {
       db.withTenant(o, async (q) => {
         const r = (await q(`UPDATE tasks SET status = 'closed' WHERE id = $1 AND status = 'open' RETURNING duty, title`, [id])).rows[0];
         if (r) await actTx(q, { actionKey: `close-task:${id}`, action: "close-task", duty: r.duty, taskId: id, revision: null, spendKey: id, detail: r.title }, at());
+        if (r) await filed(q, id, { what: "close-task", reason: r.title });
         return !!r;
       }),
     openTasks: (o) =>

@@ -3,7 +3,7 @@
 //   npm run delete-company -- --company <id> --confirm <id> --request <your-request-id>
 // The company id is typed twice on purpose. The whole deletion is one transaction: if the check afterwards
 // finds anything left, nothing is deleted. Stores outside Postgres are listed for the founder to finish by hand.
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { deleteCompany, membersOf } from "../src/deletion/delete-company.ts";
 
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };

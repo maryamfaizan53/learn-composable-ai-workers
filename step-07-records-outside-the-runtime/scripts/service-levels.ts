@@ -1,7 +1,7 @@
 // Step 35: the founder's two service levels, per shop and overall, for the last N days (default 7).
 // Founder-only: reads DATABASE_URL from .env. Prints shop ids and percentages, never names or amounts.
 // Usage: npm run service-levels -- [days]
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { neonTenantDb } from "../src/records/db/neon.ts";
 import { createNeonUsageLog } from "../src/usage/usage.ts";
 import { alerts, listLevel, replyLevel } from "../src/ops/service-levels.ts";

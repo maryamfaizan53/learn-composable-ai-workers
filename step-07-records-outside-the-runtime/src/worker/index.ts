@@ -10,6 +10,7 @@ import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef,
 import type { Wake } from "@earendil-works/pi-durable";
 import { openDurableObjectSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/cloudflare";
 import { neonTenantDb } from "../records/db/neon.ts";
+import { sendOutreachTemplate, sendWhatsApp } from "../records/dsor/vendors/whatsapp.ts";
 import { createDoor } from "../records/dsor/book-door.ts";
 import { createNeonDoorStore } from "../records/dsor/store-neon.ts";
 import { createNativeNeonUdhaarPort } from "../records/dsor/native-neon.ts";
@@ -85,7 +86,7 @@ import { handleInbox } from "../inbox/web.ts";
 import { createPrivacy, PrivacyUnavailable } from "../privacy/privacy.ts";
 import { resolveTenant, tenantFromAccessToken, type Tenant } from "../tenant/tenant.ts";
 import { createNeonConnectRules, mayConnect } from "../tenant/connect-rules.ts";
-import { createNeonShopRulesStore } from "../skills/shop-rules.ts";
+import { createNeonShopRulesStore } from "../records/ksor/shop-rules.ts";
 import { createOutreachStore } from "../outreach/outreach.ts";
 import { outreachRoute } from "../outreach/admin.ts";
 import { lastWeekStart, weeklyBrief } from "../ops/weekly-brief.ts";
@@ -216,7 +217,7 @@ const authorityFor = (db: TenantDb) => createNeonAuthority(db, { "system:close":
 
 /** Every company that has signed up (Better Auth organizations). Read as the owner role: a list of ids only. */
 async function allShops(env: Env): Promise<string[]> {
-  const { Pool } = await import("@neondatabase/serverless");
+  const { Pool } = await import("../records/db/pool.ts");
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   try { return (await pool.query(`SELECT id FROM organization ORDER BY id`)).rows.map((r: { id: string }) => r.id); }
   finally { await pool.end(); }
@@ -224,36 +225,17 @@ async function allShops(env: Env): Promise<string[]> {
 
 /** The owners of one company (for addressing an approval link). Read as the owner role: ids only. */
 async function allOwners(env: Env, companyId: string): Promise<string[]> {
-  const { Pool } = await import("@neondatabase/serverless");
+  const { Pool } = await import("../records/db/pool.ts");
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   try { return (await pool.query(`SELECT "userId" FROM "member" WHERE "organizationId" = $1 AND role = 'owner'`, [companyId])).rows.map((r: { userId: string }) => r.userId); }
   finally { await pool.end(); }
 }
 
-async function sendWhatsApp(env: Env, to: string, text: string) {
-  const r = await fetch(`https://graph.facebook.com/${env.WHATSAPP_GRAPH_VERSION}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: text } }),
-  });
-  if (!r.ok) throw new Error(`whatsapp send failed: ${r.status}`); // the status only; never log the message text
-}
-
 /** Step 41: the founder's outreach tracker runs as the database owner (its tables have no company and no app-role access). */
 async function withOwnerQuery<T>(env: Env, work: (q: (t: string, p?: unknown[]) => Promise<{ rows: any[] }>) => Promise<T>): Promise<T> {
-  const { Pool } = await import("@neondatabase/serverless");
+  const { Pool } = await import("../records/db/pool.ts");
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   try { return await work((t, p) => pool.query(t, p as any[])); } finally { await pool.end(); }
-}
-
-/** Step 41: outreach goes out only as a Meta-approved template (outside the 24-hour window free text is refused). */
-async function sendOutreachTemplate(env: Env, to: string, template: string) {
-  const r = await fetch(`https://graph.facebook.com/${env.WHATSAPP_GRAPH_VERSION}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", to, type: "template", template: { name: template, language: { code: "ur" } } }),
-  });
-  if (!r.ok) throw new Error(`whatsapp template send failed: ${r.status}`);
 }
 
 /** Step 45: the udhaar port for this request: native-neon, or per company QuickBooks once that shop switched it on. */
@@ -482,7 +464,7 @@ export class Conversation extends DurableObject<Env> {
     const db = neonTenantDb(this.env.DATABASE_URL);
     const models = workerModels({ config: adapterConfigFromEnv(this.env as any), log: createNeonOutboundLog(db), tag: { companyId: tenant.companyId, duty: "owner-messages" }, policy: (c) => policyOf(db, c) });
     const port = udhaarPortFor(this.env, db);
-    const door = createDoor({ port, store: createNeonDoorStore(db), authority: authorityFor(db), paid: paidGate(db), experience: experienceSink(db), names: createReleaseStore(db) });
+    const door = createDoor({ port, store: createNeonDoorStore(db), authority: authorityFor(db), paid: paidGate(db), experience: experienceSink(db), names: createReleaseStore(db), byWorker: true });
     this.#ctx = tenant;
     this.#worker = await openUdhaarWorker({
       storage: await openDurableObjectSqliteStorage(this.ctx.storage),
@@ -631,7 +613,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
     }
     if (url.pathname === "/status" && req.method === "GET") {
       return statusPage(async () => {
-        const { Pool } = await import("@neondatabase/serverless");
+        const { Pool } = await import("../records/db/pool.ts");
         const pool = pools.track(new Pool({ connectionString: env.DATABASE_URL }));
         await pool.query("SELECT 1");
       }, (env as any).CF_VERSION_METADATA?.id ?? "unknown");

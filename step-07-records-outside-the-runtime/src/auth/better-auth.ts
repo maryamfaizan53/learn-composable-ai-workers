@@ -5,7 +5,7 @@ import { betterAuth } from "better-auth";
 import { bearer, jwt, organization } from "better-auth/plugins";
 import { mcp } from "@better-auth/mcp";
 import { sso } from "@better-auth/sso";
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../records/db/pool.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { APIError } from "better-auth/api";
 import { stopTx } from "../stops/stops.ts";

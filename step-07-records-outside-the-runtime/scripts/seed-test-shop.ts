@@ -2,7 +2,7 @@
 // (propose, then the owner's yes), so the month-end close on the dev Worker has something to close.
 // Run: `npm run seed` (DATABASE_URL in .env, dev branch). Safe to run twice: message ids are fixed.
 import { neonTenantDb } from "../src/records/db/neon.ts";
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
 import { createDoor } from "../src/records/dsor/book-door.ts";
 import { createNativeNeonUdhaarPort } from "../src/records/dsor/native-neon.ts";

@@ -2,6 +2,8 @@
 // given to each message (so a redelivered "haan" never posts twice). Memory for tests; Neon in production.
 import type { NameMatch } from "../../udhaar/names.ts";
 import type { MovementKind, TenantContext } from "./types.ts";
+import { createStaticKsor, type Ksor } from "../ksor/ksor.ts";
+import { createMemoryDoorLog, type DoorLog } from "./log.ts";
 
 export type ProposalState = "pending" | "posted" | "discarded" | "unknown";
 export type StoredProposal = { id: string; messageId: string; name: string; kind: MovementKind; amount: string; match: NameMatch; state: ProposalState };
@@ -15,6 +17,9 @@ export type Decision = {
 };
 
 export interface DoorStore {
+  /** Step 7: the door's own book, and the documents its decisions rest on. */
+  log: DoorLog;
+  ksor: Ksor;
   /** Inserts unless a proposal for this message exists; true if inserted. */
   putProposal(ctx: TenantContext, p: StoredProposal): Promise<boolean>;
   getByMessage(ctx: TenantContext, messageId: string): Promise<StoredProposal | undefined>;
@@ -37,6 +42,8 @@ export function createMemoryDoorStore(): DoorStore {
   const of = <T>(m: Map<string, T>, c: string, init: () => T) => m.get(c) ?? (m.set(c, init()), m.get(c)!);
   const copy = (p: StoredProposal) => structuredClone(p);
   return {
+    log: createMemoryDoorLog(),
+    ksor: createStaticKsor(),
     async putProposal(ctx, p) {
       const list = of(proposals, ctx.companyId, () => [] as StoredProposal[]);
       if (list.some((x) => x.messageId === p.messageId)) return false;

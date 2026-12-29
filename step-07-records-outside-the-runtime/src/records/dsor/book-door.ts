@@ -1,4 +1,5 @@
-// The governed door (DSoR) for slice 2. Every operation runs one pipeline, in order:
+// The credit book behind the door (door.ts, step 7): each of its writes is a command, and what follows here is that command's own
+// checks and its act. Part II's words for it: the governed door (DSoR) for slice 2. Every operation runs one pipeline, in order:
 // identity -> company -> authority re-checked -> permission (denied by default) -> idempotency ->
 // fresh state -> controls -> decision recorded (refusals too) -> intent before any side effect -> port.
 // It follows the DSoR specification's section 21 ideas; it is not a conformance claim.
@@ -7,6 +8,9 @@ import { matchWithRules, type NameRules } from "../../udhaar/name-tool.ts";
 import { fromPaisa, rupees, toPaisa } from "../../money.ts";
 import { matchName } from "../../udhaar/names.ts";
 import { batchIdOf, parseOpeningBalances } from "../../import/opening-balances.ts";
+import { personEnvelope } from "../../contracts/tenant-envelope.ts";
+import { BY_PERSON, BY_WORKER } from "../made-by.ts";
+import { act, command, Refused, type Handler } from "./door.ts";
 import type { Authority } from "./authority.ts";
 import { may } from "../../auth/roles.ts";
 import { createMemoryDoorStore, type Decision, type DoorStore, type StoredProposal } from "./store.ts";
@@ -16,7 +20,7 @@ export type { Decision } from "./store.ts";
 export type Operation = Decision["operation"];
 // Role contract "a" (founder, 12 Dec 2026): only the owner. One table for every door: src/auth/roles.ts.
 
-export class Refused extends Error {}
+export { Refused };
 
 /** "YYYY-MM-DD" in Karachi (UTC+5, no daylight saving). */
 export const karachiDate = (at: Date) => new Date(at.getTime() + 5 * 3600 * 1000).toISOString().slice(0, 10);
@@ -30,12 +34,21 @@ export type ExperienceSink = (ctx: TenantContext, e: { id: string; name: string;
 /** Step 44: the shop's name rules for one assignment (the released ones, or the canary's for about one in ten). */
 export type NameRulesSource = { rulesFor(ctx: TenantContext, key: string): Promise<{ version: number; rules: NameRules }> };
 
-export function createDoor(opts: { port: UdhaarPort; authority: Authority; store?: DoorStore; now?: () => Date; paid?: PaidGate; experience?: ExperienceSink; names?: NameRulesSource }) {
+export function createDoor(opts: { port: UdhaarPort; authority: Authority; store?: DoorStore; now?: () => Date; paid?: PaidGate; experience?: ExperienceSink; names?: NameRulesSource; /** A runtime reads the messages here (WhatsApp). Without it, a person used a screen or another app. */ byWorker?: true }) {
   const { port, authority } = opts;
   const store = opts.store ?? createMemoryDoorStore();
   const now = opts.now ?? (() => new Date());
   const log = (ctx: TenantContext, d: Omit<Decision, "at" | "userId">) =>
     store.appendDecision(ctx, { at: now().toISOString(), userId: ctx.userId, ...d });
+
+  /** One write to the book, as a command from this verified person. */
+  const run = <T>(ctx: TenantContext, o: { action: Operation; arguments: Record<string, unknown>; key: string; subject: string; revision: number }, h: Handler<T>) => {
+    if (!ctx?.companyId || !ctx?.userId) throw new Refused("not allowed: no verified identity");
+    const context = personEnvelope({ orgId: ctx.companyId, userId: ctx.userId });
+    return act({ log: store.log, relied: store.ksor.relied, now: () => now().toISOString(), by: opts.byWorker ? BY_WORKER : BY_PERSON }, context, command({ ...o, context }), h);
+  };
+  /** A waiting entry is at revision 1, and its answer makes revision 2. Before it is prepared it is at 0. */
+  const entryRevision = (p: StoredProposal | undefined) => (!p ? 0 : p.state === "pending" ? 1 : 2);
 
   async function admit(ctx: TenantContext, operation: Operation) {
     if (!ctx?.companyId || !ctx?.userId) throw new Refused("not allowed: no verified identity");
@@ -57,6 +70,12 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
     }
   }
 
+  /** What a command gave, for a caller of this book: a refusal is an error, and one that lost a race reads the record. */
+  async function answered<T>(r: { status: string; reason: string; data?: T }, busy: () => Promise<T>): Promise<T> {
+    if (r.status === "refused" || r.status === "needs_approval") throw new Refused(r.reason);
+    return r.data !== undefined ? r.data : busy();
+  }
+
   return {
     store,
     decisions: (ctx: TenantContext) => store.listDecisions(ctx),
@@ -64,34 +83,54 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
     pending: async (ctx: TenantContext) => (await store.listPending(ctx)).map(describe),
 
     async proposeUdhaar(ctx: TenantContext, input: { messageId: string; customerName: string; kind: MovementKind; amount: string }) {
-      await admit(ctx, "propose_udhaar");
-      await requirePaid(ctx, "propose_udhaar");
-      const amount = fromPaisa(toPaisa(input.amount));
-      if (toPaisa(amount) <= 0n) {
-        await log(ctx, { operation: "propose_udhaar", outcome: "refused", reason: "amount must be above zero" });
-        throw new Refused("amount must be above zero");
-      }
-      const seen = await store.getByMessage(ctx, input.messageId); // idempotency: same message, same proposal
-      if (seen) return describe(seen);
-      const customers = await port.listCustomers(ctx); // fresh state
-      // Step 44: the typed name tool with the shop's own rules when a release exists; no model either way.
-      const match = opts.names ? matchWithRules(input.customerName, customers, (await opts.names.rulesFor(ctx, input.messageId)).rules) : matchName(input.customerName, customers);
-      const p: StoredProposal = { id: `${ctx.companyId}:${input.messageId}`, messageId: input.messageId, name: input.customerName.trim(), kind: input.kind, amount, match, state: "pending" };
-      if (!(await store.putProposal(ctx, p))) return describe((await store.getByMessage(ctx, input.messageId))!);
-      await log(ctx, { operation: "propose_udhaar", outcome: "allowed", ref: p.id });
-      return describe(p);
+      const prepared = async (go: () => Promise<void>) => {
+        await admit(ctx, "propose_udhaar");
+        await requirePaid(ctx, "propose_udhaar");
+        const amount = fromPaisa(toPaisa(input.amount));
+        if (toPaisa(amount) <= 0n) {
+          await log(ctx, { operation: "propose_udhaar", outcome: "refused", reason: "amount must be above zero" });
+          throw new Refused("amount must be above zero");
+        }
+        const seen = await store.getByMessage(ctx, input.messageId); // idempotency: same message, same proposal
+        if (seen) return { status: "already_done" as const, reason: "this message was prepared before", data: describe(seen) };
+        const customers = await port.listCustomers(ctx); // fresh state
+        // Step 44: the typed name tool with the shop's own rules when a release exists; no model either way.
+        const match = opts.names ? matchWithRules(input.customerName, customers, (await opts.names.rulesFor(ctx, input.messageId)).rules) : matchName(input.customerName, customers);
+        const p: StoredProposal = { id: `${ctx.companyId}:${input.messageId}`, messageId: input.messageId, name: input.customerName.trim(), kind: input.kind, amount, match, state: "pending" };
+        await go();
+        if (!(await store.putProposal(ctx, p))) return { status: "already_done" as const, reason: "this message was prepared before", data: describe((await store.getByMessage(ctx, input.messageId))!) };
+        await log(ctx, { operation: "propose_udhaar", outcome: "allowed", ref: p.id });
+        return { status: "done" as const, reason: "prepared; nothing is posted before the owner's yes", data: describe(p) };
+      };
+      const id = `${ctx?.companyId}:${input.messageId}`;
+      const r = await run(ctx, { action: "propose_udhaar", arguments: { ...input }, key: `propose:${input.messageId}`, subject: `entry:${id}`, revision: 0 }, {
+        // Nothing here is about a record that could move: the entry either exists already, and is given back, or it doesn't.
+        revisionNow: async () => undefined, first: prepared, again: prepared,
+      });
+      // The same message at the same moment: the other call is writing the entry, so wait for it a moment.
+      return answered(r, async () => {
+        for (let i = 0; i < 20; i++) {
+          const p = await store.getByMessage(ctx, input.messageId);
+          if (p) return describe(p);
+          await new Promise((ok) => setTimeout(ok, 50));
+        }
+        throw new Refused("this entry is being prepared right now; ask again in a moment");
+      });
     },
 
     async confirmUdhaar(ctx: TenantContext, input: { proposalId: string; answer: "yes" | "no" | "new_customer" }) {
+      type Said = { status: "posted" | "already_posted" | "discarded" | "OUTCOME_UNKNOWN" };
+      const ended = (s: Said["status"]) => ({ status: s === "already_posted" ? ("already_done" as const) : s === "OUTCOME_UNKNOWN" ? s : ("done" as const), reason: s, data: { status: s } as Said });
+      const answer = async (go: () => Promise<void>) => {
       await admit(ctx, "confirm_udhaar");
       const p = await store.getById(ctx, input.proposalId);
       if (!p) {
         await log(ctx, { operation: "confirm_udhaar", outcome: "refused", reason: "proposal not found", ref: input.proposalId });
         throw new Refused("proposal not found");
       }
-      if (p.state === "posted") return { status: "already_posted" as const };
-      if (p.state === "unknown") return { status: "OUTCOME_UNKNOWN" as const }; // a person settles it, never a retry
-      if (p.state === "discarded") return { status: "discarded" as const };
+      if (p.state === "posted") return ended("already_posted");
+      if (p.state === "unknown") return ended("OUTCOME_UNKNOWN"); // a person settles it, never a retry
+      if (p.state === "discarded") return { ...ended("discarded"), status: "already_done" as const };
       const learn = async () => {
         if (!opts.experience) return;
         const match = p.match.kind === "new" ? { kind: "none" as const } : { kind: p.match.kind, name: (p.match as { name?: string }).name };
@@ -103,13 +142,14 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
       // each answer must move the proposal out of pending in one database step; the one that loses gets the result.
       const settled = async () => {
         const now_ = (await store.getById(ctx, p.id))!.state;
-        return { status: now_ === "posted" ? ("already_posted" as const) : now_ === "discarded" ? ("discarded" as const) : ("OUTCOME_UNKNOWN" as const) };
+        return now_ === "discarded" ? { ...ended("discarded"), status: "already_done" as const } : ended(now_ === "posted" ? "already_posted" : "OUTCOME_UNKNOWN");
       };
+      await go(); // step 7: the decision and the intent, in the door's own book
       if (input.answer === "no") {
         if (!(await store.claim(ctx, p.id, "discarded"))) return settled();
         await log(ctx, { operation: "confirm_udhaar", outcome: "discarded", ref: p.id });
         await learn();
-        return { status: "discarded" as const };
+        return ended("discarded");
       }
       // "unknown" while posting: if this request dies half way, a person settles it (never a blind retry).
       if (!(await store.claim(ctx, p.id, "unknown"))) return settled();
@@ -123,7 +163,7 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
         await store.setState(ctx, p.id, "posted");
         await log(ctx, { operation: "confirm_udhaar", outcome: r.status === "posted" ? "posted" : "duplicate", ref: p.id });
         if (r.status === "posted") await learn();
-        return { status: r.status === "posted" ? ("posted" as const) : ("already_posted" as const) };
+        return ended(r.status === "posted" ? "posted" : "already_posted");
       } catch (e) {
         if ((e as { nothingPosted?: boolean })?.nothingPosted) { // the books said "not now" before posting anything
           await store.setState(ctx, p.id, "pending"); // nothing was posted: it waits again
@@ -132,8 +172,17 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
         }
         await store.setState(ctx, p.id, "unknown");
         await log(ctx, { operation: "confirm_udhaar", outcome: "outcome_unknown", ref: p.id });
-        return { status: "OUTCOME_UNKNOWN" as const };
+        return ended("OUTCOME_UNKNOWN");
       }
+      };
+      const now_ = () => store.getById(ctx, input.proposalId);
+      const r = await run<Said>(ctx, { action: "confirm_udhaar", arguments: { ...input }, key: `confirm:${input.proposalId}`, subject: `entry:${input.proposalId}`, revision: 1 }, {
+        // Answered before under Part II's own book, with no line in this one: its state speaks, not a stale revision.
+        revisionNow: async () => { const p = await now_(); return p && p.state === "pending" ? entryRevision(p) : undefined; },
+        first: answer, again: answer,
+      });
+      // Two answers at the same moment: this one lost, and the entry says what the other did.
+      return answered(r, async (): Promise<Said> => { const s = (await now_())!.state; return { status: s === "posted" ? "already_posted" : s === "discarded" ? "discarded" : "OUTCOME_UNKNOWN" }; });
     },
 
     /**
@@ -156,6 +205,9 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
         await log(ctx, { operation: "import_opening_balances", outcome: "refused", reason: "batch does not match the preview", ref: input.confirmBatch });
         throw new Refused("this file does not match the one you previewed");
       }
+      // Each row has its own key in the books, so an import that stopped half way can be asked for again.
+      const post = async (go: () => Promise<void>) => {
+      await go();
       await log(ctx, { operation: "import_opening_balances", outcome: "intent", ref: batchId });
       const at = input.asOf ?? now().toISOString();
       let posted = 0, duplicates = 0;
@@ -168,10 +220,15 @@ export function createDoor(opts: { port: UdhaarPort; authority: Authority; store
         }
       } catch {
         await log(ctx, { operation: "import_opening_balances", outcome: "outcome_unknown", ref: batchId });
-        return { status: "OUTCOME_UNKNOWN" as const, batchId, posted, duplicates }; // a person settles it; re-confirming is safe (keys)
+        return { status: "OUTCOME_UNKNOWN" as const, reason: `${posted} rows posted before it stopped`, data: { status: "OUTCOME_UNKNOWN" as const, batchId, posted, duplicates } }; // a person settles it; re-confirming is safe (keys)
       }
       await log(ctx, { operation: "import_opening_balances", outcome: posted ? "posted" : "duplicate", ref: batchId });
-      return { status: "imported" as const, batchId, posted, duplicates, total, currency: "PKR" as const };
+      return { status: "done" as const, reason: `${posted} rows posted, ${duplicates} there already`, data: { status: "imported" as const, batchId, posted, duplicates, total, currency: "PKR" as const } };
+      };
+      const r = await run<Awaited<ReturnType<typeof post>>["data"]>(ctx, { action: "import_opening_balances", arguments: { batch: batchId, rows: parsed.rows.length, total }, key: `import:${batchId}`, subject: `import:${batchId}`, revision: 0 }, {
+        revisionNow: async () => undefined, first: post, again: post,
+      });
+      return answered(r, async () => { throw new Refused("this file is being imported right now"); });
     },
 
     async balances(ctx: TenantContext) {

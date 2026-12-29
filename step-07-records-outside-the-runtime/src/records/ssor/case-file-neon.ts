@@ -17,16 +17,16 @@ export function createNeonCaseFile(db: TenantDb): CaseFile {
     append: (ctx, r) =>
       db.withTenant(ctx.companyId, async (q) => {
         await q(
-          `INSERT INTO case_records (company_id, id, matter_id, type, origin, body, valid_at, supersedes, recorded_by)
-           VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5::jsonb, $6::timestamptz, $7, $8)`,
-          [r.id, r.matterId, r.type, r.origin, JSON.stringify(r.body), r.validAt, r.supersedes ?? null, r.recordedBy],
+          `INSERT INTO case_records (company_id, id, matter_id, type, origin, body, valid_at, supersedes, recorded_by, runtime_adapter, worker_version)
+           VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5::jsonb, $6::timestamptz, $7, $8, $9, $10)`,
+          [r.id, r.matterId, r.type, r.origin, JSON.stringify(r.body), r.validAt, r.supersedes ?? null, r.recordedBy, r.runtime_adapter, r.worker_version],
         );
       }),
     list: (ctx, matterId) =>
       db.withTenant(ctx.companyId, async (q) =>
         (await q(
           `SELECT id, matter_id AS "matterId", type, origin, body, ${iso("valid_at")} AS "validAt", ${iso("recorded_at")} AS "recordedAt",
-                  supersedes, recorded_by AS "recordedBy"
+                  supersedes, recorded_by AS "recordedBy", runtime_adapter, worker_version
            FROM case_records WHERE matter_id = $1 ORDER BY seq`, [matterId])).rows.map((r: any): CaseRecord => {
           const out = { ...r, body: typeof r.body === "string" ? JSON.parse(r.body) : r.body };
           if (out.supersedes === null) delete out.supersedes;

@@ -5,7 +5,7 @@
 //   npm run worker:switch -- --company sunrise-bakery --on --yes
 //   npm run worker:switch -- --all                               shows them all
 //   npm run worker:switch -- --all --off --yes                   the pilot's stop (PILOT.md). On again is one shop at a time.
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { setWorkerStatus, switchEveryoneOff } from "../src/identity/principals.ts";
 
 const began = Date.now();

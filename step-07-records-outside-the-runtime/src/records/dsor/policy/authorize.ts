@@ -7,6 +7,10 @@
 // Only then is the sandbox called. An answer that doesn't come back is "unknown", never success: the receipt is read
 // before anything is tried again, and the sandbox acts once per action key whatever happens.
 import { personEnvelope, workerEnvelope } from "../../../contracts/tenant-envelope.ts";
+import { act, command, type Ended, type Go } from "../door.ts";
+import { createNeonDoorLog } from "../log.ts";
+import { createNeonKsor } from "../../ksor/ksor.ts";
+import { BY_PERSON, BY_WORKER } from "../../made-by.ts";
 import { createRun, type GateDeps, type Run } from "../../../role/gate.ts";
 import { mayOf } from "../../../role/job.ts";
 import type { Query, TenantDb } from "../../db/types.ts";
@@ -56,18 +60,43 @@ export const actionKeyOf = (r: Pick<Request, "duty" | "task" | "revision" | "act
 
 class Lost extends Error {}
 
+/** Step 7: what these checks found, in the door's words. A refusal by the vendor, or an action found never to have happened, frees the key. */
+const ended = (o: Outcome, needs: boolean, hadIntent: boolean): Ended<Outcome> => ({
+  data: o, reason: o.ok ? `receipt ${o.receipt.receipt_id}` : o.reason,
+  status: o.ok ? (o.already ? "already_done" : "done") : o.status === "in-progress" ? "in_progress" : o.status === "unknown" || o.status === "mismatch" ? "OUTCOME_UNKNOWN"
+    : o.status === "refused" || hadIntent ? "nothing_happened" : needs ? "needs_approval" : "refused",
+});
+/** One supplier action as a command. `work` is Part II's gate and act; it can't act before the door wrote its intent. */
+async function throughDoor(d: PolicyDeps, run: Run, r: Pick<Request, "tenant" | "duty" | "task" | "revision" | "action"> & { parameters: unknown }, key: string, work: (go: Go) => Promise<{ outcome: Outcome; needs?: boolean }>): Promise<Outcome> {
+  const log = createNeonDoorLog(d.db), before = await log.last(r.tenant, key);
+  const open = !!before && before.status !== "nothing_happened";
+  const does = async (go: Go) => {
+    let went = false;
+    const w = await work(async (q) => { await go(q); went = true; });
+    return ended(w.outcome, !!w.needs, went || open);
+  };
+  const args = { task: r.task, parameters: r.parameters ?? null };
+  const x = await act<Outcome>({ log, relied: createNeonKsor(d.db).relied, now: d.now, by: run.envelope.userId ? BY_PERSON : BY_WORKER }, run.envelope,
+    command({ action: r.action, arguments: args, key, context: run.envelope, subject: `task:${r.task}`, revision: r.revision }), {
+      revisionNow: async () => { const t = await d.records.task(r.tenant, r.task); return t?.status === "open" ? t.currentRevision : undefined; },
+      stale: (now) => `the options changed (now revision ${now}), so I need your approval again`,
+      first: does, again: does,
+    });
+  return x.data ?? (x.status === "in_progress" ? { ok: false, status: "in-progress", reason: "it is being done right now" } : { ok: false, status: "denied", reason: x.reason });
+}
+
 /** Every refusal leaves a row, the contract's own or a finer one of this file. */
 export async function authorize(d: PolicyDeps, r: Request): Promise<Outcome> {
   const run = createRun(d.gate, r.person ? personEnvelope({ orgId: r.tenant, userId: r.person.userId, caseId: r.task }) : workerEnvelope({ orgId: r.tenant, dutyId: r.duty, caseId: r.task }));
   // What isn't in the worker's job at all is refused before anything else is read.
   const known = mayOf(r.action)?.kind === "act";
   if (!known) await run.check({ name: r.action });
-  const o = await decide(d, r, run);
+  const o = await throughDoor(d, run, r, actionKeyOf(r), (go) => decide(d, r, run, go));
   if (!o.ok && o.status === "denied") await run.refuse(r.action, "approval", o.reason);
   return o;
 }
-async function decide(d: PolicyDeps, r: Request, run: Run): Promise<Outcome> {
-  const deny = (reason: string): Outcome => ({ ok: false, status: "denied", reason });
+async function decide(d: PolicyDeps, r: Request, run: Run, go: Go): Promise<{ outcome: Outcome; needs?: boolean }> {
+  const deny = (reason: string, needs?: true): { outcome: Outcome; needs?: true } => ({ outcome: { ok: false, status: "denied", reason }, ...(needs ? { needs } : {}) });
   const matrix = d.matrix ?? ROLE_MATRIX;
   if (!isAction(r.action)) return deny(`"${r.action}" isn't an action I have`);
   const params = Params[r.action].safeParse(r.parameters);
@@ -81,7 +110,7 @@ async function decide(d: PolicyDeps, r: Request, run: Run): Promise<Outcome> {
   const stops = await activeStops(d.db, r.tenant, d.now());
   const key = actionKeyOf(r);
   const live = await d.db.withTenant(r.tenant, async (q) => (await q(`SELECT * FROM authorised_actions WHERE action_key = $1 AND status NOT IN ('refused', 'cancelled')`, [key])).rows[0]);
-  if (live) return resolve(d, r.tenant, actionRow(live), run);
+  if (live) return { outcome: await settleOrRetry(d, r.tenant, actionRow(live), run, go) };
 
   const now = await standing(d, run, r, params.data as Record<string, unknown>);
   if (!now.ok) return deny(now.reason);
@@ -89,7 +118,7 @@ async function decide(d: PolicyDeps, r: Request, run: Run): Promise<Outcome> {
 
   const approvals = await d.db.withTenant(r.tenant, async (q) => (await q(`SELECT * FROM approvals WHERE task_id = $1 AND duty = $2 ORDER BY seq DESC`, [r.task, r.duty])).rows.map(approvalRow));
   const usable = approvals.find((a) => a.hash === hash && a.action === r.action && !a.usedAt && !a.closedAt && Date.parse(a.expiresAt) > Date.parse(d.now()));
-  if (usable && lostSince(stops, usable.approvedBy, usable.approvedAt)) return deny("the person who approved this lost that right afterwards, so I need a new approval");
+  if (usable && lostSince(stops, usable.approvedBy, usable.approvedAt)) return deny("the person who approved this lost that right afterwards, so I need a new approval", true);
   let by: { approval: ApprovalRow } | { grant: string } | undefined;
   if (usable) {
     const still = mayApprove(matrix, r.duty, r.action, await d.roleOf(r.tenant, usable.approvedBy));
@@ -99,7 +128,7 @@ async function decide(d: PolicyDeps, r: Request, run: Run): Promise<Outcome> {
     const g = await grantFor(d, r, now.prepared.amountPkr);
     if (g) by = { grant: g };
   }
-  if (!by) return deny(whyNot(approvals, r, hash, now.prepared, d.now()));
+  if (!by) return deny(whyNot(approvals, r, hash, now.prepared, d.now()), true);
 
   const id = `act-${crypto.randomUUID()}`;
   const at = d.now();
@@ -118,15 +147,16 @@ async function decide(d: PolicyDeps, r: Request, run: Run): Promise<Outcome> {
         [id, key, "approval" in by ? by.approval.id : null, "grant" in by ? by.grant : null, r.duty, r.task, r.revision, r.option, r.action, JSON.stringify(params.data), hash, at],
       );
       if (!made.rows.length) throw new Lost("this action is already under way");
+      await go(q); // step 7: the decision and the intent, with the approval and the action, or none of them
       await actTx(q, { actionKey: `authorised:${id}`, action: r.action as ActionName, duty: r.duty, taskId: r.task, revision: r.revision, spendKey: r.task, approval: "approval" in by ? by.approval.id : by.grant, detail: now.prepared.say }, at);
     });
   } catch (e) {
     if (!(e instanceof Lost)) throw e;
     const row = await d.db.withTenant(r.tenant, async (q) => (await q(`SELECT * FROM authorised_actions WHERE action_key = $1 AND status NOT IN ('refused', 'cancelled')`, [key])).rows[0]);
-    return row ? resolve(d, r.tenant, actionRow(row), run) : deny(e.message);
+    return row ? { outcome: await settleOrRetry(d, r.tenant, actionRow(row), run, go) } : deny(e.message);
   }
   if (d.crashAt === "after-the-transaction") throw new Error("crashed after the transaction");
-  return attempt(d, r.tenant, (await rowOf(d, r.tenant, id))!, false);
+  return { outcome: await attempt(d, r.tenant, (await rowOf(d, r.tenant, id))!, false) };
 }
 
 /** Everything about the request that must hold now, whoever approved it. Reads the sources again. */
@@ -221,8 +251,11 @@ async function attempt(d: PolicyDeps, tenant: string, a: ActionRow, already: boo
 }
 
 /** An action that already has a record: its receipt if it is done; otherwise read the sandbox before anything else. */
-export async function resolve(d: PolicyDeps, tenant: string, a: ActionRow, asked?: Run): Promise<Outcome> {
-  const run = asked ?? createRun(d.gate, workerEnvelope({ orgId: tenant, dutyId: a.duty, caseId: a.taskId }));
+export async function resolve(d: PolicyDeps, tenant: string, a: ActionRow): Promise<Outcome> {
+  const run = createRun(d.gate, workerEnvelope({ orgId: tenant, dutyId: a.duty, caseId: a.taskId }));
+  return throughDoor(d, run, { tenant, duty: a.duty, task: a.taskId, revision: a.revision, action: a.action, parameters: a.params }, a.actionKey, async (go) => ({ outcome: await settleOrRetry(d, tenant, a, run, go) }));
+}
+async function settleOrRetry(d: PolicyDeps, tenant: string, a: ActionRow, run: Run, go: Go): Promise<Outcome> {
   if (a.status === "done") return { ok: true, receipt: a.receipt!, already: true };
   if (a.status === "mismatch") return { ok: false, status: "mismatch", reason: a.note ?? "the receipt doesn't match" };
   if (a.status === "acting" && Date.parse(d.now()) - Date.parse(a.triedAt) < LEASE_MS) return { ok: false, status: "in-progress", reason: "it is being done right now" };
@@ -250,5 +283,6 @@ export async function resolve(d: PolicyDeps, tenant: string, a: ActionRow, asked
   // One retry at a time: whoever moves tried_at makes the call.
   const mine = await d.db.withTenant(tenant, async (q) => (await q(`UPDATE authorised_actions SET status = 'acting', tried_at = $2 WHERE id = $1 AND status = $3 AND date_trunc('milliseconds', tried_at) = $4 RETURNING id`, [a.id, d.now(), a.status, a.triedAt])).rows.length > 0);
   if (!mine) return { ok: false, status: "in-progress", reason: "it is being done right now" };
+  await go(); // a second try is a second intent
   return attempt(d, tenant, a, false);
 }

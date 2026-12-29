@@ -16,7 +16,7 @@ import { memoryTraceStore } from "../../src/observability/store.ts";
 import { createTracer } from "../../src/observability/tracer.ts";
 import { piTool } from "../../src/pi/tools.ts";
 import { TRACE_NAME } from "../../src/role/job.ts";
-import { createMemoryShopRulesStore } from "../../src/skills/shop-rules.ts";
+import { createMemoryShopRulesStore } from "../../src/records/ksor/shop-rules.ts";
 import { skillsOf } from "../../src/skills/source.ts";
 import type { Env } from "../../src/tools/define.ts";
 import { inProcess } from "../../src/tools/in-process.ts";

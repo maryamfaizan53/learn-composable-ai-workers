@@ -2,6 +2,11 @@
 // verified address of its own company (from step 11, an approved reply to a supplier goes the same way). It never goes
 // from a person's address and never signs as one. The row is written, with its activity record, before the send; a
 // send whose outcome is unknown is never repeated.
+import { workerEnvelope } from "../../contracts/tenant-envelope.ts";
+import { createNeonKsor } from "../ksor/ksor.ts";
+import { BY_WORKER } from "../made-by.ts";
+import { act, command, type Ended, type Go } from "./door.ts";
+import { createNeonDoorLog } from "./log.ts";
 import type { TenantDb } from "../db/types.ts";
 import { actTx } from "../../identity/activity.ts";
 import { signatureFor, workerFor, type Introduction } from "../../identity/introduction.ts";
@@ -26,6 +31,17 @@ export function signsAsPerson(text: string, p: Principal): boolean {
 }
 
 export async function sendAsWorker(d: SendDeps, m: Outgoing): Promise<SendResult> {
+  // Step 7: a command like any other. Its text was fixed by the entry it carries, so there is no revision that could move.
+  const context = workerEnvelope({ orgId: m.orgId, dutyId: m.duty, caseId: m.taskId }), key = `email:${m.actionKey}`;
+  const work = async (go: Go): Promise<Ended<SendResult>> => {
+    const r = await send(d, m, go);
+    return { data: r, reason: "reason" in r ? r.reason : "error" in r ? r.error : r.status, status: r.status === "sent" ? "done" : r.status === "already" ? "already_done" : r.status === "unknown" ? "OUTCOME_UNKNOWN" : r.status === "failed" ? "nothing_happened" : "refused" };
+  };
+  const x = await act<SendResult>({ log: createNeonDoorLog(d.db), relied: createNeonKsor(d.db).relied, now: d.now, by: BY_WORKER }, context,
+    command({ action: "send-email", arguments: { to: m.to, subject: m.subject, revision: m.revision }, key, context, subject: key, revision: 0 }), { revisionNow: async () => undefined, first: work, again: work });
+  return x.data ?? { status: "already" };
+}
+async function send(d: SendDeps, m: Outgoing, go: Go): Promise<SendResult> {
   const to = m.to.trim().toLowerCase();
   const p = await d.db.withTenant(m.orgId, principalTx);
   if (!p || p.status !== "on") return { status: "refused", reason: p ? "the worker is switched off" : "no principal" };
@@ -45,6 +61,7 @@ export async function sendAsWorker(d: SendDeps, m: Outgoing): Promise<SendResult
       [m.actionKey, m.taskId, m.revision, p.address, to, m.subject, body, at],
     );
     if (!r.rows.length) return false;
+    await go(q);
     await actTx(q, { actionKey: `email:${m.actionKey}`, action: "send-email", duty: m.duty, taskId: m.taskId, revision: m.revision, spendKey: m.taskId, detail: `${m.subject} (to ${to}, from ${p.address})` }, at);
     return true;
   });

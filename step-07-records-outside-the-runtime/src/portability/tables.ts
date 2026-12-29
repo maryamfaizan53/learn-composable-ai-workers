@@ -29,6 +29,7 @@ export const CARRIED: Carried[] = [
   { table: "quarantined_items", order: "held_at, event_key" },
   { table: "action_decisions", people: ["actor"], order: "seq" },
   { table: "run_results", order: "seq" },
+  { table: "door_lines", order: "seq" },
   { table: "raw_outputs", order: "seq" },
   { table: "stop_records", people: ["set_by", "lifted_by"], order: "at, id" },
   { table: "received_emails", order: "at, message_id" },

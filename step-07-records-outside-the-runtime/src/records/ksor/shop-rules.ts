@@ -3,11 +3,17 @@
 // version is ever served. The limit is guidance the skill gives the AI app, not a control in the door:
 // a limit the door enforces would be a KSoR control, approved by the expert (not built).
 import { z } from "zod";
-import type { SkillFile } from "../contracts/skill.ts";
-import type { TenantDb } from "../records/db/types.ts";
-import type { TenantContext } from "../records/dsor/types.ts";
-import { AMOUNT_PATTERN, fromPaisa, toPaisa } from "../money.ts";
-import { PERSONAL } from "../feedback/feedback.ts";
+import type { SkillFile } from "../../contracts/skill.ts";
+import type { TenantDb } from "../db/types.ts";
+import { personEnvelope } from "../../contracts/tenant-envelope.ts";
+import { act, command } from "../dsor/door.ts";
+import { createMemoryDoorLog, createNeonDoorLog, type DoorLog } from "../dsor/log.ts";
+import { BY_PERSON } from "../made-by.ts";
+import { createStaticKsor } from "./ksor.ts";
+import type { Query } from "../db/types.ts";
+import type { TenantContext } from "../dsor/types.ts";
+import { AMOUNT_PATTERN, fromPaisa, toPaisa } from "../../money.ts";
+import { PERSONAL } from "../../feedback/feedback.ts";
 
 export const ShopRulesInput = z.strictObject({
   udhaarLimit: z.string().regex(AMOUNT_PATTERN).refine((a) => Number(a) > 0, "above zero").nullable()
@@ -65,17 +71,35 @@ export type ShopRulesStore = {
   latestDraft(companyId: string): Promise<ShopRules | undefined>;
 };
 
-export function createMemoryShopRulesStore(now: () => Date = () => new Date()): ShopRulesStore {
+/** The owner's yes admits a version to the KSoR, so it is a command like any other (step 7). A draft admits nothing. */
+async function admitted(log: DoorLog, now: () => string, ctx: TenantContext, version: number, waiting: () => Promise<ShopRules | undefined>, approve: () => Promise<ShopRules | undefined>): Promise<ShopRules | undefined> {
+  const context = personEnvelope({ orgId: ctx.companyId, userId: ctx.userId }), id = `shop-rules:${ctx.companyId}`;
+  const again = async () => ({ status: "already_done" as const, reason: "this version was approved before" });
+  const r = await act<ShopRules>({ log, relied: createStaticKsor().relied, now, by: BY_PERSON }, context, command({ action: "approve_shop_rules", arguments: { version }, key: `${id}:v${version}`, context, subject: id, revision: version }), {
+    revisionNow: async () => (await waiting())?.version ?? 0,
+    first: async (go) => {
+      await go();
+      const done = await approve();
+      return done ? { status: "done", reason: `version ${version} is admitted`, data: done } : { status: "nothing_happened", reason: "that draft is no longer waiting" };
+    },
+    again,
+  });
+  return r.data;
+}
+
+export function createMemoryShopRulesStore(now: () => Date = () => new Date()): ShopRulesStore & { log: DoorLog } {
+  const log = createMemoryDoorLog();
   const byCompany = new Map<string, ShopRules[]>();
   const list = (c: string) => byCompany.get(c) ?? (byCompany.set(c, []), byCompany.get(c)!);
   return {
+    log,
     async draft(ctx, input) { const l = list(ctx.companyId); const r: ShopRules = { ...input, udhaarLimit: input.udhaarLimit && fromPaisa(toPaisa(input.udhaarLimit)), rules: [...input.rules], version: l.length + 1, state: "draft" }; l.push(r); return { ...r }; },
-    async approve(ctx, version) {
+    approve: (ctx, version) => admitted(log, () => now().toISOString(), ctx, version, async () => [...list(ctx.companyId)].reverse().find((x) => x.state === "draft"), async () => {
       const r = list(ctx.companyId).find((x) => x.version === version && x.state === "draft");
       if (!r) return undefined;
       r.state = "approved"; r.approvedAt = now().toISOString();
       return { ...r };
-    },
+    }),
     async latestApproved(c) { const r = [...list(c)].reverse().find((x) => x.state === "approved"); return r && { ...r }; },
     async latestDraft(c) { const r = [...list(c)].reverse().find((x) => x.state === "draft"); return r && { ...r }; },
   };
@@ -86,19 +110,23 @@ const rowOf = (r: any): ShopRules => ({
   state: r.state, ...(r.approved_at ? { approvedAt: new Date(r.approved_at).toISOString() } : {}),
 });
 
+const COLS = "version, udhaar_limit::text, rules, state, approved_at";
+const latestTx = async (q: Query, state: "draft" | "approved") => { const r = (await q(`SELECT ${COLS} FROM company_skills WHERE state = $1 ORDER BY version DESC LIMIT 1`, [state])).rows[0]; return r ? rowOf(r) : undefined; };
+export const latestApprovedTx = (q: Query) => latestTx(q, "approved");
+
 export function createNeonShopRulesStore(db: TenantDb): ShopRulesStore {
-  const COLS = "version, udhaar_limit::text, rules, state, approved_at";
+  const latestDraft = (c: string) => db.withTenant(c, (q) => latestTx(q, "draft"));
   return {
     draft: (ctx, input) => db.withTenant(ctx.companyId, async (q) => rowOf((await q(
       `INSERT INTO company_skills (company_id, version, udhaar_limit, rules, created_by)
        VALUES (current_setting('app.company_id', true), (SELECT coalesce(max(version), 0) + 1 FROM company_skills), $1::numeric, $2::jsonb, $3)
        RETURNING ${COLS}`, [input.udhaarLimit, JSON.stringify(input.rules), ctx.userId])).rows[0])),
-    approve: (ctx, version) => db.withTenant(ctx.companyId, async (q) => {
+    approve: (ctx, version) => admitted(createNeonDoorLog(db), () => new Date().toISOString(), ctx, version, () => latestDraft(ctx.companyId), () => db.withTenant(ctx.companyId, async (q) => {
       const r = (await q(`UPDATE company_skills SET state = 'approved', approved_by = $2, approved_at = clock_timestamp()
                           WHERE version = $1 AND state = 'draft' RETURNING ${COLS}`, [version, ctx.userId])).rows[0];
       return r ? rowOf(r) : undefined;
-    }),
-    latestApproved: (c) => db.withTenant(c, async (q) => { const r = (await q(`SELECT ${COLS} FROM company_skills WHERE state = 'approved' ORDER BY version DESC LIMIT 1`)).rows[0]; return r ? rowOf(r) : undefined; }),
-    latestDraft: (c) => db.withTenant(c, async (q) => { const r = (await q(`SELECT ${COLS} FROM company_skills WHERE state = 'draft' ORDER BY version DESC LIMIT 1`)).rows[0]; return r ? rowOf(r) : undefined; }),
+    })),
+    latestApproved: (c) => db.withTenant(c, latestApprovedTx),
+    latestDraft,
   };
 }

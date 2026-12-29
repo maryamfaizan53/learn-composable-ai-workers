@@ -4,7 +4,7 @@
 // Uses DATABASE_URL from .env. Writes exports/<company>-worker-<time>.json. exports/ is ignored by git: the file is the
 // customer's. Every value in .env that is a key, a token or an address with a password is looked for and taken out.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "../src/records/db/pool.ts";
 import { exportCompany } from "../src/portability/export.ts";
 
 const arg = (f: string) => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : undefined; };
