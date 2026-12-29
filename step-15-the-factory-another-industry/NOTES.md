@@ -42,7 +42,7 @@ Everything here is **simulation**: invented clinics, invented people, a local da
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| The industry and the role | My own venture's industry, or the clinic case | **TO WRITE** | **TO WRITE** | Me |
+| The industry and the role | My own venture's industry, or the clinic case | "clinic billing worker ka contract banaungi" (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | Where people see the work | A structured MCP result, an MCP App, A2UI, AG-UI, or the client's own screens | **TO WRITE** | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
