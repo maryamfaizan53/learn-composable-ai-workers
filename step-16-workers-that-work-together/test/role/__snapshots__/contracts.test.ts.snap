@@ -203,7 +203,6 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
           ],
           "type": "object",
         },
-        "minItems": 1,
         "type": "array",
       },
       "never": {

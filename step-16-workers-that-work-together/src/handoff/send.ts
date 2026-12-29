@@ -48,6 +48,8 @@ export async function handOff(d: HandoffDeps, run: Run, taskId: string, work: Wo
       again: async () => {
         const row = (await d.record.get(org, h.id))!;
         if (row.status === "sent") await enqueue(d.queues, to, { is: "handoff", handoff: row.handoff }).then(() => d.watch?.(row.handoff));
+        // It was refused, or it never came: asking the same again on the same revision changes nothing.
+        if (row.answer?.status === "refused") return { status: "nothing_happened", reason: row.answer.reason, data: no(row.answer.code, row.answer.reason) };
         return { status: "already_done", reason: "it was handed over before", data: { sent: true, id: h.id } };
       },
     });

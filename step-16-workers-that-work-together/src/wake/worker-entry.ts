@@ -8,7 +8,7 @@
 // company's own verified addresses (step 10).
 import { createAllowance } from "../allowance/allowance.ts";
 import { allowanceGate, briefGate, CHECKED, deferredLine } from "../allowance/gate.ts";
-import { dutyRun, neonGate } from "../role/gate.ts";
+import { dutyRun, neonGate, type GateDeps } from "../role/gate.ts";
 import { neonTenantDb } from "../records/db/neon.ts";
 import { DUTY as BILLS_DUTY, portProposer, type BillsDeps } from "../duties/bills.ts";
 import { interruptClassifier, portClassifier } from "../inbox/interrupt/classify.ts";
@@ -42,6 +42,9 @@ import { TenantClock } from "./schedule.ts";
 import { createNeonScheduleStore } from "./schedule-store.ts";
 import { onTick } from "./tick.ts";
 import { runsFor } from "./runs.ts";
+import { stillLeft, tellClose } from "../duties/close-changes.ts";
+import { takeBatch, takeDead } from "../handoff/take.ts";
+import { handoffDeps, isDead, type HandoffEnv } from "../handoff/wire.ts";
 import { holdIn, type HoldNamespace } from "../runtime/pi-durable/hold-client.ts";
 import { managedIn } from "../runtime/claude-managed-agents/index.ts";
 import { resumeWaiting } from "../intake/waiting.ts";
@@ -64,7 +67,7 @@ import { dueWindow, watchCompany, type Alert } from "../observability/watch.ts";
 import { policyFor } from "../records/dsor/policy/wire.ts";
 import type { PolicyDeps } from "../records/dsor/policy/authorize.ts";
 
-export type TriggerEnv = {
+export type TriggerEnv = HandoffEnv & {
   /** "on" only where test sources are allowed, never in production. */
   TEST_SOURCES?: string;
   DATABASE_URL: string;
@@ -128,7 +131,7 @@ function sourcesFor(env: TriggerEnv, principals: Map<string, Principal>) {
 export type ReadCorrections = (db: TenantDb, duties: DutyStore, tenant: string, duty: string, note: Tracer["note"]) => NonNullable<BillsDeps["corrections"]>;
 
 /** Everything one run of the worker needs, for every company it serves. */
-async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrections, trace: Tracer): Promise<{ intake: IntakeDeps; runs: ReturnType<typeof runsFor>; records: Records; duties: DutyStore; meter: Meter; guarded(tenant: string): Promise<SourcesClient>; policy(tenant: string, company: string, now: () => string): Promise<PolicyDeps | undefined>; closeAll(): Promise<void> }> {
+async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrections, trace: Tracer): Promise<{ intake: IntakeDeps; runs: ReturnType<typeof runsFor>; gate: GateDeps; handoffs: ReturnType<typeof handoffDeps>; records: Records; duties: DutyStore; meter: Meter; guarded(tenant: string): Promise<SourcesClient>; policy(tenant: string, company: string, now: () => string): Promise<PolicyDeps | undefined>; closeAll(): Promise<void> }> {
   const clocks = tenants(env), time = clockOf(env), now = () => new Date(time()).toISOString();
   const principals = new Map<string, Principal>();
   for (const { tenant } of clocks) {
@@ -148,10 +151,12 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
   // Step 12: nothing in the worker holds a company's raw sources. The guard leaves out what is hostile and what was disconnected.
   const guarded = async (tenant: string) => guardSources(tracedSources(sources.get(tenant), trace), companyOf(principals.get(tenant)!), revokedFor(db, tenant, BILLS_DUTY, now));
   const gate = neonGate({ db, duties, now, roleOf: inboxRoleOf(db), note: trace.decided });
+  // Step 16: where this deployment has a close worker beside it, what changed for the close is handed over.
+  const handoffs = handoffDeps(env, { db, records, meter, now, trace });
   const billsFor = async (tenant: string): Promise<BillsDeps> => {
-    const safe = await guarded(tenant);
+    const safe = await guarded(tenant), run = dutyRun(gate, { orgId: tenant, dutyId: BILLS_DUTY });
     return {
-    run: dutyRun(gate, { orgId: tenant, dutyId: BILLS_DUTY }), orgId: tenant, policyOf: ownerPolicy(db), records, duties, sources: safe, putAside: putAsideFor(db, records, tenant, safe), allowance: allowanceGate(allowance, records, tenant), propose: portProposer(port, tenant), rule: DISAGREEMENT_RULE,
+    ...(handoffs ? { leftRun: tellClose(handoffs, run) } : {}), run, orgId: tenant, policyOf: ownerPolicy(db), records, duties, sources: safe, putAside: putAsideFor(db, records, tenant, safe), allowance: allowanceGate(allowance, records, tenant), propose: portProposer(port, tenant), rule: DISAGREEMENT_RULE,
     corrections: corrections(db, duties, tenant, BILLS_DUTY, (n) => trace.note(n)), interrupt: { rule: INTERRUPT_RULES.duties[BILLS_DUTY], classify: interruptClassifier(portClassifier(port, tenant)) },
     };
   };
@@ -162,7 +167,7 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
     return policyFor({ db, records, duties, sources: await guarded(tenant), url: env.SOURCES_URL, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company, roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, tenant) } : {}) });
   };
   const runs = runsFor({ db, records, now, ...(env.RUN_HOLD ? { hold: holdIn(env.RUN_HOLD) } : {}), managed: managedIn(env) });
-  return { records, duties, meter, policy, guarded, runs, closeAll: () => sources.closeAll(), intake: { signingKey: env.EVENTS_SIGNING_KEY ?? "", isTenant: (t) => served.has(t), principalOf: (t) => principalOf(db, t), billsFor, stops: (t, at) => activeStops(db, t, at), modelReady, runs, now } };
+  return { records, duties, meter, policy, guarded, runs, gate, handoffs, closeAll: () => sources.closeAll(), intake: { signingKey: env.EVENTS_SIGNING_KEY ?? "", isTenant: (t) => served.has(t), principalOf: (t) => principalOf(db, t), billsFor, stops: (t, at) => activeStops(db, t, at), modelReady, runs, now } };
 }
 
 /** Step 9: what the owner is asked to confirm again, given by the Worker for the morning brief. */
@@ -183,6 +188,24 @@ export async function queue(batch: { messages: readonly QueueMessage[] }, env: T
         for (const portal of statementPosted(env, tenant, item)) await browserClient(env.BROWSER_RUNNER, tenant).fetchStatement(portal, `mail:${pakistanDate(now)}`);
       };
       await handleBatch(batch.messages, { ...w.intake, results: createNeonResults(db), arrivals: createNeonIntakeLog(db), arrived, trace }); // it logs one line for each company
+    } finally {
+      await w.closeAll();
+    }
+  } finally {
+    await db.end();
+  }
+}
+
+/** Step 16: what the close worker answered, and what never reached it. The dead-letter queues are read here, by the sender. */
+export async function handoffAnswers(batch: { queue: string; messages: readonly QueueMessage[] }, env: TriggerEnv, corrections: ReadCorrections): Promise<void> {
+  const db = neonTenantDb(env.DATABASE_URL);
+  try {
+    const trace = liveTracer(env), w = await worker(env, db, corrections, trace);
+    try {
+      if (!w.handoffs) { for (const m of batch.messages) m.retry({ delaySeconds: 300 }); return; }
+      const d = { ...w.handoffs, serves: (org: string) => w.intake.isTenant(org) as boolean };
+      if (isDead(batch.queue)) await takeDead(batch.messages, d);
+      else await takeBatch(batch.messages, { ...d, gate: w.gate, runs: w.runs, arrivals: createNeonIntakeLog(db), results: createNeonResults(db), again: stillLeft(w.records) });
     } finally {
       await w.closeAll();
     }

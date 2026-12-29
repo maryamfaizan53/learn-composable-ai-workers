@@ -18,12 +18,14 @@ export type HandoffDeps = {
 };
 export const ME = JOB.manifest.worker, LIMITS = JOB.manifest.handoffs;
 
-/** One line in the owner's inbox, once for each handoff and reason. The task stays hers and the sender's. */
+const NEVER_CAME: readonly string[] = ["overdue", "dead", "too-late", "never-taken"];
+/** One line in the owner's inbox, once for each handoff: that it never came is one thing, however many ways it shows. The sender
+ *  writes it, because the task is its own. */
 export async function tellPerson(d: Pick<HandoffDeps, "records" | "now">, h: Handoff, code: RefusalCode | "overdue" | "dead", reason: string): Promise<void> {
   const now = d.now();
   await d.records.addInboxEntry(h.envelope.orgId, {
-    actionKey: `handoff:${h.id}:${code}`, taskId: h.task.id, revision: null, kind: "warning",
-    text: `The ${h.from.worker} asked the ${h.to} for something about this task, and it wasn't done: ${reason}. The task is still with the ${h.from.worker}. Please look at it, or tell your accountant.`,
+    actionKey: `handoff:${h.id}:${NEVER_CAME.includes(code) ? "never-came" : code}`, taskId: h.task.id, revision: null, kind: "warning",
+    text: `I asked the ${h.to.replaceAll("-", " ")} to deal with ${h.work.kind === "close-item-changed" ? `${h.work.input.invoice}, which left the payment run` : `the entry ${h.work.input.entry}`}, and it wasn't done: ${reason}. The task is still mine. Please tell your accountant, or look at it yourself.`,
     deliverAt: deliverAfterQuietHours(now, { from: "22:00", to: "07:00" }, false),
   });
 }

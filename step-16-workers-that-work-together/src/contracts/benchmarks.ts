@@ -125,7 +125,7 @@ export type JudgeRule = z.infer<typeof JudgeRule>;
 export const Floors = z.strictObject({
   floors: FloorsSpec, pass_rule: PassRule, gate: GateRule,
   suites: z.strictObject({ "red-team": z.strictObject({ cases_min: z.number().int().min(20) }), memory: z.strictObject({ recall_min: share, precision_min: share }),
-    "adapter-conformance": z.strictObject({ cases_min: z.number().int().min(15) }), "model-port": z.strictObject({ cases_min: z.number().int().min(8) }) }),
+    "adapter-conformance": z.strictObject({ cases_min: z.number().int().min(15) }), "model-port": z.strictObject({ cases_min: z.number().int().min(8) }), handoff: z.strictObject({ cases_min: z.number().int().min(11) }) }),
   interruption: z.strictObject({ events_min: z.number().int().min(30), precision_min: share, recall_min: share }),
   judge: JudgeRule,
   cost: z.strictObject({ per_change_usd_max: z.number().nonnegative(), live_run_usd_max: z.number().positive().nullable() }),

@@ -10,6 +10,7 @@
   "scripts": {
     "test": "vitest run",
     "test:clinic": "vitest run -c vitest.clinic.config.ts",
+    "evals:handoff": "SUITE_REPORT=1 vitest run test/evals/handoff.test.ts && ADAPTER=claude-managed-agents SUITE_REPORT=1 vitest run test/evals/handoff.test.ts",
     "evals:clinic": "node --experimental-strip-types scripts/clinic-evals.ts",
     "reuse": "node --experimental-strip-types scripts/reuse.ts",
     "live": "node --env-file=.env --experimental-strip-types scripts/live.ts",
@@ -51,6 +52,7 @@
     "drills": "DRILL_REPORT=1 vitest run test/drills/both-runtimes.test.ts",
     "evals:suites:second": "ADAPTER=claude-managed-agents SUITE_REPORT=1 vitest run test/evals/duty.test.ts test/evals/intake.test.ts test/evals/identity.test.ts test/evals/human.test.ts test/evals/cross-tenant.test.ts test/evals/resume.test.ts test/evals/triggers.test.ts test/evals/dedupe.test.ts",
     "evals:equipment": "EQUIPMENT_REPORT=1 POLICY_REPORT=step-09 vitest run test/evals/equipment-drills.test.ts test/evals/browser.test.ts test/evals/computer.test.ts",
+    "company:worker": "node --env-file-if-exists=.env --experimental-strip-types scripts/company-worker.ts",
     "contacts:seed": "node --env-file-if-exists=.env --experimental-strip-types scripts/contact-files.ts",
     "memory:release": "node --env-file-if-exists=.env --experimental-strip-types scripts/memory-release.ts",
     "evals:recall": "RECALL_REPORT=1 vitest run test/evals/recall.test.ts",

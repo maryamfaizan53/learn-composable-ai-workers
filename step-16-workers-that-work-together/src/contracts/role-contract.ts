@@ -45,7 +45,8 @@ export const RoleContract = z
     changed: z.array(z.strictObject({ version: Version, by: z.string().min(1), what: Text })).min(1),
     may: z.array(May).min(1),
     never: z.array(z.strictObject({ name: Name, says: Text })).min(1),
-    money_rules: z.array(MoneyRule).min(1),
+    /** Empty only for a worker that offers nothing and does nothing outside (step 16). */
+    money_rules: z.array(MoneyRule),
     /** What the worker starts, and the only things each may do. */
     processes: z.array(z.strictObject({ name: Name, started_by: z.array(z.enum(ASKERS)).min(1), may: z.array(Name) })),
     /** Step 9: the approved scripts of its own computer. Older versions named none. */
@@ -61,6 +62,7 @@ export const RoleContract = z
       if (m.kind === "act" && !m.approved_by.length) bad(["may", i, "approved_by"], `${m.name} changes something outside, so a person approves it`);
       if (m.kind !== "act" && m.approved_by.length) bad(["may", i, "approved_by"], `${m.name} changes nothing outside`);
     });
+    if (!c.money_rules.length && c.may.some((m) => m.kind === "offer" || m.kind === "act")) bad(["money_rules"], "a worker that offers or acts has at least one rule about money");
     c.money_rules.forEach((r, i) => r.applies_to.forEach((n) => { if (!known.has(n)) bad(["money_rules", i, "applies_to"], `${n} isn't in this contract`); }));
     c.processes.forEach((p, i) => p.may.forEach((n) => { if (!known.has(n)) bad(["processes", i, "may"], `${n} isn't in this contract, and a process never has more`); }));
     if (new Set(c.jobs.map((j) => j.name)).size !== c.jobs.length) bad(["jobs"], "the same script twice");

@@ -1,10 +1,11 @@
-// Ledger Desk's Workers, in the bootcamp's format (cf 1.x). One file, six modes, each a separate Worker with its own secrets,
+// Ledger Desk's Workers, in the bootcamp's format (cf 1.x). One file, seven modes, each a separate Worker with its own secrets,
 // Durable Objects and Workflows:
 //   (no mode)          the dev Worker, bricks-step-16-worker
 //   --mode staging     never messages anyone on a schedule
 //   --mode production
 //   --mode free        step 19's trial on Cloudflare's free plan: one made-up bakery and the bills duty
 //   --mode sources     the sandbox sources Worker (sources/): test data only, never production
+//   --mode close       the close worker (step 16), which takes work from the dev Worker and gives none
 //   --mode portal      the stand-in Metro Flour portal (portal/): simulation, never production
 // Nothing here deploys by itself: every deploy needs the founder's yes (docs/deploy.md). No secret is ever in this file.
 import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/config";
@@ -16,6 +17,13 @@ const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.s
 
 /** The worker consumes source events (step 6). What fails every retry goes to the dead-letter queue, kept for a person. */
 const events = triggers.queue({ name: EVENTS_QUEUE, maxBatchSize: 25, maxBatchTimeout: 5, maxRetries: 5, deadLetterQueue: `${EVENTS_QUEUE}-dlq` });
+
+/** Step 16: one queue to each worker. What fails every try goes to that queue's dead-letter queue, and the bills worker reads both
+ *  of those, because the task and its owner are its own. */
+const TO_CLOSE = "bricks-step-16-close-handoffs", TO_WORKER = "bricks-step-16-worker-handoffs";
+const handoffQueue = (name: string) => triggers.queue({ name, maxBatchSize: 5, maxBatchTimeout: 2, maxRetries: 5, deadLetterQueue: `${name}-dlq` });
+const deadLetters = (name: string) => triggers.queue({ name: `${name}-dlq`, maxBatchSize: 5, maxBatchTimeout: 2, maxRetries: 5 });
+const handoffQueues = { CLOSE_HANDOFFS: bindings.queue({ name: TO_CLOSE }), WORKER_HANDOFFS: bindings.queue({ name: TO_WORKER }) };
 
 /** Step 14: the worker's computer, for the dev Worker only. It needs the Workers Paid plan and Docker on the computer that
  *  deploys. The machine starts only from src/computer/machine.ts, one per company, with no internet. */
@@ -59,6 +67,7 @@ const shared = (name: string) => ({
     UdhaarClose: exports.workflow({ name: `${name}-udhaar-close` }),
     MorningReminder: exports.workflow({ name: `${name}-morning-reminder` }),
     Dream: exports.workflow({ name: `${name}-dream` }),
+    ApprovalLadder: exports.workflow({ name: `${name}-approval-ladder` }),
   },
 });
 /** Step 13: Browser Run. Sessions are opened only in src/browser/session.ts, each with its own company's list of hosts. */
@@ -86,6 +95,16 @@ const portalWorker = {
     name: PORTAL, entrypoint: "portal/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
     env: { PORTAL: bindings.durableObject({ worker: PORTAL, exportName: "PortalState" }), PORTAL_NOW: bindings.text("2027-03-04T09:00:00+05:00") },
     exports: { PortalState: sqlite() },
+  },
+};
+/** Step 16: the close worker. Its bundle holds its own job alone (npm run deploy:close picks it), and its secrets are DATABASE_URL
+ *  and nothing else: no source, no supplier, no model. */
+const CLOSE = "bricks-step-16-close";
+const closeWorker = {
+  worker: {
+    name: CLOSE, entrypoint: "src/close/worker.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"], observability: base.observability,
+    triggers: [handoffQueue(TO_CLOSE)],
+    env: { ...handoffQueues, TRACE_SERVICE: bindings.text(CLOSE), COMPANIES: bindings.text('["sunrise-bakery"]') },
   },
 };
 /** Test sources may be used here: the sandbox sources and the stand-in portal. Production never has this switch, so its worker
@@ -142,14 +161,17 @@ export default defineConfig((ctx) => {
       return sourcesWorker;
     case "portal":
       return portalWorker;
+    case "close":
+      return closeWorker;
     default: {
       const name = "bricks-step-16-worker", s = shared(name);
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events],
+          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER)],
           env: {
-            ...s.env, ...browser(name), TEST_SOURCES, MODEL_ID,
+            ...s.env, ...browser(name), ...handoffQueues, TEST_SOURCES, MODEL_ID,
+            HANDOFF_WAIT: bindings.workflow({ name: `${name}-handoff-wait`, worker: name, exportName: "HandoffWait" }),
             COMPUTER: bindings.durableObject({ worker: name, exportName: "WorkerComputer" }),
             WORKING_FOLDERS: bindings.r2({ name: "bricks-step-16-folders" }),
             // Step 10: mail to the worker's own address goes onto the queue, and its own email leaves through Email Sending.
@@ -159,7 +181,7 @@ export default defineConfig((ctx) => {
             DAILY_TOKEN_CAP: bindings.text("180000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("36000"),
             COMPANY_NAMES: bindings.text('{"sunrise-bakery":"Sunrise Bakery","crescent-sweets":"Crescent Sweets"}'),
           },
-          exports: { ...s.exports, BrowserRunner: sqlite(), WorkerComputer: exports.durableObject({ storage: "sqlite", container: computer }) },
+          exports: { ...s.exports, HandoffWait: exports.workflow({ name: `${name}-handoff-wait` }), BrowserRunner: sqlite(), WorkerComputer: exports.durableObject({ storage: "sqlite", container: computer }) },
         },
         containers: [computer],
       };

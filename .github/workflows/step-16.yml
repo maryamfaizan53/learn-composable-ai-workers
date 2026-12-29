@@ -30,6 +30,8 @@ jobs:
       - run: npm run evals:suites:second
       # The second worker, in another industry, from the same bricks: every case three times.
       - run: npm run evals:clinic
+      # Two workers of one company, on every pairing of the two runtimes.
+      - run: npm run evals:handoff
       # Six failures on both runtimes, and moving a company there and back.
       - run: npm run drills
       # A real restart of every Durable Object, on both adapters.

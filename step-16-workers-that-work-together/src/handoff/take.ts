@@ -73,7 +73,7 @@ async function handed(d: TakeDeps, row: HandoffRow): Promise<Taken> {
     // A worker that stopped after it answered: the answer stands, and only the word that it is there is sent again.
     const done = row.answer ?? (await d.record.get(org, h.id))?.answer;
     const x = done ? undefined : await d.runs.event<Did>({ orgId: org, dutyId: does.duty, requestId: h.envelope.requestId, eventKey: key, source: h.id, taskId: h.id, text: "", kind: "other", at: new Date(d.now()).toISOString() }, async () => {
-      const value = await decide(d, h, does);
+      const value = await decide(d, h, does, row.status);
       return { value, result: value.result };
     });
     const answer = done ?? x!.answer;
@@ -90,7 +90,7 @@ async function handed(d: TakeDeps, row: HandoffRow): Promise<Taken> {
 }
 
 /** Only what this worker sees for itself decides. The refusal is on the record before anyone is told. */
-async function decide(d: TakeDeps, h: Handoff, does: NonNullable<NonNullable<TakeDeps["does"]>[Work["kind"]]>): Promise<Did> {
+async function decide(d: TakeDeps, h: Handoff, does: NonNullable<NonNullable<TakeDeps["does"]>[Work["kind"]]>, status: HandoffRow["status"]): Promise<Did> {
   const org = h.envelope.orgId, now = d.now();
   const no = async (code: RefusalCode, reason: string): Promise<Did> => {
     const a = (await d.record.answer(org, { version: HANDOFF_VERSION, status: "refused", id: h.id, by: ME, code, reason: reason.slice(0, 1000) }, now)).answer!;
@@ -101,7 +101,7 @@ async function decide(d: TakeDeps, h: Handoff, does: NonNullable<NonNullable<Tak
   if (here !== "on") return no(here ? "stopped-worker" : "unknown-worker", here ? `the ${ME} is switched off` : `this company has no ${ME}`);
   const stop = whyStopped(await activeStops(d.db, org, now), does.duty, h.task.id);
   if (stop) return no("stopped-worker", stop);
-  if (Date.parse(now) > Date.parse(h.deadline)) return no("too-late", "it came after its deadline, so a person has been told already");
+  if (status !== "sent" || Date.parse(now) >= Date.parse(h.deadline)) return no("too-late", "it came after its deadline, so a person has been told already");
   if (h.hops > LIMITS!.hop_limit) return no("hop-limit", `it was handed over more than ${LIMITS!.hop_limit} times`);
   const t = await d.records.task(org, h.task.id);
   if (!t || t.status !== "open") return no("stale-revision", "that task isn't open any more");
@@ -150,8 +150,12 @@ export async function takeDead(messages: readonly QueueMessage[], d: Pick<TakeDe
   for (const m of messages) {
     const r = readMessage(m.body), h = r.ok && r.message.is === "handoff" ? r.message.handoff : undefined;
     const row = h && d.serves(h.envelope.orgId) ? await d.record.get(h.envelope.orgId, h.id) : undefined;
-    if (row && canonical(row.handoff) === canonical(h) && (await d.record.end(h!.envelope.orgId, h!.id, "dead", d.now()))) await tellPerson(d, row.handoff, "dead", "it failed every time it was tried");
-    alert({ at: "handoff-dead", worker: ME, message: m.id, known: !!row, id: h?.id, why: r.ok ? undefined : r.reason });
+    const ours = !!row && canonical(row.handoff) === canonical(h);
+    if (ours && (await d.record.end(h!.envelope.orgId, h!.id, "dead", d.now()))) await tellPerson(d, row.handoff, "dead", "it failed every time it was tried");
+    // An answer that couldn't be taken: the record has it, so the person hears what it says.
+    const a = r.ok && r.message.is === "answered" && d.serves(r.message.orgId) ? await d.record.get(r.message.orgId, r.message.id) : undefined;
+    if (a?.answer?.status === "refused") await tellPerson(d, a.handoff, a.answer.code, a.answer.reason);
+    alert({ at: "handoff-dead", worker: ME, message: m.id, known: ours || !!a, id: h?.id ?? a?.handoff.id, why: r.ok ? undefined : r.reason });
     m.ack();
   }
 }

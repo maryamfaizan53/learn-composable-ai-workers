@@ -3,7 +3,7 @@
 // API (/api/v1/*), the WhatsApp webhook (/webhook/whatsapp) and signed approval links (/approve).
 // The company always comes from the verified session or the linked WhatsApp number, never from input.
 // Deploying needs the founder's yes.
-import { email as triggerEmail, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../wake/worker-entry.ts";
+import { email as triggerEmail, handoffAnswers, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../wake/worker-entry.ts";
 import { DurableObject, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef, workerModels } from "../models/index.ts";
 import { piDurable } from "../runtime/pi-durable/index.ts";
@@ -92,6 +92,8 @@ import { createNeonIntakeLog } from "../intake/log.ts";
 import { handleApproval, handlePasskeys } from "../inbox/approval-page.ts";
 import { ladderFor, repliedFor, type PeopleWire } from "../inbox/people-wire.ts";
 import { runLadder, type LadderParams } from "../process/ladder.ts";
+import type { WaitParams } from "../handoff/wait.ts";
+import { isHandoffQueue, waitFor } from "../handoff/wire.ts";
 import { handleInbox } from "../inbox/web.ts";
 import { createPrivacy, PrivacyUnavailable } from "../privacy/privacy.ts";
 import { resolveTenant, tenantFromAccessToken, type Tenant } from "../tenant/tenant.ts";
@@ -378,6 +380,11 @@ export class ApprovalLadder extends WorkflowEntrypoint<Env, LadderParams> {
     const db = neonTenantDb(this.env.DATABASE_URL);
     try { return await runLadder(step as never, ladderFor(peopleWire(this.env, db), event.payload), event.payload); } finally { await db.end(); }
   }
+}
+
+/** Step 16: waits for another worker's answer until its deadline, with nothing running (src/handoff/wait.ts). */
+export class HandoffWait extends WorkflowEntrypoint<Env, WaitParams> {
+  run(event: Readonly<WorkflowEvent<WaitParams>>, step: WorkflowStep) { return waitFor(this.env, step as never, event.payload); }
 }
 
 /** Morning reminder (founder's choice 3-d). */
@@ -993,7 +1000,8 @@ export default {
   // two firings do nothing. "0 3 * * *": 8 AM Karachi (morning reminder).
   // Step 6: the events consumer, the worker's only entry for source events (src/intake/).
   async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
-    await triggerQueue(batch as never, env as never, (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r))));
+    const corrections: Parameters<typeof triggerQueue>[2] = (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r)));
+    await (isHandoffQueue(batch.queue) ? handoffAnswers : triggerQueue)(batch as never, env as never, corrections);
   },
   // Step 10: mail to the worker's own address (Email Routing) becomes an event on the same queue.
   async email(message: ForwardableEmailMessage, env: Env): Promise<void> {

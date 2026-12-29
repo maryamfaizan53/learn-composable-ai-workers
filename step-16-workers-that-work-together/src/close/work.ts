@@ -34,8 +34,8 @@ async function changed(d: HandoffDeps, h: Handoff, run: Run): Promise<Did> {
   if (!about.length) throw new CantDo("not-in-the-record", `the task doesn't mention ${invoice}`);
   if (ways.some((o) => o.kind === "pay_on" && o.date === left_run)) throw new CantDo("not-in-the-record", `the task still offers to pay ${invoice} on ${left_run}`);
   const now_ = ways.map((o) => (o.kind === "pay_on" ? `pay it on ${day(o.date!)}` : `ask the supplier to take it on ${day(o.date!)}`)).join(", or ") || "nothing yet";
-  const says = `${invoice} is out of the payment run of ${day(left_run)}. It was open at the end of ${monthName(month)}, so it stays among the bills to pay. What the owner can choose now: ${now_}.`;
-  const note = `Dear accountant,\n\n${invoice} was to be paid in the run of ${day(left_run)} and can't stay in it. The owner hasn't chosen a new day yet; what is offered now: ${now_}. For ${monthName(month)} it stays a bill to pay. Nothing was paid, and no entry was changed.\n\nPrepared by Ledger Desk's close worker from task ${t.id}, revision ${t.currentRevision}. Not sent.`;
+  const says = `${invoice} is out of the payment run of ${day(left_run)}. I see no payment of it, so if it belongs to ${monthName(month)} it stays among that month's bills to pay. What the owner can choose now: ${now_}.`;
+  const note = `Dear accountant,\n\n${invoice} was to be paid in the run of ${day(left_run)} and can't stay in it. The owner hasn't chosen a new day yet; what is offered now: ${now_}. If it belongs to ${monthName(month)}, it stays a bill to pay there. I paid nothing and changed no entry.\n\nPrepared by Ledger Desk's close worker from task ${t.id}, revision ${t.currentRevision}. Not sent.`;
   const item = `bill:${invoice}`, e = run.envelope;
   const r = await act<Did>({ log: createNeonDoorLog(d.db), relied: createNeonKsor(d.db).relied, now: d.now, by: BY_WORKER }, e,
     command({ action: UPDATE, arguments: { month, item, says, note }, key: `close:${h.id}`, context: e, subject: `task:${t.id}`, revision: h.task.revision }), {
