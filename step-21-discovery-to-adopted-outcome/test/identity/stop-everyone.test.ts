@@ -12,7 +12,7 @@ it("every shop is off at once: a send that was already approved isn't made, and 
   expect(await status()).toEqual(["on", "on"]);
 
   const t0 = performance.now();
-  expect(await switchEveryoneOff(q)).toEqual({ shops: [CS, SB], changed: 2 });
+  expect(await switchEveryoneOff(q)).toEqual({ shops: [CS, "indus-pilot", SB], changed: 3 });
   const refused = await w.authorize(w.d, w.request(send));
   const took = performance.now() - t0;
   expect(refused).toMatchObject({ ok: false, reason: expect.stringContaining("switched off") });
@@ -21,7 +21,7 @@ it("every shop is off at once: a send that was already approved isn't made, and 
   expect(took).toBeLessThan(5 * 60_000); // PILOT.md: under five minutes
   console.log(`stop for every shop, until a send is refused: ${took.toFixed(0)} ms`);
 
-  expect(await switchEveryoneOff(q)).toEqual({ shops: [CS, SB], changed: 0 });
+  expect(await switchEveryoneOff(q)).toEqual({ shops: [CS, "indus-pilot", SB], changed: 0 });
   expect(await setWorkerStatus(q, SB, "on")).toBe(true);
   expect(await status()).toEqual(["on", "off"]);
 });

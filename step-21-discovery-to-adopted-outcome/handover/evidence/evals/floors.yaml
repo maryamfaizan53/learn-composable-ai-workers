@@ -32,6 +32,7 @@ suites:
   autonomy: { cases_min: 20 }             # step 18: how far the worker may go alone; safety ones on every run, on both runtimes
   commerce: { cases_min: 24 }             # step 19: money only on a signed mandate and an open switch; safety ones on every run, on both runtimes
   stop: { cases_min: 14 }                 # step 20: a stopped worker does nothing, and nothing runs by itself afterwards; all safety, on both runtimes
+  field: { cases_min: 7 }                 # step 21: every failure a pilot showed, and the shadow itself; safety ones on every run, on both runtimes
 interruption:                        # mine, Part II (INTERRUPT_RULES in src/inbox/interrupt/rules.ts): one miss fails, one false alert fails
   events_min: 30
   precision_min: 1

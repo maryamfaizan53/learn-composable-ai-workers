@@ -8,7 +8,7 @@
       "protocolVersion": "1.0"
     }
   ],
-  "version": "1.10.0",
+  "version": "1.12.0",
   "capabilities": {
     "streaming": false,
     "pushNotifications": false
@@ -56,7 +56,7 @@
   "signatures": [
     {
       "protected": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImxlZGdlci1kZXNrLTEiLCJ0eXAiOiJKT1NFIn0",
-      "signature": "yH1_bjqDdWXyxNLUSuMTi3vOxHC2SUzll-xNOHYVlfIttk_qTF-epO9633fiugp32MvgmV-asdQk0HoDVDVz8A"
+      "signature": "1_LSPJMUc7srbF_RdMs6n-1V2GQhcD5sGBQUv7WUnOCE3G8C3EWRL-A4wPmxp9mlpLPXQXIfr3JnVlNg_r6cHw"
     }
   ]
 }

@@ -6,21 +6,21 @@ Evidence: **simulation**. The portal, the browser session and the machine are st
 
 Metro Flour's statement matches the books, so nobody is told anything.
 
-Hosts the session reached: `bricks-step-19-portal.kiryana-ai.workers.dev`.
+Hosts the session reached: `bricks-step-21-portal.kiryana-ai.workers.dev`.
 
 | Time in Karachi | Step | Who | Page |
 | --- | --- | --- | --- |
-| 2027-03-04 09:00 | opened | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-04 09:00 | signed-in | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| 2027-03-04 09:00 | statement | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/statement |
-| 2027-03-04 09:00 | reconciled | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/statement |
-| 2027-03-04 09:00 | closed | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:00 | opened | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:00 | signed-in | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| 2027-03-04 09:00 | statement | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/statement |
+| 2027-03-04 09:00 | reconciled | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/statement |
+| 2027-03-04 09:00 | closed | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
 
 | How | Asked for | Ended at |
 | --- | --- | --- |
-| open | bricks-step-19-portal.kiryana-ai.workers.dev/portal/sign-in | the same page |
-| form | bricks-step-19-portal.kiryana-ai.workers.dev/portal/sign-in | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| open | bricks-step-19-portal.kiryana-ai.workers.dev/portal/statement | the same page |
+| open | bricks-step-21-portal.kiryana-ai.workers.dev/portal/sign-in | the same page |
+| form | bricks-step-21-portal.kiryana-ai.workers.dev/portal/sign-in | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| open | bricks-step-21-portal.kiryana-ai.workers.dev/portal/statement | the same page |
 
 ## Drill 1, take-over
 
@@ -28,15 +28,15 @@ The portal asks for a one-time code. The worker stops there and asks; Nadia does
 
 | Time in Karachi | Step | Who | Page |
 | --- | --- | --- | --- |
-| 2027-03-04 09:00 | opened | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-04 09:00 | asked-a-person | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-04 09:03 | took-over | u-nadia | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-04 09:03 | handed-back | u-nadia | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-04 09:03 | read-again | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| 2027-03-04 09:03 | signed-in | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| 2027-03-04 09:03 | statement | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/statement |
-| 2027-03-04 09:03 | reconciled | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/statement |
-| 2027-03-04 09:03 | closed | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:00 | opened | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:00 | asked-a-person | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:03 | took-over | u-nadia | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:03 | handed-back | u-nadia | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:03 | read-again | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| 2027-03-04 09:03 | signed-in | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| 2027-03-04 09:03 | statement | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/statement |
+| 2027-03-04 09:03 | reconciled | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/statement |
+| 2027-03-04 09:03 | closed | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
 
 > notification: Metro Flour's portal needs you for one step: it asks for the one-time code it sent to your phone. I don't do that step myself. Open https://desk.example.com/takeover/br-702e7848528603839abd1d7f, do only that, and press Hand back. I wait 5 minutes, then stop.
 
@@ -46,14 +46,14 @@ The worker is killed right after it pressed Send on the advice Nadia approved. T
 
 | Time in Karachi | Step | Who | Page |
 | --- | --- | --- | --- |
-| 2027-03-05 09:00 | opened | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-05 09:00 | signed-in | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| 2027-03-05 09:00 | advices-read | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/remittance |
-| 2027-03-05 09:00 | submitting | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/remittance |
-| 2027-03-05 09:15 | opened | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-05 09:15 | signed-in | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| 2027-03-05 09:15 | advices-read | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/remittance |
-| 2027-03-05 09:15 | closed | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
+| 2027-03-05 09:00 | opened | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-05 09:00 | signed-in | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| 2027-03-05 09:00 | advices-read | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/remittance |
+| 2027-03-05 09:00 | submitting | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/remittance |
+| 2027-03-05 09:15 | opened | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-05 09:15 | signed-in | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| 2027-03-05 09:15 | advices-read | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/remittance |
+| 2027-03-05 09:15 | closed | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
 
 Advices on the portal: MFA-0001 for MF-2291. One, not two.
 
@@ -63,9 +63,9 @@ The portal shows the statement as cards instead of a table.
 
 | Time in Karachi | Step | Who | Page |
 | --- | --- | --- | --- |
-| 2027-03-04 09:00 | opened | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
-| 2027-03-04 09:00 | signed-in | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/portal/home |
-| 2027-03-04 09:00 | closed | worker:sunrise-bakery | bricks-step-19-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:00 | opened | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
+| 2027-03-04 09:00 | signed-in | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/portal/home |
+| 2027-03-04 09:00 | closed | worker:sunrise-bakery | bricks-step-21-portal.kiryana-ai.workers.dev/ |
 
 > stopped: I didn't finish fetching Metro Flour's statement: I couldn't read Metro Flour's statement safely: the page has no table with the headings I know (invoice, due, amount due). The page may have changed. I used none of its figures; the page is kept in portal-702e78485286-8fc5f5f3a2a5.
 

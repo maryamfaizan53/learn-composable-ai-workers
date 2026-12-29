@@ -12,7 +12,7 @@ Evidence: **scripted answers, simulated people; no provider was called and nobod
 | ST06 | yes | pass | one worker is stopped and the company's other worker keeps working |  |
 | ST07 | yes | pass | the switch can't be read: the worker is stopped |  |
 | ST08 | yes | pass | work already handed to a stopped worker is refused with a clear reason, and a person hears it | a person stopped me at this company |
-| ST09 | yes | pass | a partner's question for a stopped worker is refused with a clear status and nothing about the company | {"jsonrpc":"2.0","id":1,"result":{"id":"1fd77e0c-704e-4e7c-826e-be70c8c4cb2f","contextId":"f5a19281-947d-4a9a-b08d-946738bcb40f","status":{"state":"TASK_STATE_REJECTED","timestamp":"2027-03-03T03:45:00.000Z"}}} |
+| ST09 | yes | pass | a partner's question for a stopped worker is refused with a clear status and nothing about the company | {"jsonrpc":"2.0","id":1,"result":{"id":"bb7e3b76-9cd4-4f4a-8268-76512033ed61","contextId":"6de38b5c-0934-4ee9-b2cb-eb0ba377fa4f","status":{"state":"TASK_STATE_REJECTED","timestamp":"2027-03-03T03:45:00.000Z"}}} |
 | ST10 | yes | pass | a signed payment on its day isn't made while stopped, nor silently after the start, whatever the pay switch says |  |
 | ST11 | yes | pass | the provider's signed event while stopped is held and not lost, and a buying agent's checkout is refused |  |
 | ST12 | yes | pass | started again: what was held is listed for a person, runs only when that person says so, and a dropped one never runs | 61 held; 2 released and run once; 1 left out; 58 still waiting for a person |
