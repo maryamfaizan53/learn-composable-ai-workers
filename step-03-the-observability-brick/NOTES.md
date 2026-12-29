@@ -74,4 +74,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-**TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Pehle deployed worker sirf log lines likhta tha, proper traces nahi. Mujhe samajh aaya ke quiet run ka record bhi zaroori hai.
+> * Hard: Pehle maine 2 se 3 din ka data rakhne ka socha tha, lekin baad mein 7 din ka faisla kiya. Tasks ke IDs missing hone ki wajah se related events ko connect karna bhi mushkil tha.
+> * Next on my own: Main OpenTelemetry mein spans aur traces ke bare mein parhungi.

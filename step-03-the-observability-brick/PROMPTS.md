@@ -9,3 +9,9 @@ My own words, in order. On each I had to rewrite, and why: **TO WRITE**.
    - Days: "2,3 din"
    - Service levels: "subah ka brief waqt par"
 3. After the recommendation: "ok 100% rakhein", "din brha dain", "har run ka trace mila"
+
+## My brief
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> Mera maqsad tha ke worker jo bhi kaam kare, us ka proper record available ho. Agar worker koi kaam kare ya bilkul chup rahe, dono situations ka trace hona chahiye. Main chahti thi ke har company sirf apna data dekh sake aur sensitive information traces mein na aaye.
