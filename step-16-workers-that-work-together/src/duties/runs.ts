@@ -33,6 +33,9 @@ export function waitUntil(t: Pick<Task, "latest">, now: string): string {
 export function createDutyRuns(d: { /** Step 14: a company's own runtime, as the manifest names it. */ runtimeOf: (orgId: string) => RuntimePort<Step>; /** The one a run slept on, when its company has moved since. */ adapter?: (name: string) => RuntimePort<Step> | undefined; waits: Waits; records: Pick<Records, "openTasks" | "task" | "addInboxEntry">; now(): string; log?: (l: Record<string, unknown>) => void }): DutyRuns {
   const { runtimeOf, waits, records } = d, m = JOB.manifest, manifest = `${m.worker}@${m.version}`;
   const log = d.log ?? ((l) => console.log(JSON.stringify(l)));
+  // Step 16: another worker of the company keeps its own tasks and its own sleeping runs. This one leaves them as they are.
+  const asleep = async (orgId: string) => (await waits.asleep(orgId)).filter((w) => w.manifest.startsWith(`${m.worker}@`));
+  const mine = (t: Pick<Task, "duty">) => JOB.duties.some((x) => x.id === t.duty);
   const wake = <T>(w: Pick<Wait, "taskId" | "revision">, envelope: TenantEnvelope, event: WakeEvent, work: () => Promise<{ result?: unknown; value: T }>) => {
     const runtime = runtimeOf(envelope.orgId);
     return runtime.wake(requestOf({ envelope, event, task: { id: w.taskId, revision: w.revision }, adapter: runtime.name }), () => madeOn(runtime.name, work));
@@ -40,11 +43,11 @@ export function createDutyRuns(d: { /** Step 14: a company's own runtime, as the
 
   /** Which sleeping run an event is about. A bank row moves the balance under every option, so the one that waits longest hears it. */
   async function about(orgId: string, kind: string, text: string): Promise<Wait | undefined> {
-    const asleep = kind === "other" ? [] : await waits.asleep(orgId);
-    if (kind === "bank_row") return asleep[0];
+    const all = kind === "other" ? [] : await asleep(orgId);
+    if (kind === "bank_row") return all[0];
     const named = new Set(text.match(INVOICE) ?? []);
     if (!named.size) return undefined;
-    for (const w of asleep) if ((JSON.stringify((await records.task(orgId, w.taskId))?.latest.options ?? []).match(INVOICE) ?? []).some((x) => named.has(x))) return w;
+    for (const w of all) if ((JSON.stringify((await records.task(orgId, w.taskId))?.latest.options ?? []).match(INVOICE) ?? []).some((x) => named.has(x))) return w;
     return undefined;
   }
 
@@ -57,7 +60,7 @@ export function createDutyRuns(d: { /** Step 14: a company's own runtime, as the
       return report.value;
     },
     async approved(a, work, ok) {
-      const w = (await waits.asleep(a.orgId)).find((x) => x.taskId === a.taskId && x.revision === a.revision);
+      const w = (await asleep(a.orgId)).find((x) => x.taskId === a.taskId && x.revision === a.revision);
       if (!w) return work(); // nothing sleeps on this revision: the approval's own checks decide what becomes of it
       const task = await records.task(a.orgId, a.taskId), envelope = workerEnvelope({ orgId: a.orgId, dutyId: task!.duty, eventId: a.taskId, caseId: a.taskId });
       const { value } = await wake(w, envelope, { kind: "approval", id: `${a.taskId}:r${a.revision}`, at: a.at }, async () => ({ value: await work() }));
@@ -68,7 +71,7 @@ export function createDutyRuns(d: { /** Step 14: a company's own runtime, as the
       return value;
     },
     async due(orgId, now) {
-      const over = (await waits.asleep(orgId)).filter((w) => Date.parse(w.until) <= Date.parse(now));
+      const over = (await asleep(orgId)).filter((w) => Date.parse(w.until) <= Date.parse(now));
       for (const w of over) {
         const t = await records.task(orgId, w.taskId);
         if (t?.status === "open") {
@@ -83,7 +86,7 @@ export function createDutyRuns(d: { /** Step 14: a company's own runtime, as the
       return over.map((w) => w.taskId);
     },
     async settle(orgId, now) {
-      const runtime = runtimeOf(orgId), open = await records.openTasks(orgId), had = new Map((await waits.asleep(orgId)).map((w) => [w.taskId, w]));
+      const runtime = runtimeOf(orgId), open = (await records.openTasks(orgId)).filter(mine), had = new Map((await asleep(orgId)).map((w) => [w.taskId, w]));
       for (const t of open) {
         const w = had.get(t.id);
         had.delete(t.id);

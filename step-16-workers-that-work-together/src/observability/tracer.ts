@@ -4,13 +4,15 @@
 import type { Decision } from "../contracts/authorize.ts";
 import { DECISIONS, SEMCONV, type Attributes, type Span, type Trace, type Wake } from "../contracts/trace.ts";
 
-export type RunOf = { org: string; wake: Wake; dutyId?: string; eventId?: string; requestId?: string; userId?: string; arrivedAt?: string };
+export type RunOf = { org: string; wake: Wake; dutyId?: string; eventId?: string; requestId?: string; userId?: string; arrivedAt?: string; /** Step 16: the trace this run goes on with, from a handoff. */ from?: { traceId: string; parentSpan: string; handoff: string } };
 export type Note = Partial<Attributes>;
 export interface Tracer {
   run<T>(of: RunOf, f: () => Promise<T>, done?: (x: T) => Note | "nothing"): Promise<T>;
   child<T>(name: string, own: (x: T | undefined) => Note, f: () => Promise<T>, failed?: (x: T) => string | undefined): Promise<T>;
   /** Adds what became known to the run that is under way. */
   note(n: Note): void;
+  /** Step 16: where the work is now, for a handoff to carry. Undefined outside a run. */
+  here(): { traceId: string; spanId: string } | undefined;
   /** What the gate answered: the run keeps the strictest (step 4). */
   decided(d: Decision): void;
 }
@@ -31,8 +33,8 @@ export function createTracer(d: { version: string; /** worker/version of the rol
       const outer = open, id = newId(), requestId = of.requestId ?? id;
       const envelope: Note = clean({ "bricks.org_id": of.org, "bricks.user_id": of.userId ?? `worker:${of.org}`, "bricks.request_id": requestId, "bricks.worker.version": d.version, "bricks.manifest.version": d.manifest, "bricks.duty_id": of.dutyId, "bricks.event_id": of.eventId, "bricks.run_kind": d.kind });
       const root: Span = {
-        trace_id: id, span_id: id, parent_span_id: null, name: `invoke_agent ${of.dutyId ?? "worker"}`, at: at(), duration_ms: 0, status: "ok",
-        attributes: { ...envelope, "gen_ai.operation.name": "invoke_agent", "bricks.wake": of.wake, ...(of.arrivedAt ? { "bricks.waited_ms": Math.max(0, d.now() - Date.parse(of.arrivedAt)) } : {}) } as Attributes,
+        trace_id: of.from?.traceId ?? id, span_id: id, parent_span_id: null, name: `invoke_agent ${of.dutyId ?? "worker"}`, at: at(), duration_ms: 0, status: "ok",
+        attributes: { ...envelope, "gen_ai.operation.name": "invoke_agent", "bricks.wake": of.wake, ...(of.from ? { "bricks.handoff.id": of.from.handoff, "bricks.handoff.parent_span": of.from.parentSpan } : {}), ...(of.arrivedAt ? { "bricks.waited_ms": Math.max(0, d.now() - Date.parse(of.arrivedAt)) } : {}) } as Attributes,
       };
       const mine = { of, root, spans: [root], envelope };
       open = mine;
@@ -83,6 +85,7 @@ export function createTracer(d: { version: string; /** worker/version of the rol
     note(n) {
       if (open) Object.assign(open.root.attributes, clean(n));
     },
+    here: () => open && { traceId: open.root.trace_id, spanId: open.root.span_id },
     decided(x) {
       if (!open) return;
       const a = open.root.attributes, now = x.decision === "deny" ? "refused" : x.decision === "needs_approval" ? "needs-approval" : "allowed";

@@ -522,6 +522,52 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         ],
         "type": "object",
       },
+      "handoffs": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "answer_within_minutes": {
+                "maximum": 10080,
+                "minimum": 1,
+                "type": "integer",
+              },
+              "gives": {
+                "additionalProperties": {
+                  "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                  "type": "string",
+                },
+                "propertyNames": {
+                  "type": "string",
+                },
+                "type": "object",
+              },
+              "hop_limit": {
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer",
+              },
+              "takes": {
+                "items": {
+                  "type": "string",
+                },
+                "type": "array",
+              },
+            },
+            "required": [
+              "gives",
+              "takes",
+              "hop_limit",
+              "answer_within_minutes",
+            ],
+            "type": "object",
+          },
+          {
+            "type": "null",
+          },
+        ],
+        "default": null,
+      },
       "memory": {
         "additionalProperties": false,
         "properties": {
@@ -616,8 +662,16 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "type": "object",
       },
       "schema": {
-        "const": 5,
-        "type": "number",
+        "anyOf": [
+          {
+            "const": 5,
+            "type": "number",
+          },
+          {
+            "const": 6,
+            "type": "number",
+          },
+        ],
       },
       "servers": {
         "items": {

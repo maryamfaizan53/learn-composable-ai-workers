@@ -1,4 +1,4 @@
-// The role manifest, schema version 5 (step 14 added a runtime for each company; step 4; step 5 added `output`, step 8 moved the duties to a registry, step 12 added what it needs of a runtime): how one version of the worker is put together. It can only narrow the Role
+// The role manifest, schema version 6 (step 16 added `handoffs`, step 14 added a runtime for each company; step 4; step 5 added `output`, step 8 moved the duties to a registry, step 12 added what it needs of a runtime): how one version of the worker is put together. It can only narrow the Role
 // Contract it names: checkManifest refuses one that asks for more.
 import { z } from "zod";
 import type { DutyRegistry } from "./duty.ts";
@@ -6,11 +6,12 @@ import { MEMORY_SETS } from "./memory.ts";
 import { Capability } from "./runtime-port.ts";
 import { Name, Version, type RoleContract } from "./role-contract.ts";
 
-export const ROLE_MANIFEST_SCHEMA = 5;
+export const ROLE_MANIFEST_SCHEMA = 6;
 const Budget = z.strictObject({ turns: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(3600), usd: z.number().min(0).max(5), runs_per_day: z.number().int().min(1).max(10_000) });
 
 export const RoleManifest = z.strictObject({
-  schema: z.literal(ROLE_MANIFEST_SCHEMA),
+  /** 5 is still read: a worker that hands nothing over and takes nothing. */
+  schema: z.union([z.literal(5), z.literal(ROLE_MANIFEST_SCHEMA)]),
   worker: Name,
   version: Version,
   contract: z.strictObject({ id: Name, version: Version }),
@@ -30,6 +31,8 @@ export const RoleManifest = z.strictObject({
   runtime: z.strictObject({ adapter: Name, needs: z.array(Capability) }),
   /** Step 14: the other runtimes it is proved on, and the companies that run there. A company that isn't named runs on `runtime`. */
   other_runtimes: z.record(Name, z.strictObject({ needs: z.array(Capability) })).default({}),
+  /** Step 16: what it may hand to which worker, what it takes, and how often one task may go on before a person has it. */
+  handoffs: z.strictObject({ gives: z.record(z.string(), Name), takes: z.array(z.string()), hop_limit: z.number().int().min(1).max(10), answer_within_minutes: z.number().int().min(1).max(10_080) }).nullable().default(null),
   companies: z.record(z.string().regex(/^[a-z0-9][a-z0-9-]*$/), Name).nullish().transform((x) => x ?? {}),
 });
 export type RoleManifest = z.infer<typeof RoleManifest>;
@@ -55,6 +58,8 @@ export function checkManifest(m: RoleManifest, contracts: RoleContract[], regist
     for (const n of d.may) if (!may.get(n)?.asked_by.includes("duty")) wrong.push(`the duty ${d.id} asks for ${n}, which the contract doesn't give a duty`);
     for (const p of d.processes) if (!processes.get(p)?.started_by.includes("duty")) wrong.push(`the duty ${d.id} starts ${p}, which the contract doesn't let a duty start`);
   }
+  if (m.handoffs && Object.keys(m.handoffs.gives).length && !may.has("hand-off")) wrong.push("it hands work over, which the contract doesn't name");
+  if (m.schema === 5 && m.handoffs) wrong.push("handoffs need schema 6");
   for (const s of m.servers) for (const t of s.tools) if (!may.has(t)) wrong.push(`the server ${s.name} gives ${t}, which isn't in the contract`);
   return wrong;
 }

@@ -2,9 +2,10 @@
 // stays here, so what was recorded under it can still be read.
 import { z } from "zod";
 import { ClinicBillingResult } from "../contracts/clinic-result.ts";
+import { CloseResult } from "../contracts/close-result.ts";
 import { BookkeepingResult, resultOf, type Payload, type RunResult } from "../contracts/run-result.ts";
 
-export const RESULTS: Record<string, z.ZodType<Payload>> = { "bookkeeping-result@1": BookkeepingResult, "clinic-billing-result@1": ClinicBillingResult };
+export const RESULTS: Record<string, z.ZodType<Payload>> = { "bookkeeping-result@1": BookkeepingResult, "clinic-billing-result@1": ClinicBillingResult, "close-result@1": CloseResult };
 export const REGISTERED: readonly string[] = Object.keys(RESULTS);
 /** A stored result, checked again with the schema it was written under. */
 export function parseStored(name: string, value: unknown): RunResult<Payload> {

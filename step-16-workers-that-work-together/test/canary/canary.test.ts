@@ -25,7 +25,7 @@ import { runDay } from "../replay/run.ts";
 import { managedApi } from "../runtime/managed-api.ts";
 
 const CS = "crescent-sweets", SB = "sunrise-bakery", CLAUDE = "claude-managed-agents";
-const TEXT = readFileSync(new URL("../../manifests/ledger-desk-worker@1.8.0.yaml", import.meta.url), "utf8");
+const TEXT = readFileSync(new URL("../../manifests/ledger-desk-worker@1.9.0.yaml", import.meta.url), "utf8");
 const read = (text: string) => RoleManifest.parse(parse(text));
 const crescents = ModelPolicy.parse(parse(readFileSync(new URL("../../model-policies/crescent-sweets@1.yaml", import.meta.url), "utf8")));
 const allowed = [ModelPolicy.parse({ ...crescents, providers: { ...crescents.providers, balances: ["anthropic"], bills: ["anthropic"], messages: ["anthropic"], "private-calendar": ["anthropic"], "customer-names": ["anthropic"] } })];

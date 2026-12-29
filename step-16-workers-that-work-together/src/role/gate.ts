@@ -47,7 +47,7 @@ export function createRun(d: GateDeps, envelope: TenantEnvelope): Run {
   // Written first: a refusal nobody can write down stops the work instead of passing in silence.
   const write = async (action: string, x: Exclude<Decision, { decision: "allow" }>) => {
     if (x.decision === "deny") refused.add(action);
-    await d.record(e, { id: `dec-${crypto.randomUUID()}`, worker: WORKER, contract: job.contract.version, action, decision: x.decision, rule: x.rule, reason: x.reason, actor: e.userId ?? e.service!, duty: e.dutyId, process: e.processId, caseId: e.caseId, eventId: e.eventId, requestId: e.requestId, at: d.now() });
+    await d.record(e, { id: `dec-${crypto.randomUUID()}`, worker: d.job ? `${job.manifest.worker}@${job.manifest.version}` : WORKER, contract: job.contract.version, action, decision: x.decision, rule: x.rule, reason: x.reason, actor: e.userId ?? e.service!, duty: e.dutyId, process: e.processId, caseId: e.caseId, eventId: e.eventId, requestId: e.requestId, at: d.now() });
   };
   const run: Run = {
     envelope: e,

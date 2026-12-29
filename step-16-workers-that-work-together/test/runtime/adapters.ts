@@ -21,7 +21,7 @@ export type Asked = Pick<ReturnType<typeof provided>, "port" | "log" | "ask"> & 
 /** `asleep`: the runs its store still holds. `close`: the process ends. A new one on the same `file` is the restart; on another, the loss. */
 export type Opened = { port: RuntimePort<Step>; models(o?: World): Asked; asleep(): Promise<string[]>; idle(): boolean; close(): Promise<void> };
 export const newFile = () => join(mkdtempSync(join(tmpdir(), "run-")), "runs.sqlite");
-const ONE = RoleManifest.parse(parse(readFileSync(new URL("../../manifests/ledger-desk-worker@1.8.0.yaml", import.meta.url), "utf8")));
+const ONE = RoleManifest.parse(parse(readFileSync(new URL("../../manifests/ledger-desk-worker@1.9.0.yaml", import.meta.url), "utf8")));
 /** Step 14: one manifest names every runtime. Here it is read for a company that runs on this one. */
 const manifest = (name: string): RoleManifest => ({ ...ONE, runtime: runtimeOf({ ...ONE, companies: { "a-company": name } }, "a-company") });
 export type Adapter = { name: string; manifest: RoleManifest; /** The model its runs are asked of. */ model: typeof CF | typeof CLAUDE; open(file: string, h?: Host): Promise<Opened> };

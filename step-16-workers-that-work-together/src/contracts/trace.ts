@@ -10,7 +10,7 @@ export const TRACE_VERSION = 1;
 export const SEMCONV = { repository: "https://github.com/open-telemetry/semantic-conventions-genai", commit: "56cac97c800e7b669d0328098cf036583083690d" } as const;
 
 /** What woke the run. */
-export const WAKES = ["schedule", "event", "reply", "partner", "approval", "restart", "request"] as const;
+export const WAKES = ["schedule", "event", "reply", "partner", "approval", "restart", "request", "handoff"] as const;
 export type Wake = (typeof WAKES)[number];
 /** From the mildest to the strictest. */
 export const DECISIONS = ["allowed", "needs-approval", "refused"] as const;
@@ -50,6 +50,9 @@ export const Attributes = z.strictObject({
   // Why it acted or stayed quiet (step 3): names from the records' own lists, never the reason's text, which can quote an email.
   /** Step 8: what intake decided about the delivery that started this run. */
   "bricks.intake": z.enum(INTAKE_DECISIONS).optional(),
+  /** Step 16: the handoff this run sent or took. A run that took one is in the sender's trace, and this is the sender's span (its first 16 hex digits). */
+  "bricks.handoff.id": z.string().regex(/^ho:[A-Za-z0-9:._-]{3,190}$/).optional(),
+  "bricks.handoff.parent_span": z.string().regex(/^[0-9a-f]{16}$/).optional(),
   "bricks.event_class": z.string().min(1).optional(),
   "bricks.decided_by": z.string().min(1).optional(), // pre-rule, model, post-rule, intake...
   "bricks.interruption": z.string().min(1).optional(), // notify-now, brief, never, waiting...

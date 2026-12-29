@@ -94,10 +94,20 @@ export type BillsDeps = {
    * Step 18: one of the month's checks, taken after the claim and before any model call. It throws when the checks are used
    * up and code finds nothing urgent: the event waits. For an urgent item past the limit it returns the flag to keep.
    */
+  /** Step 16: told of every bill of a task that a bank row took out of the approved run. It hands that on to the close worker, once. */
+  leftRun?: (taskId: string, left: LeftRun[]) => Promise<void>;
   allowance?: (event: Event, w: { books: Books; rows: SourceRow[]; openTasks: number; now: string }) => Promise<string | undefined>;
   /** Words a draft to a supplier must never hold (the private entry, internal figures). */
   privateWords?: string[];
 };
+
+export type LeftRun = { invoice: string; run: string };
+/** The bills of a task that the approved run can no longer pay without breaking the payroll rule. Code's own sum, never a model's. */
+function outOfRun(t: Task | undefined, b: Books): LeftRun[] {
+  if (!t || !b.payroll || runKeepsPayroll({ ledger: b.ledger, payroll: b.payroll }).ok) return [];
+  const named = new Set([...(t.latest.options as Option[]), ...(t.latest.rejected as { option: Option }[]).map((r) => r.option)].map((o) => o.invoice));
+  return b.ledger.movements.filter((m) => m.kind === "payment" && !!m.invoice && named.has(m.invoice)).map((m) => ({ invoice: m.invoice!, run: m.date }));
+}
 
 class Crash extends Error {}
 const at = (d: BillsDeps, c: Checkpoint) => {
@@ -725,6 +735,8 @@ export async function onBankRow(d: BillsDeps, arrived: Event, now: string): Prom
     const o = await openFor(d, event, now, books, rows, gate && "version" in gate ? gate.version : undefined);
     return { revised, ...mark, ...(o.created ? { opened: o.taskId } : {}), ...(o.class ? { class: o.class } : {}) };
   }
+  // Before the event is done: a worker that stops here comes back and hands over the same thing, which is taken once.
+  if (d.leftRun) for (const id of revised) { const left = outOfRun(await d.records.task(d.orgId, id), books); if (left.length) await d.leftRun(id, left); }
   await d.records.events.done(d.orgId, event.key);
   return { revised, ...mark };
 }

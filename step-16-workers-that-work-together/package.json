@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#role": { "clinic-billing-desk": "./src/role/clinic-billing-desk.generated.ts", "default": "./src/role/role.generated.ts" },
-    "#browser-files": { "clinic-billing-desk": "./src/role/no-equipment.ts", "default": "./src/browser/files.generated.ts" },
-    "#computer-files": { "clinic-billing-desk": "./src/role/no-equipment.ts", "default": "./src/computer/files.generated.ts" }
+    "#role": { "clinic-billing-desk": "./src/role/clinic-billing-desk.generated.ts", "close-worker": "./src/role/close-worker.generated.ts", "default": "./src/role/role.generated.ts" },
+    "#browser-files": { "clinic-billing-desk": "./src/role/no-equipment.ts", "close-worker": "./src/role/no-equipment.ts", "default": "./src/browser/files.generated.ts" },
+    "#computer-files": { "clinic-billing-desk": "./src/role/no-equipment.ts", "close-worker": "./src/role/no-equipment.ts", "default": "./src/computer/files.generated.ts" }
   },
   "scripts": {
     "test": "vitest run",
@@ -123,6 +123,7 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
+    "deploy:close": "WRANGLER_BUILD_CONDITIONS=close-worker,workerd,worker,browser cf deploy --mode close",
     "deploy:sources": "cf deploy --mode sources",
     "deploy:portal": "cf deploy --mode portal",
     "cf-typegen": "cf workers types"

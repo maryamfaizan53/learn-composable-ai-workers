@@ -70,7 +70,7 @@ export async function takeIn(d: ClinicDeps, event: WorkerEvent): Promise<Taken> 
         d.crash?.();
         return { value: x, result: x };
       });
-      await d.records.events.decide(e.orgId, key, { sourceId: e.eventId, summary: `${e.dutyId}: ${e.type}`, arrivedAt: e.occurredAt, decidedAt: iso(d.now()), class: null, by: "code", action: result.status === "quiet" ? "never" : result.status === "completed" && result.payload.interrupt ? "notify-now" : "brief", reasons: notes });
+      await d.records.events.decide(e.orgId, key, { sourceId: e.eventId, summary: `${e.dutyId}: ${e.type}`, arrivedAt: e.occurredAt, decidedAt: iso(d.now()), class: null, by: "code", action: result.status === "quiet" ? "never" : result.status === "completed" && "interrupt" in result.payload && result.payload.interrupt ? "notify-now" : "brief", reasons: notes });
       await d.results.save(e.orgId, { duty: e.dutyId, wake: key, eventId: e.eventId, caseId: null, result }, iso(d.now()));
       await d.records.events.done(e.orgId, key);
       return { value: { status: "done", result } };

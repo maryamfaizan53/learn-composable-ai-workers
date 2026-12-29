@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const DUTY_VERSION = 2;
 export const SOURCES = ["mail", "bank", "calendar", "documents"] as const;
-export const EVENTS = ["supplier-email", "bank-row", "document-change", "calendar-change", "schedule"] as const;
+export const EVENTS = ["supplier-email", "bank-row", "document-change", "calendar-change", "schedule", "handoff"] as const;
 /** What always needs the owner's approval. A rail: a duty can add to this list, never remove from it. */
 export const ALWAYS_APPROVED = ["pay", "send", "change-payment-run"] as const;
 
