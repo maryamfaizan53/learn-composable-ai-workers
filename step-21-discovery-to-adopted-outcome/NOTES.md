@@ -84,6 +84,10 @@ Live URLs: **TO WRITE** after the deploy. The recorded readout: **TO WRITE**.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Rehearsal ka result revise tha. Banawati numbers change karke result ko successful dikhana asal improvement nahi hoti.
+> * Hard: Rehearsal mein invoice do alag naamon se count hone jaisi ghaltiyan samne aayin. Is se samajh aaya ke real workflow ke chhote details bhi important hain.
+> * Next: Real customers ke interviews karne hain aur unke past experiences se workflow samajhna hai, apna solution pehle se suggest nahi karna.
 
 My hours: **TO WRITE**
