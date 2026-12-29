@@ -86,4 +86,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-**TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe samajh aaya ke prompt sirf instruction deta hai, jabke authorization actual permission check karta hai.
+> * Hard: Ye decide karna mushkil tha ke kaunsi changes ke liye Nadia se dobara approval lena zaroori hai.
+> * Next on my own: Main OWASP Agentic Top 10 se least privilege ka concept parhungi.
