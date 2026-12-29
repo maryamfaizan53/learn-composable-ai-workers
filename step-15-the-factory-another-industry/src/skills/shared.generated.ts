@@ -21,6 +21,16 @@ export const SKILL_FILES = [
   "text": "---\nname: month-end-close\ndescription: How to prepare a month's close workbook on the worker's own computer. Use when someone asks for the month's close, or for a figure that is only in the month-end files.\nmetadata:\n  version: \"1\"\n  ksor_document: month-end-close-guide\n  ksor_version: \"1\"\n---\n\n# Preparing the month's close\n\n1. **Use the computer only when the other tools can't answer.** It costs money.\n2. **Its files** are `in/bank.csv`, `in/books.csv`, `in/settlements.csv`, `in/payroll.csv` and `in/bills.csv`. Once the script has run there is also `out/workbook.xlsx`.\n3. **Run the script first.** `run_job` with `reconcile-bank` reads the `in/` files itself. Then read `out/workbook.xlsx` to answer. One tool at a time.\n4. **Finish.** Save the result with `save_folder`, then stop the computer with `stop_computer`.\n"
  },
  {
+  "name": "panel-claims",
+  "description": "How a clinic claims its sessions from a health panel each month. Use when the owner asks why a claim has its amount, what a short payment means, or when a claim stops being payable.",
+  "metadata": {
+   "version": "1",
+   "ksor_document": "panel-claims-rules",
+   "ksor_version": "1"
+  },
+  "text": "---\nname: panel-claims\ndescription: How a clinic claims its sessions from a health panel each month. Use when the owner asks why a claim has its amount, what a short payment means, or when a claim stops being payable.\nmetadata:\n  version: \"1\"\n  ksor_document: panel-claims-rules\n  ksor_version: \"1\"\n---\n\n# Panel claims\n\n1. **A claim is one panel and one month.** It holds only sessions that were completed in that month and that the panel covers. Its amount is the sum of those sessions' own fees.\n2. **A correction makes a new claim.** When a session changes, the old amount can't be approved any more. Say what changed, and ask for a new approval.\n3. **A short payment is a question, not a mistake.** Name the session it belongs to and the difference. Whether to ask the panel or write it off is the owner's decision.\n4. **A claim has a last day.** Say the date it stops being payable, never only its age.\n5. **Leave the treatment out.** Never name a patient, a condition or a note, in a claim or in an answer.\n"
+ },
+ {
   "name": "using-ledger-desk",
   "description": "How to keep a small shop's udhaar (credit) book with Ledger Desk's tools. Use whenever the owner tells you about udhaar given or money paid back, asks who owes what, or asks to see the shop's numbers.",
   "metadata": {

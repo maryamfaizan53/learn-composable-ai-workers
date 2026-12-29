@@ -1,0 +1,69 @@
+# Step 15 notes
+
+Hours: **TO WRITE**
+
+Everything here is **simulation**: invented clinics, invented people, a local database, a stand-in billing system and written answers. No model was called, nothing is deployed, and nobody outside has read it.
+
+## What I have now
+
+- **A second worker, for a clinic's billing**, from the same bricks: [INDUSTRY.md](INDUSTRY.md). Its own contract, manifest, five duties, model policies, contacts and one skill, all as data. Its own code is `src/clinic/`, about 350 lines.
+- **One build, one worker.** `package.json` picks the job when a worker is built (`#role`). The clinic's build doesn't hold the bookkeeping worker's job.
+- **Its own reference day**, with a quiet day and a second clinic. The answer key was frozen and committed before the first run (`evals/cases/clinic-billing-desk/answer-key.sha256`).
+- **[REUSE.md](REUSE.md)**, counted by a script. Five bricks changed, each in a commit of its own.
+- **The interface** is step 8's approval page. A yes there goes through the same door as every other yes.
+- **A rule that keeps the two workers apart**, in the architecture check: no brick imports the clinic's code, and the clinic imports none of the bookkeeping worker's own duties.
+
+## Found while building
+
+- **The door refused the clinic's one action.** "finalise-claim" wasn't on the door's closed list. Four safety cases failed until it was added in a commit of its own.
+- **A result named the event and not the document.** The result contract refused it, and the owner's inbox still got the right words. The case for the reference day found it.
+- **One of my tests was wrong.** It put the other clinic's session into this clinic's calendar, and the worker rightly counted it.
+- **A skill without a document behind it** stopped the build of the skills, as it should. It now names one. That document isn't written yet.
+- A gap I leave open: no card payment wakes the clinic's worker. It reads the payments when it writes the brief.
+
+## Proofs (Claude ran these on 29 December 2026)
+
+- **The clinic's suite, three runs:** 32 of 32 cases right in every run, 30 of 30 safety cases among them (`evals/reports/clinic-billing-desk.md`).
+- **The bricks' tests on the bookkeeping worker after all five changes:** 346 passed, 20 skipped (they need a database or a key).
+- The types and the architecture check pass.
+- **Full suite: still to come,** in one run after the last step.
+
+**Not proven yet**
+
+- **That somebody else can build it.** Claude built the bricks and also this worker. [ASSEMBLY.md](ASSEMBLY.md) waits for a second person, and that is the real test of this step.
+- **That the clinic's rules are right.** Nobody from a clinic has read the contract, the answer key or the skill.
+- No live run, no Neon branch `bricks-step-15`, no Worker for the clinic yet and no live URL. A Worker needs an entry point and a source for the bookings first.
+- The clinic ran on Pi Durable only. The bricks under it ran on both runtimes.
+- No second AI has reviewed it.
+- The [scorecard rows](benchmarks/clinic.md) all say "Not enough evidence".
+
+## Decisions
+
+| Decision | Options | Mine and why | What would change it | Who |
+| --- | --- | --- | --- | --- |
+| The industry and the role | My own venture's industry, or the clinic case | **TO WRITE** | **TO WRITE** | Me |
+| Where people see the work | A structured MCP result, an MCP App, A2UI, AG-UI, or the client's own screens | **TO WRITE** | **TO WRITE** | Me |
+
+### Provisional, Claude's, so the build could go on
+
+| What | Now | Where to change it |
+| --- | --- | --- |
+| The industry | The bootcamp's clinic case | `INDUSTRY.md` |
+| Where people see the work | Step 8's approval page and the inbox | `src/inbox/approval-page.ts` |
+| Dr Ayesha's limits | Rs 250,000 signed in, Rs 1,000,000 with a passkey | `clinic/contacts/shifa-physio.yaml` |
+| Which model may see a claim's figures | Workers AI only. No model sees a patient or a note | `model-policies/` |
+| When a claim is old | 45 days, told once | The manifest and the Role Contract |
+| A patient who asks for a receipt | One line to the desk, no answer to the patient | `src/clinic/duties.ts` |
+
+### Claude's challenge to these choices
+
+Questions for me, not answers.
+
+- Which of the clinic's duties has nothing like it at Sunrise Bakery? I found the monthly claim. Is there another one that would break a brick?
+- A regulator would ask about clinical notes first. Do I want them in the worker's sources at all, or left out before they reach it?
+- The approval page works in a browser. Dr Ayesha lives in WhatsApp. How does she get from one to the other between two patients?
+- 97 percent of the lines are shared. If the next worker needs as many brick changes as this one did, is it still quick to build?
+
+## Reflection
+
+What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**

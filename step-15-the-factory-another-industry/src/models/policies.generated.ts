@@ -48,6 +48,40 @@ export const POLICY_DATA = [
  },
  {
   "schema": 1,
+  "org": "kohsar-rehab",
+  "version": 1,
+  "providers": {
+   "balances": [],
+   "bills": [],
+   "messages": [],
+   "private-calendar": [],
+   "customer-names": [],
+   "claims": [
+    "workers-ai"
+   ],
+   "patients": [],
+   "clinical-notes": []
+  }
+ },
+ {
+  "schema": 1,
+  "org": "shifa-physio",
+  "version": 1,
+  "providers": {
+   "balances": [],
+   "bills": [],
+   "messages": [],
+   "private-calendar": [],
+   "customer-names": [],
+   "claims": [
+    "workers-ai"
+   ],
+   "patients": [],
+   "clinical-notes": []
+  }
+ },
+ {
+  "schema": 1,
   "org": "sunrise-bakery",
   "version": 1,
   "providers": {

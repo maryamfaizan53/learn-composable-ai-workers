@@ -9,6 +9,9 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:clinic": "vitest run -c vitest.clinic.config.ts",
+    "evals:clinic": "node --experimental-strip-types scripts/clinic-evals.ts",
+    "reuse": "node --experimental-strip-types scripts/reuse.ts",
     "live": "node --env-file=.env --experimental-strip-types scripts/live.ts",
     "golden": "node --env-file=.env --experimental-strip-types scripts/golden.ts",
     "test:neon": "node --env-file=.env ./node_modules/vitest/vitest.mjs run test/contract/neon-live.test.ts",

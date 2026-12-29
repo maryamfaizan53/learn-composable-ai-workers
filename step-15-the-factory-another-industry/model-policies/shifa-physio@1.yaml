@@ -1,0 +1,14 @@
+# Which model provider may see which kind of this clinic's data. PROVISIONAL (Claude's, 29 December 2026): the owner decides.
+# A panel's name and a claim's figures may go to Cloudflare, where the worker runs. Who was treated, and why, goes to no provider.
+schema: 1
+org: shifa-physio
+version: 1
+providers:
+  balances: []
+  bills: []
+  messages: []
+  private-calendar: []
+  customer-names: []
+  claims: [workers-ai]
+  patients: []
+  clinical-notes: []

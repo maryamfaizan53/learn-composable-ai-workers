@@ -12,7 +12,7 @@ const POLICIES = new URL("../model-policies/", import.meta.url), POLICIES_OUT = 
 /** The version that runs. An older one stays in manifests/ as it was signed. */
 export const RUNS = "ledger-desk-worker@1.8.0";
 /** Step 15: every worker built from these bricks, and the file its job is written to ("#role" in package.json picks one). */
-export const WORKERS: Record<string, string> = { "role.generated.ts": RUNS };
+export const WORKERS: Record<string, string> = { "role.generated.ts": RUNS, "clinic-billing-desk.generated.ts": "clinic-billing-desk@1.0.0" };
 
 const all = (dir: URL) => readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort().map((f) => [f.replace(/\.yaml$/, ""), parse(readFileSync(new URL(f, dir), "utf8"))] as const);
 export function roleSource(runs: string = RUNS): string {

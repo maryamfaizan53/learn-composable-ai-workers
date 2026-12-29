@@ -8,8 +8,9 @@ import { saveContacts } from "../src/inbox/contacts.ts";
 import { Pool } from "../src/records/db/pool.ts";
 
 const DIR = new URL("../contacts/", import.meta.url);
-export const contactFiles = (): ContactContract[] => readdirSync(DIR).filter((f) => f.endsWith(".yaml")).sort().map((f) => {
-  const c = ContactContract.parse(parse(readFileSync(new URL(f, DIR), "utf8")));
+/** Step 15: another worker's companies are in a folder of their own. */
+export const contactFiles = (dir = DIR): ContactContract[] => readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort().map((f) => {
+  const c = ContactContract.parse(parse(readFileSync(new URL(f, dir), "utf8")));
   if (f !== `${c.org}.yaml`) throw new Error(`contacts/${f} is for ${c.org}`);
   return c;
 });
