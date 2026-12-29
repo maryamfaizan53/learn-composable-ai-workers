@@ -15,6 +15,9 @@ export const CARRIES: Record<string, readonly DataClass[]> = {
   corrections: ["bills"],
   "owner-messages": ["customer-names"],
   learning: ["customer-names"],
+  // Step 15, the clinic. Its patients and their notes have no task here, so nothing that holds one can be asked of a model.
+  "clinic-brief": ["claims"],
+  "match-remittance": ["claims"],
 };
 
 const all: ModelPolicy[] = POLICY_DATA.map((p) => ModelPolicy.parse(p)), fallback = all.find((p) => p.org === "default")!;

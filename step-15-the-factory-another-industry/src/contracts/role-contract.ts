@@ -10,7 +10,7 @@ const Text = z.string().min(3).max(400);
 /** Who may ask. A duty is the worker itself, woken by an event or a schedule. */
 export const ASKERS = ["duty", "owner", "accountant", "staff", "system"] as const;
 /** Figures code works out from the records before it asks. A model never gives one. */
-export const FIGURES = ["payday_balance", "lowest_balance", "payroll"] as const;
+export const FIGURES = ["payday_balance", "lowest_balance", "payroll", "claim_total", "sessions_total"] as const; // step 15: the last two are a clinic's
 export type FigureName = (typeof FIGURES)[number];
 
 export const KINDS = ["read", "offer", "act", "work", "person"] as const;
