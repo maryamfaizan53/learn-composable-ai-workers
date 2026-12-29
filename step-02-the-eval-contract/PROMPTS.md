@@ -22,3 +22,9 @@ My messages for this step, word for word.
    > 5% ki girawat main original baseline score se measure karungi, pichle step se nahi. Kyun ke agar har step mein thori thori performance girti rahe to aakhir mein worker ki overall performance kaafi kharab ho sakti hai. Risk level ka passing score bhi maintain rehna chahiye.
 
 I add every later prompt here as I send it.
+
+## My brief
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> Main chahti thi ke har runtime ke liye testing ka ek hi standard ho. Is mein same cases, same expected answers aur same evaluation rules hone chahiye. Reference day aur answer key ko kabhi test pass karwane ke liye change nahi karna. Agar koi important check fail ho to CI bhi fail hona chahiye.

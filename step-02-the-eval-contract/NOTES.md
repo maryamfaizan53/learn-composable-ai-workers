@@ -69,3 +69,11 @@ Questions for me, not answers.
 - If the baseline is replaced after every small drop, 5 percent can repeat. Who may replace the baseline, and when? *Answered: always the original one. The first live run becomes it, and the runner then refuses to replace it.*
 
 What my numbers mean with the cases there are today (Claude's arithmetic): 98 percent of 4 medium cases is all 4, and there is no low-risk case yet. One case can fail at 98 percent only when there are 50 or more, and at 95 percent when there are 20 or more.
+
+## Reflection
+
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe samajh aaya ke chhote sample par percentage misleading ho sakti hai. Sirf 4 cases mein ek failure bhi result ko kaafi change kar deta hai.
+> * Hard: Jab expected answer pehle se clear na ho to pass aur fail ka standard decide karna mushkil laga.
+> * Next on my own: Main pass@k aur pass^k ka difference samajhne ke liye book ka lesson 24.6 parhungi.
