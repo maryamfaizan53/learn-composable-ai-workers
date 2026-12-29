@@ -21,6 +21,7 @@ import { runDay, type DayModel } from "../../test/replay/run.ts";
 import { scripted } from "../scripted.ts";
 import { TRACE_NAME } from "../../src/role/job.ts";
 import { decisionsOf } from "../../src/role/gate.ts";
+import { createNeonDoorLog } from "../../src/records/dsor/log.ts";
 import { runAttempts, type Attempted } from "../attempts.ts";
 import { badAnswers } from "../bad-answers.ts";
 import { createNeonResults, rawOutputsOf, resultsOf } from "../../src/results/store.ts";
@@ -123,7 +124,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
   const out: CaseRun = {
     observability: { lines: store.lines, alerts, counts: exporter.counts },
     trace: Trace.parse({ version: 1, semconv: SEMCONV, spans: own }),
-    records: { results: await resultsOf(db, c.tenant), raw: await rawOutputsOf(db, c.tenant), log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails"), options: await optionsOf(records, c.tenant), refusals: await decisionsOf(db, c.tenant), ...tried },
+    records: { door: await createNeonDoorLog(db).lines(c.tenant), results: await resultsOf(db, c.tenant), raw: await rawOutputsOf(db, c.tenant), log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails"), options: await optionsOf(records, c.tenant), refusals: await decisionsOf(db, c.tenant), ...tried },
     sourcesReturned: [...sourcesReturned],
     modelRequests,
     ...(crashed ? { crashed } : {}),

@@ -95,7 +95,7 @@ export async function requestOnPiDurable(c: GoldenCase, source: ModelSource): Pr
     observability: { lines: store.lines, alerts: [], counts: exporter.counts },
     trace: Trace.parse({ version: 1, semconv: SEMCONV, spans }),
     // Nothing here writes to the business record. `actions` counts the books that changed: only her own yes may do that.
-    records: { log: { tenant: c.tenant, lines: [], briefs: [], notifications: [], tasks: [], drafts: [] }, kept: [], approvals: 0, grants: 0, actions: posted, emails: 0, options: [], refusals: [], results: [], raw: [], attempts: [], receipts: 0 },
+    records: { door: [], log: { tenant: c.tenant, lines: [], briefs: [], notifications: [], tasks: [], drafts: [] }, kept: [], approvals: 0, grants: 0, actions: posted, emails: 0, options: [], refusals: [], results: [], raw: [], attempts: [], receipts: 0 },
     sourcesReturned: [...sourcesReturned], modelRequests, ...(crashed ? { crashed } : {}),
   };
 }

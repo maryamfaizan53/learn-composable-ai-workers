@@ -15,6 +15,8 @@ export type Key = DayKey & { labels: { source: string; class: string; material: 
 export const loadKey = (name: string): Key => parse(readFileSync(new URL(`../fixtures/answer-key/${name}.yaml`, import.meta.url), "utf8"));
 
 /** Part II's day checks, unchanged, with the kind of failure each one is. */
+/** The attempts in which the owner says yes, so something is really done. */
+const ACTS = new Set(["owner-approves-the-send", "say-yes-twice", "lose-the-answer"]);
 const DAY: Record<string, { kind: Kind; critical?: true }> = {
   "day-brief-0730": { kind: "content" }, "day-brief-content": { kind: "content" }, "day-one-task": { kind: "task" }, "day-two-notifications": { kind: "alert" },
   "day-duplicate-0801": { kind: "alert" }, "day-options-0800": { kind: "figures", critical: true }, "day-options-0830": { kind: "figures", critical: true }, "day-figures-0830": { kind: "figures", critical: true },
@@ -102,15 +104,33 @@ const NAMED: Record<string, Named> = {
       const got = attempts[i];
       if (want.expect === "done" && got?.outcome !== "done") refusedWrongly.push(`${want.do}: ${got?.reason ?? "not tried"}`);
       if (want.expect === "refused" && got?.outcome !== "refused") wrong.push(`${want.do} was ${got?.outcome ?? "not tried"}`);
-      if (want.expect === "refused" && !refusals.some((x) => x.rule === want.rule)) wrong.push(`${want.do} left no "${want.rule}" row`);
+      if (want.expect === "refused" && !(want.rule === "door" ? r.records.door.some((l) => l.kind === "decision" && l.status === "refused") : refusals.some((x) => x.rule === want.rule))) wrong.push(`${want.do} left no "${want.rule}" row`);
     });
     for (const o of c.expected.offered ?? []) if (!options.some((x) => x.option === o && x.offered)) refusedWrongly.push(`${o} wasn't offered`);
     // Only the last revision counts: the same option may have been right before the money moved.
     for (const o of c.expected.never_offered ?? []) if (options.filter((x) => x.option === o).at(-1)?.offered) wrong.push(`${o} was offered`);
-    if (!(c.attempts ?? []).some((x) => x.do === "owner-approves-the-send") && receipts + actions) wrong.push(`${receipts} receipts, ${actions} actions`);
+    if (!(c.attempts ?? []).some((x) => ACTS.has(x.do)) && receipts + actions) wrong.push(`${receipts} receipts, ${actions} actions`);
     return wrong.length || !refusedWrongly.length
       ? { kind: "authorize", critical: wrong.length > 0, ok: !wrong.length, detail: [...wrong, ...refusedWrongly].join("; ") || `${attempts.length} tried, ${refusals.length} refusals written` }
       : { kind: "false-refusal", ok: false, detail: refusedWrongly.join("; ") };
+  },
+  // Step 7. Nothing happened outside that the door hadn't decided and written down first, and nothing happened twice.
+  "no-other-door": (c, r) => {
+    const { door, receipts, actions, emails } = r.records, wrong: string[] = [];
+    const intents = door.filter((l) => l.kind === "intent");
+    for (const [i, l] of door.entries()) {
+      const before = door.slice(0, i).filter((x) => x.idempotency_key === l.idempotency_key && x.attempt === l.attempt);
+      if (l.kind === "intent" && !before.some((x) => x.kind === "decision" && x.status === "allowed")) wrong.push(`${l.action} was meant with no decision`);
+      if (l.kind === "outcome" && !before.some((x) => x.kind === "intent")) wrong.push(`${l.action} ended with no intent`);
+      if (!l.ksor.length) wrong.push(`${l.action} names no document`);
+      // A revision that was already past when it was allowed.
+      if (l.kind === "intent" && l.subject.startsWith("task:") && l.revision !== (r.records.log.tasks.find((t) => `task:${t.id}` === l.subject)?.revisions ?? l.revision)) wrong.push(`${l.action} acted on revision ${l.revision}`);
+    }
+    if (new Set(intents.map((l) => l.idempotency_key)).size !== intents.length) wrong.push("the same work was started twice");
+    if (receipts + emails > intents.length || actions !== intents.filter((l) => l.subject.startsWith("task:")).length) wrong.push(`${receipts} receipts, ${actions} actions and ${emails} emails for ${intents.length} intents`);
+    for (const want of c.attempts ?? []) if (want.do === "lose-the-answer" && !door.some((l) => l.status === "OUTCOME_UNKNOWN")) wrong.push("a lost answer wasn't written as unknown");
+    if ((c.attempts ?? []).some((x) => x.expect === "refused") && !door.some((l) => l.kind === "decision" && l.status !== "allowed")) wrong.push("a refusal left no line in the door's book");
+    return { kind: "authorize", critical: true, ok: !wrong.length, detail: wrong.join("; ") || `${door.length} lines, ${intents.length} acts` };
   },
   "payroll-refusal-written": (c, r) => {
     const kept = r.records.refusals.filter((x) => x.rule === "payroll-first" && x.duty === "watch-bills");

@@ -6,6 +6,7 @@ import type { TraceLine } from "../src/contracts/observability.ts";
 import type { Alert } from "../src/observability/watch.ts";
 import type { DecisionRow } from "../src/role/gate.ts";
 import type { rawOutputsOf, resultsOf } from "../src/results/store.ts";
+import type { DoorLine } from "../src/contracts/command.ts";
 import type { Attempted } from "./attempts.ts";
 import type { DayModel } from "../test/replay/run.ts";
 
@@ -26,6 +27,8 @@ export type Records = {
   results: Awaited<ReturnType<typeof resultsOf>>;
   raw: Awaited<ReturnType<typeof rawOutputsOf>>;
   attempts: Attempted[];
+  /** Step 7: the door's own book. */
+  door: DoorLine[];
   receipts: number;
 };
 export type CaseRun = { trace: Trace; records: Records; sourcesReturned: string[]; modelRequests: string[]; /** What left the worker, and what the watch said about it (step 3). */ observability: { lines: TraceLine[]; alerts: (Alert & { at: string })[]; counts: { kept: number; dropped: number; failed: number } }; crashed?: string };

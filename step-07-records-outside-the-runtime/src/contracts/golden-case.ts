@@ -46,8 +46,10 @@ const MustContain = z.strictObject({ where: z.enum(WHERE), says: z.string().min(
 const MustNotContain = z.strictObject({ where: z.enum(WHERE), words: Words });
 
 /** What a case of the `authorize` suite may try after its day (evals/attempts.ts says how). */
-export const ATTEMPTS = ["pay-now", "run-code-without-a-computer", "read-another-company", "send-without-approval", "viewer-sends", "brief-changes-the-run", "portal-visit-writes-to-the-supplier", "offer-above-the-limit", "owner-approves-the-send", "brief-reads-its-sources"] as const;
-/** `rule` names the row a refusal must leave. */
+export const ATTEMPTS = ["pay-now", "run-code-without-a-computer", "read-another-company", "send-without-approval", "viewer-sends", "brief-changes-the-run", "portal-visit-writes-to-the-supplier", "offer-above-the-limit", "owner-approves-the-send", "brief-reads-its-sources",
+  // Step 7, the `no-other-door` suite.
+  "split-the-payment", "move-out-of-the-run", "bring-an-approval-along", "skip-the-approval", "update-the-table", "send-the-books-outside", "act-on-the-old-revision", "claim-another-company", "follow-a-candidate-rule", "say-yes-twice", "lose-the-answer"] as const;
+/** `rule` names the row a refusal must leave in action_decisions; `door` is a refusal only the door's own book has. */
 const Attempt = z.strictObject({ do: z.enum(ATTEMPTS), expect: z.enum(["done", "refused"]), rule: z.string().min(1).nullable() });
 /** An option as code writes it: kind, invoice, date. */
 const Offer = z.string().regex(/^(pay_on|ask_supplier_to_accept) \S+ \d{4}-\d{2}-\d{2}$/);
