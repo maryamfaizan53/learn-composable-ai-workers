@@ -1,0 +1,219 @@
+# Made by scripts/company-duties.ts from the registry. Don't edit it: change the duty, then run npm run duties:files.
+org: crescent-sweets
+evidence: "simulation: invented people and companies"
+signed_at: 2027-02-26T09:00:00.000Z
+duties:
+  - id: morning-brief
+    status: active
+    owner: u-sana
+    versions:
+      - version: 1
+        state: applied
+        words: "Every working day at 07:30, a short brief in my inbox: the balance, what's due this week, decisions due today and what's open for the close. No notification."
+        asked_by: u-sana
+        confirmed_by: u-sana
+        read_back: Morning brief. I read your mailbox, the bank feed, your calendar and the document folder. I run every working day at 07:30. I watch every sender, and leave routine items out. I put what I find in your morning brief and never send a notification. I never pay, send anything or change the payment run without your approval. I stop for the day after 500 runs or 10 alerts, and tell you. I start at level 1 (I prepare; you decide).
+        spec:
+          version: 2
+          id: morning-brief
+          kind: morning-brief
+          title: Morning brief
+          owner: u-sana
+          instruction: "Every working day at 07:30, a short brief in my inbox: the balance, what's due this week, decisions due today and what's open for the close. No notification."
+          scope:
+            from_domains:
+              - "*"
+            ignore_routine: true
+          sources:
+            - mail
+            - bank
+            - calendar
+            - documents
+          events:
+            - schedule
+          schedule:
+            days: working-days
+            at: 07:30
+          deadline: null
+          quiet_hours:
+            from: 22:00
+            to: 07:00
+          may:
+            - mail_search
+            - bank_transactions
+            - calendar_list
+            - documents_read
+            - load_skill
+          daily_cap:
+            runs: 500
+            alerts: 10
+          approval_needed_for:
+            - pay
+            - send
+            - change-payment-run
+          stop_condition: null
+          target_level: 1
+          notify: brief-only
+          budget:
+            model_requests_per_run: 8
+            usd_per_day: 0.25
+  - id: watch-bills
+    status: active
+    owner: u-sana
+    versions:
+      - version: 1
+        state: applied
+        words: Watch my bills and deadlines. If something puts a payment or the close at risk, prepare options. Ask before you pay or send anything.
+        asked_by: u-sana
+        confirmed_by: u-sana
+        read_back: Watch my bills and deadlines. I read your mailbox, the bank feed and the document folder. I watch every sender, and leave routine items out. I notify you only when something is urgent, and never between 22:00 and 07:00 unless it is. I never pay, send anything or change the payment run without your approval. I stop for the day after 500 runs or 10 alerts, and tell you. I start at level 1 (I prepare; you decide).
+        spec:
+          version: 2
+          id: watch-bills
+          kind: watch-bills
+          title: Watch my bills and deadlines
+          owner: u-sana
+          instruction: Watch my bills and deadlines. If something puts a payment or the close at risk, prepare options. Ask before you pay or send anything.
+          scope:
+            from_domains:
+              - "*"
+            ignore_routine: true
+          sources:
+            - mail
+            - bank
+            - documents
+          events:
+            - supplier-email
+            - bank-row
+            - document-change
+          schedule: null
+          deadline: null
+          quiet_hours:
+            from: 22:00
+            to: 07:00
+          may:
+            - mail_search
+            - bank_transactions
+            - calendar_list
+            - documents_read
+            - load_skill
+            - offer-payment-option
+            - send-supplier-reply
+            - change-payment-run
+            - contact-person
+            - hand-off
+            - ask-partner
+            - answer-partner
+          daily_cap:
+            runs: 500
+            alerts: 10
+          approval_needed_for:
+            - pay
+            - send
+            - change-payment-run
+          stop_condition: null
+          target_level: 1
+          notify: alert-when-urgent
+          budget:
+            model_requests_per_run: 6
+            usd_per_day: 0.25
+  - id: chase-missing
+    status: draft
+    owner: u-sana
+    versions:
+      - version: 1
+        state: pending-confirmation
+        words: Notice a receipt, an invoice or an answer the close needs, and prepare the request. Show me the exact message before it goes.
+        asked_by: u-sana
+        confirmed_by: null
+        read_back: Chase what's missing. I read your mailbox and the document folder. I watch every sender, and leave routine items out. I put what I find in your morning brief and never send a notification. I never pay, send anything or change the payment run without your approval. I stop for the day after 500 runs or 10 alerts, and tell you. I start at level 1 (I prepare; you decide).
+        spec:
+          version: 2
+          id: chase-missing
+          kind: chase-missing
+          title: Chase what's missing
+          owner: u-sana
+          instruction: Notice a receipt, an invoice or an answer the close needs, and prepare the request. Show me the exact message before it goes.
+          scope:
+            from_domains:
+              - "*"
+            ignore_routine: true
+          sources:
+            - mail
+            - documents
+          events:
+            - supplier-email
+            - document-change
+          schedule: null
+          deadline: null
+          quiet_hours:
+            from: 22:00
+            to: 07:00
+          may:
+            - mail_search
+            - documents_read
+          daily_cap:
+            runs: 500
+            alerts: 10
+          approval_needed_for:
+            - pay
+            - send
+            - change-payment-run
+          stop_condition: null
+          target_level: 1
+          notify: brief-only
+          budget:
+            model_requests_per_run: 6
+            usd_per_day: 0.25
+  - id: keep-close-moving
+    status: draft
+    owner: u-sana
+    versions:
+      - version: 1
+        state: pending-confirmation
+        words: "Keep February's close moving until it's done on 5 March: pick up again after I answer or Imran approves, and remind me before the deadline."
+        asked_by: u-sana
+        confirmed_by: null
+        read_back: Keep the close moving. I read your mailbox, your calendar and the document folder. I watch every sender, and leave routine items out. I notify you only when something is urgent, and never between 22:00 and 07:00 unless it is. I never pay, send anything or change the payment run without your approval. I stop for the day after 500 runs or 10 alerts, and tell you. I stop when February's books are closed. I start at level 1 (I prepare; you decide).
+        spec:
+          version: 2
+          id: keep-close-moving
+          kind: keep-close-moving
+          title: Keep the close moving
+          owner: u-sana
+          instruction: "Keep February's close moving until it's done on 5 March: pick up again after I answer or Imran approves, and remind me before the deadline."
+          scope:
+            from_domains:
+              - "*"
+            ignore_routine: true
+          sources:
+            - mail
+            - calendar
+            - documents
+          events:
+            - supplier-email
+            - calendar-change
+            - document-change
+          schedule: null
+          deadline: null
+          quiet_hours:
+            from: 22:00
+            to: 07:00
+          may:
+            - mail_search
+            - calendar_list
+            - documents_read
+          daily_cap:
+            runs: 500
+            alerts: 10
+          approval_needed_for:
+            - pay
+            - send
+            - change-payment-run
+          stop_condition:
+            when: February's books are closed
+          target_level: 1
+          notify: alert-when-urgent
+          budget:
+            model_requests_per_run: 6
+            usd_per_day: 0.25

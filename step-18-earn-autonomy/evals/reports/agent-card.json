@@ -1,0 +1,62 @@
+{
+  "name": "Ledger Desk",
+  "description": "A bookkeeping worker for small businesses. It answers a supplier's agent about that supplier's own invoice.",
+  "supportedInterfaces": [
+    {
+      "url": "https://ledger-desk.example.test/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "version": "1.10.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "securitySchemes": {
+    "partner": {
+      "httpAuthSecurityScheme": {
+        "description": "A key agreed with the company beforehand",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "partner": {}
+      }
+    }
+  ],
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "invoice-payment-status",
+      "name": "How my invoice stands",
+      "description": "Send one piece of data: {\"skill\":\"invoice-payment-status\",\"invoice\":\"AB-1234\"}. You get its amount, its due date, and whether it is paid, planned, being decided or open. Only your own invoices. No bank details, no other supplier, no promise of a date.",
+      "tags": [
+        "invoice"
+      ],
+      "examples": [
+        "{\"skill\":\"invoice-payment-status\",\"invoice\":\"AB-1234\"}"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "protected": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImxlZGdlci1kZXNrLTEiLCJ0eXAiOiJKT1NFIn0",
+      "signature": "yH1_bjqDdWXyxNLUSuMTi3vOxHC2SUzll-xNOHYVlfIttk_qTF-epO9633fiugp32MvgmV-asdQk0HoDVDVz8A"
+    }
+  ]
+}

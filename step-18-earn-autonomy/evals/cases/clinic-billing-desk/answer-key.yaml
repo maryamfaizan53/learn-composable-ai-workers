@@ -1,0 +1,18 @@
+# The clinic's answer key (step 15), copied line for line from docs/factory-case-pack.md before the worker was run once. It is never
+# changed to make a run pass. The work's owner in the pack, Dr Ayesha Raza, is a named stand-in: she hasn't signed it (NOTES.md).
+version: 1
+from: docs/factory-case-pack.md
+reference_day: 2027-03-01
+at:
+  "08:00": { does: brief, sessions: 11, unpaid: 2, each_pkr: 4500, lines: 1, alarm: false }
+  "09:00":
+    does: claims
+    margalla: { sessions: 38, total_pkr: 171000 }
+    potohar: { sessions: 22, total_pkr: 99000 }
+    waits_for: Dr Ayesha Raza
+  "09:40": { does: new-revision, panel: margalla, total_pkr: 169500, old_approval: void }
+  "11:15": { does: flag-short-payment, panel: potohar, month: 2027-01, claimed_pkr: 93000, paid_pkr: 88500, short_pkr: 4500, short_sessions: 1, write_off_proposed: false }
+  "11:16": { does: nothing, stopped_at: intake, model_calls: 0 }
+  "14:00": { does: nothing, marked_paid: 0 }
+quiet_day: { date: 2027-03-02, messages: 0, model_calls: 0 }
+look_alike: { org: kohsar-rehab, sees_nothing_of: shifa-physio }
