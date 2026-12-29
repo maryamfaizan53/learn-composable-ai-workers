@@ -46,7 +46,7 @@ const QUARTER = 15 * 60_000;
 export type DayRun = { log: DayLog; told: { taskId: string; revision: number }[]; restart: { reloaded: string[]; modelCalls: number; notifications: number } | null };
 
 /** Everything the worker holds in memory, made from the database. Building it again is the restart. */
-export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, told: DayRun["told"], sourcesFor: () => SourcesClient = () => fakeSources(tenant), tenant: string = DAY.tenant, trace?: Tracer, runtime?: RuntimePort<Step>) {
+export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, told: DayRun["told"], sourcesFor: () => SourcesClient = () => fakeSources(tenant), tenant: string = DAY.tenant, trace?: Tracer, runtime?: RuntimePort<Step>, /** Step 14: the manifest that says where this company runs. */ on?: Pick<Parameters<typeof runsFor>[0], "manifest" | "managed" | "hold">) {
   const records = createNeonRecords(db, {}, { now: () => new Date(clock.t).toISOString() });
   const duties = createNeonDutyStore(db);
   // Step 12: the same guard the deployed worker has, on every simulated day.
@@ -63,7 +63,7 @@ export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, 
   };
   const runs = createNeonScheduleStore(db);
   const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, results: createNeonResults(db), arrivals: createNeonIntakeLog(db), ...(trace ? { trace } : {}), log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await runBrief({ records, result: r.result, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r).then((x) => trace?.note({ "bricks.outcome": x.written ? "brief" : "stopped" })); } });
-  const waking = runsFor({ db, records, now, ...(runtime ? { runtime } : {}) });
+  const waking = runsFor({ db, records, now, ...(runtime ? { runtime } : {}), ...on });
   return { records, duties, bills, tick: async (t: number) => { const r = await tick(t); await waking.due(tenant, now()); await waking.settle(tenant, now()); return r; }, runs: waking };
 }
 
@@ -77,7 +77,7 @@ export async function setUpDuties(duties: ReturnType<typeof createNeonDutyStore>
   }
 }
 
-export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () => SourcesClient; restart?: boolean; /** Step 12 of Part III: the adapter, opened again at a restart. */ runtime?: () => RuntimePort<Step>; from?: string; to?: string; clock?: { t: number }; atRestart?: () => Promise<void>; /** Step 17: another day's arrivals, as read from a pack. */ items?: NonNullable<Parameters<typeof replay>[4]>["items"]; tenant?: string; date?: string; restartAt?: string; trace?: Tracer; /** Moments at which the Cron wakes nobody (step 3 of Part III). */ asleep?: (t: number) => boolean } = {}): Promise<DayRun> {
+export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () => SourcesClient; restart?: boolean; /** Step 12 of Part III: the adapter, opened again at a restart. */ runtime?: () => RuntimePort<Step>; on?: Parameters<typeof bootWorker>[8]; from?: string; to?: string; clock?: { t: number }; atRestart?: () => Promise<void>; /** Step 17: another day's arrivals, as read from a pack. */ items?: NonNullable<Parameters<typeof replay>[4]>["items"]; tenant?: string; date?: string; restartAt?: string; trace?: Tracer; /** Moments at which the Cron wakes nobody (step 3 of Part III). */ asleep?: (t: number) => boolean } = {}): Promise<DayRun> {
   const tenant = o.tenant ?? DAY.tenant;
   const date = o.date ?? DAY.date;
   const from = Date.parse(o.from ?? `${date}T00:00:00+05:00`);
@@ -88,7 +88,7 @@ export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () =>
   let modelCalls = 0;
   const counted: DayModel = { classify: (...a) => (modelCalls++, model.classify(...a)), propose: (...a) => (modelCalls++, model.propose(...a)), ask: (...a) => (modelCalls++, model.ask(...a)) };
 
-  const boot = () => bootWorker(db, counted, clock, told, o.sources, tenant, o.trace, o.runtime?.());
+  const boot = () => bootWorker(db, counted, clock, told, o.sources, tenant, o.trace, o.runtime?.(), o.on);
   let w = boot();
   await setUpDuties(w.duties, tenant === DAY.tenant ? NADIA : { orgId: tenant, userId: samplePrincipals().find((p) => p.orgId === tenant)!.accountable.userId, role: "owner" });
   const queue = fakeQueue();

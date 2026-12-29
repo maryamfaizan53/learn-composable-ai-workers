@@ -23,7 +23,7 @@ rows:
     settles: "Three runs of day a on each side"
   - n: 5
     capability: Recovers after a failure
-    ours: { says: "A restart in the middle of a decision: nothing lost and nothing sent twice, on scripted answers", label: measured, date: "2026-12-24", at: test/evals/interruption.test.ts }
+    ours: { says: "A restart in the middle of a decision, a lost answer and a two-day wait: nothing lost and nothing sent twice, on two runtimes, on scripted answers", label: measured, date: "2026-12-29", at: test/drills/both-runtimes.test.ts }
     settles: "I can't crash a vendor's product on purpose, so this may stay open"
   - n: 6
     capability: Approval integrity
@@ -60,15 +60,15 @@ rows:
     plan: "Not planned here: one real connector for each customer's own books comes with a pilot"
   - n: 12
     capability: Model independence
-    ours: { says: "Two providers behind one port and a switch in the middle of a task, on scripted answers; one model has a passing record for one duty", label: measured, date: "2026-12-24", at: test/evals/switch.test.ts }
+    ours: { says: "Two providers and two runtimes behind two ports, on scripted answers; a company moves between runtimes by one line and back with its records unchanged; no live run on the second", label: measured, date: "2026-12-29", at: test/canary/canary.test.ts }
     settles: "The live switch in both directions, and whether the product lets a customer choose the provider"
   - n: 13
     capability: Obeys a provider ban
-    ours: { says: "No request to a banned provider on any path, from the outbound log, on scripted answers", label: measured, date: "2026-12-24", at: test/evals/routes.test.ts }
+    ours: { says: "No request to a banned provider on any path, from the outbound log, on scripted answers; a move to a runtime whose model a company bans is refused at build", label: measured, date: "2026-12-29", at: test/evals/model-port.test.ts }
     settles: "The live run with one provider banned, and the product's own page on providers"
   - n: 14
     capability: Serves many companies
-    ours: { says: "One deployment, a wall for each company in the database, and the cross-tenant suite passing", label: measured, date: "2026-12-24", at: test/evals/cross-tenant.test.ts }
+    ours: { says: "One deployment, a wall for each company in the database, and the cross-tenant suite passing on two runtimes", label: measured, date: "2026-12-29", at: test/evals/cross-tenant.test.ts }
     settles: "The products are sold for each person, so a matched run may not exist"
   - n: 15
     capability: Cost on a quiet day

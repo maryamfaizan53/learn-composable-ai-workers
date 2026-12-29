@@ -20,3 +20,12 @@ export function wrongMoves(m: Pick<RoleManifest, "runtime" | "other_runtimes" | 
     return kept.size ? [`${org} can't run on ${adapter}: its model policy keeps ${[...kept].join(", ")} from ${only}`] : [];
   });
 }
+
+/** Moves one company by one line of the manifest's text, or takes its line away. Every other line stays as it was. */
+export function moveLine(text: string, org: string, adapter: string | null): string {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(org)) throw new Error("that isn't a company's id");
+  const lines = text.split("\n").filter((l) => !l.startsWith(`  ${org}: `)), at = lines.indexOf("companies:");
+  if (at < 0) throw new Error("this manifest has no companies");
+  if (adapter) lines.splice(at + 1, 0, `  ${org}: ${adapter}`);
+  return lines.join("\n");
+}

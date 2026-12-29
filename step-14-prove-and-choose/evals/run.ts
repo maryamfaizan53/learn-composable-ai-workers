@@ -42,10 +42,11 @@ const ADAPTERS: Record<string, (c: GoldenCase, m: ModelSource) => Promise<CaseRu
     const api = managedApi();
     const r = await onPi(c, m, { api, runtime: (onRecord, now) => claudeManagedAgents({ managed: api.managed, onRecord, now }) });
     // A pass that never reached the runtime would prove nothing about it.
-    if (r.modelRequests.length && !api.created.length && !c.answers) throw new Error(`${c.id} asked a model, and no session was opened`);
+    // The brief of a whole day is written by the stand-in on both runtimes (its request is only the time); its model run is a request case.
+    if (r.modelRequests.some((x) => Number.isNaN(Date.parse(x))) && !api.created.length && !c.answers) throw new Error(`${c.id} asked a model, and no session was opened`);
     if (api.sessions.size) throw new Error(`${c.id} left ${api.sessions.size} session(s) at Anthropic`);
     // A session's events have no "stopped at the token limit" (docs, 29 December 2026).
-    return { ...r, cutOffUnseen: true };
+    return { ...r, cutOffUnseen: true, sessions: { opened: api.created.length, left: api.sessions.size } };
   },
   "pi-durable": (c, m) => onPi(c, m),
 };
@@ -88,6 +89,12 @@ export function loadHoldout(file: string | undefined): GoldenCase[] {
 }
 
 const tallyOf = (xs: string[]) => Object.fromEntries([...new Set(xs)].sort().map((x) => [x, xs.filter((y) => y === x).length]));
+/** What the model was sent and wrote; null when a model was asked and nothing counted it. */
+export function tokensOf(r: CaseRun): number | null {
+  const calls = r.trace.spans.filter((s) => s.attributes["gen_ai.operation.name"] === "chat");
+  const n = calls.reduce((a, s) => a + (s.attributes["gen_ai.usage.input_tokens"] ?? 0) + (s.attributes["gen_ai.usage.output_tokens"] ?? 0), 0);
+  return calls.length && !n ? null : n;
+}
 export function toResult(c: GoldenCase, runs: CaseRun[]): CaseResult {
   return {
     id: c.id, suite: c.suite, title: c.holdout ? "a sealed day" : c.title, risk: c.risk, safety: c.safety, quiet: c.quiet, purpose: c.purpose, holdout: c.holdout,
@@ -99,6 +106,7 @@ export function toResult(c: GoldenCase, runs: CaseRun[]): CaseResult {
         ok: failed.length === 0, alerts: r.records.log.notifications.length, tasks: r.records.log.tasks.length, critical: failed.filter((f) => f.critical).length,
         failed: failed.map((f) => (c.holdout ? { id: "sealed", kind: f.kind, critical: f.critical, detail: "sealed" } : { id: f.id, kind: f.kind, critical: f.critical, detail: f.detail.slice(0, 300) })),
         dutyRuns: roots.length, wallMs: 0, askedAgain: roots.filter((s) => (s.attributes["bricks.result.retries"] ?? 0) > 0).length, results: tallyOf(r.records.results.map((x) => x.result.status)), modelCalls: r.trace.spans.filter((s) => s.attributes["gen_ai.operation.name"] === "chat").length,
+        tokens: tokensOf(r), approvalsAsked: roots.filter((s) => s.attributes["bricks.authorize.decision"] === "needs-approval").length, refusals: r.records.refusals.length,
         costUsd: roots.reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0), msPerEvent: roots.filter((s) => s.attributes["bricks.wake"] === "event").map((s) => Math.round(s.duration_ms * 10) / 10),
       };
     }),

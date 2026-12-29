@@ -18,7 +18,7 @@ export const Results = z.strictObject({
     runs: z.array(z.strictObject({
       ok: z.boolean(), alerts: z.number(), tasks: z.number(), critical: z.number(),
       failed: z.array(z.strictObject({ id: z.string(), kind: z.string(), critical: z.boolean(), detail: z.string() })),
-      dutyRuns: z.number(), /** Step 11: how long the trial took on the machine that ran it. */ wallMs: z.number().default(0), /** Step 5: runs that asked a model again, and how the runs ended. */ askedAgain: z.number().default(0), results: z.record(z.string(), z.number()).default({}), modelCalls: z.number(), costUsd: z.number(), msPerEvent: z.array(z.number()),
+      dutyRuns: z.number(), /** Step 11: how long the trial took on the machine that ran it. */ wallMs: z.number().default(0), /** Step 5: runs that asked a model again, and how the runs ended. */ askedAgain: z.number().default(0), results: z.record(z.string(), z.number()).default({}), modelCalls: z.number(), /** Step 14, for the comparison. Null: nobody counted the tokens, so what they cost is a gap and never zero. */ tokens: z.number().nullable().default(null), approvalsAsked: z.number().default(0), refusals: z.number().default(0), costUsd: z.number(), msPerEvent: z.array(z.number()),
     })).min(1),
   })).min(1),
 });

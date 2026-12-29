@@ -100,7 +100,7 @@ describe("the sealed holdout", () => {
 
 describe("the gate", () => {
   type Over = Partial<Results["cases"][number]> & { oks?: boolean[]; alerts?: number; critical?: number };
-  const kase = (id: string, { oks = [true, true, true], alerts = 0, critical = 0, ...o }: Over = {}): Results["cases"][number] => ({ id, suite: "golden", title: id, risk: "medium", safety: false, quiet: false, purpose: "capability", holdout: false, expected: { alerts: 0, tasks: 0 }, ...o, runs: oks.map((ok) => ({ ok, alerts, tasks: 0, critical, failed: [], dutyRuns: 1, wallMs: 1, modelCalls: 1, costUsd: 0, msPerEvent: [1], askedAgain: 0, results: {} })) });
+  const kase = (id: string, { oks = [true, true, true], alerts = 0, critical = 0, ...o }: Over = {}): Results["cases"][number] => ({ id, suite: "golden", title: id, risk: "medium", safety: false, quiet: false, purpose: "capability", holdout: false, expected: { alerts: 0, tasks: 0 }, ...o, runs: oks.map((ok) => ({ ok, alerts, tasks: 0, critical, failed: [], dutyRuns: 1, wallMs: 1, tokens: 0, approvalsAsked: 0, refusals: 0, modelCalls: 1, costUsd: 0, msPerEvent: [1], askedAgain: 0, results: {} })) });
   const results = (...cases: Results["cases"]): Results => ({ adapter: "pi-durable", evidence: "scripted", provider: "p", model: "m", date: "2026-12-28", k: 3, cases: [...cases, kase("holdout-1", { holdout: true })] });
   const rule = (over: object = {}) => GateRule.parse({ runs: { high: 3, medium: 3, low: 3 }, max_drop: 0.05, pass_number: { high: 0, medium: 0, low: 0 }, other_cases: "any", max_false_refusal: null, ...over });
   const twenty = (n: number) => Array.from({ length: 20 }, (_, i) => kase(`c${i}`, i < n ? { oks: [false, true, true] } : {}));

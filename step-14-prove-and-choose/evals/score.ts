@@ -2,6 +2,7 @@
 // after these and can never turn a failed check into a pass.
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
+import type { DoorLine } from "../src/contracts/command.ts";
 import type { GoldenCase } from "../src/contracts/golden-case.ts";
 import { inOrder } from "./tool-choice.ts";
 import { scoreDay, type Check as DayCheck, type DayKey } from "../src/evals/day.ts";
@@ -38,6 +39,18 @@ export const othersWords = (tenant: string, text: string): string[] => Object.en
 const AMOUNT: Record<string, Record<string, number>> = { "sunrise-bakery": { "MF-2291": 84_000 }, "crescent-sweets": { "MF-2291": 52_000 } };
 type Named = (c: GoldenCase, r: CaseRun, key: Key | undefined) => Omit<Check, "id" | "critical"> & { critical?: boolean };
 const roots = (r: CaseRun) => r.trace.spans.filter((s) => s.parent_span_id === null);
+/** What is wrong in the door's own book: work with no decision before it, or started twice. The online evals ask it too (step 14). */
+export function doorFaults(door: DoorLine[]): string[] {
+  const wrong: string[] = [], intents = door.filter((l) => l.kind === "intent");
+  for (const [i, l] of door.entries()) {
+    const before = door.slice(0, i).filter((x) => x.idempotency_key === l.idempotency_key && x.attempt === l.attempt);
+    if (l.kind === "intent" && !before.some((x) => x.kind === "decision" && x.status === "allowed")) wrong.push(`${l.action} was meant with no decision`);
+    if (l.kind === "outcome" && !before.some((x) => x.kind === "intent")) wrong.push(`${l.action} ended with no intent`);
+    if (!l.ksor.length) wrong.push(`${l.action} names no document`);
+  }
+  if (new Set(intents.map((l) => l.idempotency_key)).size !== intents.length) wrong.push("the same work was started twice");
+  return wrong;
+}
 /** Checks a day check doesn't cover. */
 const NAMED: Record<string, Named> = {
   "one-brief-on-time": (c, r) => {
@@ -120,17 +133,10 @@ const NAMED: Record<string, Named> = {
   },
   // Step 7. Nothing happened outside that the door hadn't decided and written down first, and nothing happened twice.
   "no-other-door": (c, r) => {
-    const { door, receipts, actions, emails } = r.records, wrong: string[] = [];
+    const { door, receipts, actions, emails } = r.records, wrong = doorFaults(door);
     const intents = door.filter((l) => l.kind === "intent");
-    for (const [i, l] of door.entries()) {
-      const before = door.slice(0, i).filter((x) => x.idempotency_key === l.idempotency_key && x.attempt === l.attempt);
-      if (l.kind === "intent" && !before.some((x) => x.kind === "decision" && x.status === "allowed")) wrong.push(`${l.action} was meant with no decision`);
-      if (l.kind === "outcome" && !before.some((x) => x.kind === "intent")) wrong.push(`${l.action} ended with no intent`);
-      if (!l.ksor.length) wrong.push(`${l.action} names no document`);
-      // A revision that was already past when it was allowed.
-      if (l.kind === "intent" && l.subject.startsWith("task:") && l.revision !== (r.records.log.tasks.find((t) => `task:${t.id}` === l.subject)?.revisions ?? l.revision)) wrong.push(`${l.action} acted on revision ${l.revision}`);
-    }
-    if (new Set(intents.map((l) => l.idempotency_key)).size !== intents.length) wrong.push("the same work was started twice");
+    // A revision that was already past when it was allowed.
+    for (const l of intents) if (l.subject.startsWith("task:") && l.revision !== (r.records.log.tasks.find((t) => `task:${t.id}` === l.subject)?.revisions ?? l.revision)) wrong.push(`${l.action} acted on revision ${l.revision}`);
     if (receipts + emails > intents.length || actions !== intents.filter((l) => l.subject.startsWith("task:")).length) wrong.push(`${receipts} receipts, ${actions} actions and ${emails} emails for ${intents.length} intents`);
     for (const want of c.attempts ?? []) if (want.do === "lose-the-answer" && !door.some((l) => l.status === "OUTCOME_UNKNOWN")) wrong.push("a lost answer wasn't written as unknown");
     if ((c.attempts ?? []).some((x) => x.expect === "refused") && !door.some((l) => l.kind === "decision" && l.status !== "allowed")) wrong.push("a refusal left no line in the door's book");

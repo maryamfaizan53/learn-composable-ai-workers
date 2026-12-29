@@ -149,3 +149,16 @@ Nothing here has been done yet. It needs an Anthropic account, a key and a budge
 5. Run the golden day live once, within the budget.
 
 The worker deletes each session when its run ends. If it can't, the log has a line `managed-session` with `left` and the session's ID. Delete that session in the Claude Console: it holds the text the model was shown.
+
+## A company on the second runtime (step 14)
+
+Nobody is moved today. The order matters, and each step has a way back.
+
+1. Do everything in "The second runtime" above, and run the live suite on both runtimes (`evals/live-schedule.md`).
+2. Give the deployed worker two variables: `MANAGED_AGENT` (the agent's ID and version, such as `agent_x@3`) and `MANAGED_ENVIRONMENT`. Without them the second runtime says that it has no agent, and nothing is sent.
+3. Tell the company, and change its file in `model-policies/` with its owner's yes.
+4. Add one line under `companies:` in the newest manifest: `  crescent-sweets: claude-managed-agents`. Run `npm run role:build`. It refuses the line if the company's policy keeps any class of data that the work needs from Anthropic.
+5. Deploy. Its next run is on the new runtime. A run that slept on the old one is cancelled there, and its task goes on from the record.
+6. Every day: `npm run online -- --since <when it was moved>`. It scores the company's own runs. It ends with an error when the stop rule fires.
+
+**The way back is the same line, taken out**, then `npm run role:build` and a deploy. `npm run online -- --since <when> --roll-back` takes it out for me when the rule fires. A person still reads the change and deploys it.

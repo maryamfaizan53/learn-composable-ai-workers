@@ -1,0 +1,24 @@
+[
+ {
+  "adapter": "pi-durable",
+  "evidence": "scripted",
+  "days": 7,
+  "dutyRuns": 22,
+  "modelCalls": 17,
+  "alerts": 0,
+  "promptChars": 19742,
+  "sessions": 0,
+  "leftOpen": 0
+ },
+ {
+  "adapter": "claude-managed-agents",
+  "evidence": "scripted",
+  "days": 7,
+  "dutyRuns": 22,
+  "modelCalls": 17,
+  "alerts": 0,
+  "promptChars": 19742,
+  "sessions": 9,
+  "leftOpen": 0
+ }
+]
