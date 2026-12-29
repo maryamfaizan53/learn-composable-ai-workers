@@ -12,6 +12,8 @@ export interface Tracer {
   note(n: Note): void;
 }
 
+/** Without the last digits of a computer's sum: 3.7176840000001903 would look like an amount. */
+const tidy = (n: number, digits: number) => Math.round(n * 10 ** digits) / 10 ** digits;
 /** The error's name only: its message can quote a value. */
 export const errorType = (e: unknown) => (e instanceof Error ? e.name : "Error") || "Error";
 
@@ -45,8 +47,8 @@ export function createTracer(d: { version: string; kind: "live" | "eval"; now: (
         throw e;
       } finally {
         open = outer;
-        root.duration_ms = performance.now() - began;
-        root.attributes["bricks.cost_usd"] = mine.spans.slice(1).reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0);
+        root.duration_ms = tidy(performance.now() - began, 1);
+        root.attributes["bricks.cost_usd"] = tidy(mine.spans.slice(1).reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0), 9);
         // The task is often known only at the end, and it links every span of the run.
         const caseId = root.attributes["bricks.case_id"];
         if (caseId) for (const s of mine.spans) s.attributes["bricks.case_id"] = caseId;
@@ -68,7 +70,7 @@ export function createTracer(d: { version: string; kind: "live" | "eval"; now: (
         error = errorType(e);
         throw e;
       } finally {
-        span.duration_ms = performance.now() - began;
+        span.duration_ms = tidy(performance.now() - began, 1);
         Object.assign(span.attributes, clean(own(x)), error ? { "error.type": error } : {});
         if (error) span.status = "error";
       }
