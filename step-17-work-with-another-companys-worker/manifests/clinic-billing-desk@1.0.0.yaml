@@ -1,0 +1,19 @@
+# The second worker, version 1.0.0 (step 15). PROVISIONAL (Claude's, 29 December 2026). It runs on Pi Durable, because a claim waits
+# for its owner for up to three days and Pi keeps a sleeping run (CHOICE.md).
+schema: 5
+worker: clinic-billing-desk
+version: 1.0.0
+contract: { id: clinic-billing-desk, version: 1.0.0 }
+output: { schema: clinic-billing-result, version: 1 }
+duties: { registry: clinic-billing-desk-duties, version: 1.0.0 }
+skills:
+  - { name: panel-claims, version: "1", served: false }       # a draft: nobody at a clinic has read it yet
+servers:
+  - { name: clinic-sources, tools: [mail_search, bank_transactions, calendar_list, documents_read] }
+  - { name: clinic-actions, tools: [finalise-claim] }
+memory: { set: null }                                          # it remembers nothing yet: no clinic has corrected it
+model_policy: model-policies
+budget: { turns: 4, seconds: 60, usd: 0.02, runs_per_day: 200 }
+runtime: { adapter: pi-durable, needs: [acts-between-model-calls, uses-the-model-port, waits-for-days] }
+other_runtimes: {}
+companies:

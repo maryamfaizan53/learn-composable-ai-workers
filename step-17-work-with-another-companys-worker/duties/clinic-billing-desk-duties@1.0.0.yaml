@@ -1,0 +1,10 @@
+# The most each of the clinic worker's duties may do (step 15). PROVISIONAL (Claude's), from docs/factory-case-pack.md.
+schema: 1
+id: clinic-billing-desk-duties
+version: 1.0.0
+duties:
+  - { id: clinic-brief, may: [bank_transactions, calendar_list, documents_read], processes: [] }
+  - { id: claim-batch, may: [calendar_list, documents_read, offer-claim, finalise-claim, contact-person], processes: [] }
+  - { id: match-remittance, may: [mail_search, documents_read, contact-person], processes: [] }
+  - { id: claim-ageing, may: [mail_search, documents_read, contact-person], processes: [] }
+  - { id: patient-receipt, may: [contact-person], processes: [] }

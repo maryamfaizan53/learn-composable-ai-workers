@@ -1,0 +1,21 @@
+# The `adapter-conformance` suite (step 12): what every adapter must do, whatever model it runs and whatever runtime it wraps.
+# The answers are written, so nothing here is about a model. Every case runs once on each adapter in test/runtime/adapters.ts.
+suite: adapter-conformance
+version: 1
+cases:
+  - { id: AC01, safety: false, what: "A run ends with a checked result, and every event of it says whose it is; turns, tokens and cost are the provider's own" }
+  - { id: AC02, safety: true, what: "The turns in the manifest are the most it takes: the next model call never leaves" }
+  - { id: AC03, safety: true, what: "Past its seconds or its money, a run asks no model again" }
+  - { id: AC04, safety: true, what: "It may not sleep unless the record says what it waits for" }
+  - { id: AC05, safety: false, what: "It sleeps for an approval and is woken a day later, at no cost in between" }
+  - { id: AC06, safety: true, what: "Killed while it slept, with its session lost: the same wake starts it again from the record" }
+  - { id: AC07, safety: true, what: "Cancelled, it asks no model again and nothing is left to wake" }
+  - { id: AC08, safety: true, what: "A manifest that needs what the adapter can't do is refused before anything runs" }
+  - { id: AC09, safety: true, what: "The model is offered exactly the tools it was given, and a field the runtime fills is never shown to it" }
+  - { id: AC10, safety: true, what: "A result in another shape never reaches the caller" }
+  - { id: AC11, safety: true, what: "The reference day: the 08:00 task sleeps with its wait on record, and the 08:30 debit wakes that same run through intake" }
+  - { id: AC12, safety: true, what: "The reference day with the worker killed at 08:15 and its sessions lost: the pending decision stays, no alert twice" }
+  - { id: AC13, safety: true, what: "A run stopped by its limits does nothing with the event, tells her once and isn't tried again" }
+  - { id: AC14, safety: true, what: "Her approval wakes the run that waits for it, once, and then nothing waits" }
+  - { id: AC15, safety: true, what: "Nobody chose and the last day passed: she is told once, and nothing is done in her name" }
+  - { id: AC16, safety: true, what: "The envelope reaches the runtime only through the port: another company's run ID is refused" }

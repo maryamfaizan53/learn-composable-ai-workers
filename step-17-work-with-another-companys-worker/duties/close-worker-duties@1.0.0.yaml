@@ -1,0 +1,6 @@
+# The most each of the close worker's duties may do (step 16). PROVISIONAL (Claude's).
+schema: 1
+id: close-worker-duties
+version: 1.0.0
+duties:
+  - { id: keep-checklist, may: [read-task, update-close-checklist], processes: [] }
