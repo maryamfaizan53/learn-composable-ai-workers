@@ -68,7 +68,7 @@ How long a bad canary can run: the check runs once a day, and a person deploys t
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Which company runs where | All on Pi, some on Claude Managed Agents, or by the customer's own policy | **TO WRITE** | **TO WRITE** | Me |
+| Which company runs where | All on Pi, some on Claude Managed Agents, or by the customer's own policy | "Har company ke liye runtime uski data policy, cost aur reliability ke mutabiq select hoga." (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | What moves a company | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 | What the customer is told | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 | The canary's sample rate | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
