@@ -64,7 +64,7 @@ What the diff showed: the port's file stayed, but **what stands behind it had to
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| The second runtime | Claude Managed Agents, or the Claude Agent SDK | **TO WRITE** | **TO WRITE** | Me |
+| The second runtime | Claude Managed Agents, or the Claude Agent SDK | "Main worker ko Claude Managed Agents ke saath bhi chalane ki koshish karungi." (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | For which customer | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 | What will be hardest, and which file outside I must change | | **TO WRITE** | | Me |
 | May Anthropic see any company's data | No company, some classes, or all | **TO WRITE** | **TO WRITE** | Me |
