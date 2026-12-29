@@ -53,11 +53,11 @@ Pi Durable lets our code act between two model calls. A sleeping run costs one r
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
 | When `start` returns | When the work of that wake is done, or straight away with a handle | **TO WRITE** | **TO WRITE** | Me |
-| Who keeps a sleeping run's ID | The task's record, a Durable Object, or the runtime | **TO WRITE** | **TO WRITE** | Me |
-| A runtime that can't hold a run asleep | Fake it, or say so and start again from the record | **TO WRITE** | **TO WRITE** | Me |
+| Who keeps a sleeping run's ID | The task's record, a Durable Object, or the runtime | "Run ki asal state runtime ke bajaye task record mein save hogi taake restart ke baad faisla na kho jaye." (from my brief, 30 December 2026) | **TO WRITE** | Me |
+| A runtime that can't hold a run asleep | Fake it, or say so and start again from the record | "Agar koi feature doosre runtime mein available nahi hai to usay clearly document kiya jayega." (from step 13's brief, 30 December 2026) | **TO WRITE** | Me |
 | What a runtime must declare | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 | How big the port may be | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| A provider is down | The next allowed one, or wait and tell her | **TO WRITE** | **TO WRITE** | Me |
+| A provider is down | The next allowed one, or wait and tell her | "Provider unavailable ho aur safe alternative na ho to worker ruk kar Nadia ko batayega." (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | Each company's model policy | One row per class of data, in `model-policies/` | **TO WRITE** | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
