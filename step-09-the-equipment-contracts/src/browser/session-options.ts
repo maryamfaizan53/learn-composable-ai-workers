@@ -1,5 +1,5 @@
 // Step 13: what every browser session starts with, and what the rest of the code may ask of one. It opens nothing.
-import type { CompanyBrowser } from "./company-file.ts";
+import type { DutyBrowser } from "./company-file.ts";
 import type { Driver } from "./driver.ts";
 import { BROWSER_RULES } from "./rules.ts";
 
@@ -14,7 +14,7 @@ export interface Sessions {
 }
 
 /** What a session of this company starts with. */
-export const sessionOptions = (file: CompanyBrowser) => ({
+export const sessionOptions = (file: DutyBrowser) => ({
   guardrails: { allowedDomains: [...file.allowedDomains] },
   recording: true,
   // Longer than the wait for a person, and never past the platform's own 20 minutes.

@@ -1,6 +1,5 @@
 // Step 14: what the rest of the code may ask of a company's computer, and what every one of them starts with. It starts nothing.
-import type { CompanyComputer, Job } from "./company-file.ts";
-import { COMPUTER_RULES } from "./rules.ts";
+import type { DutyComputer, Job } from "./company-file.ts";
 
 /** The part of Cloudflare's container that this worker uses (`ctx.container` of a Durable Object). */
 export interface Box {
@@ -15,13 +14,10 @@ export interface Box {
 
 /** Cloudflare's smallest machine: 1/16 of a processor, 256 MiB of memory, 2 GB of disk. */
 export const INSTANCE = "lite";
-/** List prices past the included amounts (24 Dec 2026), for the machine's whole size, busy or idle: never too low. */
-export const PER_SECOND_USD = 0.25 * 0.0000025 + 2 * 0.00000007 + (1 / 16) * 0.00002;
-export const machineCost = (ms: number) => (Math.max(0, ms) / 1000) * PER_SECOND_USD;
-export const IDLE_MS = COMPUTER_RULES.idle_minutes * 60_000;
+export { machineCost, PER_SECOND_USD } from "./price.ts";
 
 /** No internet and no variable of ours: a key can't be read from a place it was never put. */
-export const startOptions = (_file: CompanyComputer, images: Record<string, string>) => ({ image: images.workspace, enableInternet: false, env: {}, entrypoint: ["sleep", "infinity"], instance: INSTANCE });
+export const startOptions = (file: DutyComputer, images: Record<string, string>) => ({ image: images[file.image]!, enableInternet: false, env: {}, entrypoint: ["sleep", "infinity"], instance: INSTANCE });
 
 /** The machine didn't come up. */
 export class CannotStart extends Error {}

@@ -2,12 +2,12 @@
 // into the session when it starts, so the browser itself refuses any other host, whatever a page, a link or this code
 // asks for. A session belongs to one run of one company: its name holds the run, so nothing is shared and nothing kept.
 import { Browser, browserRun, DurableBrowserSessionStore, type BrowserBinding } from "agents/browser";
-import type { CompanyBrowser } from "./company-file.ts";
+import type { DutyBrowser } from "./company-file.ts";
 import { cdpDriver } from "./cdp.ts";
 import { sessionOptions, type Sessions } from "./session-options.ts";
 
 type Storage = ConstructorParameters<typeof DurableBrowserSessionStore>[0];
-export function browserSessions(binding: BrowserBinding, storage: Storage, file: CompanyBrowser): Sessions {
+export function browserSessions(binding: BrowserBinding, storage: Storage, file: DutyBrowser): Sessions {
   const browserFor = (runId: string) =>
     new Browser({ provider: browserRun(binding, sessionOptions(file)), name: `${file.orgId}:${runId}`, store: new DurableBrowserSessionStore(storage) });
   const known = (runId: string) => `browser-session:${runId}`;

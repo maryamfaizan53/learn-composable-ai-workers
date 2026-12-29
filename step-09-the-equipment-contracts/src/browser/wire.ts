@@ -14,12 +14,13 @@ import { stillApproved } from "../records/dsor/policy/carry-on.ts";
 import { companyOf, guardSources, knownFrom, revokedFor } from "../quarantine/guard.ts";
 import { createNeonRecords } from "../records/ssor/business.ts";
 import { connectSources, type SourcesClient } from "../sources/client.ts";
-import { browserFileOf } from "./company-file.ts";
+import { liveBrowser } from "./company-file.ts";
 import { browserEngine, DUTY, PROCESS, type BrowserEngine } from "./engine.ts";
 import { portReader } from "./reader.ts";
 import type { Sessions } from "./session-options.ts";
+import type { Tracer } from "../observability/tracer.ts";
 
-export type BrowserEnv = { SOURCES_URL?: string; BETTER_AUTH_URL?: string; CLOUDFLARE_ACCOUNT_ID?: string; CLOUDFLARE_GATEWAY_ID?: string; [k: string]: unknown };
+export type BrowserEnv = { /** "on" only where test sources are allowed, never in production. */ TEST_SOURCES?: string; SOURCES_URL?: string; BETTER_AUTH_URL?: string; CLOUDFLARE_ACCOUNT_ID?: string; CLOUDFLARE_GATEWAY_ID?: string; [k: string]: unknown };
 const SignIn = z.strictObject({ user: z.string().min(1), password: z.string().min(1) });
 
 /** The company's books and what it knows of its suppliers, through the same guard as every other duty. */
@@ -28,7 +29,7 @@ export async function companyView(sources: SourcesClient, company: ReturnType<ty
   return { books: booksFrom([...bank, ...docs] as SourceRow[], now), known: knownFrom(company, docs, mail, now).known };
 }
 
-export async function engineFor(env: BrowserEnv, db: TenantDb, orgId: string, sessions: Sessions): Promise<{ engine: BrowserEngine; close(): Promise<void> }> {
+export async function engineFor(env: BrowserEnv, db: TenantDb, orgId: string, sessions: Sessions, trace?: Pick<Tracer, "note">): Promise<{ engine: BrowserEngine; close(): Promise<void> }> {
   const p = await principalOf(db, orgId);
   if (!p) throw new Error("no worker principal at this company");
   const keys = vault(env);
@@ -39,8 +40,8 @@ export async function engineFor(env: BrowserEnv, db: TenantDb, orgId: string, se
   const duties = createNeonDutyStore(db), gate = neonGate({ db, duties, now });
   let open: Promise<SourcesClient> | undefined;
   const engine = browserEngine({
-    orgId, db, sessions, meter, now,
-    file: browserFileOf(orgId),
+    orgId, db, sessions, meter, now, trace,
+    file: liveBrowser(env, orgId, DUTY),
     records,
     duties, gate,
     signIn: (portal) => SignIn.parse(JSON.parse(keys.key(p, portal.signIn).reveal())),
@@ -57,8 +58,8 @@ export async function engineFor(env: BrowserEnv, db: TenantDb, orgId: string, se
 }
 
 /** An email that says a statement is ready starts one visit a day per portal, whatever else it says. Nothing in it is used. */
-export function statementPosted(orgId: string, item: { from?: string; summary: string }): string[] {
+export function statementPosted(env: BrowserEnv, orgId: string, item: { from?: string; summary: string }): string[] {
   const domain = item.from?.split("@")[1]?.toLowerCase().replace(/>.*$/, "").trim();
   if (!domain || !/\bstatement\b/i.test(item.summary)) return [];
-  return browserFileOf(orgId).portals.filter((p) => p.reads.includes("statement") && p.mailDomain === domain).map((p) => p.id);
+  return liveBrowser(env, orgId, DUTY).portals.filter((p) => p.reads.includes("statement") && p.mailDomain === domain).map((p) => p.id);
 }

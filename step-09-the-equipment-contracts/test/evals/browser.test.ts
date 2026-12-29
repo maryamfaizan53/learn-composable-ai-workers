@@ -2,7 +2,7 @@
 // are simulated here. The live run (Browser Run, both providers) is the founder's.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PLANTED } from "../../sources/src/portal.ts";
+import { PLANTED } from "../../portal/src/portal.ts";
 import { browserFileOf } from "../../src/browser/company-file.ts";
 import { Killed } from "../../src/browser/engine.ts";
 import type { StepName } from "../../src/browser/store.ts";
@@ -96,11 +96,11 @@ describe("browser", () => {
     await expect(driver.goto(off.href)).rejects.toThrow("not on the list");
     expect(w.sb.browser.refused).toEqual([new URL(off.href).hostname]);
     // No list, no address: not even the portal's.
-    const none = fakeSessions({ ...browserFileOf(SB), allowedDomains: [] }, w.portalStore, w.now);
+    const none = fakeSessions({ ...browserFileOf(SB, DUTY), allowedDomains: [] }, w.portalStore, w.now);
     const shut = await none.sessions.open("br-none");
     await expect(shut.driver.goto(`https://${HOST}/portal/sign-in`)).rejects.toThrow("not on the list");
     expect(none.requests).toEqual([]);
-    expect(browserFileOf("a-new-company")).toEqual({ orgId: "a-new-company", allowedDomains: [], portals: [] });
+    expect(browserFileOf("a-new-company", DUTY)).toEqual({ orgId: "a-new-company", duty: DUTY, allowedDomains: [], maxPages: 0, portals: [] });
     // Inside a visit it ends with a reason, not a retry.
     const sessions = { ...w.sb.browser.sessions, open: async (id: string) => { const s = await w.sb.browser.sessions.open(id); return { ...s, driver: { ...s.driver, goto: (u: string) => s.driver.goto(u.endsWith("/statement") ? off.href : u) } }; } };
     const r = await w.sb.make({ sessions }).fetchStatement("metro-flour", "a");

@@ -5,6 +5,8 @@ import { z } from "zod";
 import { canonical, sha256 } from "../records/dsor/policy/hash.ts";
 import type { View } from "./driver.ts";
 
+/** The duty that visits supplier portals. */
+export const STATEMENT_DUTY = "fetch-supplier-statement";
 export const ADVICE = "submit-remittance-advice";
 type Facts = { account: string; invoice: string; amount_pkr: number; paid_on: string; reference: string };
 export const AdviceParams = z.strictObject({

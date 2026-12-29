@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { memoryPortal, portal } from "../sources/src/portal.ts";
+import { memoryPortal, portal } from "../portal/src/portal.ts";
 import { FORM, listedOn } from "../src/browser/advice.ts";
 import { cdpDriver } from "../src/browser/cdp.ts";
 import { checkReading } from "../src/browser/statement.ts";

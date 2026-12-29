@@ -4,15 +4,16 @@
 // never part of a command.
 import type { Meter } from "../identity/spending.ts";
 import { SpendingStop } from "../identity/spending.ts";
-import type { CompanyComputer } from "./company-file.ts";
+import { namedIn, type DutyComputer } from "./company-file.ts";
 import { pathOf } from "./folder.ts";
-import { CannotStart, IDLE_MS, JobFailed, machineCost, MachineLost, OverLimit, startOptions, type Box, type Machine } from "./machine-options.ts";
+import { CannotStart, JobFailed, machineCost, MachineLost, OverLimit, startOptions, type Box, type Machine } from "./machine-options.ts";
 
 type Open = { runId: string; spend: string; from: number; used: number };
 export type MachineStorage = { get<T>(k: string): Promise<T | undefined>; put<T>(k: string, v: T): Promise<void>; delete(k: string): Promise<unknown> };
 const KEY = "computer";
 
-export function computerMachine(d: { box: Box; storage: MachineStorage; file: CompanyComputer; meter?: Meter; now(): number; readyMs?: number }): Machine {
+export function computerMachine(d: { box: Box; storage: MachineStorage; file: DutyComputer; meter?: Meter; now(): number; readyMs?: number }): Machine {
+  const IDLE_MS = d.file.idleMinutes * 60_000;
   const run = async (cmd: string[], o: { user?: string; stdin?: Uint8Array; seconds: number }) => {
     const signal = AbortSignal.timeout(o.seconds * 1000);
     const late = new Promise<never>((_, no) => signal.addEventListener("abort", () => no(new OverLimit(`a job ran past its limit of ${o.seconds} seconds`)), { once: true }));
@@ -36,6 +37,7 @@ export function computerMachine(d: { box: Box; storage: MachineStorage; file: Co
   }
   const m: Machine = {
     async open({ runId, duty, spendKey }) {
+      if (duty !== d.file.duty || !d.file.jobs.length || !d.box.images[d.file.image]) throw new CannotStart("this duty has no computer at this company");
       const old = await d.storage.get<Open>(KEY);
       if (old && d.box.running && old.runId === runId && d.now() - old.from < d.file.limits.run_minutes * 60_000) { await touch(); return { fresh: false }; }
       // Another run's machine is never reused: its files aren't this run's. Nor is an old one, left when a worker died.
@@ -59,12 +61,15 @@ export function computerMachine(d: { box: Box; storage: MachineStorage; file: Co
       return { fresh: true, ...(left ? { left } : {}) };
     },
     async put(month, name, bytes) {
+      // Only the files its duty's contract names go in, or come out.
+      if (!namedIn([...d.file.filesIn, ...d.file.filesOut], name)) throw new JobFailed(`${name} isn't a file this duty's computer may hold`);
       await touch();
       const path = pathOf(month, name);
       const r = await run(["sh", "-c", 'mkdir -p "$1/in" "$1/out" && cat > "$2"', "sh", `/work/${month}`, path], { stdin: bytes, seconds: 30 });
       if (r.exitCode !== 0) throw new MachineLost(`I couldn't write ${name}`);
     },
     async get(month, name) {
+      if (!namedIn([...d.file.filesIn, ...d.file.filesOut], name)) throw new JobFailed(`${name} isn't a file this duty's computer may hold`);
       await touch();
       const max = d.file.limits.output_bytes;
       const r = await run(["head", "-c", String(max + 1), pathOf(month, name)], { seconds: 30 });
@@ -73,6 +78,7 @@ export function computerMachine(d: { box: Box; storage: MachineStorage; file: Co
       return new Uint8Array(r.stdout);
     },
     async run(month, job) {
+      if (!d.file.jobs.includes(job)) throw new JobFailed("that isn't one of the approved scripts");
       await touch();
       const from = d.now();
       let r;

@@ -3,7 +3,7 @@
 // one-time code, a notice page with planted instructions, and a remittance form that takes the same advice twice if
 // asked twice. The care has to be the worker's.
 import type { Tenant } from "../../src/contracts/fixtures.ts";
-import { arrived } from "./catalog.ts";
+import { arrived } from "../../sources/src/catalog.ts";
 
 /** Where the portal keeps sessions, advices and its switches. */
 export interface PortalStore {

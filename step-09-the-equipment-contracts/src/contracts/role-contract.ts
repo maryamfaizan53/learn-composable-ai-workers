@@ -1,4 +1,4 @@
-// The Role Contract, schema version 1 (step 4): the worker's job as data its client signs. What isn't in it, the worker may
+// The Role Contract, schema version 1 (step 4; step 9 added `jobs`, which older files may leave out): the worker's job as data its client signs. What isn't in it, the worker may
 // not do. Every rule here is one a script can check; what needs a person's judgement is named under `asks_a_person`.
 import { z } from "zod";
 
@@ -48,6 +48,8 @@ export const RoleContract = z
     money_rules: z.array(MoneyRule).min(1),
     /** What the worker starts, and the only things each may do. */
     processes: z.array(z.strictObject({ name: Name, started_by: z.array(z.enum(ASKERS)).min(1), may: z.array(Name) })),
+    /** Step 9: the approved scripts of its own computer. Older versions named none. */
+    jobs: z.array(z.strictObject({ name: Name, says: Text })).default([]),
     asks_a_person: z.array(Text).min(1),
   })
   .superRefine((c, ctx) => {
@@ -61,6 +63,7 @@ export const RoleContract = z
     });
     c.money_rules.forEach((r, i) => r.applies_to.forEach((n) => { if (!known.has(n)) bad(["money_rules", i, "applies_to"], `${n} isn't in this contract`); }));
     c.processes.forEach((p, i) => p.may.forEach((n) => { if (!known.has(n)) bad(["processes", i, "may"], `${n} isn't in this contract, and a process never has more`); }));
+    if (new Set(c.jobs.map((j) => j.name)).size !== c.jobs.length) bad(["jobs"], "the same script twice");
     if (c.changed.at(-1)!.version !== c.version) bad(["changed"], "the last change names this version");
   });
 export type RoleContract = z.infer<typeof RoleContract>;

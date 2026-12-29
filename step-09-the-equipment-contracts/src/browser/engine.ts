@@ -13,21 +13,22 @@ import { isPdf, pdfText } from "../quarantine/pdf.ts";
 import { signsOf, type Known } from "../quarantine/signs.ts";
 import type { InboxEntry, Records } from "../records/ssor/business.ts";
 import { activeStops, whyStopped } from "../stops/stops.ts";
-import { ADVICE, AdviceParams, asParams, FORM, listedOn } from "./advice.ts";
-import type { CompanyBrowser, Portal } from "./company-file.ts";
+import { ADVICE, STATEMENT_DUTY, AdviceParams, asParams, FORM, listedOn } from "./advice.ts";
+import type { DutyBrowser, Portal } from "./company-file.ts";
 import { BlockedHost, SessionLost, type Driver, type View } from "./driver.ts";
 import { BROWSER_RULES } from "./rules.ts";
 import type { Sessions } from "./session-options.ts";
 import { checkReading, differenceLines, READ_SYSTEM, readPrompt, reconcile, Statement, type Reader } from "./statement.ts";
-import { browserStore, type BrowserRun, type StatementDetail, type StepName } from "./store.ts";
+import type { Tracer } from "../observability/tracer.ts";
+import { browserStore, type Page, type BrowserRun, type StatementDetail, type StepName } from "./store.ts";
 
-export const DUTY = "fetch-supplier-statement";
+export const DUTY = STATEMENT_DUTY;
 /** Its name in the Role Contract. */
 export const PROCESS = "supplier-portal-visit";
 export type EngineDeps = {
   gate: GateDeps;
   orgId: string;
-  file: CompanyBrowser;
+  file: DutyBrowser;
   db: TenantDb;
   records: Pick<Records, "addInboxEntry">;
   duties: Pick<DutyStore, "get">;
@@ -44,6 +45,8 @@ export type EngineDeps = {
   meter?: Meter;
   now(): string;
   log?(line: Record<string, unknown>): void;
+  /** The run's trace: which session it was, and every page by host and path. */
+  trace?: Pick<Tracer, "note">;
   /** Tests and drills only: the worker dies right after this step is recorded, or right after the submit. */
   dieAfter?: StepName | "the-click";
 };
@@ -124,6 +127,7 @@ export function browserEngine(d: EngineDeps) {
   }
 
   async function statement(r: BrowserRun, p: Portal, b: Driver, done: (s: StepName, v: Pick<View, "host" | "path">, detail?: Record<string, unknown>) => Promise<void>) {
+    if (!p.reads.includes("statement")) throw new Stop("this portal isn't one I may read a statement on");
     const before = await store.steps(r.id);
     let read = before.find((s) => s.step === "statement")?.detail as StatementDetail | undefined;
     const at = { host: p.host, path: p.paths.statement };
@@ -151,7 +155,7 @@ export function browserEngine(d: EngineDeps) {
     // Their own file for each invoice that differs, kept beside the page. It is read as text and never opened.
     const files = new Map<string, string>();
     const wanted = [...new Set(differences.filter((x) => x.statement !== "not listed").map((x) => x.invoice))].slice(0, 5);
-    if (p.reads.includes("invoice-file") && wanted.length) {
+    if (p.reads.includes("open-invoices") && p.reads.includes("invoice-file") && wanted.length) {
       await allowed(r);
       const v = await b.goto(`https://${p.host}${p.paths.invoices}`);
       for (const invoice of wanted) {
@@ -173,7 +177,7 @@ export function browserEngine(d: EngineDeps) {
 
   async function advice(r: BrowserRun, p: Portal, b: Driver, lookOnly: boolean, done: (s: StepName, v: View, detail?: Record<string, unknown>) => Promise<void>): Promise<Receipt | undefined> {
     const a = AdviceParams.parse(r.input.params);
-    if (!p.submits.includes("remittance-advice") || a.portal !== p.id || a.account !== p.account) throw new Stop("this portal isn't one I may send an advice to");
+    if (!p.submits.includes(ADVICE) || a.portal !== p.id || a.account !== p.account) throw new Stop("this portal isn't one I may send an advice to");
     const url = `https://${p.host}${p.paths.remittance}`;
     const list = async () => {
       const v = await b.goto(url);
@@ -209,6 +213,29 @@ export function browserEngine(d: EngineDeps) {
     if (!got) throw new Unsure("I sent the advice and don't see it on the portal");
     await done("submitted", after.v, { receipt: got.receipt_id });
     return got;
+  }
+
+  const seen: string[] = [];
+  /** The session's driver, with every page written down before it opens and counted against the duty's limit. */
+  function counted(runId: string, b: Driver): Driver {
+    let at = { host: "none", path: "/" };
+    const page = async (how: Page["how"], host: string, path: string) => {
+      const n = await store.page(runId, { how, host, path }, d.file.maxPages);
+      if (n === undefined) throw new Stop(`it would take more than ${d.file.maxPages} pages, the most this duty may open in one visit`);
+      const place = (h: string, p: string) => { if (seen.at(-1) !== `${h}${p}`) seen.push(`${h}${p}`); d.trace?.note({ "bricks.browser.pages": [...seen] }); };
+      place(host, path);
+      return async (v: View) => {
+        at = { host: v.host, path: v.path };
+        if (v.host !== host || v.path !== path) { await store.arrived(runId, n, `${v.host}${v.path}`); place(v.host, v.path); }
+        return v;
+      };
+    };
+    return {
+      async goto(url) { const u = new URL(url), then = await page("open", u.hostname, u.pathname); return then(await b.goto(url)); },
+      async view() { const v = await b.view(); at = { host: v.host, path: v.path }; return v; },
+      async submit(form, values) { const then = await page("form", at.host, at.path); return then(await b.submit(form, values)); },
+      async download(url) { const u = new URL(url); await page("file", u.hostname, u.pathname); return b.download(url); },
+    };
   }
 
   /** Drives a run that is ours, until it is done, stopped, or waiting for a person. */
@@ -247,14 +274,15 @@ export function browserEngine(d: EngineDeps) {
           settle = async () => { settle = async () => {}; await d.meter!.settle(d.orgId, spend, cost(Date.parse(d.now()) - from)); };
         }
         try {
-          const s = await d.sessions.open(r.id);
+          const { driver, ...s } = await d.sessions.open(r.id), b = counted(r.id, driver);
+          d.trace?.note({ "bricks.browser.session_id": s.sessionId });
           if (s.fresh) {
             await done("opened", nowhere, { session: s.sessionId, hosts: d.file.allowedDomains, recording: true });
             if (person) await tell(r, `${r.id}:fresh-${opened}`, "follow-up", `${p.supplier}'s session closed while I waited for you, so I opened a fresh one and am signing in again.`);
           }
-          await signedIn(r, p, s.driver, s.fresh, person && !s.fresh, done);
-          if (r.kind === "statement") { await statement(r, p, s.driver, done); return await finish("done"); }
-          const receipt = await advice(r, p, s.driver, !!o.lookOnly, done);
+          await signedIn(r, p, b, s.fresh, person && !s.fresh, done);
+          if (r.kind === "statement") { await statement(r, p, b, done); return await finish("done"); }
+          const receipt = await advice(r, p, b, !!o.lookOnly, done);
           if (receipt) return await finish("done", { result: { receipt } });
           await d.sessions.close(r.id);
           await store.release(r.id);

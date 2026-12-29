@@ -2,7 +2,7 @@
 // and its limits. Read under the company's row-level security; the app role can't write one.
 import { Principal } from "../contracts/principal.ts";
 import type { Query, TenantDb } from "../records/db/types.ts";
-import { browserFileOf } from "../browser/company-file.ts";
+import { portalsOf } from "../browser/company-file.ts";
 import { STARTING_LIMITS } from "./introduction.ts";
 import { keyName, type Service } from "./keys.ts";
 
@@ -47,7 +47,7 @@ export async function switchEveryoneOff(q: Query): Promise<{ shops: string[]; ch
 }
 
 const SERVICES: Service[] = ["sources", "actions", "approvals", "workers-ai", "ai-gateway"];
-const refs = (orgId: string) => Object.fromEntries([...SERVICES, ...browserFileOf(orgId).portals.map((p) => p.signIn as Service)].map((s) => [s, keyName(orgId, s)]));
+const refs = (orgId: string) => Object.fromEntries([...SERVICES, ...portalsOf(orgId).map((p) => p.signIn as Service)].map((s) => [s, keyName(orgId, s)]));
 
 /** Both sandbox bakeries' principals (synthetic people). One address per company (my design call); the domain comes from the seed command. */
 export function samplePrincipals(domain?: string): Principal[] {

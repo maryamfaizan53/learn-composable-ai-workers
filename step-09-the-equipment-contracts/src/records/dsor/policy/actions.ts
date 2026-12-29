@@ -11,7 +11,7 @@ import { booksFrom, type Books, type SourceRow } from "../../../money/ledger.ts"
 import { pakistanDate, show, verifyOption, weekday, type Option } from "../../../money/index.ts";
 import type { Draft, Task } from "../../ssor/business.ts";
 import type { SourcesClient, SourceTool } from "../../../sources/client.ts";
-import { ADVICE, adviceFor, AdviceParams } from "../../../browser/advice.ts";
+import { ADVICE, adviceFor, AdviceParams, STATEMENT_DUTY } from "../../../browser/advice.ts";
 import { browserFileOf } from "../../../browser/company-file.ts";
 import { canonical, sha256 } from "./hash.ts";
 
@@ -113,7 +113,7 @@ export async function prepare(d: PrepareDeps, p: Principal, t: Task, drafts: Dra
 /** Step 13: the advice for one line of the approved run, from the records and the sources as they are now. */
 async function advicePrepared(p: Principal, t: Task, o: AdviceOption, books: Books, sources: SourceVersions, now: string): Promise<Preparation> {
   const no = (reason: string): Preparation => ({ ok: false, reason });
-  const portal = browserFileOf(p.orgId).portals.find((x) => x.id === o.portal && x.supplier === o.supplier && x.submits.includes("remittance-advice"));
+  const portal = browserFileOf(p.orgId, STATEMENT_DUTY).portals.find((x) => x.id === o.portal && x.supplier === o.supplier && x.submits.includes(ADVICE));
   if (!portal) return no("this company has no such portal to send an advice to");
   const paid = books.ledger.movements.filter((m) => m.kind === "payment" && m.invoice === o.invoice && m.date === o.date);
   const bill = books.bills.find((b) => b.invoice === o.invoice && b.supplier === o.supplier);

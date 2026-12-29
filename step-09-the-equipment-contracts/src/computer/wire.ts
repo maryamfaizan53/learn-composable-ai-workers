@@ -26,8 +26,8 @@ export type ComputerEnv = { SOURCES_URL?: string; BETTER_AUTH_URL?: string; WORK
 
 /** The supplier's statement as step 13 last fetched it, up to ten days after the month: its checked figures and its files. */
 export async function lastStatement(db: TenantDb, orgId: string, month: string, now: () => string): Promise<StatementSource | undefined> {
-  const portal = computerFileOf(orgId).supplierPortal;
-  if (!portal || !browserFileOf(orgId).portals.some((p) => p.id === portal)) return undefined;
+  const portal = computerFileOf(orgId, DUTY).supplierPortal;
+  if (!portal || !browserFileOf(orgId, STATEMENT_DUTY).portals.some((p) => p.id === portal)) return undefined;
   const s = browserStore(db, orgId, now);
   const until = addDays(`${month}-28`, 13); // the statement that closes the month is fetched early in the next one
   const run = (await s.all()).filter((r) => r.kind === "statement" && r.duty === STATEMENT_DUTY && r.portal === portal && r.status === "done" && r.startedAt.slice(0, 10) <= until && r.startedAt.slice(0, 7) >= month).at(-1);
@@ -53,7 +53,7 @@ export async function engineFor(env: ComputerEnv, db: TenantDb, orgId: string, b
   const p = await principalOf(db, orgId);
   if (!p) throw new Error("no worker principal at this company");
   if (!env.WORKING_FOLDERS) throw new Error("no bucket for the working folder");
-  const file = computerFileOf(orgId);
+  const file = computerFileOf(orgId, DUTY);
   const now = () => new Date().toISOString();
   const machine = computerMachine({ box, storage, file, meter: createNeonMeter(db), now: Date.now });
   let open: Promise<Sources> | undefined;

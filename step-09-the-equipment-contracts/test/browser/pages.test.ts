@@ -2,7 +2,6 @@
 import { readFileSync } from "node:fs";
 import { mostFor } from "../../src/duties/registry.ts";
 import { describe, expect, it } from "vitest";
-import { browserFileOf, CompanyBrowser } from "../../src/browser/company-file.ts";
 import { BROWSER_RULES } from "../../src/browser/rules.ts";
 import { handleTakeOver, type TakeOver } from "../../src/browser/takeover.ts";
 import type { BrowserRun } from "../../src/browser/store.ts";
@@ -52,16 +51,6 @@ describe("the take-over page", () => {
   });
 });
 
-describe("the company files", () => {
-  const base = browserFileOf("sunrise-bakery");
-  it("refuse a wildcard, a scheme, a portal off the list, and hold no secret", () => {
-    for (const bad of ["*.example.com", "https://a.example.com", "a.example.com:8443", "localhost", "10.0.0.1"]) expect(CompanyBrowser.safeParse({ ...base, allowedDomains: [...base.allowedDomains, bad] }).success, bad).toBe(false);
-    expect(CompanyBrowser.safeParse({ ...base, allowedDomains: [] }).success).toBe(false);
-    for (const f of ["sunrise-bakery", "crescent-sweets"]) expect(readFileSync(new URL(`../../src/browser/companies/${f}.ts`, import.meta.url), "utf8")).not.toMatch(/password/i);
-  });
-  it("differ in account and mail", () => expect(browserFileOf("crescent-sweets").portals[0].account).not.toBe(base.portals[0].account));
-});
-
 describe("when a visit starts", () => {
   it("every Thursday at 08:00 Karachi time, and is read back so", () => {
     const f = STATEMENT_DUTY.change.fields;
@@ -71,7 +60,7 @@ describe("when a visit starts", () => {
     expect(readBack(spec)).toContain("I run every Thursday at 08:00.");
   });
   it("on the supplier's own email about a statement, and no other", () => {
-    const posted = (from: string, summary: string) => statementPosted("sunrise-bakery", { from, summary });
+    const posted = (from: string, summary: string) => statementPosted({ TEST_SOURCES: "on" }, "sunrise-bakery", { from, summary });
     expect(posted("Metro Flour <accounts@metroflour.example.com>", "Your statement is ready")).toEqual(["metro-flour"]);
     expect(posted("accounts@metroflour.example.com", "Holiday hours")).toEqual([]);
     expect(posted("accounts@metroflour.example.com.evil.example", "Your statement is ready")).toEqual([]);

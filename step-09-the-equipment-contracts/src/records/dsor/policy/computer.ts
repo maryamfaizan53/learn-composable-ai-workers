@@ -1,7 +1,7 @@
 // Step 14: the gate before anything happens on a company's computer. It denies unless all of it holds now: the worker is
 // on, the duty is active and not stopped, the tool is one of the five, the job is one this company's file gives this duty,
 // and the file is in the working folder. What isn't listed is denied. Nothing here can approve or pay.
-import { computerFileOf, type CompanyComputer, type Job } from "../../../computer/company-file.ts";
+import { computerFileOf, type DutyComputer, type Job } from "../../../computer/company-file.ts";
 import { isFile } from "../../../computer/folder.ts";
 import { dutyRun, neonGate } from "../../../role/gate.ts";
 import type { TenantDb } from "../../db/types.ts";
@@ -15,7 +15,7 @@ export const PROCESS = "close-workbook";
 export type ComputerTool = (typeof COMPUTER_TOOLS)[number];
 export type ComputerRequest = { tenant: string; duty: string; task: string; tool: string; job?: string; month?: string; name?: string };
 
-type Deps = { db: TenantDb; duties: Pick<DutyStore, "get">; now(): string; file?: CompanyComputer };
+type Deps = { db: TenantDb; duties: Pick<DutyStore, "get">; now(): string; file?: DutyComputer };
 export type ComputerAnswer = { ok: true; job?: Job } | { ok: false; reason: string };
 /** The contract, then this company's own file. Both must say yes, and a no is written down once. */
 export async function authorizeComputer(d: Deps, r: ComputerRequest): Promise<ComputerAnswer> {
@@ -35,8 +35,8 @@ async function companyAllows(d: Deps, r: ComputerRequest): Promise<ComputerAnswe
   if ((await d.duties.get(r.tenant, r.duty))?.status !== "active") return no("this duty isn't active");
   const why = whyStopped(await activeStops(d.db, r.tenant, d.now()), r.duty, r.task);
   if (why) return no(why);
-  const file = d.file ?? computerFileOf(r.tenant);
-  const jobs = Object.hasOwn(file.jobs, r.duty) ? file.jobs[r.duty] : [];
+  const file = d.file ?? computerFileOf(r.tenant, r.duty);
+  const jobs = file.orgId === r.tenant && file.duty === r.duty ? file.jobs : [];
   if (!jobs.length) return no("this duty has no computer at this company");
   if (r.tool === "run_job") {
     const job = jobs.find((j) => j === r.job);

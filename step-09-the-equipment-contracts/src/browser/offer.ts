@@ -5,15 +5,16 @@ import type { AdviceOption } from "../records/dsor/policy/actions.ts";
 import type { Books } from "../money/ledger.ts";
 import { addDays, pakistanDate } from "../money/index.ts";
 import type { Records } from "../records/ssor/business.ts";
-import type { CompanyBrowser } from "./company-file.ts";
+import type { DutyBrowser } from "./company-file.ts";
+import { ADVICE } from "./advice.ts";
 import { DUTY } from "./engine.ts";
 
-export async function offerAdvices(d: { orgId: string; file: CompanyBrowser; records: Pick<Records, "startTask">; duties: Pick<DutyStore, "get">; books: Books; now: string }): Promise<number> {
+export async function offerAdvices(d: { orgId: string; file: DutyBrowser; records: Pick<Records, "startTask">; duties: Pick<DutyStore, "get">; books: Books; now: string }): Promise<number> {
   const duty = await d.duties.get(d.orgId, DUTY);
   if (duty?.status !== "active") return 0;
   const today = pakistanDate(d.now);
   let opened = 0;
-  for (const p of d.file.portals.filter((x) => x.submits.includes("remittance-advice"))) {
+  for (const p of d.file.portals.filter((x) => x.submits.includes(ADVICE))) {
     for (const b of d.books.bills.filter((x) => x.supplier === p.supplier)) {
       const paid = d.books.ledger.movements.find((m) => m.kind === "payment" && m.invoice === b.invoice && m.date <= today && m.date >= addDays(today, -7));
       if (!paid) continue;

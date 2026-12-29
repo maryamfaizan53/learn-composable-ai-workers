@@ -8,8 +8,10 @@ export type RunStatus = "running" | "waiting" | "done" | "stopped";
 export type AdviceInput = { action_key: string; params: Record<string, unknown> };
 export type BrowserRun = {
   id: string; key: string; kind: "statement" | "advice"; duty: string; portal: string; input: Partial<AdviceInput>; status: RunStatus;
-  reason: string | null; result: Record<string, unknown> | null; told: boolean; startedAt: string; leaseUntil: string; waitUntil: string | null; endedAt: string | null;
+  reason: string | null; result: Record<string, unknown> | null; told: boolean; pages: Page[]; startedAt: string; leaseUntil: string; waitUntil: string | null; endedAt: string | null;
 };
+/** One page a run opened: what it asked for and, when a form or a redirect led on, where it ended. */
+export type Page = { how: "open" | "form" | "file"; host: string; path: string; to?: string };
 export type StepName =
   | "opened" | "session-lost" | "signed-in" | "asked-a-person" | "took-over" | "handed-back" | "read-again" | "no-hand-back"
   | "statement" | "invoice-file" | "reconciled" | "advices-read" | "submitting" | "submitted" | "closed";
@@ -19,7 +21,7 @@ export type ReconciledDetail = { differences: Difference[] };
 
 const iso = (x: unknown) => (x ? new Date(x as string).toISOString() : null);
 const run = (r: any): BrowserRun => ({
-  id: r.id, key: r.key, kind: r.kind, duty: r.duty, portal: r.portal, input: r.input, status: r.status, reason: r.reason, result: r.result, told: r.told,
+  id: r.id, key: r.key, kind: r.kind, duty: r.duty, portal: r.portal, input: r.input, status: r.status, reason: r.reason, result: r.result, told: r.told, pages: r.pages,
   startedAt: iso(r.started_at)!, leaseUntil: iso(r.lease_until)!, waitUntil: iso(r.wait_until), endedAt: iso(r.ended_at),
 });
 /** Nobody else is driving a run this old: its worker is gone. */
@@ -57,6 +59,13 @@ export function browserStore(db: TenantDb, orgId: string, now: () => string) {
       });
     },
     steps: async (id: string): Promise<BrowserStep[]> => (await tx((q) => q(`SELECT * FROM browser_steps WHERE run_id = $1 ORDER BY seq`, [id]))).rows.map((r) => ({ step: r.step, actor: r.actor, host: r.host, path: r.path, detail: r.detail, at: iso(r.at)! })),
+    /** Written before the page is opened, so what a dead worker had asked for counts too. Undefined at the run's limit. */
+    page: async (id: string, p: Page, most: number): Promise<number | undefined> => {
+      const r = (await tx((q) => q(`UPDATE browser_runs SET pages = pages || $2::jsonb WHERE id = $1 AND jsonb_array_length(pages) < $3 RETURNING jsonb_array_length(pages) AS n`, [id, JSON.stringify([{ how: p.how, host: p.host, path: p.path }]), most]))).rows[0];
+      return r && Number(r.n);
+    },
+    /** Where page number `n` ended, when that isn't what was asked for. */
+    arrived: (id: string, n: number, to: string) => tx(async (q) => { await q(`UPDATE browser_runs SET pages = jsonb_set(pages, ARRAY[($2::int - 1)::text, 'to'], to_jsonb($3::text)) WHERE id = $1`, [id, n, to]); }),
     wait: (id: string, reason: string, until: string) => tx(async (q) => { await q(`UPDATE browser_runs SET status = 'waiting', reason = $2, wait_until = $3 WHERE id = $1 AND status = 'running'`, [id, reason, until]); }),
     /** A person gave the browser back in time. Only one call can win. */
     handedBack: async (id: string) => (await tx((q) => q(`UPDATE browser_runs SET status = 'running', wait_until = NULL, lease_until = $2 WHERE id = $1 AND status = 'waiting' AND wait_until > $3 RETURNING id`, [id, lease(), now()]))).rows.length === 1,

@@ -17,6 +17,7 @@
   "include": [
     "src/**/*.ts",
     "sources/**/*.ts",
+    "portal/**/*.ts",
     "cloudflare.config.ts",
     "wrangler.config.ts"
   ],

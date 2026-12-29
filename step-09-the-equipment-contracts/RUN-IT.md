@@ -43,7 +43,7 @@ With a key of their own, the live day is `npm run replay -- --provider workers-a
 
 1. In your terminal, `npm run migrate` on the branch in `.env`.
 2. Make the queue and the bucket named in `cloudflare.config.ts`. The computer needs Workers Paid and Docker. Without them, remove the parts the comments in that file name.
-3. Put the secrets in from your own terminal: the list is in [docs/deploy.md](docs/deploy.md), and `EVENTS_SIGNING_KEY` and `KEY_<COMPANY>__<SERVICE>` for each shop. `SOURCES_TOKENS`, `ACTIONS_TOKENS`, `PORTAL_ACCOUNTS` and the same `EVENTS_SIGNING_KEY` go to the sources Worker.
+3. Put the secrets in from your own terminal: the list is in [docs/deploy.md](docs/deploy.md), and `EVENTS_SIGNING_KEY` and `KEY_<COMPANY>__<SERVICE>` for each shop. `SOURCES_TOKENS`, `ACTIONS_TOKENS`, `PORTAL_ACCOUNTS` (now on the portal's own Worker, `--mode portal`, with `PORTAL_CONTROL_TOKENS`) and the same `EVENTS_SIGNING_KEY` go to the sources Worker.
 4. Deploy `sources/` first, then the worker. Set `SOURCES_URL`. Both may be on one account: `global_fetch_strictly_public` in `cloudflare.config.ts` lets one Worker reach the other. Step 8's demo failed without it on 26 December 2026.
 5. The owner signs up. Then `npm run identity:seed -- --domain <domain> --yes` and `npm run providers -- --seed --yes`.
 6. Give each duty a route to a model that passed: `npm run providers -- --company <id> --route watch-bills --to workers-ai:@cf/openai/gpt-oss-120b --yes`.

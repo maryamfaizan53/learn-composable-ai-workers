@@ -1,10 +1,11 @@
-// Ledger Desk's Workers, in the bootcamp's format (cf 1.x). One file, five modes, each a separate Worker with its own secrets,
+// Ledger Desk's Workers, in the bootcamp's format (cf 1.x). One file, six modes, each a separate Worker with its own secrets,
 // Durable Objects and Workflows:
 //   (no mode)          the dev Worker, bricks-step-09-worker
 //   --mode staging     never messages anyone on a schedule
 //   --mode production
 //   --mode free        step 19's trial on Cloudflare's free plan: one made-up bakery and the bills duty
 //   --mode sources     the sandbox sources Worker (sources/): test data only, never production
+//   --mode portal      the stand-in Metro Flour portal (portal/): simulation, never production
 // Nothing here deploys by itself: every deploy needs the founder's yes (docs/deploy.md). No secret is ever in this file.
 import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/config";
 
@@ -63,22 +64,31 @@ const browser = (name: string) => ({ BROWSER: bindings.browser({}), BROWSER_RUNN
 
 // Read-only fixtures; no database. Step 11 adds two sandbox actions: their receipts live in a Durable Object, one per company,
 // and only ACTIONS_TOKENS (a second secret) may act. Secrets, never in this file: SOURCES_TOKENS (token to tenant),
-// ACTIONS_TOKENS, EVENTS_SIGNING_KEY and PORTAL_ACCOUNTS (user name to password and customer).
+// ACTIONS_TOKENS and EVENTS_SIGNING_KEY.
 const SOURCES = "bricks-step-09-sources";
 const sourcesWorker = {
   worker: {
     name: SOURCES, entrypoint: "sources/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
     env: {
       SANDBOX: bindings.durableObject({ worker: SOURCES, exportName: "SandboxState" }),
-      PORTAL: bindings.durableObject({ worker: SOURCES, exportName: "PortalState" }),
       EVENTS: bindings.queue({ name: EVENTS_QUEUE }), // step 6: the only producer of the events queue
-      // Step 13: the stand-in Metro Flour portal (simulation) lives at /portal. Its day is fixed to the reference week, so
-      // its statement and the books agree.
-      PORTAL_NOW: bindings.text("2027-03-04T09:00:00+05:00"),
     },
-    exports: { SandboxState: sqlite(), PortalState: sqlite() },
+    exports: { SandboxState: sqlite() },
   },
 };
+/** Step 9: the stand-in Metro Flour portal (simulation), a website of its own. Its day is fixed to the reference week, so its
+ *  statement and the books agree. Secrets: PORTAL_ACCOUNTS and PORTAL_CONTROL_TOKENS. */
+const PORTAL = "bricks-step-09-portal";
+const portalWorker = {
+  worker: {
+    name: PORTAL, entrypoint: "portal/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
+    env: { PORTAL: bindings.durableObject({ worker: PORTAL, exportName: "PortalState" }), PORTAL_NOW: bindings.text("2027-03-04T09:00:00+05:00") },
+    exports: { PortalState: sqlite() },
+  },
+};
+/** Test sources may be used here: the sandbox sources and the stand-in portal. Production never has this switch, so its worker
+ *  opens no stand-in portal whatever a company's file says (src/browser/company-file.ts). */
+const TEST_SOURCES = bindings.text("on");
 
 export default defineConfig((ctx) => {
   switch (ctx.mode) {
@@ -87,7 +97,7 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          env: { ...s.env, ...browser(name), MODEL_ID, DAILY_TOKEN_CAP: bindings.text("60000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("20000") },
+          env: { ...s.env, ...browser(name), TEST_SOURCES, MODEL_ID, DAILY_TOKEN_CAP: bindings.text("60000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("20000") },
           exports: { ...s.exports, BrowserRunner: sqlite(), WorkerComputer: sqlite() },
         },
       };
@@ -128,6 +138,8 @@ export default defineConfig((ctx) => {
     }
     case "sources":
       return sourcesWorker;
+    case "portal":
+      return portalWorker;
     default: {
       const name = "bricks-step-09-worker", s = shared(name);
       return {
@@ -135,7 +147,7 @@ export default defineConfig((ctx) => {
           ...base, name,
           triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events],
           env: {
-            ...s.env, ...browser(name), MODEL_ID,
+            ...s.env, ...browser(name), TEST_SOURCES, MODEL_ID,
             COMPUTER: bindings.durableObject({ worker: name, exportName: "WorkerComputer" }),
             WORKING_FOLDERS: bindings.r2({ name: "bricks-step-09-folders" }),
             // Step 10: mail to the worker's own address goes onto the queue, and its own email leaves through Email Sending.

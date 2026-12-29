@@ -45,7 +45,7 @@ import { resumeWaiting } from "../intake/waiting.ts";
 import { inboxRoleOf } from "../inbox/wire.ts";
 import { carryOn } from "../records/dsor/policy/carry-on.ts";
 import { browserClient, type RunnerNamespace } from "../browser/client.ts";
-import { browserFileOf } from "../browser/company-file.ts";
+import { liveBrowser } from "../browser/company-file.ts";
 import { DUTY as STATEMENT_DUTY } from "../browser/engine.ts";
 import { offerAdvices } from "../browser/offer.ts";
 import { companyView, statementPosted } from "../browser/wire.ts";
@@ -62,6 +62,8 @@ import { policyFor } from "../records/dsor/policy/wire.ts";
 import type { PolicyDeps } from "../records/dsor/policy/authorize.ts";
 
 export type TriggerEnv = {
+  /** "on" only where test sources are allowed, never in production. */
+  TEST_SOURCES?: string;
   DATABASE_URL: string;
   EVENTS_SIGNING_KEY?: string; // a secret, the same value as the sources Worker's
   EVENTS?: { send(body: Envelope): Promise<void> }; // the events queue, for mail to the worker's address
@@ -171,7 +173,7 @@ export async function queue(batch: { messages: readonly QueueMessage[] }, env: T
       // Step 13: "your statement is ready" starts a visit, once a day per portal, and only where the duty is active.
       const arrived: IntakeDeps["arrived"] = async (tenant, item, now) => {
         if (!env.BROWSER_RUNNER || (await w.duties.get(tenant, STATEMENT_DUTY))?.status !== "active") return;
-        for (const portal of statementPosted(tenant, item)) await browserClient(env.BROWSER_RUNNER, tenant).fetchStatement(portal, `mail:${pakistanDate(now)}`);
+        for (const portal of statementPosted(env, tenant, item)) await browserClient(env.BROWSER_RUNNER, tenant).fetchStatement(portal, `mail:${pakistanDate(now)}`);
       };
       await handleBatch(batch.messages, { ...w.intake, results: createNeonResults(db), arrivals: createNeonIntakeLog(db), arrived, trace }); // it logs one line for each company
     } finally {
@@ -217,7 +219,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         arrivals: createNeonIntakeLog(db),
         run: async (x) => {
           if (x.duty === "morning-brief") trace.note({ "bricks.outcome": (await runBrief({ records: w.records, result: x.result, ask, ended: ended(db, w.duties, x.tenant, x.duty), safety: safetyLines(db, x.tenant), allowance: { take: briefGate(createAllowance(db), w.records, x.tenant), deferred: () => deferredLine(w.records, x.tenant) } }, { tenant: x.tenant, duty: x.duty, spec: x.spec, tick: x.tick, missed: x.missed, budget: x.budget, now: at })).written ? "brief" : "stopped" });
-          else if (x.duty === STATEMENT_DUTY && env.BROWSER_RUNNER) for (const p of browserFileOf(x.tenant).portals.filter((y) => y.reads.includes("statement"))) await browserClient(env.BROWSER_RUNNER, x.tenant).fetchStatement(p.id, `scheduled:${pakistanDate(new Date(x.tick).toISOString())}`);
+          else if (x.duty === STATEMENT_DUTY && env.BROWSER_RUNNER) for (const p of liveBrowser(env, x.tenant, STATEMENT_DUTY).portals.filter((y) => y.reads.includes("statement"))) await browserClient(env.BROWSER_RUNNER, x.tenant).fetchStatement(p.id, `scheduled:${pakistanDate(new Date(x.tick).toISOString())}`);
           // Step 14: at 09:00 on a working day the folder is tidied; the close itself starts below, on its day.
           else if (x.duty === CLOSE_DUTY) { if (env.COMPUTER) await computerClient(env.COMPUTER, x.tenant).wake(); }
           else console.log(JSON.stringify({ at: "scheduled-run", tenant: x.tenant, duty: x.duty, tick: new Date(x.tick).toISOString(), missed: x.missed }));
@@ -239,7 +241,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
           if (env.BROWSER_RUNNER && (await w.duties.get(tenant, STATEMENT_DUTY))?.status === "active") {
             await browserClient(env.BROWSER_RUNNER, tenant).wake();
             const at = now();
-            await offerAdvices({ orgId: tenant, file: browserFileOf(tenant), records: w.records, duties: w.duties, books: (await companyView(await w.guarded(tenant), companyOf((await principalOf(db, tenant))!), at)).books, now: at });
+            await offerAdvices({ orgId: tenant, file: liveBrowser(env, tenant, STATEMENT_DUTY), records: w.records, duties: w.duties, books: (await companyView(await w.guarded(tenant), companyOf((await principalOf(db, tenant))!), at)).books, now: at });
           }
           // Step 14: from close day at 09:00, prepare the workbook, or go on with one that waits or was cut off. A finished
           // month, or any other day, starts nothing.

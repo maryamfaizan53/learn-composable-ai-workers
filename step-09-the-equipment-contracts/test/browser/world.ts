@@ -4,9 +4,9 @@
 // is the browser and the supplier; the engine, the record, the policy and the pages are the real ones.
 import { neonGate } from "../../src/role/gate.ts";
 import { Window } from "happy-dom";
-import { advicesOf, codeFor, memoryPortal, openInvoices, portal, type Accounts, type PortalStore, type Switches } from "../../sources/src/portal.ts";
+import { advicesOf, codeFor, memoryPortal, openInvoices, portal, type Accounts, type PortalStore, type Switches } from "../../portal/src/portal.ts";
 import type { Tenant } from "../../src/contracts/fixtures.ts";
-import { browserFileOf, type CompanyBrowser } from "../../src/browser/company-file.ts";
+import { browserFileOf, type DutyBrowser } from "../../src/browser/company-file.ts";
 import { BlockedHost, EXTRACT, SessionLost, type Driver, type View } from "../../src/browser/driver.ts";
 import { browserEngine, DUTY, type EngineDeps } from "../../src/browser/engine.ts";
 import { offerAdvices } from "../../src/browser/offer.ts";
@@ -23,7 +23,7 @@ import { companyOf, guardSources, revokedFor } from "../../src/quarantine/guard.
 import { CS, policyWorld, SB } from "../policy/world.ts";
 
 export { CS, DUTY, SB };
-export const HOST = "bricks-step-09-sources.kiryana-ai.workers.dev";
+export const HOST = "bricks-step-09-portal.kiryana-ai.workers.dev";
 export const PASSWORDS = { [SB]: "made-up-sunrise-pass", [CS]: "made-up-crescent-pass" } as Record<string, string>;
 const ACCOUNTS: Accounts = { "sunrise-buyer": { password: PASSWORDS[SB], tenant: SB as Tenant }, "crescent-buyer": { password: PASSWORDS[CS], tenant: CS as Tenant } };
 const USER = { [SB]: "sunrise-buyer", [CS]: "crescent-buyer" } as Record<string, string>;
@@ -39,7 +39,7 @@ const extract = (html: string, url: string): View => {
 };
 
 /** A company's sessions. `requests` is every request that left a session, `refused` every one the list stopped. */
-export function fakeSessions(file: CompanyBrowser, store: PortalStore, now: () => string) {
+export function fakeSessions(file: DutyBrowser, store: PortalStore, now: () => string) {
   const tabs = new Map<string, Tab>();
   const requests: { session: string; host: string; path: string; method: string; cookie: string }[] = [];
   const refused: string[] = [];
@@ -117,7 +117,7 @@ export async function browserWorld(o: { until?: string } = {}) {
   const store = memoryPortal();
   for (const [orgId, userId] of [[SB, "u-nadia"], [CS, "u-sana"]]) {
     const who = { orgId, userId, role: "owner" as const };
-    const r = await requestChange(w.duties, who, { ...STATEMENT_DUTY.change, fields: { ...STATEMENT_DUTY.change.fields, scope: { from_domains: [browserFileOf(orgId).portals[0].mailDomain], ignore_routine: true } } }, STATEMENT_DUTY.words);
+    const r = await requestChange(w.duties, who, { ...STATEMENT_DUTY.change, fields: { ...STATEMENT_DUTY.change.fields, scope: { from_domains: [browserFileOf(orgId, DUTY).portals[0].mailDomain], ignore_routine: true } } }, STATEMENT_DUTY.words);
     if (!r.ok) throw new Error(r.reason);
     const c = await confirm(w.duties, who, r.dutyId, r.version, "haan");
     if (!c.ok) throw new Error(c.reason);
@@ -132,7 +132,7 @@ export async function browserWorld(o: { until?: string } = {}) {
   const switches = async (t: string, s: Partial<Switches>) => { await store.put(`switches:${t}`, { ...((await store.get<object>(`switches:${t}`)) ?? {}), ...s }); };
   const current = async (t: string) => ({ code: false, captcha: false, password_expired: false, statement: "same", layout: "table", notice: false, ...((await store.get<object>(`switches:${t}`)) ?? {}) }) as Switches;
 
-  const company = async (tenant: string, file = browserFileOf(tenant)) => {
+  const company = async (tenant: string, file = browserFileOf(tenant, DUTY)) => {
     const browser = fakeSessions(file, store, local);
     const deps = await w.depsFor(tenant);
     const p = (await principalOf(w.db, tenant))!;

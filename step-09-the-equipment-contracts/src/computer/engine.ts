@@ -8,7 +8,7 @@ import { addDays, isBankDay, pakistanDate, pakistanTime } from "../money/index.t
 import { dutyRun, neonGate } from "../role/gate.ts";
 import { PROCESS, authorizeComputer, type ComputerTool } from "../records/dsor/policy/computer.ts";
 import type { InboxEntry, Records } from "../records/ssor/business.ts";
-import type { CompanyComputer } from "./company-file.ts";
+import type { DutyComputer } from "./company-file.ts";
 import { checkWorkbook, type Totals } from "./check.ts";
 import type { Folder } from "./folder.ts";
 import { bytesOf, digest, manifestOf, type Inputs } from "./inputs.ts";
@@ -34,7 +34,7 @@ export function closeDue(now: string): string | undefined {
 
 export type EngineDeps = {
   orgId: string;
-  file: CompanyComputer;
+  file: DutyComputer;
   db: TenantDb;
   records: Pick<Records, "addInboxEntry" | "startTask">;
   duties: Pick<DutyStore, "get">;

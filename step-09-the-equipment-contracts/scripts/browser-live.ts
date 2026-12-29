@@ -6,7 +6,7 @@
 //   npm run browser:live -- --provider workers-ai --take-over    the portal asks for a code; you step in and hand back
 //
 // In .env, typed by you: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_BROWSER_TOKEN (permission: Browser Run Edit), PORTAL_PASSWORD
-// (Sunrise's made-up one), ACTIONS_TOKEN (Sunrise's, for the portal's switches), and the model port's settings.
+// (Sunrise's made-up one), PORTAL_CONTROL_TOKEN (Sunrise's, for the portal's switches), and the model port's settings.
 // Browser Run's free plan has 10 browser minutes a day (developers.cloudflare.com/browser-run/limits, 24 Dec 2026); a
 // visit takes well under one, a take-over as long as you do.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ import { BlockedHost } from "../src/browser/driver.ts";
 import { portReader } from "../src/browser/reader.ts";
 import { sessionOptions, type Sessions } from "../src/browser/session-options.ts";
 import { handleTakeOver } from "../src/browser/takeover.ts";
-import type { CompanyBrowser } from "../src/browser/company-file.ts";
+import type { DutyBrowser } from "../src/browser/company-file.ts";
 import { browserWorld, DUTY, HOST, SB } from "../test/browser/world.ts";
 import { NADIA } from "../test/policy/world.ts";
 import { loadRecords, loadRule } from "./qualify.ts";
@@ -46,7 +46,7 @@ function restSessions(account: string, token: string) {
   const open = new Map<string, Live>();
   const ids: string[] = [];
   let last = 0;
-  const start = async (file: CompanyBrowser): Promise<Live> => {
+  const start = async (file: DutyBrowser): Promise<Live> => {
     // The free plan starts one browser in 20 seconds.
     await nap(Math.max(0, last + 21_000 - Date.now()));
     last = Date.now();
@@ -70,7 +70,7 @@ function restSessions(account: string, token: string) {
     return { id, ws, driver: cdpDriver({ send }, async () => ws.readyState === 1) };
   };
   const end = async (l: Live) => { l.ws.close(); await call("DELETE", `/devtools/browser/${l.id}`).catch(() => {}); };
-  const sessions = (file: CompanyBrowser): Sessions => ({
+  const sessions = (file: DutyBrowser): Sessions => ({
     async open(run) {
       const old = open.get(run);
       if (old && old.ws.readyState === 1) return { driver: old.driver, fresh: false, sessionId: old.id };
@@ -108,7 +108,7 @@ function restSessions(account: string, token: string) {
 async function main() {
   const provider = Provider.parse(arg("--provider"));
   const person = process.argv.includes("--take-over");
-  const [account, token, password, control] = ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_BROWSER_TOKEN", "PORTAL_PASSWORD", "ACTIONS_TOKEN"].map(need);
+  const [account, token, password, control] = ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_BROWSER_TOKEN", "PORTAL_PASSWORD", "PORTAL_CONTROL_TOKEN"].map(need);
   const log = createMemoryOutboundLog();
   const ref = { provider, modelId: MODEL[provider] };
   const port = createPort({ config: adapterConfigFromEnv(process.env), policy: ANY_PROVIDER, log, routes: { "read-statement": ref }, isQualified: qualifiedBy(loadRecords(), loadRule()) });
@@ -116,7 +116,7 @@ async function main() {
   if (!route.ok) throw new Error(`no live run, nothing was spent: ${route.refusal.detail}`);
   const switches = async (s: object) => {
     const r = await fetch(`https://${HOST}/portal-control`, { method: "POST", headers: { authorization: `Bearer ${control}`, "content-type": "application/json" }, body: JSON.stringify({ switches: s }) });
-    if (!r.ok) throw new Error(`the portal's switches answered ${r.status}: check ACTIONS_TOKEN and that the sources Worker is deployed`);
+    if (!r.ok) throw new Error(`the portal's switches answered ${r.status}: check PORTAL_CONTROL_TOKEN and that the portal Worker is deployed`);
     return (await r.json()) as { code: string | null };
   };
   await switches({ code: person, captcha: false, password_expired: false, statement: "same", layout: "table", notice: true });

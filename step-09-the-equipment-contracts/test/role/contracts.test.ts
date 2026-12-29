@@ -17,8 +17,8 @@ test("the three schemas, as JSON Schema: a change here is a new version", () => 
   expect({ envelope: z.toJSONSchema(TenantEnvelope), contract: z.toJSONSchema(RoleContract), manifest: z.toJSONSchema(RoleManifest) }).toMatchSnapshot();
 });
 test("the generated file is what the signed files say", () => {
-  expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.2.0.yaml"));
-  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.4.0.yaml"));
+  expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.3.0.yaml"));
+  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.5.0.yaml"));
   expect(DUTIES_DATA).toEqual(yaml("../duties/ledger-desk-duties@1.1.0.yaml"));
 });
 test("a manifest that asks for more than its contract stops the worker at startup", () => {

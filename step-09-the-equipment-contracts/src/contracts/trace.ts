@@ -60,6 +60,9 @@ export const Attributes = z.strictObject({
   "bricks.exposure": z.enum(["in-process", "mcp"]).optional(),
   /** Step 6: what a tool was called with, in an eval only. The exporter drops it, so the store never sees one. */
   "bricks.eval.arguments": z.record(z.string(), z.unknown()).optional(),
+  /** Step 9: the browser session of this run, and every page it opened, as host and path. Never a query string or a token. */
+  "bricks.browser.session_id": z.string().regex(/^[A-Za-z0-9_-]{1,100}$/).optional(),
+  "bricks.browser.pages": z.array(z.string().max(400).regex(/^[a-z0-9.-]+\/[^?#\s]*$/)).max(200).optional(),
   // Filled in by later bricks: optional now, required from the step that adds them.
   "bricks.adapter": z.string().min(1).optional(), // step 12
 });

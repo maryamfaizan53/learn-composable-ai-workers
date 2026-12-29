@@ -34,7 +34,7 @@ export async function computerWorld() {
   /** Changes a company's month-end files, as if its bank had sent something else. */
   const edit: Partial<Record<string, (f: CloseFile) => CloseFile | undefined>> = {};
   const logs: Record<string, unknown>[] = [];
-  const company = async (tenant: string, file = computerFileOf(tenant)) => {
+  const company = async (tenant: string, file = computerFileOf(tenant, DUTY)) => {
     const box = standInBox(w.clock);
     const machine = computerMachine({ box: box.box, storage: memoryStorage(), file, meter, now: () => w.clock.t, readyMs: 2000 });
     const { sources } = await w.depsFor(tenant);

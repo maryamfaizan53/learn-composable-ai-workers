@@ -52,6 +52,29 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "pattern": "^[a-z][a-z0-9_-]{2,63}$",
         "type": "string",
       },
+      "jobs": {
+        "default": [],
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "says": {
+              "maxLength": 400,
+              "minLength": 3,
+              "type": "string",
+            },
+          },
+          "required": [
+            "name",
+            "says",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
       "may": {
         "items": {
           "additionalProperties": false,
@@ -298,6 +321,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
       "never",
       "money_rules",
       "processes",
+      "jobs",
       "asks_a_person",
     ],
     "type": "object",
