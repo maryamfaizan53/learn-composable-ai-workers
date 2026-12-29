@@ -464,6 +464,24 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         ],
         "type": "object",
       },
+      "companies": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "propertyNames": {
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "type": "string",
+            },
+            "type": "object",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
       "contract": {
         "additionalProperties": false,
         "properties": {
@@ -519,6 +537,35 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "const": "model-policies",
         "type": "string",
       },
+      "other_runtimes": {
+        "additionalProperties": {
+          "additionalProperties": false,
+          "properties": {
+            "needs": {
+              "items": {
+                "enum": [
+                  "acts-between-model-calls",
+                  "resumes-the-same-run",
+                  "waits-for-days",
+                  "uses-the-model-port",
+                ],
+                "type": "string",
+              },
+              "type": "array",
+            },
+          },
+          "required": [
+            "needs",
+          ],
+          "type": "object",
+        },
+        "default": {},
+        "propertyNames": {
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+          "type": "string",
+        },
+        "type": "object",
+      },
       "output": {
         "additionalProperties": false,
         "properties": {
@@ -565,7 +612,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "type": "object",
       },
       "schema": {
-        "const": 4,
+        "const": 5,
         "type": "number",
       },
       "servers": {

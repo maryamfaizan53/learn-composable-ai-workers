@@ -2,7 +2,7 @@
 // December 2026: staff may SEE balances (who owes what) and the daily list; everything else stays with the owner. The door,
 // the API, the MCP server, the WhatsApp channel and every Workflow start read this table; anything not listed is denied.
 // "system" is a scheduled process acting for the shop, such as system:export, the founder's answer to a written request.
-import { CONTRACT_DATA } from "../role/role.generated.ts";
+import { CONTRACT_DATA } from "#role";
 
 export type Role = "owner" | "staff" | "system";
 

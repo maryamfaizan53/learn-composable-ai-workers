@@ -3,8 +3,8 @@
 import { BrowserFile, checkBrowserFile, type Portal as PortalData, type READS } from "../contracts/browser.ts";
 import { DutyRegistry } from "../contracts/duty.ts";
 import { JOB } from "../role/job.ts";
-import { DUTIES_DATA } from "../role/role.generated.ts";
-import { FILES as DATA } from "./files.generated.ts";
+import { DUTIES_DATA } from "#role";
+import { FILES as DATA } from "#browser-files";
 
 export type Portal = PortalData & { reads: (typeof READS)[number][]; submits: string[] };
 /** What one duty's browser may do at one company. */

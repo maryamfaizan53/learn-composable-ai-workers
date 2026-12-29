@@ -3,8 +3,8 @@
 import { checkComputerFile, ComputerFile } from "../contracts/computer.ts";
 import { DutyRegistry } from "../contracts/duty.ts";
 import { JOB } from "../role/job.ts";
-import { DUTIES_DATA } from "../role/role.generated.ts";
-import { FILES as DATA } from "./files.generated.ts";
+import { DUTIES_DATA } from "#role";
+import { FILES as DATA } from "#computer-files";
 import { machineCost } from "./price.ts";
 import { COMPUTER_RULES } from "./rules.ts";
 
