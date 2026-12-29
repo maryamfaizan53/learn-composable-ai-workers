@@ -109,4 +109,8 @@ Video link: **TO WRITE**
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe samajh aaya ke worker ko pehle simple tool dena chahiye. Browser aur computer zyada complex aur expensive options hain.
+> * Hard: Jab Metro Flour ka portal change hua to worker ne guess karne ke bajaye ruk kar insaan ko inform kiya. Is se samajh aaya ke kabhi action na lena bhi correct decision hota hai.
+> * Next on my own: Main prompt injection ke bare mein OWASP ki documentation se parhungi.
