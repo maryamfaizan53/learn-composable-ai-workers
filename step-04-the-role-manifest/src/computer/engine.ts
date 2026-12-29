@@ -5,7 +5,8 @@ import type { TenantDb } from "../db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { SpendingStop, describeStop } from "../identity/spending.ts";
 import { addDays, isBankDay, pakistanDate, pakistanTime } from "../money/index.ts";
-import { authorizeComputer, type ComputerTool } from "../policy/computer.ts";
+import { dutyRun, neonGate } from "../role/gate.ts";
+import { PROCESS, authorizeComputer, type ComputerTool } from "../policy/computer.ts";
 import type { InboxEntry, Records } from "../records/index.ts";
 import type { CompanyComputer } from "./company-file.ts";
 import { checkWorkbook, type Totals } from "./check.ts";
@@ -175,6 +176,8 @@ export function computerEngine(d: EngineDeps) {
       if (last?.status === "done") return last;
       const first = await authorizeComputer({ db: d.db, duties: d.duties, now: d.now, file: d.file }, { tenant: d.orgId, duty: DUTY, task: taskOf(month), tool: "start_computer" });
       if (!first.ok) { log({ month, denied: first.reason }); return last; }
+      const start = await dutyRun(neonGate(d), { orgId: d.orgId, dutyId: DUTY, caseId: taskOf(month) }).check({ name: PROCESS });
+      if (start.decision !== "allow") { log({ month, denied: start.reason }); return last; }
       const inputs = await d.inputs(month);
       if (inputs.missing.length) {
         await tell(`close:${month}:missing:${inputs.missing.join("+")}`, month, "follow-up", `I can't prepare the workbook for ${monthName(month)}'s close yet: I don't have ${inputs.missing.join(", ")}. I'll start when ${inputs.missing.length === 1 ? "it arrives" : "they arrive"}. My computer wasn't started.`);

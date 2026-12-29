@@ -1,0 +1,78 @@
+// authorize(action, trustedContext): the one check before every tool, every process and every step that acts (step 4). It
+// decides from the Role Contract, the manifest and what code read from the records. It reads no text, calls no model and
+// changes nothing. What it doesn't know, it denies.
+import type { FigureName, RoleContract } from "./role-contract.ts";
+import type { RoleManifest } from "./role-manifest.ts";
+import type { TenantEnvelope } from "./tenant-envelope.ts";
+
+export type Action = {
+  name: string;
+  /** Companies named anywhere in the arguments. Any but the trusted one is a refusal. */
+  orgs?: string[];
+  amount_pkr?: number;
+  /** In whole rupees, worked out by code. */
+  figures?: Partial<Record<FigureName, number>>;
+};
+export type TrustedContext = {
+  envelope: TenantEnvelope;
+  job: { contract: RoleContract; manifest: RoleManifest };
+  worker: "on" | "off" | "none";
+  /** The status of the duty in the envelope, from the records. */
+  duty: string | null;
+  /** The person's role in this company now, from the records. */
+  role: string | null;
+  runs_today: number;
+};
+export type Decision = { decision: "allow" } | { decision: "deny" | "needs_approval"; rule: string; reason: string };
+
+const deny = (rule: string, reason: string): Decision => ({ decision: "deny", rule, reason });
+/** The name of a duty's run itself, for its number in a day. */
+export const START = "start-duty-run";
+
+export function authorize(a: Action, t: TrustedContext): Decision {
+  const { envelope: e, job: { contract: c, manifest: m } } = t;
+  const other = a.orgs?.find((o) => o !== e.orgId);
+  if (other !== undefined) return deny("own-company-only", "that names another company, and I work only for this one");
+  const banned = c.never.find((n) => n.name === a.name);
+  if (banned) return deny(`never:${a.name}`, banned.says);
+  if (t.worker !== "on" && e.service?.startsWith("worker:")) return deny("worker-on", "I am switched off at this company");
+
+  const duty = e.dutyId ? m.duties.find((d) => d.id === e.dutyId) : undefined;
+  if (e.dutyId) {
+    if (e.userId) return deny("acts-as-itself", "a duty acts as the worker, never as a person");
+    if (!duty) return deny("duty-in-manifest", `the duty "${e.dutyId}" isn't part of my job`);
+    if (t.duty !== "active") return deny("duty-active", `the duty "${e.dutyId}" isn't active`);
+  }
+  if (a.name === START) {
+    const most = { ...m.budget, ...duty?.budget }.runs_per_day;
+    return !duty ? deny("duty-in-manifest", "only a duty has runs") : t.runs_today >= most ? deny("runs-per-day", `I have done my ${most} runs for today`) : { decision: "allow" };
+  }
+  const process = c.processes.find((p) => p.name === a.name);
+  const may = c.may.find((x) => x.name === a.name);
+  if (!process && !may) return deny("not-in-contract", `"${a.name}" isn't something I may do`);
+
+  // Work handed to a process keeps every limit of the worker's own, and gets the process's shorter list on top.
+  if (e.processId) {
+    const p = c.processes.find((x) => x.name === e.processId);
+    if (!p?.may.includes(a.name)) return deny("process-list", `"${a.name}" isn't something the process "${e.processId}" may do`);
+  }
+  const asker = e.dutyId ? "duty" : e.userId ? t.role : e.service!.startsWith("system:") ? "system" : "duty";
+  const askers: readonly string[] = process ? process.started_by : may!.asked_by;
+  if (!asker || !askers.includes(asker)) return deny("who-may-ask", asker ? `the ${asker} can't ask for "${a.name}"` : "only a member of this company can ask");
+  if (asker === "duty") {
+    const list = duty ? (process ? duty.processes : duty.may) : [];
+    if (!list.includes(a.name)) return deny("duty-list", `"${a.name}" isn't something the duty "${e.dutyId ?? "none"}" may do`);
+  }
+  if (process) return { decision: "allow" };
+
+  if (may!.max_amount_pkr !== undefined) {
+    if (a.amount_pkr === undefined) return deny("max-amount", "the amount isn't known, so I can't check it against my limit");
+    if (a.amount_pkr > may!.max_amount_pkr) return deny("max-amount", `Rs ${a.amount_pkr.toLocaleString("en-US")} is above my limit of Rs ${may!.max_amount_pkr.toLocaleString("en-US")}`);
+  }
+  for (const r of c.money_rules.filter((x) => x.applies_to.includes(a.name))) {
+    const have = a.figures?.[r.keep.figure], need = typeof r.keep.at_least === "number" ? r.keep.at_least : a.figures?.[r.keep.at_least];
+    if (have === undefined || need === undefined) return deny(r.id, "the figures behind it aren't known, so I can't check it");
+    if (have < need) return deny(r.id, r.says);
+  }
+  return may!.approved_by.length ? { decision: "needs_approval", rule: "approval", reason: `the ${may!.approved_by.join(" or the ")} must approve "${a.name}" first` } : { decision: "allow" };
+}

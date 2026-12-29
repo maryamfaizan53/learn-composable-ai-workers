@@ -1,6 +1,7 @@
 // Step 9: one whole day through the worker, at simulated time. The sources publish the day's arrivals to the queue, the
 // Cron wakes every 15 minutes, and at 08:15 every object the worker holds is thrown away and built again from the
 // database, as after a crash. The worker is never told: nothing in an event, a prompt or a record says "replay".
+import { dutyRun, neonGate } from "../../src/role/gate.ts";
 import type { Tracer } from "../../src/observability/tracer.ts";
 import { onTick } from "../../src/triggers/tick.ts";
 import { runBrief, type AskBrief } from "../../src/triggers/brief.ts";
@@ -45,7 +46,9 @@ export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, 
   // Step 12: the same guard the deployed worker has, on every simulated day.
   const now = () => new Date(clock.t).toISOString();
   const sources = guardSources(sourcesFor(), companyOf(samplePrincipals().find((p) => p.orgId === tenant)!), revokedFor(db, tenant, DUTY, now));
+  const gate = neonGate({ db, duties, now, ...(trace ? { note: trace.decided } : {}) });
   const bills: BillsDeps = {
+    run: dutyRun(gate, { orgId: tenant, dutyId: DUTY }),
     orgId: tenant, records, duties, sources, putAside: putAsideFor(db, records, tenant, sources, () => {}), allowance: allowanceGate(createAllowance(db), records, tenant), propose: model.propose, rule: DISAGREEMENT_RULE,
     corrections: correctionsFor(createNeonCorrectionStore(db), duties, tenant, DUTY),
     interrupt: { rule: INTERRUPT_RULES.duties[DUTY], classify: interruptClassifier(model.classify) },

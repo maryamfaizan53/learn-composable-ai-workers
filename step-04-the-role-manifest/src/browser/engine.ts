@@ -6,6 +6,7 @@ import { principalOf } from "../identity/principals.ts";
 import { describeStop, SpendingStop, type Meter } from "../identity/spending.ts";
 import type { DutyStore } from "../duties/store.ts";
 import type { Books } from "../money/ledger.ts";
+import { dutyRun, type GateDeps } from "../role/gate.ts";
 import type { Receipt } from "../policy/sandbox.ts";
 import { sha256 } from "../policy/hash.ts";
 import { isPdf, pdfText } from "../quarantine/pdf.ts";
@@ -21,7 +22,10 @@ import { checkReading, differenceLines, READ_SYSTEM, readPrompt, reconcile, Stat
 import { browserStore, type BrowserRun, type StatementDetail, type StepName } from "./store.ts";
 
 export const DUTY = "fetch-supplier-statement";
+/** Its name in the Role Contract. */
+export const PROCESS = "supplier-portal-visit";
 export type EngineDeps = {
+  gate: GateDeps;
   orgId: string;
   file: CompanyBrowser;
   db: TenantDb;
@@ -80,13 +84,20 @@ export function browserEngine(d: EngineDeps) {
   const tell = (r: BrowserRun, key: string, kind: InboxEntry["kind"], text: string) =>
     d.records.addInboxEntry(d.orgId, { actionKey: key, taskId: null, revision: null, kind, text, deliverAt: d.now() }, { duty: r.duty, spendKey: r.id });
 
+  /** Step 4 of Part III: the contract, for starting this process and for what it does. Asked first, so its refusal is written down. */
+  async function contract(caseId: string) {
+    const start = await dutyRun(d.gate, { orgId: d.orgId, dutyId: DUTY, caseId }).check({ name: PROCESS }, { fresh: true });
+    return start.decision !== "allow" ? start : dutyRun(d.gate, { orgId: d.orgId, dutyId: DUTY, processId: PROCESS, caseId }).check({ name: "open-supplier-portal" });
+  }
   /** Read from the database before every step that touches the portal. */
   async function allowed(r: BrowserRun): Promise<string> {
+    const may = await contract(r.id);
     const p = await principalOf(d.db, d.orgId);
     if (!p || p.status !== "on") throw new Stop("I am switched off at this company");
     if ((await d.duties.get(d.orgId, r.duty))?.status !== "active") throw new Stop("this duty isn't active any more");
     const why = whyStopped(await activeStops(d.db, d.orgId, d.now()), r.duty, r.id);
     if (why) throw new Stop(why);
+    if (may.decision !== "allow") throw new Stop(may.reason);
     return p.id;
   }
 

@@ -1,5 +1,6 @@
 // How the deployed worker traces, watches and reads: Cloudflare's own logs are the store. Everything that differs per
 // deployment comes from the Worker's env.
+import { TRACE_NAME } from "../role/job.ts";
 import type { AuditLog } from "../audit/audit.ts";
 import type { Authority } from "../dsor/authority.ts";
 import { catalogEntry, costUsd, Provider } from "../models/catalog.ts";
@@ -29,7 +30,7 @@ export function traceStore(env: TraceEnv, access: ReadAccess = {}): TraceStore {
 export function liveTracer(env: TraceEnv): Tracer {
   const store = traceStore(env);
   const out = createExporter({ policy: POLICY, write: (l) => store.write(l), failed: (error) => console.log(JSON.stringify({ at: "trace-export", failed: error })) });
-  return createTracer({ version: env.CF_VERSION_METADATA?.id || "unknown", kind: "live", now: clockOf(env), onEnd: (t) => out.export(t) });
+  return createTracer({ version: env.CF_VERSION_METADATA?.id || "unknown", manifest: TRACE_NAME, kind: "live", now: clockOf(env), onEnd: (t) => out.export(t) });
 }
 /** A run of an object that lives on its own: the browser, the computer, a conversation. */
 export const traced = <T>(env: TraceEnv, of: RunOf, f: (t: Tracer) => Promise<T>, done?: (x: T) => Note | "nothing"): Promise<T> => {

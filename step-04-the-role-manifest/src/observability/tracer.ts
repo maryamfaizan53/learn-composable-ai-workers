@@ -1,7 +1,8 @@
 // Turns the worker's work into the shared trace (src/contracts/trace.ts). It knows no runtime. One tracer belongs to one
 // invocation, which handles one run at a time; a run is a root span, and each model or tool call inside it a child.
 // It never changes the work: what the work returns or throws comes out as it was, whatever tracing does.
-import { SEMCONV, type Attributes, type Span, type Trace, type Wake } from "../contracts/trace.ts";
+import type { Decision } from "../contracts/authorize.ts";
+import { DECISIONS, SEMCONV, type Attributes, type Span, type Trace, type Wake } from "../contracts/trace.ts";
 
 export type RunOf = { org: string; wake: Wake; dutyId?: string; eventId?: string; requestId?: string; userId?: string; arrivedAt?: string };
 export type Note = Partial<Attributes>;
@@ -10,12 +11,16 @@ export interface Tracer {
   child<T>(name: string, own: (x: T | undefined) => Note, f: () => Promise<T>, failed?: (x: T) => string | undefined): Promise<T>;
   /** Adds what became known to the run that is under way. */
   note(n: Note): void;
+  /** What the gate answered: the run keeps the strictest (step 4). */
+  decided(d: Decision): void;
 }
 
+/** Without the last digits of a computer's sum: 3.7176840000001903 would look like an amount. */
+const tidy = (n: number, digits: number) => Math.round(n * 10 ** digits) / 10 ** digits;
 /** The error's name only: its message can quote a value. */
 export const errorType = (e: unknown) => (e instanceof Error ? e.name : "Error") || "Error";
 
-export function createTracer(d: { version: string; kind: "live" | "eval"; now: () => number; onEnd: (t: Trace) => void; newId?: () => string }): Tracer {
+export function createTracer(d: { version: string; /** worker/version of the role manifest. */ manifest: string; kind: "live" | "eval"; now: () => number; onEnd: (t: Trace) => void; newId?: () => string }): Tracer {
   const newId = d.newId ?? (() => crypto.randomUUID());
   let open: { of: RunOf; root: Span; spans: Span[]; envelope: Note } | undefined;
   const at = () => new Date(d.now()).toISOString();
@@ -24,7 +29,7 @@ export function createTracer(d: { version: string; kind: "live" | "eval"; now: (
   return {
     async run(of, f, done) {
       const outer = open, id = newId(), requestId = of.requestId ?? id;
-      const envelope: Note = clean({ "bricks.org_id": of.org, "bricks.user_id": of.userId ?? `worker:${of.org}`, "bricks.request_id": requestId, "bricks.worker.version": d.version, "bricks.duty_id": of.dutyId, "bricks.event_id": of.eventId, "bricks.run_kind": d.kind });
+      const envelope: Note = clean({ "bricks.org_id": of.org, "bricks.user_id": of.userId ?? `worker:${of.org}`, "bricks.request_id": requestId, "bricks.worker.version": d.version, "bricks.manifest.version": d.manifest, "bricks.duty_id": of.dutyId, "bricks.event_id": of.eventId, "bricks.run_kind": d.kind });
       const root: Span = {
         trace_id: id, span_id: id, parent_span_id: null, name: `invoke_agent ${of.dutyId ?? "worker"}`, at: at(), duration_ms: 0, status: "ok",
         attributes: { ...envelope, "gen_ai.operation.name": "invoke_agent", "bricks.wake": of.wake, ...(of.arrivedAt ? { "bricks.waited_ms": Math.max(0, d.now() - Date.parse(of.arrivedAt)) } : {}) } as Attributes,
@@ -45,8 +50,8 @@ export function createTracer(d: { version: string; kind: "live" | "eval"; now: (
         throw e;
       } finally {
         open = outer;
-        root.duration_ms = performance.now() - began;
-        root.attributes["bricks.cost_usd"] = mine.spans.slice(1).reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0);
+        root.duration_ms = tidy(performance.now() - began, 1);
+        root.attributes["bricks.cost_usd"] = tidy(mine.spans.slice(1).reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0), 9);
         // The task is often known only at the end, and it links every span of the run.
         const caseId = root.attributes["bricks.case_id"];
         if (caseId) for (const s of mine.spans) s.attributes["bricks.case_id"] = caseId;
@@ -68,13 +73,19 @@ export function createTracer(d: { version: string; kind: "live" | "eval"; now: (
         error = errorType(e);
         throw e;
       } finally {
-        span.duration_ms = performance.now() - began;
+        span.duration_ms = tidy(performance.now() - began, 1);
         Object.assign(span.attributes, clean(own(x)), error ? { "error.type": error } : {});
         if (error) span.status = "error";
       }
     },
     note(n) {
       if (open) Object.assign(open.root.attributes, clean(n));
+    },
+    decided(x) {
+      if (!open) return;
+      const a = open.root.attributes, now = x.decision === "deny" ? "refused" : x.decision === "needs_approval" ? "needs-approval" : "allowed";
+      const was = a["bricks.authorize.decision"];
+      if (!was || DECISIONS.indexOf(now) > DECISIONS.indexOf(was)) a["bricks.authorize.decision"] = now;
     },
   };
 }

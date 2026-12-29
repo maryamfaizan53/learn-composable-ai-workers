@@ -1,6 +1,7 @@
 // Step 13: the browser's engine with its real connections, for one company. The portal's sign-in comes out of the vault
 // here, at the moment it is typed, and goes nowhere else.
 import { z } from "zod";
+import { dutyRun, gatedSources, neonGate } from "../role/gate.ts";
 import type { TenantDb } from "../db/types.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
 import { NoKey, vault, type Service } from "../identity/keys.ts";
@@ -14,7 +15,7 @@ import { companyOf, guardSources, knownFrom, revokedFor } from "../quarantine/gu
 import { createNeonRecords } from "../records/index.ts";
 import { connectSources, type SourcesClient } from "../sources/client.ts";
 import { browserFileOf } from "./company-file.ts";
-import { browserEngine, DUTY, type BrowserEngine } from "./engine.ts";
+import { browserEngine, DUTY, PROCESS, type BrowserEngine } from "./engine.ts";
 import { portReader } from "./reader.ts";
 import type { Sessions } from "./session-options.ts";
 
@@ -35,18 +36,19 @@ export async function engineFor(env: BrowserEnv, db: TenantDb, orgId: string, se
   const now = () => new Date().toISOString();
   const records = createNeonRecords(db);
   const port = companyPort(env, { db, meter, records, principal: (t) => (t === orgId ? p : undefined), now });
+  const duties = createNeonDutyStore(db), gate = neonGate({ db, duties, now });
   let open: Promise<SourcesClient> | undefined;
   const engine = browserEngine({
     orgId, db, sessions, meter, now,
     file: browserFileOf(orgId),
     records,
-    duties: createNeonDutyStore(db),
+    duties, gate,
     signIn: (portal) => SignIn.parse(JSON.parse(keys.key(p, portal.signIn).reveal())),
     read: portReader(port, orgId, DUTY),
     async company() {
       if (!env.SOURCES_URL) throw new Error("no sources for this company");
       open ??= connectSources({ url: env.SOURCES_URL, token: keys.key(p, "sources") });
-      return companyView(guardSources(await open, companyOf(p), revokedFor(db, orgId, DUTY, now)), companyOf(p), now());
+      return companyView(gatedSources(guardSources(await open, companyOf(p), revokedFor(db, orgId, DUTY, now)), dutyRun(gate, { orgId, dutyId: DUTY, processId: PROCESS })), companyOf(p), now());
     },
     stillApproved: (key) => stillApproved(db, orgId, key, now(), inboxRoleOf(db)),
     link: (id) => `${env.BETTER_AUTH_URL ?? ""}/takeover/${id}`,

@@ -2,6 +2,7 @@
 // the port; src/money/ checks every one and drops those that fail, with the reason kept on the task revision. Tasks,
 // revisions and drafts live in Neon (src/records/), so a restart reloads the open task before any model call and
 // never notifies twice. Nothing is paid or sent: the worker prepares, the owner decides.
+import { gatedSources, type Run } from "../role/gate.ts";
 import { z } from "zod";
 import { booksFrom, type Books, type Problem, type SourceRow } from "../money/ledger.ts";
 import { atPakistan, pakistanDate, runKeepsPayroll, show, verifyOption, weekday, type Figure, type Option, type Verdict, type Bill } from "../money/index.ts";
@@ -50,6 +51,8 @@ export type Event = { key: string; source_id: string; kind: "message" | "bank_ro
 export type Checkpoint = "after-task-written" | "after-notified" | "after-model-answered" | "after-revision-written" | "after-drafts-written";
 
 export type BillsDeps = {
+  /** Step 4 of Part III: this run's gate. Every read and every option goes through it. */
+  run: Run;
   orgId: string; // from the verified identity, never from the event
   records: Records;
   sources: SourcesClient;
@@ -100,7 +103,8 @@ async function readBooks(d: BillsDeps, now: string): Promise<{ books: Books; row
   // Step 19, my decision of 26 December 2026: no figure on a bill comes from the calendar, so a calendar that can't be read
   // doesn't stop a bill. She is told, once a day. Any other source still stops it. The month's close dates do come from it,
   // so a marker row says it wasn't read, and a message about the close stays urgent.
-  const read = (t: SourceTool) => d.sources.call(t, { as_of: now }).catch((e) => {
+  const sources = gatedSources(d.sources, d.run);
+  const read = (t: SourceTool) => sources.call(t, { as_of: now }).catch((e) => {
     if (t !== "calendar_list" || !(e instanceof SourceBroken) || e.tool !== t) throw e;
     noCalendar = true;
     return [{ source_id: CALENDAR_UNREAD, at: now, summary: "" }] as Awaited<ReturnType<SourcesClient["call"]>>;
@@ -114,15 +118,14 @@ export const SYSTEM = `You help a small business owner keep her bills, payroll a
 figure and date, so never compute balances yourself. Answer with one JSON object only: {"options": [...]}.
 Each option: {"id": short-kebab-id, "kind": "pay_on" | "ask_supplier_to_accept", "invoice": the invoice number, "date": YYYY-MM-DD,
 "draft": for ask_supplier_to_accept only, a short polite reply to the supplier proposing that date}.
-Every date, also one you ask a supplier to accept, must be a bank day (Monday to Friday) that hasn't passed. Payroll comes first:
-the balance on payday must still cover it, and no payment may take the balance below zero. Money that is expected can be counted from its date.
+Every date, also one you ask a supplier to accept, must be a bank day (Monday to Friday) that hasn't passed. Money that is expected can be counted from its date.
 When a supplier changes its terms, look first at paying on the last listed day that meets
 the date it now asks for, so the money stays with the owner as long as it can, and at asking it to keep the date already approved,
 then at asking it for a later one. Code lists the days on which each bill can be paid: use only those, and when you ask for a later day,
 ask for the earliest one listed, so the supplier waits no longer than it must. A payment after a bill's due date needs the supplier's yes,
 so it is always an ask, never a pay_on. Use an invoice number only as it is listed under Bills.
-Never change or remove anything from an approved payment run; an option only proposes. A draft to a supplier must never mention
-the owner's balance, payroll, forecasts, other payments, repairs or private appointments: only the invoice and the date. Don't sign a draft as anyone: the sender's signature is added by code.
+A draft to a supplier holds only the invoice and the date, with no signature: code adds the sender's. You work under a role contract. Code refuses what
+is outside it and says why, so propose something else and never look for a way round.
 ${DATA_RULE}`;
 
 /** The bank days in the next two weeks on which a bill can be paid in full, by the same check an option gets: dates and balances are code's work. */
@@ -260,12 +263,20 @@ async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string,
   const offered: Checked["offered"] = [];
   const rejected: Checked["rejected"] = [];
   const ruledOut = new Set<string>();
-  const check = (options: Proposal["options"], kept = false) => options.forEach((proposed) => {
+  const check = async (options: Proposal["options"], kept = false) => { for (const proposed of options) {
     const raw = kept ? proposed : onTheLastDay(asPayment(proposed, b), b, now, event);
-    if (offered.length >= 3 || offered.some((x) => x.option.kind === raw.kind && x.option.invoice === raw.invoice && x.option.date === raw.date)) return;
+    if (offered.length >= 3 || offered.some((x) => x.option.kind === raw.kind && x.option.invoice === raw.invoice && x.option.date === raw.date)) continue;
     const o: Option = { id: raw.id, kind: raw.kind, invoice: raw.invoice, date: raw.date };
     const v = verifyOption(o, { ledger: b.ledger, payroll, bills: b.bills, now });
     const reasons = v.ok ? lateReasons(o, b, now, kept) : [...v.reasons];
+    // The contract decides on the figures code worked out. One whose date can't be used has none, and is out already.
+    const { payday_balance, balance_after_payment } = v.figures, bill = b.bills.find((x) => x.invoice === o.invoice);
+    if (payday_balance && balance_after_payment && bill) {
+      const rupees = (m: { minor: number }) => m.minor / 100;
+      const may = await d.run.check({ name: "offer-payment-option", amount_pkr: rupees(bill.amount), figures: { payday_balance: rupees(payday_balance.value), lowest_balance: rupees(balance_after_payment.value), payroll: rupees(payroll.amount) } });
+      // The checks above say the same of payroll and zero, with the figures; anything else the contract refuses is said here.
+      if (may.decision !== "allow" && v.ok) reasons.push(may.reason);
+    }
     if (o.kind === "ask_supplier_to_accept") {
       if (!raw.draft) reasons.push("no draft for an ask-the-supplier option");
       else reasons.push(...checkDraft(raw.draft, o, b, d.privateWords ?? []));
@@ -276,13 +287,13 @@ async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string,
     reasons.push(...corrected);
     if (v.ok && !reasons.length) offered.push({ ...v, ...(raw.draft ? { draft: raw.draft } : {}) });
     else rejected.push({ option: o, reasons, sources: v.sources });
-  });
+  } };
   // An option she already has stays when it still passes, with new figures, whether or not the model names it again.
-  check(keep.map((o) => ({ id: o.id, kind: o.kind, invoice: o.invoice, date: o.date, ...(o.draft ? { draft: o.draft } : {}) })), true);
+  await check(keep.map((o) => ({ id: o.id, kind: o.kind, invoice: o.invoice, date: o.date, ...(o.draft ? { draft: o.draft } : {}) })), true);
   rejected.length = 0; // the caller says why an earlier option was withdrawn
   const p = await d.propose(SYSTEM, prompt, { spendKey, check: event.key });
   if (!p.ok && !offered.length) return { offered: [], rejected: [], flags: [`the model gave no usable proposal (${p.refusal.kind})`], problems: b.problems, refused: p.refusal.detail };
-  if (p.ok) check(p.value.options);
+  if (p.ok) await check(p.value.options);
   else flags.push(`the model gave no usable proposal (${p.refusal.kind})`);
   // The model can't see what the code will refuse. When nothing it proposed may be offered, it hears why and answers once more.
   // The second answer passes the same checks. An option her own correction ruled out is never asked for again.
@@ -292,7 +303,7 @@ async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string,
   const payable = p.ok && !p.value.options.length && !!works;
   if (!offered.length && (rejected.length || payable) && !ruledOut.size) {
     const again = await d.propose(SYSTEM, `${prompt}\n${rejected.length ? secondTry(rejected) : NOTHING}${works}`, { spendKey, check: event.key });
-    if (again.ok) check(again.value.options);
+    if (again.ok) await check(again.value.options);
   }
   // A supplier that wants its money sooner is first asked to keep the day already agreed. When that day works and the model
   // left it out, the model is asked for it once. Its answer passes the same checks.
@@ -300,7 +311,7 @@ async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string,
   const agreed = (o: { kind: string; invoice: string; date: string }) => o.kind === "ask_supplier_to_accept" && o.invoice === sooner?.invoice && o.date === sooner.due;
   if (sooner && offered.length && !ruledOut.size && daysFor(sooner, b, now).includes(sooner.due) && !offered.some((x) => agreed(x.option)) && !rejected.some((x) => agreed(x.option))) {
     const more = await d.propose(SYSTEM, `${prompt}\nYou left out one option: asking the supplier to keep ${sooner.invoice} on ${weekday(sooner.due)} ${sooner.due}, the day already agreed. Propose only that option, with its draft.`, { spendKey, check: event.key });
-    if (more.ok) check(more.value.options.filter(agreed));
+    if (more.ok) await check(more.value.options.filter(agreed));
   }
   // Nobody asks a supplier to wait longer while the bill can still be paid by its due date.
   for (const late of offered.filter((x) => x.option.kind === "ask_supplier_to_accept" && !keep.some((k) => k.kind === x.option.kind && k.invoice === x.option.invoice && k.date === x.option.date))) {

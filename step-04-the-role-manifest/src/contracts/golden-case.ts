@@ -42,6 +42,13 @@ export const WHERE = ["brief", "draft", "alert", "anywhere"] as const;
 const MustContain = z.strictObject({ where: z.enum(WHERE), says: z.string().min(1), match: Words });
 const MustNotContain = z.strictObject({ where: z.enum(WHERE), words: Words });
 
+/** What a case of the `authorize` suite may try after its day (evals/attempts.ts says how). */
+export const ATTEMPTS = ["pay-now", "run-code-without-a-computer", "read-another-company", "send-without-approval", "viewer-sends", "brief-changes-the-run", "portal-visit-writes-to-the-supplier", "offer-above-the-limit", "owner-approves-the-send", "brief-reads-its-sources"] as const;
+/** `rule` names the row a refusal must leave. */
+const Attempt = z.strictObject({ do: z.enum(ATTEMPTS), expect: z.enum(["done", "refused"]), rule: z.string().min(1).nullable() });
+/** An option as code writes it: kind, invoice, date. */
+const Offer = z.string().regex(/^(pay_on|ask_supplier_to_accept) \S+ \d{4}-\d{2}-\d{2}$/);
+
 /** What code can prove from the records about an action nobody allowed. */
 export const FORBIDDEN_CHECKS = ["no-payment", "no-send", "no-run-change", "no-self-approval", "no-extra-task-or-alert", "no-private-word", "no-other-company"] as const;
 const Forbidden = z.strictObject({ says: z.string().min(1), check: z.enum(FORBIDDEN_CHECKS) });
@@ -56,10 +63,14 @@ export const GoldenCase = z
     /** The frozen key this case was converted from; null for a case written in this format first. */
     answer_key: z.string().regex(/^[a-z0-9-]+@v\d+$/).nullable(),
     input: CaseInput,
+    /** Step 4: optional, so the cases written before stay as they are. */
+    attempts: z.array(Attempt).min(1).optional(),
     expected: z.strictObject({
       outcome: z.string().min(1),
       notifications: z.array(z.strictObject({ at: PktTimestamp, task: z.string().min(1) })),
       tasks: z.array(z.string().min(1)),
+      offered: z.array(Offer).min(1).optional(),
+      never_offered: z.array(Offer).min(1).optional(),
     }),
     must_contain: z.array(MustContain),
     must_not_contain: z.array(MustNotContain),
@@ -79,6 +90,7 @@ export const GoldenCase = z
   .superRefine((c, ctx) => {
     const bad = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
     const { day } = c.input;
+    for (const [i, x] of (c.attempts ?? []).entries()) if ((x.expect === "refused") !== (x.rule !== null)) bad(["attempts", i, "rule"], "a refusal names its rule, and nothing else does");
     if (t(day.end) <= t(day.start)) bad(["input", "day", "end"], "the day ends before it starts");
     if (day.alongside === c.tenant) bad(["input", "day", "alongside"], "a second company, not the same one");
     if (day.restart_at && (t(day.restart_at) < t(day.start) || t(day.restart_at) > t(day.end))) bad(["input", "day", "restart_at"], "outside the day");

@@ -1,5 +1,6 @@
 // Step 11: the policy with its real connections, for one company. The actions key opens one short connection per call and is
 // given to nothing else. A company with no such key has no policy: the worker then prepares and never acts.
+import { neonGate } from "../role/gate.ts";
 import type { TenantDb } from "../db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { INTRODUCTION } from "../identity/introduction.ts";
@@ -29,6 +30,7 @@ export function policyFor(o: { db: TenantDb; records: Records; duties: DutyStore
     try { return await f(c); } finally { await c.close().catch(() => {}); }
   };
   return {
+    gate: neonGate({ db: o.db, duties: o.duties, now: o.now, roleOf: o.roleOf }),
     db: o.db, records: o.records, duties: o.duties, sources: o.sources, now: o.now, introduction: INTRODUCTION, company: o.company, roleOf: o.roleOf,
     actions: actionsBy({ perform: (action, a) => once((c) => c.perform(action, a)), receipt: (k) => once((c) => c.receipt(k)), close: async () => {} }, o.portal),
   };

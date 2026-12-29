@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 import { buildActionsServer, buildSourcesServer } from "../../sources/src/server.ts";
 import { memorySandbox } from "../../sources/src/sandbox.ts";
+import { neonGate } from "../../src/role/gate.ts";
 import type { Tenant } from "../../src/contracts/fixtures.ts";
 import { confirm, requestChange } from "../../src/duties/duties.ts";
 import { NADIA_DUTIES } from "../../src/duties/nadia.ts";
@@ -84,7 +85,10 @@ export async function policyWorld(o: { until?: string } = {}) {
       },
       close: async () => {},
     };
-    return { db, records: w.records, duties: w.duties, sources, actions, now: () => new Date(w.clock.t).toISOString(), introduction: TEST_INTRODUCTION, company: tenant === SB ? "Sunrise Bakery" : "Crescent Sweets", privateWords: ["Dr. Haroon", "Haroon"], roleOf: async (org, u) => roles[`${org}/${u}`] };
+    const now = () => new Date(w.clock.t).toISOString(), roleOf = async (org: string, u: string) => roles[`${org}/${u}`];
+    // Step 4 of Part III: the deployed worker's own gate, on this database.
+    const gate = neonGate({ db, duties: w.duties, now, roleOf });
+    return { gate, db, records: w.records, duties: w.duties, sources, actions, now: () => new Date(w.clock.t).toISOString(), introduction: TEST_INTRODUCTION, company: tenant === SB ? "Sunrise Bakery" : "Crescent Sweets", privateWords: ["Dr. Haroon", "Haroon"], roleOf: async (org, u) => roles[`${org}/${u}`] };
   };
   const d = await depsFor(SB);
   const task = (await w.records.openTasks(SB))[0];

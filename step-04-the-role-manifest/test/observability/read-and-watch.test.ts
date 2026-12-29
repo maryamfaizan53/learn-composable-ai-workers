@@ -13,7 +13,7 @@ import { pgliteTenantDb } from "../contract/pglite-db.ts";
 
 const NOW = Date.parse("2027-03-03T08:00:00+05:00"), DAY = 86_400_000, clock = { t: NOW };
 const store = memoryTraceStore();
-const out = createExporter({ policy: POLICY, write: store.write }), t = createTracer({ version: "t", kind: "live", now: () => clock.t, onEnd: (x) => out.export(x) });
+const out = createExporter({ policy: POLICY, write: store.write }), t = createTracer({ version: "t", manifest: "w@1.0.0", kind: "live", now: () => clock.t, onEnd: (x) => out.export(x) });
 const run = (org: string, eventId: string, at = NOW) => { clock.t = at; return t.run({ org, wake: "event", dutyId: "watch-bills", eventId }, async () => t.note({ "bricks.case_id": "metro-flour-terms", "bricks.outcome": "tasksCreated", "bricks.interruption": "notify-now", "bricks.acted": true })); };
 let db: Awaited<ReturnType<typeof pgliteTenantDb>>;
 beforeAll(async () => {

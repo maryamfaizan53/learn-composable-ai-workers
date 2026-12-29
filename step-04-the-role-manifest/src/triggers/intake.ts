@@ -18,6 +18,7 @@ import { stoppedEntry, switchedOffEntry } from "../identity/stopped.ts";
 import { NoModelStop, noModelEntry } from "../switch/stop.ts";
 import { AllowanceStop, limitEntry, noAddOnEntry } from "../allowance/allowance.ts";
 import { waitsFor } from "../allowance/gate.ts";
+import { START } from "../contracts/authorize.ts";
 import type { Tracer } from "../observability/tracer.ts";
 
 export type QueueMessage = { id: string; body: unknown; attempts: number; ack(): void; retry(o?: { delaySeconds?: number }): void };
@@ -135,7 +136,8 @@ async function handleKnown(env: Envelope, d: IntakeDeps, seen: Seen): Promise<Ou
   const id = sourceEventId({ kind: env.kind, source_id: item.source_id ?? env.source_event_id, message_id: item.message_id, version: item.version, at: item.at ?? env.arrived_at });
   if (!id.ok && !(id.source && EVENT_IDENTITY.no_id === "ask-owner")) throw new Error(id.reason);
   const given = await d.billsFor(env.tenant);
-  const bills: BillsDeps = { ...given, notify: (n) => { seen.told = true; given.notify?.(n); } };
+  const run = given.run.with({ dutyId: env.duty ?? BILLS, eventId: item.source_id ?? env.source_event_id, requestId: env.request_id });
+  const bills: BillsDeps = { ...given, run, notify: (n) => { seen.told = true; given.notify?.(n); } };
   const now = d.now();
   const key = id.ok ? eventKey(env.duty ?? BILLS, id.source, id.id) : `${env.duty ?? BILLS}/no-id/${item.source_id ?? env.source_event_id}`;
   seen.key = key;
@@ -156,6 +158,12 @@ async function handleKnown(env: Envelope, d: IntakeDeps, seen: Seen): Promise<Ou
   if (revokedSources(stops.filter((s) => s.duty === null), duty).includes(SOURCE_OF[env.kind])) {
     const s = SOURCE_OF[env.kind];
     await bills.records.stopWork(env.tenant, { duty, spendKey: null, at: now, why: `${s} is disconnected`, entry: { actionKey: `disconnected:${s}:${stops.find((x) => x.target === s)!.id}`, taskId: null, revision: null, kind: "stopped", text: `You disconnected my access to your ${s}, so I read nothing from it and what arrives waits. Don't act on the options in an open task: I can't check them. Connect it again at /sources.`, deliverAt: deliverAfterQuietHours(now, { from: "22:00", to: "07:00" }, false) }, waiting: { eventKey: key, envelope: env } });
+    return "waiting";
+  }
+  // Step 4 of Part III: the run itself is asked first. Past the day's number it waits, and the next day takes it up.
+  const start = await run.check({ name: START }, { fresh: true });
+  if (start.decision === "deny" && start.rule === "runs-per-day") {
+    await bills.records.stopWork(env.tenant, { duty, spendKey: null, at: now, why: start.reason, entry: { actionKey: `runs-per-day:${duty}:${now.slice(0, 10)}`, taskId: null, revision: null, kind: "stopped", text: `${start.reason}, so what arrives now waits until tomorrow. Please look at your mailbox and bank yourself today.`, deliverAt: now }, waiting: { eventKey: key, envelope: env } });
     return "waiting";
   }
   if (!id.ok) return askOwner(env, bills, key, id.reason, item.summary ?? "", now);

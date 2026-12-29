@@ -8,6 +8,7 @@
 // company's own verified addresses (step 10).
 import { createAllowance } from "../allowance/allowance.ts";
 import { allowanceGate, briefGate, CHECKED, deferredLine } from "../allowance/gate.ts";
+import { dutyRun, neonGate } from "../role/gate.ts";
 import { neonTenantDb } from "../db/neon.ts";
 import { DUTY as BILLS_DUTY, portProposer, type BillsDeps } from "../duties/bills.ts";
 import { interruptClassifier, portClassifier } from "../interrupt/classify.ts";
@@ -135,10 +136,11 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
   const served = new Set(clocks.map((t) => t.tenant));
   // Step 12: nothing in the worker holds a company's raw sources. The guard leaves out what is hostile and what was disconnected.
   const guarded = async (tenant: string) => guardSources(tracedSources(sources.get(tenant), trace), companyOf(principals.get(tenant)!), revokedFor(db, tenant, BILLS_DUTY, now));
+  const gate = neonGate({ db, duties, now, roleOf: inboxRoleOf(db), note: trace.decided });
   const billsFor = async (tenant: string): Promise<BillsDeps> => {
     const safe = await guarded(tenant);
     return {
-    orgId: tenant, records, duties, sources: safe, putAside: putAsideFor(db, records, tenant, safe), allowance: allowanceGate(allowance, records, tenant), propose: portProposer(port, tenant), rule: DISAGREEMENT_RULE,
+    run: dutyRun(gate, { orgId: tenant, dutyId: BILLS_DUTY }), orgId: tenant, records, duties, sources: safe, putAside: putAsideFor(db, records, tenant, safe), allowance: allowanceGate(allowance, records, tenant), propose: portProposer(port, tenant), rule: DISAGREEMENT_RULE,
     corrections: corrections(db, duties, tenant, BILLS_DUTY), interrupt: { rule: INTERRUPT_RULES.duties[BILLS_DUTY], classify: interruptClassifier(portClassifier(port, tenant)) },
     };
   };

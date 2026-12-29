@@ -1,5 +1,6 @@
 // One simulated world for the dedupe and triggers suites: Neon (PGlite, real migrations, forced RLS), Nadia's duties
 // confirmed, recorded model answers counted per tenant, the sources bundle, and the events queue.
+import { dutyRun, neonGate } from "../../src/role/gate.ts";
 import { confirm, requestChange } from "../../src/duties/duties.ts";
 import { NADIA, NADIA_DUTIES } from "../../src/duties/nadia.ts";
 import { createNeonDutyStore, createMemoryDutyStore, type DutyStore } from "../../src/duties/store.ts";
@@ -45,8 +46,9 @@ export async function world(o: { neon?: boolean; answers?: Partial<Record<string
   const memory: MemoryDeps = { store: corrections, now: at, past: pastFrom(records, (t) => sources[t], at), ...(o.memoryRules ? { rules: o.memoryRules } : {}) };
   // Step 12: with a database, every world has the deployed worker's guard and its stops.
   const guarded = Object.fromEntries([SB, CS].map((t) => [t, db ? guardSources({ call: (...a) => sources[t].call(...a), close: async () => {} }, companyOf(samplePrincipals().find((p) => p.orgId === t)!), revokedFor(db, t, "watch-bills", at)) : undefined]));
+  const gate = db ? neonGate({ db, duties, now: at }) : undefined;
   const billsFor = (tenant: string): BillsDeps =>
-    deps({ orgId: tenant, records, sources: guarded[tenant] ?? sources[tenant], ...(db && guarded[tenant] ? { putAside: putAsideFor(db, records, tenant, guarded[tenant]!, () => {}) } : {}), propose: o.propose?.[tenant] ?? models[tenant].propose, ...(tenant === SB ? { duties } : {}), corrections: correctionsFor(corrections, duties, tenant, "watch-bills"), ...(o.leaseMs ? { leaseMs: o.leaseMs } : {}), ...(o.interrupt ? { interrupt: o.interrupt } : {}), clock: () => new Date(clock.t).toISOString() }, notes[tenant] as never);
+    deps({ ...(gate && tenant === SB ? { run: dutyRun(gate, { orgId: tenant, dutyId: "watch-bills" }) } : {}), orgId: tenant, records, sources: guarded[tenant] ?? sources[tenant], ...(db && guarded[tenant] ? { putAside: putAsideFor(db, records, tenant, guarded[tenant]!, () => {}) } : {}), propose: o.propose?.[tenant] ?? models[tenant].propose, ...(tenant === SB ? { duties } : {}), corrections: correctionsFor(corrections, duties, tenant, "watch-bills"), ...(o.leaseMs ? { leaseMs: o.leaseMs } : {}), ...(o.interrupt ? { interrupt: o.interrupt } : {}), clock: () => new Date(clock.t).toISOString() }, notes[tenant] as never);
   const intake = { signingKey: KEY, isTenant: (t: string) => served.has(t), billsFor, ...(db ? { stops: (t: string, now: string) => activeStops(db, t, now) } : {}), clock };
   return {
     db,

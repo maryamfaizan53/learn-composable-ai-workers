@@ -35,6 +35,7 @@
     "evals": "npm run evals:run && npm run evals:gate",
     "evals:run": "node --env-file-if-exists=.env --experimental-strip-types evals/run.ts",
     "traces": "node --experimental-strip-types scripts/traces.ts",
+    "role:build": "node --experimental-strip-types scripts/build-role.ts",
     "evals:gate": "node --experimental-strip-types evals/gate.ts",
     "holdout:lock": "node --experimental-strip-types scripts/seal-holdout.ts",
     "evals:part-ii": "npm run evals:reference-day && npm run evals:dates && npm run evals:duties && npm run evals:dedupe && npm run evals:triggers && npm run evals:alerts && npm run evals:inbox && npm run evals:memory && npm run evals:identity && npm run evals:authority && npm run evals:approval && npm run evals:day && npm run gate && npm run evals:untrusted && npm run evals:cross-tenant && npm run evals:interruption && npm run evals:browser && npm run evals:computer && npm run evals:budget && npm run evals:portability",

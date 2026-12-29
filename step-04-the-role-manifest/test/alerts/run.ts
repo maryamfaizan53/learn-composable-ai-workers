@@ -1,5 +1,6 @@
 // Step 7: run a day through the bills duty with interruption rules, and score what it sent against the labels.
 // The worker never sees a label: the runner keeps them beside the run and compares afterwards.
+import { memoryRun } from "../role/harness.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { onBankRow, onMessage, type BillsDeps, type Event } from "../../src/duties/bills.ts";
 import { Classification, isUrgent, type EventClass } from "../../src/interrupt/classes.ts";
@@ -85,6 +86,7 @@ export async function runDay(day: Day, system: System, rule: DutyRule, opts: { r
   const classes: Record<string, EventClass> = {};
   const classify = interruptClassifier(propose);
   const d: BillsDeps = {
+    run: memoryRun(day.tenant),
     orgId: day.tenant,
     records,
     sources: sourcesFor(day, opts.edit),

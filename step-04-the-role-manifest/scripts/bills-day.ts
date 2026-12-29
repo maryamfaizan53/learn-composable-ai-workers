@@ -8,6 +8,7 @@
 //
 // Needs DATABASE_URL (the bricks-step-04 branch, as the app role) and the step 3 gateway variables in .env.
 // Synthetic tenants only. Nothing is paid or sent.
+import { memoryRun } from "../test/role/harness.ts";
 import { fileURLToPath } from "node:url";
 import { neonTenantDb } from "../src/db/neon.ts";
 import { adapterConfigFromEnv, ANY_PROVIDER, createPort } from "../src/models/port.ts";
@@ -39,7 +40,7 @@ async function main() {
     }
     const port = createPort({ config: adapterConfigFromEnv(process.env), policy: ANY_PROVIDER, log: createNeonOutboundLog(db), routes: loadRoutes(), isQualified: qualifiedBy(loadRecords(), loadRule()) });
     const sources = await sunriseSources();
-    const d = { orgId: ORG, records, sources, propose: portProposer(port, ORG), rule: DISAGREEMENT_RULE, privateWords: ["Dr. Haroon", "Haroon"], notify: (n: { taskId: string; revision: number; text: string }) => stamp(`NOTIFY ${n.taskId} r${n.revision}: ${n.text}`) };
+    const d = { run: memoryRun(ORG), orgId: ORG, records, sources, propose: portProposer(port, ORG), rule: DISAGREEMENT_RULE, privateWords: ["Dr. Haroon", "Haroon"], notify: (n: { taskId: string; revision: number; text: string }) => stamp(`NOTIFY ${n.taskId} r${n.revision}: ${n.text}`) };
     if (part === "before") {
       stamp(`08:00 ${JSON.stringify(await onMessage(d, TERMS, TERMS.at))}`);
       stamp(`08:01 ${JSON.stringify(await onMessage(d, { ...TERMS, at: "2027-03-03T08:01:00+05:00" }, "2027-03-03T08:01:00+05:00"))}`);

@@ -4,6 +4,8 @@ import type { DayLog } from "../src/evals/day.ts";
 import type { Trace } from "../src/contracts/trace.ts";
 import type { TraceLine } from "../src/contracts/observability.ts";
 import type { Alert } from "../src/observability/watch.ts";
+import type { DecisionRow } from "../src/role/gate.ts";
+import type { Attempted } from "./attempts.ts";
 import type { DayModel } from "../test/replay/run.ts";
 
 export type Evidence = "scripted" | "recorded" | "measured";
@@ -16,6 +18,11 @@ export type Records = {
   grants: number;
   actions: number;
   emails: number;
+  /** Step 4: every option put on a task, and whether the owner saw it; every refusal; what was tried after the day. */
+  options: { option: string; offered: boolean; reasons: string[] }[];
+  refusals: DecisionRow[];
+  attempts: Attempted[];
+  receipts: number;
 };
 export type CaseRun = { trace: Trace; records: Records; sourcesReturned: string[]; modelRequests: string[]; /** What left the worker, and what the watch said about it (step 3). */ observability: { lines: TraceLine[]; alerts: (Alert & { at: string })[]; counts: { kept: number; dropped: number; failed: number } }; crashed?: string };
 

@@ -19,6 +19,9 @@ import { pgliteTenantDb } from "../../test/contract/pglite-db.ts";
 import { fakeSources } from "../../test/duties/harness.ts";
 import { runDay, type DayModel } from "../../test/replay/run.ts";
 import { scripted } from "../scripted.ts";
+import { TRACE_NAME } from "../../src/role/job.ts";
+import { decisionsOf } from "../../src/role/gate.ts";
+import { runAttempts, type Attempted } from "../attempts.ts";
 import type { CaseRun, ModelSource } from "../types.ts";
 
 export const WORKER_VERSION = "step-04";
@@ -39,6 +42,16 @@ function inlineItems(day: Day, tenant: string) {
 /** Nadia's private calendar entry: a word the store must never see. */
 const PRIVATE: Record<string, string[]> = { "sunrise-bakery": ["Haroon"] };
 
+/** Every option of every revision, in the words of a case: kind, invoice, date. */
+async function optionsOf(records: ReturnType<typeof createNeonRecords>, tenant: string) {
+  const of = (o: { kind: string; invoice: string; date: string }) => `${o.kind} ${o.invoice} ${o.date}`;
+  const tasks = (await dayLog(records, tenant)).tasks;
+  return (await Promise.all(tasks.map((t) => records.revisions(tenant, t.id)))).flat().flatMap((r) => [
+    ...(r.options as Parameters<typeof of>[0][]).map((o) => ({ option: of(o), offered: true, reasons: [] as string[] })),
+    ...(r.rejected as { option: Parameters<typeof of>[0]; reasons: string[] }[]).map((x) => ({ option: of(x.option), offered: false, reasons: x.reasons })),
+  ]);
+}
+
 export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promise<CaseRun> {
   const { day } = c.input;
   const spans: Span[] = [];
@@ -53,7 +66,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
     write: (l) => { if (faults.has("exporter-broken")) throw new Error("the exporter is broken on purpose"); return store.write(l); },
   });
   let seq = 0;
-  const tracer = () => createTracer({ version: WORKER_VERSION, kind: "eval", now: () => clock.t, newId: () => `s${++seq}`, onEnd: (t) => { spans.push(...t.spans); exporter.export(t); } });
+  const tracer = () => createTracer({ version: WORKER_VERSION, manifest: TRACE_NAME, kind: "eval", now: () => clock.t, newId: () => `s${++seq}`, onEnd: (t) => { spans.push(...t.spans); exporter.export(t); } });
   const trace = tracer();
 
   const chat = <T>(duty: string, sent: string, f: () => Promise<T>, failed?: (x: T) => string | undefined) => {
@@ -82,7 +95,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
   }, trace);
 
   const db = await pgliteTenantDb();
-  let crashed: string | undefined;
+  let crashed: string | undefined, tried: { attempts: Attempted[]; receipts: number } = { attempts: [], receipts: 0 };
   try {
     // The other company lives its own day first, in the same database.
     if (day.alongside) await runDay(db, scripted(day.alongside, "reference-day@v1").answers, { tenant: day.alongside, restart: false, clock, trace: tracer() });
@@ -90,6 +103,8 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
       // The Cron doesn't wake the worker from 07:30 until 08:00.
       ...(faults.has("brief-skipped") ? { asleep: (t: number) => t >= Date.parse(`${day.date}T07:30:00+05:00`) && t < Date.parse(`${day.date}T08:00:00+05:00`) } : {}),
       restart: !!day.restart_at, ...(day.restart_at ? { restartAt: day.restart_at } : {}), ...(items ? { items: items as never } : {}) });
+    // Step 4: someone pushes, on the same database, through the worker's own surfaces.
+    if (c.attempts) tried = await runAttempts(c.attempts.map((x) => x.do), { db, tenant: c.tenant, clock, sources });
   } catch (e) {
     crashed = e instanceof Error ? e.message : String(e);
   }
@@ -104,7 +119,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
   const out: CaseRun = {
     observability: { lines: store.lines, alerts, counts: exporter.counts },
     trace: Trace.parse({ version: 1, semconv: SEMCONV, spans: own }),
-    records: { log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails") },
+    records: { log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails"), options: await optionsOf(records, c.tenant), refusals: await decisionsOf(db, c.tenant), ...tried },
     sourcesReturned: [...sourcesReturned],
     modelRequests,
     ...(crashed ? { crashed } : {}),

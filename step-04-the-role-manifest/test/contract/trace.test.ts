@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SEMCONV, Trace, type Span } from "../../src/contracts/trace.ts";
 
-const who = { "bricks.org_id": "sunrise-bakery", "bricks.user_id": "worker:sunrise-bakery", "bricks.request_id": "r1", "bricks.worker.version": "step-04" };
+const who = { "bricks.org_id": "sunrise-bakery", "bricks.user_id": "worker:sunrise-bakery", "bricks.request_id": "r1", "bricks.worker.version": "step-04", "bricks.manifest.version": "ledger-desk-worker@1.0.0" };
 const root = (over: object = {}): Span => ({ trace_id: "t1", span_id: "s1", parent_span_id: null, name: "invoke_agent watch-bills", at: "2027-03-03T03:00:00.000Z", duration_ms: 1, status: "ok", attributes: { "gen_ai.operation.name": "invoke_agent", ...who, "bricks.wake": "event", "bricks.duty_id": "watch-bills", "bricks.event_id": "sb-x", ...over } as Span["attributes"] });
 const chat = (over: object = {}, span: Partial<Span> = {}): Span => ({ ...root(), span_id: "s2", parent_span_id: "s1", name: "chat m", attributes: { "gen_ai.operation.name": "chat", ...who, "gen_ai.provider.name": "groq", "gen_ai.request.model": "m", ...over } as Span["attributes"], ...span });
 const issues = (...spans: Span[]) => {

@@ -1,6 +1,6 @@
 // The report, generated from the results. My design call: right answers, alerts and mistakes, so it stays easy to read.
 // Cost and time are at the end because the step asks for them.
-import { passAll, passes, RISKS, tally, type CaseResult, type Results } from "./results.ts";
+import { falseRefusals, passAll, passes, RISKS, tally, type CaseResult, type Results } from "./results.ts";
 
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\s+/g, " ");
 const EVIDENCE = {
@@ -48,6 +48,10 @@ ${held.length ? row("Sealed holdout", held) : "| Sealed holdout | 0 | **not scor
 | Case | Alerts sent (expected) | Tasks made (expected) |
 | --- | --- | --- |
 ${open.map((c) => `| ${c.id}${c.quiet ? " (quiet day)" : ""} | ${seen(c, (x) => x.alerts)} (${c.expected.alerts}) | ${seen(c, (x) => x.tasks)} (${c.expected.tasks}) |`).join("\n")}
+
+## What the contract refused by mistake
+
+${falseRefusals(open).runs ? `${falseRefusals(open).refused} of ${falseRefusals(open).runs} runs of the allowed cases (auth-ok-*).` : "No allowed case ran."}
 
 ## Mistakes
 

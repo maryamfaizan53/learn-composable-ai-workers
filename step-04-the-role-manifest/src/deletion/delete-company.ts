@@ -33,6 +33,7 @@ export const PLAN: Plan[] = [
   { store: "browser_runs", count: "SELECT count(*) FROM browser_runs WHERE org_id = $1", run: "DELETE FROM browser_runs WHERE org_id = $1", action: "deleted", note: "step 13: one visit to one portal" },
   // Step 12: what is stopped and what was put aside.
   { store: "quarantined_items", count: "SELECT count(*) FROM quarantined_items WHERE org_id = $1", run: "DELETE FROM quarantined_items WHERE org_id = $1", action: "deleted", note: "step 12: which items were suspicious, never what they said" },
+  { store: "action_decisions", count: "SELECT count(*) FROM action_decisions WHERE org_id = $1", run: "DELETE FROM action_decisions WHERE org_id = $1", action: "deleted", note: "Part III step 4: what the contract refused" },
   { store: "stop_records", count: "SELECT count(*) FROM stop_records WHERE org_id = $1", run: "DELETE FROM stop_records WHERE org_id = $1", action: "deleted", note: "step 12: disconnected sources, reached limits, people who may no longer approve" },
   { store: "waiting_work", count: "SELECT count(*) FROM waiting_work WHERE org_id = $1", run: "DELETE FROM waiting_work WHERE org_id = $1", action: "deleted" },
   { store: "worker_emails", count: "SELECT count(*) FROM worker_emails WHERE org_id = $1", run: "DELETE FROM worker_emails WHERE org_id = $1", action: "deleted" },

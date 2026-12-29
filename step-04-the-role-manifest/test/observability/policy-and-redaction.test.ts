@@ -14,7 +14,7 @@ const clock = { t: Date.parse("2027-03-03T08:00:00+05:00") };
 function bench(over: Partial<Policy> = {}, o: { kind?: "live" | "eval"; safety?: boolean; write?: () => void } = {}) {
   const store = memoryTraceStore(), failed: string[] = [];
   const out = createExporter({ policy: { ...POLICY, ...over }, safety: o.safety, write: o.write ?? store.write, privateWords: () => ["Dr. Haroon"], failed: (e) => failed.push(e) });
-  const raw: Trace[] = [], t = createTracer({ version: "t", kind: o.kind ?? "live", now: () => clock.t, onEnd: (x) => { raw.push(structuredClone(x)); out.export(x); } });
+  const raw: Trace[] = [], t = createTracer({ version: "t", manifest: "w@1.0.0", kind: o.kind ?? "live", now: () => clock.t, onEnd: (x) => { raw.push(structuredClone(x)); out.export(x); } });
   const run = (n: Note = {}, eventId = "sb-1") => t.run({ org: "sunrise-bakery", wake: "event", dutyId: "watch-bills", eventId }, async () => t.note({ "bricks.outcome": "skipped", ...n }));
   return { store, failed, raw, out, t, run };
 }

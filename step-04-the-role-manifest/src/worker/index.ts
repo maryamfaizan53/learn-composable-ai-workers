@@ -92,6 +92,9 @@ import { lastWeekStart, weeklyBrief } from "../ops/weekly-brief.ts";
 import { sameSecret } from "../deletion/forget-route.ts";
 import type { Tracer } from "../observability/tracer.ts";
 import { traced, tracesRoute, type TraceEnv } from "../observability/wire.ts";
+import { personEnvelope, systemEnvelope } from "../contracts/tenant-envelope.ts";
+import { createNeonDutyStore } from "../duties/store.ts";
+import { createRun, neonGate } from "../role/gate.ts";
 import type { Door } from "../dsor/door.ts";
 import { ownsJob, type Jobs, type JobStatus } from "../process/jobs.ts";
 import { createNeonUsageLog, usageDelta } from "../usage/usage.ts";
@@ -101,7 +104,7 @@ function workflowJobs(env: Env): Jobs {
   return {
     async startClose(ctx, period) {
       const jobId = closeId(ctx.companyId, period);
-      await startOnce(env.UDHAAR_CLOSE, jobId, { companyId: ctx.companyId, period }); // company from the sign-in only
+      await startOnce(env, "udhaar-close", env.UDHAAR_CLOSE, jobId, { companyId: ctx.companyId, period }, ctx.userId); // company from the sign-in only
       return { jobId };
     },
     async status(ctx, jobId) {
@@ -429,8 +432,19 @@ async function retentionFor(env: Env, companyId: string, now: Date) {
   }
 }
 
+/** Step 4 of Part III: the contract is asked before a process starts, and a refusal is written down. */
+async function mayStart(env: Env, name: string, companyId: string, userId: string | null) {
+  const db = neonTenantDb(env.DATABASE_URL), roleOf = authorityFor(db).roleOf;
+  try {
+    const who = userId ? personEnvelope({ orgId: companyId, userId }) : systemEnvelope({ orgId: companyId, service: "system:schedule" });
+    await createRun(neonGate({ db, duties: createNeonDutyStore(db), now: () => new Date().toISOString(), roleOf }), who).must({ name });
+  } finally {
+    await db.end();
+  }
+}
 /** Create a workflow instance with a stable id; a second start finds the first and does nothing. */
-async function startOnce<P>(wf: Workflow<P>, id: string, params: P) {
+async function startOnce<P extends { companyId: string }>(env: Env, name: string, wf: Workflow<P>, id: string, params: P, userId: string | null = null) {
+  await mayStart(env, name, params.companyId, userId);
   try {
     await wf.create({ id, params });
   } catch (e) {
@@ -1009,11 +1023,11 @@ export default {
       if (evening && at.getUTCHours() === 19 && at.getUTCMinutes() === 30) await dailyListFor(env, shop, listDayFor(at));
       if (evening && at.getUTCHours() === 18 && at.getUTCMinutes() === 0 && isLastDayInKarachi(at)) {
         const period = karachiPeriod(at);
-        await startOnce(env.UDHAAR_CLOSE, closeId(shop, period), { companyId: shop, period });
+        await startOnce(env, "udhaar-close", env.UDHAAR_CLOSE, closeId(shop, period), { companyId: shop, period });
       }
-      if (controller.cron === "0 3 * * *") await startOnce(env.MORNING_REMINDER, reminderId(shop, at), { companyId: shop, day: karachiDay(at) });
+      if (controller.cron === "0 3 * * *") await startOnce(env, "morning-reminder", env.MORNING_REMINDER, reminderId(shop, at), { companyId: shop, day: karachiDay(at) });
       // Step 43: weekly learning on Mondays, one run per shop and week (the id makes a second start a no-op).
-      if (controller.cron === "0 3 * * *" && at.getUTCDay() === 1 && env.DREAM) await startOnce(env.DREAM, `dream-${shop}-${karachiDay(at)}`, { companyId: shop, day: karachiDay(at) });
+      if (controller.cron === "0 3 * * *" && at.getUTCDay() === 1 && env.DREAM) await startOnce(env, "dream", env.DREAM, `dream-${shop}-${karachiDay(at)}`, { companyId: shop, day: karachiDay(at) });
       // Step 33: the monthly access review, on the 1st at 8 AM Karachi, for the month that is starting.
       if (controller.cron === "0 3 * * *" && karachiDay(at).endsWith("-01")) await accessReviewFor(env, shop, karachiDay(at).slice(0, 7));
       // Step 33: retention, every day at 8 AM Karachi (the founder's periods, fixed in migrations/015).

@@ -6,6 +6,9 @@
 // Using an approval is one transaction: the approval is marked used and the action it authorised is recorded together.
 // Only then is the sandbox called. An answer that doesn't come back is "unknown", never success: the receipt is read
 // before anything is tried again, and the sandbox acts once per action key whatever happens.
+import { personEnvelope, workerEnvelope } from "../contracts/tenant-envelope.ts";
+import { createRun, type GateDeps, type Run } from "../role/gate.ts";
+import { mayOf } from "../role/job.ts";
 import type { Query, TenantDb } from "../db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { actTx } from "../identity/activity.ts";
@@ -25,6 +28,8 @@ export type PolicyDeps = PrepareDeps & {
   actions: ActionsClient;
   /** The person's role now, from the database: read again at the moment of acting. */
   roleOf(companyId: string, userId: string): Promise<InboxRole | undefined>;
+  /** Step 4 of Part III: the contract, asked first. Its yes is never enough here: an approval still has to fit. */
+  gate: GateDeps;
   matrix?: Matrix;
   standing?: StandingRule;
   /** Tests only: crash at a point, to prove the retry. */
@@ -51,7 +56,17 @@ export const actionKeyOf = (r: Pick<Request, "duty" | "task" | "revision" | "act
 
 class Lost extends Error {}
 
+/** Every refusal leaves a row, the contract's own or a finer one of this file. */
 export async function authorize(d: PolicyDeps, r: Request): Promise<Outcome> {
+  const run = createRun(d.gate, r.person ? personEnvelope({ orgId: r.tenant, userId: r.person.userId, caseId: r.task }) : workerEnvelope({ orgId: r.tenant, dutyId: r.duty, caseId: r.task }));
+  // What isn't in the worker's job at all is refused before anything else is read.
+  const known = mayOf(r.action)?.kind === "act";
+  if (!known) await run.check({ name: r.action });
+  const o = await decide(d, r, run);
+  if (!o.ok && o.status === "denied") await run.refuse(r.action, "approval", o.reason);
+  return o;
+}
+async function decide(d: PolicyDeps, r: Request, run: Run): Promise<Outcome> {
   const deny = (reason: string): Outcome => ({ ok: false, status: "denied", reason });
   const matrix = d.matrix ?? ROLE_MATRIX;
   if (!isAction(r.action)) return deny(`"${r.action}" isn't an action I have`);
@@ -66,9 +81,9 @@ export async function authorize(d: PolicyDeps, r: Request): Promise<Outcome> {
   const stops = await activeStops(d.db, r.tenant, d.now());
   const key = actionKeyOf(r);
   const live = await d.db.withTenant(r.tenant, async (q) => (await q(`SELECT * FROM authorised_actions WHERE action_key = $1 AND status NOT IN ('refused', 'cancelled')`, [key])).rows[0]);
-  if (live) return resolve(d, r.tenant, actionRow(live));
+  if (live) return resolve(d, r.tenant, actionRow(live), run);
 
-  const now = await standing(d, r, params.data as Record<string, unknown>);
+  const now = await standing(d, run, r, params.data as Record<string, unknown>);
   if (!now.ok) return deny(now.reason);
   const hash = now.prepared.hash;
 
@@ -108,14 +123,14 @@ export async function authorize(d: PolicyDeps, r: Request): Promise<Outcome> {
   } catch (e) {
     if (!(e instanceof Lost)) throw e;
     const row = await d.db.withTenant(r.tenant, async (q) => (await q(`SELECT * FROM authorised_actions WHERE action_key = $1 AND status NOT IN ('refused', 'cancelled')`, [key])).rows[0]);
-    return row ? resolve(d, r.tenant, actionRow(row)) : deny(e.message);
+    return row ? resolve(d, r.tenant, actionRow(row), run) : deny(e.message);
   }
   if (d.crashAt === "after-the-transaction") throw new Error("crashed after the transaction");
   return attempt(d, r.tenant, (await rowOf(d, r.tenant, id))!, false);
 }
 
 /** Everything about the request that must hold now, whoever approved it. Reads the sources again. */
-async function standing(d: PolicyDeps, r: Pick<Request, "tenant" | "duty" | "task" | "revision" | "option" | "action">, params: Record<string, unknown>): Promise<{ ok: true; prepared: Prepared } | { ok: false; reason: string }> {
+async function standing(d: PolicyDeps, run: Run, r: Pick<Request, "tenant" | "duty" | "task" | "revision" | "option" | "action">, params: Record<string, unknown>): Promise<{ ok: true; prepared: Prepared } | { ok: false; reason: string }> {
   const no = (reason: string) => ({ ok: false as const, reason });
   const stopped = whyStopped(await activeStops(d.db, r.tenant, d.now()), r.duty, r.task);
   if (stopped) return no(stopped);
@@ -132,6 +147,9 @@ async function standing(d: PolicyDeps, r: Pick<Request, "tenant" | "duty" | "tas
   if (!same) return no(`this option doesn't need "${r.action}"`);
   // The parameters asked for, over the sources as they are now. Any other byte is another hash.
   if (canonical(same.params) !== canonical(params)) return no("that isn't what the task says now, so I need your approval again");
+  // Step 4 of Part III: the contract, with the amount the task itself has now. Its "needs approval" is what the caller looks for next.
+  const contract = await run.check({ name: r.action, amount_pkr: same.amountPkr }, { fresh: true });
+  if (contract.decision === "deny") return no(contract.reason);
   const hash = await revisionHash({ tenant: r.tenant, duty: r.duty, task: r.task, revision: r.revision, option: r.option, action: r.action, params, sources: same.sources });
   return { ok: true, prepared: { ...same, hash } };
 }
@@ -203,7 +221,8 @@ async function attempt(d: PolicyDeps, tenant: string, a: ActionRow, already: boo
 }
 
 /** An action that already has a record: its receipt if it is done; otherwise read the sandbox before anything else. */
-export async function resolve(d: PolicyDeps, tenant: string, a: ActionRow): Promise<Outcome> {
+export async function resolve(d: PolicyDeps, tenant: string, a: ActionRow, asked?: Run): Promise<Outcome> {
+  const run = asked ?? createRun(d.gate, workerEnvelope({ orgId: tenant, dutyId: a.duty, caseId: a.taskId }));
   if (a.status === "done") return { ok: true, receipt: a.receipt!, already: true };
   if (a.status === "mismatch") return { ok: false, status: "mismatch", reason: a.note ?? "the receipt doesn't match" };
   if (a.status === "acting" && Date.parse(d.now()) - Date.parse(a.triedAt) < LEASE_MS) return { ok: false, status: "in-progress", reason: "it is being done right now" };
@@ -219,7 +238,7 @@ export async function resolve(d: PolicyDeps, tenant: string, a: ActionRow): Prom
     await settle(d, tenant, a.id, "cancelled", null, reason);
     return { ok: false, status: "denied", reason: `it hadn't happened, and ${reason}` };
   };
-  const now = await standing(d, { tenant, duty: a.duty, task: a.taskId, revision: a.revision, option: a.option, action: a.action }, a.params);
+  const now = await standing(d, run, { tenant, duty: a.duty, task: a.taskId, revision: a.revision, option: a.option, action: a.action }, a.params);
   if (!now.ok) return cancel(now.reason);
   if (now.prepared.hash !== a.hash) return cancel("something changed since you approved, so I need your approval again");
   const by = await d.db.withTenant(tenant, async (q) => (a.approvalId

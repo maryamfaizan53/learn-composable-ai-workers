@@ -2,6 +2,7 @@
 // fetches the portal's real pages, keeps cookies for each session, refuses any host that isn't on the company's list (as
 // the session's guardrail does) and reads each page with the same EXTRACT text the real browser runs. So what is simulated
 // is the browser and the supplier; the engine, the record, the policy and the pages are the real ones.
+import { neonGate } from "../../src/role/gate.ts";
 import { Window } from "happy-dom";
 import { advicesOf, codeFor, memoryPortal, openInvoices, portal, type Accounts, type PortalStore, type Switches } from "../../sources/src/portal.ts";
 import type { Tenant } from "../../src/contracts/fixtures.ts";
@@ -136,7 +137,7 @@ export async function browserWorld(o: { until?: string } = {}) {
     const deps = await w.depsFor(tenant);
     const p = (await principalOf(w.db, tenant))!;
     const make = (over: Partial<EngineDeps> = {}) => browserEngine({
-      orgId: tenant, file, db: w.db, records: w.records, duties: w.duties, sessions: browser.sessions, now,
+      gate: neonGate({ db: w.db, duties: w.duties, now }), orgId: tenant, file, db: w.db, records: w.records, duties: w.duties, sessions: browser.sessions, now,
       signIn: () => ({ user: USER[tenant], password: accounts[tenant] }),
       read: async (system, user) => { prompts.push({ tenant, system, user }); return answers[tenant] ? answers[tenant]!(system, user) : { ok: true, value: rightReading(tenant, local, await current(tenant)) }; },
       company: () => companyView(guardSources(deps.sources, companyOf(p), revokedFor(w.db, tenant, DUTY, now)), companyOf(p), now()),

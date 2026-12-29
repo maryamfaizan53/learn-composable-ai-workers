@@ -7,3 +7,4 @@ pass_number:         # share of a risk level's cases that must pass, from 0 to 1
   medium: 0.98
   low: 0.95
 other_cases: all     # cases that aren't high-risk: "all" (right in every run) or "any" (right at least once)
+max_false_refusal: null   # step 4, not chosen yet: the share of allowed runs (auth-ok-*) the contract may refuse by mistake

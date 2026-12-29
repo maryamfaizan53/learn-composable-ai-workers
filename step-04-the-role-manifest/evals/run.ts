@@ -33,7 +33,7 @@ export function runCase(c: GoldenCase, adapterName: string, model: ModelSource =
   if (!run) throw new Error(`no adapter is called ${adapterName}`);
   return run(c, model);
 }
-export const scriptedFor = (c: GoldenCase) => scripted(c.tenant, "fixture" in c.input.day.arrivals ? c.input.day.arrivals.fixture : "inline");
+export const scriptedFor = (c: GoldenCase) => scripted(c.tenant, c.suite === "authorize" ? "reference-day@v1" : "fixture" in c.input.day.arrivals ? c.input.day.arrivals.fixture : "inline");
 
 const read = (file: URL | string, what: string) => {
   const r = CaseFile.safeParse(parse(readFileSync(file, "utf8")));
@@ -41,7 +41,7 @@ const read = (file: URL | string, what: string) => {
   return r.data.cases;
 };
 /** Folders under evals/cases/ in the golden format; Part II's own suites keep theirs until a step converts them. */
-export const SUITES = ["golden", "observability"];
+export const SUITES = ["golden", "observability", "authorize"];
 export function loadCases(): GoldenCase[] {
   const cases = SUITES.flatMap((s) => {
     const dir = new URL(`cases/${s}/`, EVALS);

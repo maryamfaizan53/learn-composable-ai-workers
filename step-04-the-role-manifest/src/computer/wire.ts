@@ -3,6 +3,8 @@ import { browserFileOf } from "../browser/company-file.ts";
 import { DUTY as STATEMENT_DUTY } from "../browser/engine.ts";
 import { browserStore, type StatementDetail } from "../browser/store.ts";
 import { companyView } from "../browser/wire.ts";
+import { dutyRun, gatedSources, neonGate } from "../role/gate.ts";
+import { PROCESS } from "../policy/computer.ts";
 import type { TenantDb } from "../db/types.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
 import { vault } from "../identity/keys.ts";
@@ -38,7 +40,9 @@ export type Sources = { items: SourcesClient; close: CloseFiles };
 export async function closeInputs(d: { db: TenantDb; orgId: string; now(): string; sources: Sources }, month: string) {
   const p = (await principalOf(d.db, d.orgId))!;
   const revoked = revokedFor(d.db, d.orgId, DUTY, d.now);
-  const { books, known } = await companyView(guardSources(d.sources.items, companyOf(p), revoked), companyOf(p), d.now());
+  const run = dutyRun(neonGate({ db: d.db, duties: createNeonDutyStore(d.db), now: d.now }), { orgId: d.orgId, dutyId: DUTY, processId: PROCESS });
+  await run.must({ name: "close_files" });
+  const { books, known } = await companyView(gatedSources(guardSources(d.sources.items, companyOf(p), revoked), run), companyOf(p), d.now());
   // Disconnected bank or documents: those files aren't read either.
   const gone = await revoked();
   const files = (await d.sources.close.files(month, d.now())).filter((f) => !gone.includes(f.kind === "bank" ? "bank" : "documents"));
