@@ -114,10 +114,10 @@ describe("scripts/check-architecture.sh", () => {
     expect(r.stdout).toContain("zz-architecture-probe.ts");
   });
 
-  it.each([["duties"], ["triggers"], ["interrupt"], ["models"]])("fails when src/%s can reach the code that keeps a correction", (dir) => {
+  it.each([["duties"], ["intake"], ["wake"], ["inbox/interrupt"], ["models"]])("fails when src/%s can reach the code that keeps a correction", (dir) => {
     const probe = join(ROOT, "src", dir, "zz-architecture-probe.ts");
     try {
-      writeFileSync(probe, 'import { choose } from "../memory/corrections.ts";\n');
+      writeFileSync(probe, `import { choose } from "${dir.includes("/") ? "../" : ""}../memory/corrections.ts";\n`);
       const r = check();
       expect(r.status).toBe(1);
       expect(r.stdout).toContain("zz-architecture-probe.ts");
@@ -142,7 +142,7 @@ describe("scripts/check-architecture.sh", () => {
     }
   });
 
-  it.each(["duties", "triggers", "interrupt", "sources", "models", "records", "memory"])("fails when src/%s imports the policy", (dir) => {
+  it.each(["duties", "intake", "wake", "inbox/interrupt", "sources", "models", "records", "memory"])("fails when src/%s imports the policy", (dir) => {
     const probe = join(ROOT, "src", dir, "zz-architecture-probe.ts");
     try {
       for (const line of ['import { approve } from "../policy/approve.ts";', "const p = await import('../policy/authorize.ts');"]) {
