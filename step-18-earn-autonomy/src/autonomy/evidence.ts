@@ -32,11 +32,13 @@ async function quietDays(q: Query, duty: string, since: string): Promise<number>
      WHERE NOT EXISTS (SELECT 1 FROM inbox_entries i JOIN tasks t ON t.org_id = i.org_id AND t.id = i.task_id WHERE t.duty = $1 AND i.kind = 'notification' AND (i.deliver_at AT TIME ZONE 'Asia/Karachi')::date = x.d)`, [duty, since])).rows[0];
   return Number(r.n);
 }
+/** With no grant or mistake to count from, the counting began on the day of the duty's first run. */
+const firstDay = async (q: Query, duty: string, at: string): Promise<string> => { const f = (await q(`SELECT min(at) AS at FROM run_results WHERE duty = $1`, [duty])).rows[0]?.at; return day(f ? new Date(f).toISOString() : at); };
 export const BEGINNING = "2020-01-01T00:00:00.000Z";
 export async function evidenceTx(d: LedgerDeps, q: Query, h: Held, moves: readonly Move[], now: { manifest: string; runtime: string }, at: string): Promise<{ evidence: Evidence; since: string }> {
   const last = countsFrom(moves, h.duty, h.type), since = last?.at ?? BEGINNING, n = await settled(q, h, since);
   const p = (d.proved ?? PROVED).filter((x) => x.worker === (d.job ?? JOB).manifest.worker && x.manifest === now.manifest && x.runtime === now.runtime && x.type === h.type).at(-1);
-  return { since, evidence: Evidence.parse({ cases: n?.cases ?? 0, accepted: n?.accepted ?? 0, pass_k: p?.pass_k ?? 0, report: p?.report ?? "none for this version on this runtime", quiet_days: await quietDays(q, h.duty, since), window: { from: since === BEGINNING ? day(at) : day(since), to: day(at) } }) };
+  return { since, evidence: Evidence.parse({ cases: n?.cases ?? 0, accepted: n?.accepted ?? 0, pass_k: p?.pass_k ?? 0, report: p?.report ?? "none for this version on this runtime", quiet_days: await quietDays(q, h.duty, since), window: { from: since === BEGINNING ? await firstDay(q, h.duty, at) : day(since), to: day(at) } }) };
 }
 export type Assembled = { ok: true; proposal: RungProposal } | { ok: false; why: string[] };
 /** The whole suggestion for one rung more, from the records as they are now; or what is missing. */
