@@ -65,6 +65,11 @@ describe("scripts/check-architecture.sh", () => {
     ["a tool defined outside src/tools/", 'const t = defineTool({ name: "x" });'],
     ["a tool added to the MCP server by hand", 'server.registerTool("x", {}, async () => ({ content: [] }));'],
     ["a tool's handler run without asking authorize()", "await TOOLS[0]!.run(env, {}, NOBODY);"],
+    ["the database driver used outside src/records/", 'import { Pool } from "@neondatabase/serverless";'],
+    ["the driver loaded another way", "const { Client } = await import('pg');"],
+    ["a vendor called outside src/records/", 'await go("https://graph.facebook.com/v23.0/1/messages");'],
+    ["the door's book written outside src/records/", "await q(`INSERT INTO door_lines (org_id) VALUES ($1)`);"],
+    ["the credit book written outside src/records/", "await q(`INSERT INTO udhaar_movements (company_id) VALUES ($1)`);"],
     ["a label read from the answer keys in src/", 'const key = readFileSync("fixtures/answer-key/reference-day@v3.yaml", "utf8");'],
     ["a correction written outside src/memory/", "await q(`INSERT INTO corrections (org_id) VALUES ($1)`);"],
     ["another table's rows removed outside the company deletion", 'const p = { store: "tasks", run: "DELETE FROM tasks WHERE org_id = $1" };'],
@@ -146,6 +151,23 @@ describe("scripts/check-architecture.sh", () => {
         expect(r.status, line).toBe(1);
         expect(r.stdout).toContain(`src/${dir}/zz-architecture-probe.ts`);
       }
+    } finally {
+      rmSync(probe, { force: true });
+    }
+  });
+
+  it.each(["tools", "pi", "openai"].flatMap((dir) => [
+    [dir, "a table it writes", "await q(`UPDATE company_settings SET plan = 'free'`);"],
+    [dir, "a database it opens", "await db.withTenant(org, work);"],
+    [dir, "a network call", 'const r = await fetch("https://metroflour.example.com/pay");'],
+    [dir, "a process it starts", 'import { spawn } from "node:child_process";'],
+  ]))("fails when src/%s has %s of its own", (dir, _what, line) => {
+    const probe = join(ROOT, "src", dir, "zz-architecture-probe.ts");
+    try {
+      writeFileSync(probe, `${line}\n`);
+      const r = check();
+      expect(r.status).toBe(1);
+      expect(r.stdout).toContain(`src/${dir}/zz-architecture-probe.ts`);
     } finally {
       rmSync(probe, { force: true });
     }
