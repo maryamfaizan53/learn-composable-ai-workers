@@ -6,11 +6,13 @@ import type { TenantDb } from "../../src/records/db/types.ts";
 import { createNeonWaits } from "../../src/records/ssor/waits.ts";
 import { claudeManagedAgents } from "../../src/runtime/claude-managed-agents/index.ts";
 import type { Step } from "../../src/runtime/step.ts";
-import { managedApi } from "./managed-api.ts";
+import { managedApi, type ManagedApi } from "./managed-api.ts";
 
 export const ADAPTER = process.env.ADAPTER ?? "pi-durable";
+/** The stand-in the last world was built on, for a suite that reads what left for the model (cross-tenant). */
+export const second: { api?: ManagedApi } = {};
 export function chosen(db: TenantDb, now: () => number): { runtime?: RuntimePort<Step> } {
   if (ADAPTER === "pi-durable") return {};
   if (ADAPTER !== "claude-managed-agents") throw new Error(`no adapter is called ${ADAPTER}`);
-  return { runtime: claudeManagedAgents({ managed: managedApi().managed, onRecord: onRecordIn(createNeonWaits(db)), now }) };
+  return { runtime: claudeManagedAgents({ managed: (second.api = managedApi()).managed, onRecord: onRecordIn(createNeonWaits(db)), now }) };
 }

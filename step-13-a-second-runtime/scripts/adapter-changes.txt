@@ -15,6 +15,7 @@ scripts/replay.ts # a table with a line for each provider
 # Tests: the same tables, and the second adapter beside the first.
 test/runtime/provider.ts # a stand-in for the third provider
 test/identity/harness.ts # a table with a line for each provider
+test/evals/cross-tenant.test.ts # it reads what opens each session on the second runtime
 test/switch-world.ts # the same
 test/models/port.test.ts # the same
 test/evals/model-port.test.ts # the same

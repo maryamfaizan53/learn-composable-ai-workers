@@ -9,7 +9,7 @@ type Session = { id: string; body: Json; status: "running" | "idle" | "terminate
 
 export function managedApi(o: { brain?: Brain; usage?: { input: number; output: number }; seconds?: number } = {}) {
   const at = { brain: o.brain ?? (() => ({ text: '{"ok":true}' })) as Brain, usage: o.usage ?? { input: 100, output: 20 }, seconds: o.seconds ?? 0, /** Answers the next requests with this status. */ down: 0, status: 529 };
-  const sessions = new Map<string, Session>(), shown: Shown[] = [], created: Json[] = [], keys = new Set<string>(), deleted: string[] = [];
+  const sessions = new Map<string, Session>(), shown: Shown[] = [], created: Json[] = [], keys = new Set<string>(), /** What left for Anthropic to open a session, with the key it carried. */ left: { key: string; body: string }[] = [], deleted: string[] = [];
   let n = 0;
   const id = (p: string) => `${p}_${String(++n).padStart(6, "0")}`;
   const add = (s: Session, type: string, rest: Json = {}) => { const e = { id: id("sevt"), type, processed_at: "2027-03-03T03:00:00Z", ...rest }; s.events.push(e); return e; };
@@ -57,6 +57,7 @@ export function managedApi(o: { brain?: Brain; usage?: { input: number; output: 
       const s: Session = { id: id("sesn"), body, status: "running", events: [], waiting: new Map(), results: [], spent: 0, seconds: 0 };
       sessions.set(s.id, s);
       created.push(body);
+      left.push({ key: h.get("authorization") ?? "", body: JSON.stringify(body) });
       void turn(s);
       return reply({ type: "session", id: s.id, status: "running", usage: {} });
     }
@@ -82,6 +83,6 @@ export function managedApi(o: { brain?: Brain; usage?: { input: number; output: 
     }
     return reply({ type: "session", id: s.id, status: s.status, usage: { active_seconds: s.seconds } });
   }) as typeof fetch;
-  return { at, fetch: fetcher, /** One line for each request the model got. */ shown, created, sessions, deleted, keys, managed: { agent: { id: "agent_test", version: 3 }, environment: "env_test", fetch: fetcher, pollMs: 2 } };
+  return { at, fetch: fetcher, /** One line for each request the model got. */ shown, created, left, sessions, deleted, keys, managed: { agent: { id: "agent_test", version: 3 }, environment: "env_test", fetch: fetcher, pollMs: 2 } };
 }
 export type ManagedApi = ReturnType<typeof managedApi>;
