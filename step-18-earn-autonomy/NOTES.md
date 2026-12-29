@@ -108,6 +108,10 @@ Her signed yes left one row in the ledger: `bank.categorise`, from "act after yo
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Runtime change hone par naye runtime ko purane worker ka trust automatically nahi milna chahiye. Usay dobara evidence dena hoga.
+> * Hard: Har ghalti ek jaisi nahi hoti. Kabhi worker ka jawab ghalat hota hai aur kabhi Nadia ki preference different hoti hai.
+> * Next: Sampling aur review ka system samajhna hai taake pata chale ke kitne actions check karna zaroori hai.
 
 My hours: **TO WRITE**
