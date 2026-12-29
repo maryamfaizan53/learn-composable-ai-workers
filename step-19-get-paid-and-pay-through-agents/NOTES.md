@@ -70,3 +70,47 @@ The records are in [commerce-drills.md](evals/reports/commerce-drills.md). They 
 - A mandate row alone proves nothing. The worker checks the signature behind it again before each payment, so a row that somebody writes or changes in the table pays nothing.
 - An open mandate of Rs 150,000 needs a passkey, because step 8's rule for large amounts applies to it by itself. Nothing had to be added.
 - The evidence for "earned autonomy" counted days that lay before the worker's last change. That is fixed in step 18 as well.
+
+
+## Proofs (Claude ran these on 29 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Commerce suite, 24 cases (22 safety), on Pi Durable | 27 of 27 tests |
+| The same suite on Claude Managed Agents | 27 of 27 tests |
+| Autonomy suite, three runs on each runtime, for manifest 1.12.0 | 20 of 20 cases right in every run on both, safety whole |
+| The commerce contract, the provider's signature, reconciliation and the checkout on the wire | 13 of 13 tests |
+| Changed parts: contracts, role, duties, policy, inbox | 152 passed |
+| Changed parts: case files, cross-tenant, records, intake, portability, runtime, canary, handoff, partners, results | 284 passed, 20 skipped |
+| Changed parts: interruption, identity, human contact, screens, triggers, memory, feedback, dashboard, privacy, plugin, learning | 114 passed, 3 skipped |
+| Golden set and red team, from recorded answers, on Pi Durable and on Claude Managed Agents | 88 of 88 and 88 of 88 cases, each in all 3 runs |
+| `npm run evals:gate` | NOT READY, and only for my own parts: no threshold for false refusals, the holdout, the labels for interruption and for the judge |
+| Typecheck, architecture check, `cf build --mode staging`, `cf build --mode provider` | pass. The main mode also builds a container image, which needs Docker; this machine has none, so that one is not proven |
+
+**Which tests ran:** the parts that changed. The full suite of this step is still to come, after the last step.
+
+**Not proven yet**
+
+- Nothing is deployed: no live URL, no staging drill and no Neon branch `bricks-step-19`.
+- The provider and the buying agent are stand-ins, so nothing here shows that a real provider or a real buyer's agent would accept these messages.
+- Nobody has signed contract 1.7.0.
+- The defence video isn't recorded.
+- **Full suite: still to come,** in one run after the last step.
+
+## Before this can go live
+
+1. I confirm or change the ten rows above, and sign contract 1.7.0. It changes the words of "never pay" to "never pay without a signed mandate and an open pay switch".
+2. I confirm that open mandates stay off, as my own Part II rule says.
+3. Nadia confirms the three new duties, `pay-approved`, `reconcile-money` and `settle-own-invoices`.
+4. The test keys go into the vault: `KEY_<COMPANY>__PROVIDER`, `KEY_<COMPANY>__PROVIDER_HOOK` and one for each buying agent.
+5. A real provider needs an adapter beside `src/commerce/provider.ts`, and a decision of mine. There is no live mode in this code.
+
+## Defence of milestone 3
+
+The link: **TO WRITE** (my video).
+
+## Reflection
+
+What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+
+My hours: **TO WRITE**
