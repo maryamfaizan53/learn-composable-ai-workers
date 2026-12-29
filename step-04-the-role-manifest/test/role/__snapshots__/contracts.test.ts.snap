@@ -343,7 +343,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         ],
       },
       "orgId": {
-        "pattern": "^[a-z0-9-]{3,64}$",
+        "pattern": "^[A-Za-z0-9-]{3,64}$",
         "type": "string",
       },
       "processId": {
@@ -366,7 +366,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
       "service": {
         "anyOf": [
           {
-            "pattern": "^(worker|system):[a-z0-9-]{3,64}$",
+            "pattern": "^(worker|system):[A-Za-z0-9-]{3,64}$",
             "type": "string",
           },
           {
