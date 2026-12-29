@@ -1,0 +1,21 @@
+# What Sunrise Bakery's worker may do in its own browser (contract: src/contracts/browser.ts). What isn't listed, its session
+# can't reach. The portal is a stand-in: everything it shows is simulation evidence. No password is here or may be.
+# PROVISIONAL (Claude's, 29 December 2026): max_pages. A usual visit opens 3 pages, and the longest one 9.
+version: 1
+company: sunrise-bakery
+portals:
+  - id: metro-flour
+    supplier: Metro Flour
+    host: bricks-step-11-portal.kiryana-ai.workers.dev
+    simulation: true
+    mailDomain: metroflour.example.com
+    account: MF-ACC-1042
+    signIn: portal-metro-flour # the vault's name for it
+    paths: { signIn: /portal/sign-in, statement: /portal/statement, invoices: /portal/invoices, remittance: /portal/remittance }
+duties:
+  fetch-supplier-statement:
+    sites: [bricks-step-11-portal.kiryana-ai.workers.dev]
+    portals: [metro-flour]
+    reads: [statement, open-invoices, invoice-file]
+    submits: [submit-remittance-advice]
+    max_pages: 30

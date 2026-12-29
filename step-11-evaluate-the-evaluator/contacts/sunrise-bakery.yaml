@@ -1,0 +1,34 @@
+# Whom the worker may reach at Sunrise Bakery, for what, and what proof each may give. Read by the contact contract, version 1.
+# Synthetic people. PROVISIONAL (Claude's, 29 December 2026): every number, band and order here is the founder's to change.
+# Quiet hours and what may break them are the founder's own choice of 23 December 2026.
+# No number or address: "whatsapp" is the number the person linked themselves; "email" is their verified address on the principal.
+version: 1
+org: sunrise-bakery
+people:
+  - user_id: u-nadia
+    name: Nadia
+    role: owner
+    consent: { at: 2027-02-22, how: "switched messages on in the app, signed in" }
+    intents: [INFORM, COLLECT, AUTHORIZE, ESCALATE, RESULT]
+    channels:
+      - { channel: whatsapp, may_hold: [notice] }          # a chat can be read over a shoulder: it says only that something waits
+      - { channel: email, may_hold: [notice, task-summary] }
+    time_zone: Asia/Karachi
+    interruption: { version: 1, quiet_hours: { from: "22:00", to: "07:00" }, max_a_day: 5, breaks_quiet_hours: deadline-inside }
+    approves:
+      - { up_to_pkr: 100000, proof: signed-in }
+      - { up_to_pkr: 500000, proof: passkey }              # someone with her phone for ten minutes has no fingerprint of hers
+  - user_id: u-imran
+    name: Imran
+    role: accountant
+    consent: { at: 2027-02-22, how: "agreed by email to Nadia, kept with the shop's papers" }
+    intents: [INFORM, COLLECT, ESCALATE]
+    channels:
+      - { channel: email, may_hold: [notice, task-summary] }
+    time_zone: Asia/Karachi
+    interruption: { version: 1, quiet_hours: { from: "19:00", to: "09:00" }, max_a_day: 2, breaks_quiet_hours: never }
+    approves: []
+ladder: [u-nadia]                                          # nobody else may approve here yet, so after her the work stops
+remind_after_minutes: 30
+next_person_after_minutes: 60
+link_minutes: 60
