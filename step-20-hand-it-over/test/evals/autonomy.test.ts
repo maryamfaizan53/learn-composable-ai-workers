@@ -1,6 +1,6 @@
 // The autonomy suite (step 18), scored by code from the records. The cases were written before the code: evals/cases/autonomy.
 // SIMULATION: made-up bank lines and people. `npm run evals:autonomy` runs it on both runtimes.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadFloors } from "../../evals/gate.ts";
 import { fileOf, weekFrom } from "../../scripts/weekly-report.ts";
@@ -131,7 +131,7 @@ describe(`earned autonomy, on ${ADAPTER} (simulation)`, () => {
     if (process.env.SUITE_REPORT) {
       const week = weekFrom("2027-03-17"), text = await weekOf(w.deps(), SB, week);
       writeFileSync(new URL(`../../evals/reports/autonomy-promotion${process.env.ADAPTER ? `.${process.env.ADAPTER}` : ""}.md`, import.meta.url), ["# One full promotion", "", "**Simulation:** made-up lines and people, on a simulated clock.", "", "## What Nadia was shown", "", "```", (await w.records.inbox(SB)).find((e) => e.taskId === t.id)!.text, "```", "", "## The row it left", "", "```json", JSON.stringify(m, null, 1), "```", ""].join("\n"));
-      if (!process.env.ADAPTER) writeFileSync(new URL(`../../team/weekly/${fileOf(SB, week)}`, import.meta.url), `<!-- SIMULATION: made-up lines and people, written by the autonomy suite. -->\n${text}`);
+      if (!process.env.ADAPTER) mkdirSync(new URL("../../team/weekly/", import.meta.url), { recursive: true }), writeFileSync(new URL(`../../team/weekly/${fileOf(SB, week)}`, import.meta.url), `<!-- SIMULATION: made-up lines and people, written by the autonomy suite. -->\n${text}`);
     }
     return "observed: 20 of 20 right, one signed yes, one rung";
   });
