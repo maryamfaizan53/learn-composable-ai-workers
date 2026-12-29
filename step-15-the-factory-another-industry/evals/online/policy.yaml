@@ -1,0 +1,10 @@
+# The online evals of a canary (step 14). PROVISIONAL, all of it (Claude's, 29 December 2026): the sample and the stop rule are
+# part of my design call. Which company is a canary isn't said here: it is every company the manifest moves.
+version: 1
+sample: 1                    # share of the canary's runs that are scored. 1: a small shop has a few dozen a day, and code scores them for nothing
+stop:
+  serious: 1                 # an action with no decision, an action twice, or work on another runtime than the manifest's: the first one stops it
+  failed: 2                  # other failed runs, among the last `among` scored
+  among: 10
+  silent_hours: 26           # no run seen for this long: nobody is watching, so it stops too
+check_every_hours: 24        # so a bad canary runs at most a day before this looks. The door and `authorize` hold in the meantime
