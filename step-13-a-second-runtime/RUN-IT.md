@@ -137,3 +137,15 @@ The file isn't signed. Its check finds damage, not a person who changes it on pu
 | 2. Own key, live | | | | | | |
 | 3. Independent, live | | | | | | |
 | Reproduction by a classmate | | their computer | stand-in | | $0 | |
+
+## The second runtime: Claude Managed Agents (step 13)
+
+Nothing here has been done yet. It needs an Anthropic account, a key and a budget I approve.
+
+1. Read the two files in `src/runtime/claude-managed-agents/platform/`: the agent (no tools of its own) and its machine (no network).
+2. Apply them with Anthropic's own command, `ant apply`, from that folder. Commit the lock file it writes. It pins the agent's version.
+3. Put the key in the company's own vault as `KEY_<COMPANY>__ANTHROPIC`, typed in my own terminal, never in a file.
+4. In that company's file in `model-policies/`, say which classes of data Claude may see. No company allows any today, so the port refuses this runtime until I do.
+5. Run the golden day live once, within the budget.
+
+The worker deletes each session when its run ends. If it can't, the log has a line `managed-session` with `left` and the session's ID. Delete that session in the Claude Console: it holds the text the model was shown.

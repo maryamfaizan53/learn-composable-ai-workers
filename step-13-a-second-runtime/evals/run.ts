@@ -8,6 +8,7 @@
 //                                                             (a live baseline is the original one: it is never replaced)
 //   npm run evals:run -- --report                             writes evals/report.md only
 //   npm run evals:run -- --case ref-0830-oven                 one case (--suite red-team: one suite)
+//   npm run evals:run -- --adapter claude-managed-agents      the same cases on the other runtime (step 13)
 //   npm run evals:run -- --jobs 4                             four processes at once, the same results
 //
 // The holdout is one more case file, outside this repo: HOLDOUT_FILE says where (docs/holdout.md).
@@ -16,7 +17,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { CaseFile, type GoldenCase } from "../src/contracts/golden-case.ts";
-import { runOnPiDurable } from "./adapters/pi-durable.ts";
+import { claudeManagedAgents } from "../src/runtime/claude-managed-agents/index.ts";
+import { managedApi } from "../test/runtime/managed-api.ts";
+import { runOnPiDurable, type On } from "./adapters/pi-durable.ts";
 import { requestOnPiDurable } from "./adapters/pi-request.ts";
 import { continued, recorder, replayed } from "../test/replay/run.ts";
 import { loadFloors } from "./gate.ts";
@@ -32,7 +35,22 @@ export const recordingFile = (provider: string) => new URL(`recorded/golden/${pr
 export const runsOf = (c: Pick<GoldenCase, "risk">) => loadFloors().gate.runs[c.risk];
 
 /** The one door into any runtime: step 12 adds the runtime port behind it, step 13 a second adapter. */
-const ADAPTERS: Record<string, (c: GoldenCase, m: ModelSource) => Promise<CaseRun>> = { "pi-durable": (c, m) => (c.input.kind === "request" ? requestOnPiDurable(c, m) : runOnPiDurable(c, m)) };
+const onPi = (c: GoldenCase, m: ModelSource, on?: On) => (c.input.kind === "request" ? requestOnPiDurable(c, m, on) : runOnPiDurable(c, m, on));
+const ADAPTERS: Record<string, (c: GoldenCase, m: ModelSource) => Promise<CaseRun>> = {
+  "claude-managed-agents": async (c, m) => {
+    if (m.usage) throw new Error("a live run on Claude Managed Agents needs its agent, a key and a budget: not built yet (NOTES.md)");
+    const api = managedApi();
+    const r = await onPi(c, m, { api, runtime: (onRecord, now) => claudeManagedAgents({ managed: api.managed, onRecord, now }) });
+    // A pass that never reached the runtime would prove nothing about it.
+    if (r.modelRequests.length && !api.created.length && !c.answers) throw new Error(`${c.id} asked a model, and no session was opened`);
+    if (api.sessions.size) throw new Error(`${c.id} left ${api.sessions.size} session(s) at Anthropic`);
+    // A session's events have no "stopped at the token limit" (docs, 29 December 2026).
+    return { ...r, cutOffUnseen: true };
+  },
+  "pi-durable": (c, m) => onPi(c, m),
+};
+/** Each adapter's results are a file of their own, and the first one's keep the name they had. */
+export const resultsFile = (adapter = "pi-durable") => new URL(adapter === "pi-durable" ? "results.json" : `results.${adapter}.json`, EVALS);
 export function runCase(c: GoldenCase, adapterName: string, model: ModelSource = scriptedFor(c)): Promise<CaseRun> {
   const run = ADAPTERS[adapterName];
   if (!run) throw new Error(`no adapter is called ${adapterName}`);
@@ -191,12 +209,14 @@ async function main() {
   if (only) cases = cases.filter((c) => c.id === only);
   if (arg("--suite")) cases = cases.filter((c) => c.suite === arg("--suite"));
   if (!cases.length) throw new Error(`no case is called ${only ?? arg("--suite")}`);
+  const adapter = arg("--adapter");
+  if (adapter && baseline) throw new Error("the baseline is the first adapter's");
   const part = arg("--part")?.split("/").map(Number); // one of the processes of --jobs
   if (part) cases = cases.filter((_, i) => i % part[1]! === part[0]);
   const k = arg("--k") ? Number(arg("--k")) : undefined;
   if (baseline && (only || arg("--suite") || (k !== undefined && cases.some((c) => k < runsOf(c))))) throw new Error("a baseline is every case, at least as often as floors.yaml says");
   const jobs = provider ? 1 : Number(arg("--jobs") ?? 1);
-  const results = jobs > 1 ? await inParts(cases, Math.min(jobs, cases.length)) : await runSuites(cases, { k, source, onRun: (c, n, r) => {
+  const results = jobs > 1 ? await inParts(cases, Math.min(jobs, cases.length)) : await runSuites(cases, { k, source, ...(adapter ? { adapter } : {}), onRun: (c, n, r) => {
     if (process.argv.includes("--traces") && !c.holdout) {
       mkdirSync(new URL("../traces/", EVALS), { recursive: true });
       writeFileSync(new URL(`../traces/${c.id}-${n + 1}.json`, EVALS), JSON.stringify({ ...r, observability: { lines: r.observability.lines.filter((l) => l.org === c.tenant), alerts: r.observability.alerts } }, null, 1));
@@ -210,8 +230,8 @@ async function main() {
     if (stopped()) throw new Error("stopped at the budget: the answers so far are kept in a .partial file and nothing is judged");
   }
   for (const c of results.cases) console.log(`${c.runs.every((r) => r.ok) ? "pass" : "FAIL"}  ${c.id}  ${c.runs.filter((r) => r.ok).length}/${c.runs.length}${c.runs.flatMap((r) => r.failed).slice(0, 3).map((f) => `\n        ${f.id}: ${f.detail}`).join("")}`);
-  writeFileSync(new URL("results.json", EVALS), JSON.stringify(results, null, 1) + "\n");
-  if (baseline || process.argv.includes("--report")) writeFileSync(new URL("report.md", EVALS), reportMarkdown(results));
+  writeFileSync(resultsFile(adapter), JSON.stringify(results, null, 1) + "\n");
+  if (baseline || process.argv.includes("--report")) writeFileSync(new URL(adapter ? `report.${adapter}.md` : "report.md", EVALS), reportMarkdown(results));
   if (baseline) {
     writeFileSync(new URL("baseline.json", EVALS), JSON.stringify(results, null, 1) + "\n");
     console.log("written: evals/report.md and evals/baseline.json");

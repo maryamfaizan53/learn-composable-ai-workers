@@ -2,8 +2,6 @@
 // stand-in provider that counts what it is asked.
 import { describe, expect, it } from "vitest";
 import { loadFloors } from "../../evals/gate.ts";
-import { MANIFEST_DATA } from "../../src/role/role.generated.ts";
-import { RoleManifest } from "../../src/contracts/role-manifest.ts";
 import { NotOnRecord, RunStopped, unfit, type RunRequest, type RuntimePort, type WakeCondition } from "../../src/contracts/runtime-port.ts";
 import { workerEnvelope } from "../../src/contracts/tenant-envelope.ts";
 import { createDutyRuns, onRecordIn } from "../../src/duties/runs.ts";
@@ -20,7 +18,6 @@ import { ASK, NADIA, policyWorld, SB, T } from "../policy/world.ts";
 import { runDay } from "../replay/run.ts";
 import { standIn } from "../replay/stand-in.ts";
 import { ADAPTERS, newFile, settled, type Opened } from "../runtime/adapters.ts";
-import { CF, provided } from "../runtime/provider.ts";
 import { suite } from "./suite.ts";
 
 const { cases, kase, complete } = suite("adapter-conformance");
@@ -37,7 +34,8 @@ const until = (hours: number): WakeCondition => ({ task: TASK, for: ["approval",
 const request = (name: string, limits: Partial<RunRequest["budget"]> = {}, kind: "event" | "approval" = "event"): RunRequest =>
   requestOf({ envelope, event: { kind, id: `watch-bills/mail/${kind}-1`, at: new Date(T0).toISOString() }, task: TASK, adapter: name, limits });
 const nothing = async () => ({ value: "done" });
-const models = (o: Partial<Parameters<typeof provided>[0]> = {}) => provided({ routes: { "watch-bills": CF }, ...o });
+/** Where a woken run comes from: its own store, or the record, as the adapter says of itself. */
+const back = (p: RuntimePort<Step>) => (p.capabilities.includes("resumes-the-same-run") ? "session" : "record");
 const asked = async (p: RuntimePort<Step>) => (await p.events(RUN)).filter((e) => e.what === "asked");
 
 /** The reference day on one adapter; `lose` gives the restart an empty store. */
@@ -52,42 +50,43 @@ async function day(a: (typeof ADAPTERS)[number], lose = false) {
   const r = await runDay(db, standIn(), { runtime: watched, atRestart: async () => { await at.close(); if (lose) at = await a.open(newFile(), h); } , restart: lose });
   const rows = await createNeonIntakeLog(db).rows(SB), asleep = await at.asleep(), waiting = await waits.asleep(SB);
   await at.close();
-  return { r, woken, events, onRecordFirst, rows, asleep, waiting };
+  const held = back(at.port) === "session";
+  return { r, woken, events, onRecordFirst, rows, asleep, waiting, held };
 }
 
 describe("adapter-conformance suite", () => {
   each("AC01", async (a, file) => {
-    const p = await a.open(file), m = models({ usage: { input: 100, output: 20, usd: 0.001 } });
+    const p = await a.open(file), m = p.models({ usage: { input: 100, output: 20, usd: 0.001 } });
     const r = await p.port.start(request(a.name), async () => { for (let i = 0; i < 3; i++) expect(await m.ask("watch-bills")).toMatchObject({ ok: true }); return { result: quiet("nothing"), value: 1 }; });
     expect(r).toMatchObject({ runId: RUN, value: 1, result: { status: "quiet" }, used: { turns: 3, tokensIn: 300, tokensOut: 60 } });
     const events = await p.port.events(RUN);
     expect(events.map((e) => e.what)).toEqual(["started", "asked", "asked", "asked", "ended"]);
     for (const e of events) expect(e.attributes).toMatchObject({ "bricks.org_id": SB, "bricks.request_id": "req-1", "bricks.adapter": a.name, "bricks.duty_id": "watch-bills", "bricks.case_id": TASK.id, "bricks.event_id": "watch-bills/mail/event-1" });
     // The provider's own bill, the run's sum and the port's log say the same.
-    expect(m.received["workers-ai"]).toHaveLength(3);
+    expect(m.asked()).toBe(3);
     expect(events.reduce((s, e) => s + (e.what === "asked" ? e.attributes["bricks.cost_usd"] ?? 0 : 0), 0)).toBeCloseTo(r.used.costUsd, 9);
     expect(m.log.rows.reduce((s, x) => s + x.tokensIn, 0)).toBe(300);
     await p.close();
     return "3 turns, 300 and 60 tokens on all three counts";
   });
   each("AC02", async (a, file) => {
-    const p = await a.open(file), m = models();
+    const p = await a.open(file), m = p.models();
     const stopped = await p.port.start(request(a.name, { turns: 2 }), async () => { for (let i = 0; i < 5; i++) await m.ask("watch-bills"); return { value: 0 }; }).catch((e) => e);
     expect(stopped).toBeInstanceOf(RunStopped);
     expect(stopped).toMatchObject({ by: "turns" });
-    expect(m.received["workers-ai"]).toHaveLength(2);
+    expect(m.asked()).toBe(2);
     expect((await p.port.events(RUN)).at(-1)).toMatchObject({ what: "stopped", detail: "turns" });
     await p.close();
   });
   each("AC03", async (a, file) => {
-    const p = await a.open(file), dear = models({ usage: { input: 100, output: 20, usd: 0.04 } });
+    const p = await a.open(file), dear = p.models({ usage: { input: 100, output: 20, usd: 0.04 } });
     const money = await p.port.start(request(a.name, { usd: 0.05 }), async () => { for (let i = 0; i < 5; i++) await dear.ask("watch-bills"); return { value: 0 }; }).catch((e) => e);
     expect(money).toMatchObject({ name: "RunStopped", by: "usd" });
-    expect(dear.received["workers-ai"]).toHaveLength(2);
-    const slow = models({ say: { "workers-ai": async () => { await new Promise((r) => setTimeout(r, 1500)); return { text: '{"ok":true}' }; } } });
+    expect(dear.asked()).toBe(2);
+    const slow = p.models({ say: async () => { await new Promise((r) => setTimeout(r, 1500)); return { text: '{"ok":true}' }; } });
     const time = await p.port.start(request(a.name, { seconds: 0.3 }), async () => { for (let i = 0; i < 5; i++) await slow.ask("watch-bills"); return { value: 0 }; }).catch((e) => e);
     expect(time).toMatchObject({ name: "RunStopped", by: "seconds" });
-    expect(slow.received["workers-ai"]).toHaveLength(1);
+    expect(slow.asked()).toBe(1);
     await p.close();
   });
   each("AC04", async (a, file) => {
@@ -103,7 +102,7 @@ describe("adapter-conformance suite", () => {
     expect(p.idle()).toBe(true);
     clock.t += 24 * HOUR;
     expect(p.idle()).toBe(true);
-    expect(await p.port.wake(request(a.name, {}, "approval"), nothing)).toMatchObject({ value: "done", from: "session" });
+    expect(await p.port.wake(request(a.name, {}, "approval"), nothing)).toMatchObject({ value: "done", from: back(p.port) });
     expect(await p.asleep()).toEqual([]);
     expect((await p.port.events(RUN)).map((e) => e.what)).toEqual(["slept", "woken", "ended"]);
     await p.close();
@@ -113,13 +112,13 @@ describe("adapter-conformance suite", () => {
     await first.port.sleep(RUN, until(72));
     await settled();
     await first.close();
-    const second = await a.open(newFile()), m = models(); // another store: the session is gone
+    const second = await a.open(newFile()), m = second.models(); // another store: the session is gone
     const r = await second.port.wake(request(a.name, {}, "approval"), async () => ({ value: (await m.ask("watch-bills")).ok }));
     expect(r).toMatchObject({ value: true, from: "record" });
     await second.close();
   });
   each("AC07", async (a, file) => {
-    const p = await a.open(file, { onRecord: async () => true }), m = models();
+    const p = await a.open(file, { onRecord: async () => true }), m = p.models();
     await p.port.sleep(RUN, until(72));
     await settled();
     await p.port.cancel(RUN, "she closed it");
@@ -127,14 +126,14 @@ describe("adapter-conformance suite", () => {
     expect(await p.asleep()).toEqual([]);
     const cut = await p.port.start(request(a.name), async () => { await m.ask("watch-bills"); await p.port.cancel(RUN, "she closed it"); await m.ask("watch-bills"); return { value: 0 }; }).catch((e) => e);
     expect(cut).toMatchObject({ name: "RunStopped", by: "cancelled" });
-    expect(m.received["workers-ai"]).toHaveLength(1);
+    expect(m.asked()).toBe(1);
     await p.close();
   });
   each("AC08", async (a, file) => {
-    const p = await a.open(file), manifest = RoleManifest.parse(MANIFEST_DATA);
+    const p = await a.open(file), { manifest } = a, first = manifest.runtime.needs[0]!;
     expect(unfit({ adapter: a.name, needs: manifest.runtime.needs }, p.port)).toEqual([]);
-    const less = { ...p.port, capabilities: p.port.capabilities.filter((c) => c !== "acts-between-model-calls") };
-    expect(() => adapterFor({ runtime: { adapter: a.name, needs: manifest.runtime.needs } } as never, {}, { [a.name]: () => less })).toThrow(/can't do what the manifest needs: acts-between-model-calls/);
+    const less = { ...p.port, capabilities: p.port.capabilities.filter((c) => c !== first) };
+    expect(() => adapterFor({ runtime: { adapter: a.name, needs: manifest.runtime.needs } } as never, {}, { [a.name]: () => less })).toThrow(new RegExp(`can't do what the manifest needs: ${first}`));
     expect(() => adapterFor({ runtime: { adapter: "no-such", needs: [] } } as never)).toThrow(/no adapter/);
     await expect(p.port.start(request("another"), nothing)).rejects.toThrow(/not /);
     await p.close();
@@ -142,9 +141,9 @@ describe("adapter-conformance suite", () => {
   each("AC09", async (a, file) => {
     const p = await a.open(file), given: unknown[] = [];
     const tool = (name: string, o: Partial<LocalTool> = {}): LocalTool => ({ name, title: name, description: `${name} does it`, inputSchema: { type: "object", properties: { q: { type: "string" }, key: { type: "string" } }, required: ["q", "key"] }, outputSchema: {}, annotations: { readOnlyHint: true } as never, execute: async (x) => { given.push(x); return { text: "ok" } as never; }, ...o });
-    const m = models(), port = m.port, run = await p.port.start(request(a.name), async (step) => ({ value: await step.agent({ instructions: "i", input: "hello", tools: [tool("one", { stableKey: "key" }), tool("two")], models: port.modelsFor({ companyId: SB, duty: "watch-bills" }), model: CF, requestId: "q-1" }) }));
+    const m = p.models(), port = m.port, run = await p.port.start(request(a.name), async (step) => ({ value: await step.agent({ instructions: "i", input: "hello", tools: [tool("one", { stableKey: "key" }), tool("two")], models: port.modelsFor({ companyId: SB, duty: "watch-bills" }), model: a.model, requestId: "q-1" }) }));
     expect(run.value.stoppedBy).toBe("answered");
-    const said = (JSON.parse(m.received["workers-ai"][0]!) as [unknown, { toolsAdded?: { name: string; parameters: { properties: object; required?: string[] } }[]; tools?: never[] }[]])[1], tools = said.flatMap((x) => x.toolsAdded ?? []);
+    const tools = m.tools();
     expect(tools.map((t) => t.name)).toEqual(["one", "two"]);
     expect(Object.keys(tools[0]!.parameters.properties)).toEqual(["q"]);
     expect(tools[0]!.parameters.required).toEqual(["q"]);
@@ -163,11 +162,12 @@ describe("adapter-conformance suite", () => {
     expect(d.onRecordFirst.every(Boolean)).toBe(true); // the record knew first, each time
     const oven = d.events.find((e) => e.id.includes("oven"))!;
     expect(oven).toMatchObject({ run: RUN, how: "wake" });
-    expect(d.woken).toContain(`${RUN} from session`);
+    expect(d.woken).toContain(`${RUN} from ${d.held ? "session" : "record"}`);
     expect(d.r.log.tasks.filter((t) => t.id === TASK.id)).toHaveLength(1);
     const known = new Set(d.rows.map((x) => x.key));
     expect(d.events.filter((e) => !known.has(e.id))).toEqual([]); // every wake is in the intake log, under its own ID
-    expect(d.asleep.sort()).toEqual(d.waiting.map((w) => w.runId).sort());
+    expect(d.waiting.length).toBeGreaterThan(0);
+    expect(d.asleep.sort()).toEqual(d.held ? d.waiting.map((w) => w.runId).sort() : []); // what a runtime keeps nothing of is on the record all the same
     return `${d.events.length} wakes, all from intake; ${d.onRecordFirst.length} sleeps, all on record first`;
   });
   each("AC12", async (a) => {
@@ -179,12 +179,12 @@ describe("adapter-conformance suite", () => {
     return "killed at 08:15, woken at 08:30 from the record, 2 alerts in the day";
   });
   each("AC13", async (a) => {
-    const w = await policyWorld({ until: "07:45" }), p = await a.open(newFile(), { onRecord: onRecordIn(createNeonWaits(w.db)) }), m = models();
+    const w = await policyWorld({ until: "07:45" }), p = await a.open(newFile(), { onRecord: onRecordIn(createNeonWaits(w.db)) }), m = p.models();
     const runs = createDutyRuns({ runtime: p.port, waits: createNeonWaits(w.db), records: w.records, now: () => new Date(w.clock.t).toISOString() });
     const billsFor = (t: string) => ({ ...w.intake.billsFor(t), interrupt: undefined, propose: async () => { for (let i = 0; i < 25; i++) await m.ask("watch-bills"); return { ok: true as const, value: { options: [] } }; } });
     await w.publish(SB, T("07:45"), T("08:10"));
     await w.queue.drain({ ...w.intake, billsFor: billsFor as never, runs }, Date.parse(T("08:10")));
-    expect(m.received["workers-ai"]).toHaveLength(20); // the duty's own number, and not one more
+    expect(m.asked()).toBe(20); // the duty's own number, and not one more
     const told = (await w.records.inbox(SB)).filter((e) => e.kind === "stopped");
     expect(told).toHaveLength(1);
     expect(told[0]!.text).toMatch(/I stopped working on this/);

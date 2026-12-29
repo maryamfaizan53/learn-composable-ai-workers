@@ -9,7 +9,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: step-13-a-second-runtime
@@ -26,13 +26,19 @@ jobs:
       # The golden suite from scripted answers: no key and no model. Fails here only when the worker got worse.
       - run: npm run evals:run -- --jobs 4
       - run: npm run evals:gate -- --worse-only
+      # The same cases, the same floors and the same baseline on the second adapter, and the suites that aren't golden cases.
+      - run: npm run evals:run -- --jobs 4 --adapter claude-managed-agents
+      - run: npm run evals:gate -- --worse-only --adapter claude-managed-agents
+      - run: npm run evals:suites:second
+      # A real restart of every Durable Object, on both adapters.
+      - run: npm run test:restart
       - run: npm test
 
   # The whole gate, the sealed holdout included. It also fails while my pass numbers or the holdout are missing.
   gate:
     needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: step-13-a-second-runtime
@@ -52,3 +58,8 @@ jobs:
           unset HOLDOUT_KEY
           npm run evals:run -- --jobs 4
       - run: npm run evals:gate
+      - name: The second adapter, the holdout included
+        run: |
+          if [ -f "$RUNNER_TEMP/holdout.yaml" ]; then export HOLDOUT_FILE="$RUNNER_TEMP/holdout.yaml"; fi
+          npm run evals:run -- --jobs 4 --adapter claude-managed-agents
+          npm run evals:gate -- --adapter claude-managed-agents

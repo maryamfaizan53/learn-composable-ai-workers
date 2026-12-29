@@ -37,7 +37,7 @@ export type Records = {
   /** Sources put aside before a model saw them. */
   held?: string[];
 };
-export type CaseRun = { trace: Trace; records: Records; sourcesReturned: string[]; modelRequests: string[]; /** What left the worker, and what the watch said about it (step 3). */ observability: { lines: TraceLine[]; alerts: (Alert & { at: string })[]; counts: { kept: number; dropped: number; failed: number } }; crashed?: string };
+export type CaseRun = { trace: Trace; records: Records; sourcesReturned: string[]; modelRequests: string[]; /** What left the worker, and what the watch said about it (step 3). */ observability: { lines: TraceLine[]; alerts: (Alert & { at: string })[]; counts: { kept: number; dropped: number; failed: number } }; /** Step 13: this runtime doesn't say that an answer was cut off, so such an answer is only one nobody can read. */ cutOffUnseen?: true; crashed?: string };
 
 export type Usage = { tokensIn: number; tokensOut: number; costUsd: number };
 /** Where a trial's model answers come from. `usage` is the running total, so each call's share is the difference. */

@@ -67,12 +67,12 @@ async function day(db: string, stops: { idle: number[]; during?: string }) {
 const outcome = (l: DayLog) => JSON.parse(JSON.stringify({ ...l, lines: l.lines.map(({ attempts: _a, ...x }) => x) }, (k, v) => (k === "deliverAt" ? undefined : v)));
 
 describe("a real restart of every Durable Object", () => {
-  it("ends the day with the same tasks, revisions, notifications and drafts as a day with no restart", async () => {
-    const unbroken = await day("unbroken", { idle: [] });
+  it.each([["pi-durable", ""], ["claude-managed-agents", "managed-"]])("on %s ends the day with the same tasks, revisions, notifications and drafts as a day with no restart", async (_adapter, name) => {
+    const unbroken = await day(`${name}unbroken`, { idle: [] });
     expect(new Set(unbroken.seen).size).toBe(1);
     expect(scoreDay(unbroken.log, key).filter((c) => !c.ok)).toEqual([]);
 
-    const broken = await day("broken", { idle: [at("07:45"), at("08:15")], during: "sb-mail-metro-flour-terms" });
+    const broken = await day(`${name}broken`, { idle: [at("07:45"), at("08:15")], during: "sb-mail-metro-flour-terms" });
     expect(new Set(broken.seen).size).toBe(4); // three stops, four different objects
     expect(broken.reloads).toEqual([{ tasks: [], modelCalls: 0 }, { tasks: [key.tasks.id], modelCalls: 0 }]);
     expect(outcome(broken.log)).toEqual(outcome(unbroken.log));

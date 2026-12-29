@@ -17,6 +17,7 @@ import { runsFor } from "../../src/wake/runs.ts";
 import { activeStops } from "../../src/stops/stops.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { AT_0800, AT_0830, deps, fakeSources, recordedModel } from "../duties/harness.ts";
+import { chosen } from "../runtime/chosen.ts";
 import { fakeQueue, KEY, publish } from "./queue-harness.ts";
 
 export const SB = "sunrise-bakery";
@@ -50,7 +51,7 @@ export async function world(o: { neon?: boolean; answers?: Partial<Record<string
   const gate = db ? neonGate({ db, duties, now: at }) : undefined;
   const billsFor = (tenant: string): BillsDeps =>
     deps({ ...(gate && tenant === SB ? { run: dutyRun(gate, { orgId: tenant, dutyId: "watch-bills" }) } : {}), orgId: tenant, records, sources: guarded[tenant] ?? sources[tenant], ...(db && guarded[tenant] ? { putAside: putAsideFor(db, records, tenant, guarded[tenant]!, () => {}) } : {}), propose: o.propose?.[tenant] ?? models[tenant].propose, ...(tenant === SB ? { duties } : {}), corrections: correctionsFor(corrections, duties, tenant, "watch-bills"), ...(o.leaseMs ? { leaseMs: o.leaseMs } : {}), ...(o.interrupt ? { interrupt: o.interrupt } : {}), clock: () => new Date(clock.t).toISOString() }, notes[tenant] as never);
-  const intake = { signingKey: KEY, isTenant: (t: string) => served.has(t), billsFor, ...(db ? { stops: (t: string, now: string) => activeStops(db, t, now), runs: runsFor({ db, records, now: at }) } : {}), clock };
+  const intake = { signingKey: KEY, isTenant: (t: string) => served.has(t), billsFor, ...(db ? { stops: (t: string, now: string) => activeStops(db, t, now), runs: runsFor({ db, records, now: at, ...chosen(db, () => clock.t) }) } : {}), clock };
   return {
     db,
     records,

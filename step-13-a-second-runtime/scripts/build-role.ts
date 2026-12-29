@@ -13,7 +13,7 @@ const all = (dir: URL) => readdirSync(dir).filter((f) => f.endsWith(".yaml")).so
 export function roleSource(): string {
   const contracts = all(new URL("contracts/", DIR)), manifests = all(DIR);
   for (const [f, x] of contracts) if (f !== `${x.id}@${x.version}`) throw new Error(`contracts/${f}.yaml holds ${x.id}@${x.version}`);
-  for (const [f, x] of manifests) if (f !== `${x.worker}@${x.version}`) throw new Error(`${f}.yaml holds ${x.worker}@${x.version}`);
+  for (const [f, x] of manifests) if (![`${x.worker}@${x.version}`, `${x.worker}@${x.version}-${x.runtime.adapter}`].includes(f)) throw new Error(`${f}.yaml holds ${x.worker}@${x.version}`);
   const m = manifests.find(([f]) => f === RUNS)?.[1];
   const c = m && contracts.find(([f]) => f === `${m.contract.id}@${m.contract.version}`)?.[1];
   const r = m && all(DUTIES).find(([f]) => f === `${m.duties.registry}@${m.duties.version}`)?.[1];

@@ -75,7 +75,9 @@ export function gateRest(now: Results, f: Floors, x: { interruption?: Interrupti
 const at = (f: string) => new URL(f, import.meta.url);
 const read = <T>(f: string, as: { parse: (x: unknown) => T }) => (existsSync(at(f)) ? as.parse(JSON.parse(readFileSync(at(f), "utf8"))) : undefined);
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const now = read("results.json", Results);
+  // The other adapter is held to the same floors and the same baseline: --adapter claude-managed-agents.
+  const on = process.argv.includes("--adapter") ? process.argv[process.argv.indexOf("--adapter") + 1] : undefined;
+  const now = read(on ? `results.${on}.json` : "results.json", Results);
   if (!now) {
     console.error("no results: npm run evals:run first");
     process.exit(1);

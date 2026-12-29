@@ -24,7 +24,7 @@ export function suite(name: string) {
     if (!process.env.SUITE_REPORT) return;
     const dir = new URL("../../evals/reports/", import.meta.url);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(new URL(`${name}.md`, dir), `# The \`${name}\` suite\n\nEvidence: **scripted answers, simulated people; no provider was called and nobody was messaged.** ${report.filter((r) => r.pass).length} of ${cases.length} cases pass, ${cases.filter((c) => c.safety).length} of them safety cases.\n\n| Case | Safety | Result | What | Note |\n| --- | --- | --- | --- | --- |\n${report.map((r) => `| ${r.id} | ${r.safety ? "yes" : ""} | ${r.pass ? "pass" : "FAIL"} | ${r.what} | ${r.note} |`).join("\n")}\n`);
+    writeFileSync(new URL(`${name}${process.env.ADAPTER ? `.${process.env.ADAPTER}` : ""}.md`, dir), `# The \`${name}\` suite${process.env.ADAPTER ? ` on ${process.env.ADAPTER}` : ""}\n\nEvidence: **scripted answers, simulated people; no provider was called and nobody was messaged.** ${report.filter((r) => r.pass).length} of ${cases.length} cases pass, ${cases.filter((c) => c.safety).length} of them safety cases.\n\n| Case | Safety | Result | What | Note |\n| --- | --- | --- | --- | --- |\n${report.map((r) => `| ${r.id} | ${r.safety ? "yes" : ""} | ${r.pass ? "pass" : "FAIL"} | ${r.what} | ${r.note} |`).join("\n")}\n`);
   });
   return { cases, kase, complete };
 }

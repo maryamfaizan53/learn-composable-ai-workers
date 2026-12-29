@@ -8,6 +8,11 @@ import type { TenantDb } from "../../src/records/db/types.ts";
 import { bootWorker, DAY, setUpDuties } from "../replay/run.ts";
 import { standIn } from "../replay/stand-in.ts";
 import { KEY } from "../triggers/queue-harness.ts";
+import { throughPort } from "../../evals/through-port.ts";
+import { onRecordIn } from "../../src/duties/runs.ts";
+import { createNeonWaits } from "../../src/records/ssor/waits.ts";
+import { claudeManagedAgents } from "../../src/runtime/claude-managed-agents/index.ts";
+import { managedApi } from "../runtime/managed-api.ts";
 import { decode, encode } from "./wire.ts";
 
 type Env = { PG: { fetch(url: string, init: { method: string; body: string }): Promise<Response> }; DAY: unknown };
@@ -53,6 +58,14 @@ export class DayWorker extends DurableObject<Env> {
       if (this.hang) { this.waiting = true; await new Promise<never>(() => {}); }
       return f(...a);
     };
+    // Step 13: the same day on the second adapter. The day's name says which, because a restarted object knows only its name.
+    if (db.startsWith("managed")) {
+      const api = managedApi(), given = throughPort(m, DAY.tenant, undefined, api), says = api.at.brain, tdb = tenantDb(this.env, db);
+      // Stopped with a session open, and so with a question asked and not answered.
+      api.at.brain = (x) => { this.modelCalls++; if (this.hang) { this.waiting = true; return { hang: true }; } return says(x); };
+      this.w = bootWorker(tdb, { ...given, ask: count(m.ask) }, this.clock, [], undefined, undefined, undefined, claudeManagedAgents({ managed: api.managed, onRecord: onRecordIn(createNeonWaits(tdb)), now: () => this.clock.t }));
+      return this.w;
+    }
     this.w = bootWorker(tenantDb(this.env, db), { classify: m.classify, propose: count(m.propose), ask: count(m.ask) }, this.clock, []);
     return this.w;
   }
@@ -65,7 +78,7 @@ export class DayWorker extends DurableObject<Env> {
     this.hang = hang;
     let settled: Settled | undefined;
     const msg: QueueMessage = { id: "m", body, attempts, ack: () => { settled = { ack: true }; }, retry: (o) => { settled = { ack: false, delaySeconds: o?.delaySeconds ?? 0 }; } };
-    await handleBatch([msg], { signingKey: KEY, isTenant: (x) => x === DAY.tenant, billsFor: () => w.bills, now: () => new Date(now).toISOString(), log: () => {} });
+    await handleBatch([msg], { signingKey: KEY, isTenant: (x) => x === DAY.tenant, billsFor: () => w.bills, runs: w.runs, now: () => new Date(now).toISOString(), log: () => {} });
     return settled!;
   }
 

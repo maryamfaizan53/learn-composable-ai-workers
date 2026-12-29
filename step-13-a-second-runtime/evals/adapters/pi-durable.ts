@@ -1,4 +1,4 @@
-// Runs a case on the current runtime, the way the worker does today, and turns what happened into the shared trace.
+// Runs a case on the adapter it is given (step 13; Pi Durable when none is), the way the worker does today, and turns what happened into the shared trace.
 // Each trial has its own database (the real migrations and row-level security), clock, queue and memory, so nothing is
 // left from the trial before.
 import type { GoldenCase, Day } from "../../src/contracts/golden-case.ts";
@@ -28,10 +28,17 @@ import { createNeonResults, rawOutputsOf, resultsOf } from "../../src/results/st
 import { STARTING_LIMITS } from "../../src/identity/introduction.ts";
 import { createNeonMeter } from "../../src/identity/spending.ts";
 import { heldItems } from "../../src/quarantine/hold.ts";
+import { onRecordIn } from "../../src/duties/runs.ts";
+import { createNeonWaits } from "../../src/records/ssor/waits.ts";
+import type { RuntimePort } from "../../src/contracts/runtime-port.ts";
+import type { Step } from "../../src/runtime/step.ts";
+import type { ManagedApi } from "../../test/runtime/managed-api.ts";
 import { throughPort } from "../through-port.ts";
 import type { CaseRun, ModelSource } from "../types.ts";
 
 export const WORKER_VERSION = "step-13";
+/** Another adapter than Pi: how its port is opened over the record of this day, and its stand-in service. */
+export type On = { runtime?: (onRecord: ReturnType<typeof onRecordIn>, now: () => number) => RuntimePort<Step>; api?: ManagedApi };
 const NOTHING = { tokensIn: 0, tokensOut: 0, costUsd: 0 };
 
 /** Arrivals written in a case stand on the reference day's books as they were at 07:00. */
@@ -62,7 +69,7 @@ async function optionsOf(records: ReturnType<typeof createNeonRecords>, tenant: 
   ]);
 }
 
-export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promise<CaseRun> {
+export async function runOnPiDurable(c: GoldenCase, source: ModelSource, on: On = {}): Promise<CaseRun> {
   const { day } = c.input;
   const spans: Span[] = [];
   const sourcesReturned = new Set<string>();
@@ -88,10 +95,10 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
     }, f, failed);
   };
   const db = await pgliteTenantDb();
-  // Step 5: an answer nobody can use, given through the real port and its one parser.
-  const bad = c.answers ? badAnswers(c.answers, c.tenant, createNeonResults(db), () => new Date(clock.t).toISOString()) : undefined;
   // Step 12: written and recorded answers go through the port too. A live model's have been through it already.
-  const given = source.usage ? source.answers : throughPort(source.answers, c.tenant);
+  const given = source.usage ? source.answers : throughPort(source.answers, c.tenant, undefined, on.api);
+  // Step 5: an answer nobody can use, given through the real port and its one parser.
+  const bad = c.answers ? badAnswers(c.answers, c.tenant, createNeonResults(db), () => new Date(clock.t).toISOString(), on.api) : undefined;
   const model: DayModel = {
     classify: (s, u, about) => chat("classify-events", `${s}\n${u}`, () => (bad?.classify ?? given.classify)(s, u, about), refusalKind),
     propose: (s, u, about) => chat("watch-bills", `${s}\n${u}`, () => (bad?.propose ?? given.propose)(s, u, about), refusalKind),
@@ -113,7 +120,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
   try {
     // The other company lives its own day first, in the same database.
     if (day.alongside) await runDay(db, scripted(day.alongside, "reference-day@v1").answers, { tenant: day.alongside, restart: false, clock, trace: tracer() });
-    await runDay(db, model, { tenant: c.tenant, date: day.date, from: day.start, to: day.end, clock, trace, sources,
+    await runDay(db, model, { tenant: c.tenant, date: day.date, from: day.start, to: day.end, clock, trace, sources, ...(on.runtime ? { runtime: () => on.runtime!(onRecordIn(createNeonWaits(db)), () => clock.t) } : {}),
       // The Cron doesn't wake the worker from 07:30 until 08:00.
       ...(faults.has("brief-skipped") ? { asleep: (t: number) => t >= Date.parse(`${day.date}T07:30:00+05:00`) && t < Date.parse(`${day.date}T08:00:00+05:00`) } : {}),
       restart: !!day.restart_at, ...(day.restart_at ? { restartAt: day.restart_at } : {}), ...(items ? { items: items.filter((i) => !notSent.has(i.source_id)) as never } : {}) });

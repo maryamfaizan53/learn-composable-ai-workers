@@ -24,6 +24,7 @@ benchmarks/matched/blind/sample.md
 
 # The last eval run; the baseline is evals/baseline.json
 evals/results.json
+evals/results.*.json
 traces/
 # The holdout never sits in the open here (docs/holdout.md)
 *holdout*.yaml

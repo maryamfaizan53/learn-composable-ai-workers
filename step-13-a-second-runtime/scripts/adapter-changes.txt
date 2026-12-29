@@ -18,3 +18,33 @@ test/identity/harness.ts # a table with a line for each provider
 test/switch-world.ts # the same
 test/models/port.test.ts # the same
 test/evals/model-port.test.ts # the same
+# The second adapter.
+src/runtime/claude-managed-agents/ # the adapter
+src/runtime/index.ts # its name in the list of adapters
+manifests/ledger-desk-worker@1.7.0-claude-managed-agents.yaml # the same worker: only `runtime` differs
+scripts/build-role.ts # a manifest's file name may end with its adapter
+scripts/check-architecture.sh # its package may be imported in its folder, and nowhere may a model be asked with it
+test/scripts/check-architecture.test.ts # the same rule, broken on purpose
+test/runtime/adapters.ts # the second adapter beside the first, for every conformance case
+test/runtime/managed-api.ts # a stand-in for the Managed Agents service
+test/runtime/managed-agents.test.ts # what only this adapter has
+test/runtime/chosen.ts # which adapter the suites run on
+test/triggers/world.ts # the same
+test/evals/suite.ts # a report of its own for the second adapter
+test/evals/adapter-conformance.test.ts # nothing in a case may name an adapter
+test/evals/acts-once.test.ts # an approved email from inside a run, on both
+test/restart/day-worker.ts # the same day on the second adapter
+test/restart/restart.workers.test.ts # the same
+evals/run.ts # --adapter
+evals/gate.ts # the same
+evals/adapters/pi-durable.ts # the same day, on the adapter it is given
+evals/adapters/pi-request.ts # the same
+evals/through-port.ts # a written answer that comes back through a session
+.gitignore # the second adapter's results
+RUN-IT.md # how to set the second runtime up
+evals/bad-answers.ts # the same
+evals/score.ts # what a refused call asked for is not a word of the other company given away
+evals/types.ts # what this runtime can not say about an answer
+# Generated.
+evals/report.md # the first adapter, run again
+evals/report.claude-managed-agents.md # the second

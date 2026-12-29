@@ -2,11 +2,13 @@
 // stopped. They go through the real model port, so what reads them here is what reads them in the Worker. No network.
 import type { BAD_ANSWERS } from "../src/contracts/golden-case.ts";
 import { portProposer } from "../src/duties/bills.ts";
-import { portClassifier } from "../src/inbox/interrupt/classify.ts";
+import { portClassifier, type Proposer } from "../src/inbox/interrupt/classify.ts";
+import type { DayModel } from "../test/replay/run.ts";
 import { ANY_PROVIDER, createPort } from "../src/models/port.ts";
 import { createMemoryOutboundLog } from "../src/models/outbound-log.ts";
 import type { ResultStore } from "../src/results/store.ts";
-import { saying } from "./through-port.ts";
+import type { ManagedApi } from "../test/runtime/managed-api.ts";
+import { CLAUDE, evalKey, saying } from "./through-port.ts";
 
 type Name = (typeof BAD_ANSWERS)[number];
 type Said = { text: string; stop?: "length" } | { error: string };
@@ -26,12 +28,18 @@ const SAID: Record<Name, Said> = {
   "structured-output-failed": { error: "400 json_validate_failed: the model did not produce valid JSON after its retries" },
 };
 
-export function badAnswers(a: { duty: "watch-bills" | "classify-events"; gives: Name }, tenant: string, results: ResultStore, now: () => string) {
+export function badAnswers(a: { duty: "watch-bills" | "classify-events"; gives: Name }, tenant: string, results: ResultStore, now: () => string, on?: ManagedApi) {
   const said = SAID[a.gives];
+  // Step 13: on Claude's runtime the same words come back through a session. A sentence is a message there, and only an answer
+  // that is JSON can come through the final tool, so what is cut off or wrapped in words arrives as the message it is.
+  const mine = new Set<string>(), rest = on?.at.brain;
+  if (on) on.at.brain = (x) => (!mine.has(x.input) ? rest!(x) : "text" in said ? { text: said.text } : a.gives === "refusal" ? { refusal: "content_filter" } : said);
   const port = createPort({
-    config: { accountId: "a", gatewayId: "g", gatewayToken: "t" }, policy: ANY_PROVIDER, log: createMemoryOutboundLog(), routes: { [a.duty]: { provider: "groq-gateway", modelId: "openai/gpt-oss-120b" } }, isQualified: () => true,
+    config: { accountId: "a", gatewayId: "g", gatewayToken: "t" }, policy: ANY_PROVIDER, log: createMemoryOutboundLog(), routes: { [a.duty]: on ? CLAUDE : { provider: "groq-gateway", modelId: "openai/gpt-oss-120b" } }, isQualified: () => true,
+    ...(on ? { keyFor: evalKey } : {}),
     api: { "groq-gateway": saying(() => said, { input: 100, output: 20, usd: 0 }) },
     keep: (tag, ref, raw, why) => results.keep(tag.companyId, { duty: tag.duty, caseId: tag.spendKey ?? null, eventId: tag.check ?? null, model: `${ref.provider}:${ref.modelId}`, ...why, raw }, now()),
   });
-  return a.duty === "watch-bills" ? { propose: portProposer(port, tenant), classify: undefined } : { classify: portClassifier(port, tenant), propose: undefined };
+  const known = (f: Proposer): Proposer => (s, u, about) => { mine.add(u); return f(s, u, about); };
+  return a.duty === "watch-bills" ? { propose: known(portProposer(port, tenant) as Proposer) as DayModel["propose"], classify: undefined } : { classify: known(portClassifier(port, tenant)), propose: undefined };
 }
