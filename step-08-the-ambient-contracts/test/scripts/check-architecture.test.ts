@@ -90,6 +90,10 @@ describe("scripts/check-architecture.sh", () => {
     ["an action performed outside the gate", "await d.actions.perform('send-supplier-reply', a);"],
     ["the actions connection opened elsewhere", "const c = await connectActions({ url, token });"],
     ["approve.ts reached from outside the inbox", 'import { approve } from "./policy/approve.ts";'],
+    ["the intake log written outside src/intake/log.ts", "await q(`INSERT INTO intake_log (org_id) VALUES ($1)`);"],
+    ["an event taken in somewhere else", "await receive<string>({}, e, o);"],
+    ["a contact changed outside src/inbox/", "await q(`UPDATE contact_contracts SET doc = $1`);"],
+    ["approval evidence written outside src/inbox/evidence.ts", "await q(`INSERT INTO approval_evidence (org_id) VALUES ($1)`);"],
     ["a key opened where no service is called", "const text = `the key is ${key.reveal()}`;"],
     ["a spending limit set outside src/identity/", "await q(`INSERT INTO spending_limits (org_id) VALUES ($1)`);"],
     ["an email sent outside src/records/dsor/email-out.ts", "await env.WORKER_EMAIL.send(m);"],
@@ -160,6 +164,7 @@ describe("scripts/check-architecture.sh", () => {
     [dir, "a table it writes", "await q(`UPDATE company_settings SET plan = 'free'`);"],
     [dir, "a database it opens", "await db.withTenant(org, work);"],
     [dir, "a network call", 'const r = await fetch("https://metroflour.example.com/pay");'],
+    [dir, "an alarm", "await this.ctx.storage.setAlarm(Date.now() + 1000);"],
     [dir, "a process it starts", 'import { spawn } from "node:child_process";'],
   ]))("fails when src/%s has %s of its own", (dir, _what, line) => {
     const probe = join(ROOT, "src", dir, "zz-architecture-probe.ts");

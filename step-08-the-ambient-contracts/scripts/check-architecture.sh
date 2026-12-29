@@ -59,7 +59,7 @@ corri=$(grep -rnE --include='*.ts' "[\"'](\.\./)+memory/" src/duties src/intake 
 IDENTITY_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+(worker_principals|activity_records|spend_entries|worker_emails|received_emails|spending_limits|waiting_work)\b'
 idw=$(grep -rnE --include='*.ts' "$IDENTITY_WRITES" src scripts sources 2>/dev/null | grep -v '^src/identity/' | grep -vE '^src/records/(ssor/business\.ts:.*waiting_work|dsor/email-out\.ts:.*worker_emails)' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
 actw=$(grep -rnE --include='*.ts' '(UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+activity_records\b' src scripts 2>/dev/null | grep -vE "$COMPANY_DELETE" || true)
-reveal=$(grep -rnE --include='*.ts' '\.reveal\(' src scripts 2>/dev/null | grep -vE '^src/(models/port|sources/client|records/dsor/policy/sandbox|browser/wire)\.ts:' || true)
+reveal=$(grep -rnE --include='*.ts' '\.reveal\(' src scripts 2>/dev/null | grep -vE '^src/(models/port|sources/client|records/dsor/policy/(sandbox|wire)|browser/wire)\.ts:' || true)
 keyread=$(grep -rnE --include='*.ts' "(env\??\.|env\[[\"'\`]|\{[^}]*)KEY_[A-Z0-9]|SOURCES_TOKENS_BY_TENANT" src 2>/dev/null | grep -vE '^src/identity/keys\.ts:' | grep -vE ':[[:space:]]*(//|\*)' || true)
 SECRET_ENV='env\??\.[A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)\b'
 secrets=$(grep -rnE --include='*.ts' "$SECRET_ENV" src 2>/dev/null | grep -vE '^src/(worker/index|auth/better-auth|wake/worker-entry)\.ts:|^src/models/port\.ts:.*CLOUDFLARE_ACCOUNT_ID' || true)
@@ -71,7 +71,7 @@ POLICY_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]
 polw=$(grep -rnE --include='*.ts' "$POLICY_WRITES" src scripts sources 2>/dev/null | grep -v '^src/records/dsor/policy/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
 perform=$(grep -rnE --include='*.ts' '\.perform\(' src scripts 2>/dev/null | grep -vE '^src/records/dsor/policy/(authorize|wire)\.ts:' || true)
 actconn=$(grep -rnE --include='*.ts' '\bconnectActions\b|sandbox_(send_reply|change_run)' src scripts 2>/dev/null | grep -vE '^src/records/dsor/policy/(sandbox|wire)\.ts:' || true)
-approver=$(grep -rnE --include='*.ts' "[\"'\`][^\"'\`]*policy/approve\.ts[\"'\`]" src scripts 2>/dev/null | grep -vE '^src/inbox/(inbox|actions)\.ts:' || true)
+approver=$(grep -rnE --include='*.ts' "[\"'\`][^\"'\`]*policy/approve\.ts[\"'\`]" src scripts 2>/dev/null | grep -vE '^src/inbox/(inbox|actions|approval-page)\.ts:' || true)
 polread=$(grep -rnE --include='*.ts' "[\"'\`](\.\.?/)+(records/)?(dsor/)?policy/" src/duties src/inbox/interrupt src/sources src/models src/records src/memory src/money src/intake src/wake 2>/dev/null | grep -v '^src/records/dsor/' | grep -vE '^src/wake/worker-entry\.ts:.*policy/(carry-on|wire|authorize)\.ts' || true)
 policy="$polw$perform$actconn$approver$polread"
 # Step 12: only src/stops/ writes stop records, and only what an owner does may lift one; only src/quarantine/ writes what
@@ -126,7 +126,20 @@ driver=$(grep -rnE --include='*.ts' --include='*.mjs' "[\"'\`](@neondatabase/[^\
 vendor=$(grep -rnE --include='*.ts' 'graph\.facebook\.com|\.intuit\.com|INSERT[[:space:]]+INTO[[:space:]]+(door_lines|door_decisions|case_records|matters|udhaar_proposals|udhaar_movements|outbox)\b|UPDATE[[:space:]]+(udhaar_proposals|outbox|vendor_connections)\b' src scripts 2>/dev/null | grep -v '^src/records/' | grep -vE '^src/deletion/delete-company\.ts:' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*)' || true)
 wayout=$(grep -rnE --include='*.ts' "INSERT[[:space:]]+INTO|UPDATE[[:space:]]+[a-z_]+[[:space:]]+SET|DELETE[[:space:]]+FROM|\bwithTenant\(|\bneonTenantDb\b|[^.a-zA-Z]fetch\(|new WebSocket\(|[\"'\`](node:(net|tls|http|https|http2|dgram|child_process|worker_threads)|cloudflare:sockets)[\"'\`]" src/pi src/openai src/runtime src/tools 2>/dev/null || true)
 door="$driver$vendor$wayout"
-hits="$hits${door:+$'\n'$driver$'\n'$vendor$'\n'$wayout}${records:+$'\n'$records}${money:+$'\n'$money}${dutyw:+$'\n'$dutyw}${eventk:+$'\n'$eventk}${schedw:+$'\n'$schedw}${labels:+$'\n'$labels}${sinks:+$'\n'$sinks}${corrw:+$'\n'$corrw}${corri:+$'\n'$corri}${identity:+$'\n'$idw$'\n'$actw$'\n'$reveal$'\n'$keyread$'\n'$secrets$'\n'$sends}${policy:+$'\n'$polw$'\n'$perform$'\n'$actconn$'\n'$approver$'\n'$polread}${safety:+$'\n'$stopw$'\n'$lift$'\n'$quarw}${browser:+$'\n'$bopen$'\n'$bwrite$'\n'$bsubmit$'\n'$blive}${computer:+$'\n'$cstart$'\n'$cwrite$'\n'$cjobs}${switch:+$'\n'$swrite$'\n'$sset$'\n'$sany}${routes:+$'\n'$rname$'\n'$rleague}${alwrite:+$'\n'$alwrite}${port:+$'\n'$port}${toolr:+$'\n'$toolr}${handler:+$'\n'$handler}${rawr:+$'\n'$rawr}"
+# Step 8 of Part III, the ambient contracts.
+#   Only src/intake/log.ts writes the intake log, and only the wake and the queue take events in, so no work starts another way.
+#   Contacts, messages to people, links, passkeys and evidence are written in src/inbox/ alone; evidence by evidence.ts alone.
+#   No runtime and no tool sets an alarm, a schedule or a queue message: when the worker wakes next is code's to say.
+#   Each function that takes an owner's approval takes it through src/intake/approval.ts.
+W='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+'
+logw=$(grep -rnE --include='*.ts' "${W}intake_log\b" src scripts 2>/dev/null | grep -v '^src/intake/log\.ts:' | grep -vE "$COMPANY_DELETE" || true)
+taken=$(grep -rnE --include='*.ts' '\breceive(<[^(]*>)?\(' src scripts 2>/dev/null | grep -vE '^src/(intake/(receive|queue|approval)|wake/tick|inbox/replies)\.ts:' || true)
+peoplew=$(grep -rnE --include='*.ts' "${W}(contact_contracts|contact_opt_outs|person_messages|approval_links|passkeys|passkey_challenges)\b" src scripts 2>/dev/null | grep -v '^src/inbox/' | grep -vE "$COMPANY_DELETE" || true)
+evidw=$(grep -rnE --include='*.ts' "${W}approval_evidence\b" src scripts 2>/dev/null | grep -v '^src/inbox/evidence\.ts:' | grep -vE "$COMPANY_DELETE" || true)
+wakes=$(grep -rnE --include='*.ts' '\bsetAlarm\(|\.schedule(Every)?\(|\.sendBatch\(|\bsetInterval\(' src/pi src/openai src/runtime src/tools 2>/dev/null || true)
+around=$(for f in src/inbox/actions.ts src/inbox/approval-page.ts src/approvals/links.ts src/approvals/entry-link.ts; do grep -q 'takeApproval(' "$f" || echo "$f takes an approval without src/intake/approval.ts"; done)
+ambient="$logw$taken$peoplew$evidw$wakes$around"
+hits="$hits${ambient:+$'\n'$logw$'\n'$taken$'\n'$peoplew$'\n'$evidw$'\n'$wakes$'\n'$around}${door:+$'\n'$driver$'\n'$vendor$'\n'$wayout}${records:+$'\n'$records}${money:+$'\n'$money}${dutyw:+$'\n'$dutyw}${eventk:+$'\n'$eventk}${schedw:+$'\n'$schedw}${labels:+$'\n'$labels}${sinks:+$'\n'$sinks}${corrw:+$'\n'$corrw}${corri:+$'\n'$corri}${identity:+$'\n'$idw$'\n'$actw$'\n'$reveal$'\n'$keyread$'\n'$secrets$'\n'$sends}${policy:+$'\n'$polw$'\n'$perform$'\n'$actconn$'\n'$approver$'\n'$polread}${safety:+$'\n'$stopw$'\n'$lift$'\n'$quarw}${browser:+$'\n'$bopen$'\n'$bwrite$'\n'$bsubmit$'\n'$blive}${computer:+$'\n'$cstart$'\n'$cwrite$'\n'$cjobs}${switch:+$'\n'$swrite$'\n'$sset$'\n'$sany}${routes:+$'\n'$rname$'\n'$rleague}${alwrite:+$'\n'$alwrite}${port:+$'\n'$port}${toolr:+$'\n'$toolr}${handler:+$'\n'$handler}${rawr:+$'\n'$rawr}"
 
 # Part III, step 1: the two rails of docs/worker-bricks.md. The worker isn't split into bricks yet, so this part REPORTS and never
 # fails; from step 12 it fails. INVENTORY.md has a row for every line it prints.
@@ -160,8 +173,7 @@ unasked=$(code "\.postMovement\(" | grep '^src/' | grep -vE '^src/records/dsor/(
 #   Allowed calls: a channel calls event intake only. Listed: each file where people come in that imports the udhaar door, a business
 #   tool, the policy, the duties, the records or a model (type-only imports are left out: they call nothing).
 chancalls=$(code "^import[[:space:]]+(\{|[a-zA-Z*]).*from[[:space:]]+[\"'](\.\./)+(tools|duties|records|models|browser|computer)/" | grep -E '^src/(channels|webhook|mcp|api|inbox)/' | grep -vE ':import type |duties/schema\.ts' || true)
-#   Owner approval: every approval enters through src/intake/. Listed: the places that take one another way.
-approvals=$(code "\b(approveItem|answerEntryLink|useApprovalLink)\(" | grep '^src/' | grep -vE '^src/intake/|export (async )?function' || true)
+#   Owner approval: every approval enters through src/intake/. From step 8 that is a rule above, not a report.
 dutyrt=$(code "$IMPORT(@earendil-works/|@openai/agents|@anthropic-ai/|agents[\"'/])" | grep '^src/duties/' || true)
 testhosts=$(code "\-sources\.[a-z0-9.-]*workers\.dev" | grep '^src/browser/companies/.*allowedDomains' || true)
 prod=$(node --experimental-strip-types --no-warnings --input-type=module-typescript -e '
@@ -173,7 +185,6 @@ echo "Rule 3, tables written by a channel itself: $(count "$channelw")"; show "$
 echo "Rule 4, udhaar posted without authorize(): $(count "$unasked")"; show "$unasked"
 echo "Rule 5, runtime imports in duties: $(count "$dutyrt")"; show "$dutyrt"
 echo "Allowed calls, channels that call past event intake: $(count "$chancalls")"; show "$chancalls"
-echo "Owner approvals taken outside event intake: $(count "$approvals")"; show "$approvals"
 echo "Rule 6, test sources named in production's config: $(count "$prod")"; show "$prod"
 echo "Rule 6, companies whose browser may open the test sources' host: $(count "$testhosts")"; show "$testhosts"
 echo
