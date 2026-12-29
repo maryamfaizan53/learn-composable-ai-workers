@@ -66,8 +66,8 @@ The costs use a test clock and list prices. A real machine's bill comes with the
 ## Proofs (Claude ran these on 29 December 2026)
 
 - `browser` 14 and `computer` 15 cases: all pass. Reports in `evals/reports/`.
-- FULL_SUITE
-- GOLDEN
+- The whole test suite: 1,622 tests, 1,595 passed, 27 skipped, none failed. The skipped ones need a live account.
+- The golden, observability, authorize, output, tool-choice and no-other-door cases: 64 of 64, run once each with scripted answers.
 
 **Not proven yet**
 
