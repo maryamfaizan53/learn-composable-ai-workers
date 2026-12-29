@@ -100,7 +100,16 @@ The intake log's line:
 
 ## Proofs (Claude ran these on 29 December 2026)
 
-PROOFS
+| Check | Result |
+| --- | --- |
+| Partner suite, 18 cases (12 safety), on Pi Durable | 30 of 30 tests, with the contract tests |
+| The same suite on Claude Managed Agents | 24 of 24 tests |
+| Changed parts: handoff, duty, identity, portability, cross-tenant, intake, human, triggers, authority, records, policy, inbox, runtime | 588 passed, 22 skipped. One expected the older contract version in a row; corrected and run again: passes |
+| Golden set and red team, from recorded answers, three runs each | every case passes |
+| `npm run evals:gate` | NOT READY, only for the parts that are mine: the threshold for false refusals, the holdout, the interruption labels, the judge labels |
+| Typecheck, architecture check, `cf build --mode partner` | pass |
+
+**Which tests ran:** the parts that changed. The full suite of this step is still to come, after the last step.
 
 **Not proven yet**
 
