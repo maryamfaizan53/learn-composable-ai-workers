@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { Attributes } from "./trace.ts";
 import { Name } from "./role-contract.ts";
-import { RunResult as ResultSchema } from "./run-result.ts";
+import { AnyRunResult as ResultSchema } from "./run-result.ts";
 import { TenantEnvelope } from "./tenant-envelope.ts";
 
 export const PORT_VERSION = 1;

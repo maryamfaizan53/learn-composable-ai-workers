@@ -2,6 +2,7 @@
 // run reads this and never a model's text. A valid result is a proposal: it still passes authorize(), and its numbers are
 // compared with the records before anything uses them.
 import { z } from "zod";
+import { ClinicBillingResult } from "./clinic-result.ts";
 import { Version } from "./role-contract.ts";
 
 export const RUN_RESULT_VERSION = 1;
@@ -52,3 +53,6 @@ type Not = { version: 1; reason: string } & ({ status: "quiet" } | { status: "re
 export type RunResult<T> = { version: 1; status: "completed"; payload: T } | Not;
 export type NotCompleted = Not;
 export const RunResult = resultOf(BookkeepingResult);
+/** Step 15: what any worker of this shelf may hand over. A worker's own schema is the one its manifest names (results/registry.ts). */
+export type Payload = BookkeepingResult | ClinicBillingResult;
+export const AnyRunResult = resultOf(z.union([BookkeepingResult, ClinicBillingResult]));

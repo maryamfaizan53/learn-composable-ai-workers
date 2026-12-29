@@ -1,6 +1,6 @@
 // A valid result is only a proposal. Before a task, a draft or an alert is written from it, each amount, balance and source
 // in it is compared with the company's own record, read by code. What differs is held for a person.
-import type { BookkeepingResult, Offer, RunResult } from "../contracts/run-result.ts";
+import type { Offer, Payload, RunResult } from "../contracts/run-result.ts";
 import type { Books } from "../money/ledger.ts";
 import { verifyOption } from "../money/index.ts";
 
@@ -20,7 +20,7 @@ export function againstRecord(o: Offer, b: Books, now: string): string[] {
 }
 
 /** The same result, or `needs_review` when one figure of it differs from the record. */
-export function checkResult(r: RunResult<BookkeepingResult>, b: Books, now: string): RunResult<BookkeepingResult> {
+export function checkResult(r: RunResult<Payload>, b: Books, now: string): RunResult<Payload> {
   if (r.status !== "completed" || r.payload.kind !== "options") return r;
   const wrong = r.payload.options.flatMap((o) => againstRecord(o, b, now));
   return wrong.length ? { version: 1, status: "needs_review", code: "mismatch", reason: wrong.join("; ").slice(0, 1000) } : r;
