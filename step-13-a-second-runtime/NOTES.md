@@ -89,4 +89,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Sirf port ki file same rehne se runtime independence prove nahi hoti. Anthropic ke managed session mein jawab dene ke tareeqe ki wajah se Model Port mein tabdeeli karni pari.
+> * Hard: Runtime ke sleep na kar sakne ka masla samajhna mushkil tha. Is ka hal task ki state runtime ke bajaye apne record mein rakhna tha.
+> * Next: Claude Managed Agents ki documentation mein sessions aur unke lifecycle ko detail se parhna hai.
