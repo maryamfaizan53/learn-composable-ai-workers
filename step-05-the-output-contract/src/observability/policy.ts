@@ -11,13 +11,13 @@ export const POLICY: Policy = Policy.parse({
   masked: ["secret", "card", "email", "phone", "private-word"],
   // My choice: all ordinary runs.
   sampling: { ordinary: 1, always: ["error", "refusal", "safety", "eval", "interruption", "acted"] },
-  // My words: first "2,3 din", then "din brha dain" (more days). PROVISIONAL: 7 for all three kinds, the most this store keeps.
+  // My choice, 29 December 2026: "7 din sab runs ke liye theek hain", because Cloudflare's system keeps no more than that.
   retention_days: { ordinary: 7, error: 7, acted: 7 },
   readers: { company_roles: ["owner"], operators: ["founder:admin"] },
   slos: [
     // My choice: the morning brief on time. PROVISIONAL: the 10 minutes and "every time".
     { id: "brief-on-time", kind: "duty-on-time", duty: "morning-brief", within_minutes: 10, target: 1 },
-    // My choice: every run has a trace. PROVISIONAL: the 10 minutes and "every time".
+    // My choice: every run has a trace, and one missing trace is enough for an alert (29 December 2026). PROVISIONAL: the 10 minutes.
     { id: "every-run-has-a-trace", kind: "trace-present", within_minutes: 10, target: 1 },
   ],
 });

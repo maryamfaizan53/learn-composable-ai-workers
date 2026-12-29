@@ -49,8 +49,8 @@ One limit: a run that changes several tasks names only the first of them in its 
 | --- | --- | --- | --- | --- |
 | Where the traces are stored | (a) Cloudflare's own system; (b) my own database; (c) an outside observability product | "Cloudflare ka system". Why: **TO WRITE** | **TO WRITE** | Me |
 | Share of ordinary runs kept | from 0 to 100 percent; errors, refusals, safety cases and runs that acted are always kept | "ok 100% rakhein" (I asked for a recommendation first). Why: **TO WRITE** | **TO WRITE** | Me |
-| How long each data class is kept | one number of days for each kind of run | "2,3 din", then "din brha dain". The number: **TO WRITE** | **TO WRITE** | Me |
-| Two SLOs and their thresholds | brief on time, every run has a trace, time from event to decision, cost per company, or another | "subah ka brief waqt par" and "har run ka trace mila". The thresholds: **TO WRITE** | **TO WRITE** | Me |
+| How long each data class is kept | one number of days for each kind of run | "2,3 din", then "din brha dain". On 29 December 2026: "7 din sab runs ke liye theek hain kyun ke Cloudflare ka system is se zyada nahi rakhta" | **TO WRITE** | Me |
+| Two SLOs and their thresholds | brief on time, every run has a trace, time from event to decision, cost per company, or another | "subah ka brief waqt par" and "har run ka trace mila". For the traces, on 29 December 2026: "ek bhi run ka trace na mile TO ALERT AJAI warna trace karna mushkil hota hai". The limit for the brief: **TO WRITE** | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
 
@@ -58,9 +58,8 @@ Not my design call until I say so. Each is one value in `src/observability/polic
 
 | What | Value now | Why that value | To decide |
 | --- | --- | --- | --- |
-| Days kept | 7 for ordinary runs, errors and runs that acted | The most Cloudflare Workers Logs keeps today. There is no setting for less, and none per kind of run | A number. More than 7 needs another store beside this one |
 | Brief on time | There by 07:40, every day | 10 minutes after the duty's 07:30 | How late is too late, and how many misses are allowed |
-| Every run has a trace | Within 10 minutes, every run | The same limit, so one check does both | The same two questions |
+| Every run has a trace | Looked for after 10 minutes. One missing trace is an alert, which is my own choice | The same limit as for the brief, so one check does both | How many minutes to wait |
 | Who is alerted | The founder's WhatsApp number, and a log line | It is the only operator channel the worker has | Who, and on which channel |
 
 ### Claude's challenge to these choices
