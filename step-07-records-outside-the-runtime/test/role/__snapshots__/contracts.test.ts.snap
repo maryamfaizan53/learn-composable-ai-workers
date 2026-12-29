@@ -1,0 +1,653 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the three schemas, as JSON Schema: a change here is a new version 1`] = `
+{
+  "contract": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "asks_a_person": {
+        "items": {
+          "maxLength": 400,
+          "minLength": 3,
+          "type": "string",
+        },
+        "minItems": 1,
+        "type": "array",
+      },
+      "changed": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "by": {
+              "minLength": 1,
+              "type": "string",
+            },
+            "version": {
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "type": "string",
+            },
+            "what": {
+              "maxLength": 400,
+              "minLength": 3,
+              "type": "string",
+            },
+          },
+          "required": [
+            "version",
+            "by",
+            "what",
+          ],
+          "type": "object",
+        },
+        "minItems": 1,
+        "type": "array",
+      },
+      "client": {
+        "maxLength": 400,
+        "minLength": 3,
+        "type": "string",
+      },
+      "id": {
+        "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+        "type": "string",
+      },
+      "may": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "approved_by": {
+              "items": {
+                "enum": [
+                  "owner",
+                  "accountant",
+                ],
+                "type": "string",
+              },
+              "type": "array",
+            },
+            "asked_by": {
+              "items": {
+                "enum": [
+                  "duty",
+                  "owner",
+                  "accountant",
+                  "staff",
+                  "system",
+                ],
+                "type": "string",
+              },
+              "minItems": 1,
+              "type": "array",
+            },
+            "kind": {
+              "enum": [
+                "read",
+                "offer",
+                "act",
+                "work",
+                "person",
+              ],
+              "type": "string",
+            },
+            "max_amount_pkr": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer",
+            },
+            "name": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+          },
+          "required": [
+            "name",
+            "kind",
+            "asked_by",
+            "approved_by",
+          ],
+          "type": "object",
+        },
+        "minItems": 1,
+        "type": "array",
+      },
+      "money_rules": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "applies_to": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                "type": "string",
+              },
+              "minItems": 1,
+              "type": "array",
+            },
+            "id": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "keep": {
+              "additionalProperties": false,
+              "properties": {
+                "at_least": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "payday_balance",
+                        "lowest_balance",
+                        "payroll",
+                      ],
+                      "type": "string",
+                    },
+                    {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  ],
+                },
+                "figure": {
+                  "enum": [
+                    "payday_balance",
+                    "lowest_balance",
+                    "payroll",
+                  ],
+                  "type": "string",
+                },
+              },
+              "required": [
+                "figure",
+                "at_least",
+              ],
+              "type": "object",
+            },
+            "says": {
+              "maxLength": 400,
+              "minLength": 3,
+              "type": "string",
+            },
+          },
+          "required": [
+            "id",
+            "says",
+            "applies_to",
+            "keep",
+          ],
+          "type": "object",
+        },
+        "minItems": 1,
+        "type": "array",
+      },
+      "never": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "says": {
+              "maxLength": 400,
+              "minLength": 3,
+              "type": "string",
+            },
+          },
+          "required": [
+            "name",
+            "says",
+          ],
+          "type": "object",
+        },
+        "minItems": 1,
+        "type": "array",
+      },
+      "processes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "may": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                "type": "string",
+              },
+              "type": "array",
+            },
+            "name": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "started_by": {
+              "items": {
+                "enum": [
+                  "duty",
+                  "owner",
+                  "accountant",
+                  "staff",
+                  "system",
+                ],
+                "type": "string",
+              },
+              "minItems": 1,
+              "type": "array",
+            },
+          },
+          "required": [
+            "name",
+            "started_by",
+            "may",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "purpose": {
+        "maxLength": 400,
+        "minLength": 3,
+        "type": "string",
+      },
+      "schema": {
+        "const": 1,
+        "type": "number",
+      },
+      "signed": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "by": {
+                "minLength": 1,
+                "type": "string",
+              },
+              "on": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string",
+              },
+            },
+            "required": [
+              "by",
+              "on",
+            ],
+            "type": "object",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "title": {
+        "maxLength": 400,
+        "minLength": 3,
+        "type": "string",
+      },
+      "version": {
+        "pattern": "^\\d+\\.\\d+\\.\\d+$",
+        "type": "string",
+      },
+    },
+    "required": [
+      "schema",
+      "id",
+      "version",
+      "title",
+      "purpose",
+      "client",
+      "signed",
+      "changed",
+      "may",
+      "never",
+      "money_rules",
+      "processes",
+      "asks_a_person",
+    ],
+    "type": "object",
+  },
+  "envelope": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "caseId": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "dutyId": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "eventId": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "orgId": {
+        "pattern": "^[A-Za-z0-9-]{3,64}$",
+        "type": "string",
+      },
+      "processId": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "requestId": {
+        "maxLength": 512,
+        "minLength": 1,
+        "type": "string",
+      },
+      "service": {
+        "anyOf": [
+          {
+            "pattern": "^(worker|system):[A-Za-z0-9-]{3,64}$",
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "userId": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string",
+          },
+          {
+            "type": "null",
+          },
+        ],
+      },
+      "version": {
+        "const": 1,
+        "type": "number",
+      },
+    },
+    "required": [
+      "version",
+      "orgId",
+      "userId",
+      "service",
+      "requestId",
+      "caseId",
+      "dutyId",
+      "eventId",
+      "processId",
+    ],
+    "type": "object",
+  },
+  "manifest": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "budget": {
+        "additionalProperties": false,
+        "properties": {
+          "runs_per_day": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "seconds": {
+            "maximum": 3600,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "turns": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "usd": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number",
+          },
+        },
+        "required": [
+          "turns",
+          "seconds",
+          "usd",
+          "runs_per_day",
+        ],
+        "type": "object",
+      },
+      "contract": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+          "version": {
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "type": "string",
+          },
+        },
+        "required": [
+          "id",
+          "version",
+        ],
+        "type": "object",
+      },
+      "duties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "budget": {
+              "additionalProperties": false,
+              "properties": {
+                "runs_per_day": {
+                  "maximum": 10000,
+                  "minimum": 1,
+                  "type": "integer",
+                },
+                "seconds": {
+                  "maximum": 3600,
+                  "minimum": 1,
+                  "type": "integer",
+                },
+                "turns": {
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer",
+                },
+                "usd": {
+                  "maximum": 5,
+                  "minimum": 0,
+                  "type": "number",
+                },
+              },
+              "type": "object",
+            },
+            "id": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "may": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                "type": "string",
+              },
+              "type": "array",
+            },
+            "processes": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                "type": "string",
+              },
+              "type": "array",
+            },
+          },
+          "required": [
+            "id",
+            "may",
+            "processes",
+          ],
+          "type": "object",
+        },
+        "minItems": 1,
+        "type": "array",
+      },
+      "memory": {
+        "additionalProperties": false,
+        "properties": {
+          "set": {
+            "type": [
+              "string",
+              "null",
+            ],
+          },
+        },
+        "required": [
+          "set",
+        ],
+        "type": "object",
+      },
+      "model_policy": {
+        "type": [
+          "string",
+          "null",
+        ],
+      },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "schema",
+          "version",
+        ],
+        "type": "object",
+      },
+      "runtime": {
+        "additionalProperties": false,
+        "properties": {
+          "adapter": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+        },
+        "required": [
+          "adapter",
+        ],
+        "type": "object",
+      },
+      "schema": {
+        "const": 2,
+        "type": "number",
+      },
+      "servers": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "tools": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+                "type": "string",
+              },
+              "minItems": 1,
+              "type": "array",
+            },
+          },
+          "required": [
+            "name",
+            "tools",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "skills": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+              "type": "string",
+            },
+            "served": {
+              "type": "boolean",
+            },
+            "version": {
+              "minLength": 1,
+              "type": "string",
+            },
+          },
+          "required": [
+            "name",
+            "version",
+            "served",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "version": {
+        "pattern": "^\\d+\\.\\d+\\.\\d+$",
+        "type": "string",
+      },
+      "worker": {
+        "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+        "type": "string",
+      },
+    },
+    "required": [
+      "schema",
+      "worker",
+      "version",
+      "contract",
+      "output",
+      "duties",
+      "skills",
+      "servers",
+      "memory",
+      "model_policy",
+      "budget",
+      "runtime",
+    ],
+    "type": "object",
+  },
+}
+`;
