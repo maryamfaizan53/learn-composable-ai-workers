@@ -48,9 +48,14 @@ HTML_SINKS='\.(innerHTML|outerHTML)[[:space:]]*\+?=|insertAdjacentHTML[[:space:]
 sinks=$(grep -rnE --include='*.ts' "$HTML_SINKS" src/screens 2>/dev/null | grep -v '\.generated\.ts:' || true)
 # Step 9: only src/memory/ writes corrections, and nothing that reads outside text (duties, intake, wake, interrupt, sources,
 # models) may import more of it than apply.ts and the types: an email has no path to a correction.
-CORRECTION_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+corrections\b'
+CORRECTION_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+(corrections|memory_sets)\b'
 corrw=$(grep -rnE --include='*.ts' "$CORRECTION_WRITES" src scripts sources 2>/dev/null | grep -v '^src/memory/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
 corri=$(grep -rnE --include='*.ts' "[\"'](\.\./)+memory/" src/duties src/intake src/wake src/inbox/interrupt src/sources src/models src/records 2>/dev/null | grep -vE "memory/(apply|schema)\.ts[\"']" || true)
+# Part III, step 10: one memory, asked one way. The tables of memory are read only by src/memory/ (and by the learning that fills one of
+# them, the export and the deletion), lessons reach a run only through recallFrom(), and no runtime keeps a memory of its own.
+memread=$(grep -rnE --include='*.ts' '(FROM|JOIN)[[:space:]]+(corrections|memory_sets|memory)\b' src scripts 2>/dev/null | grep -vE '^src/(memory|learning|portability|deletion)/' || true)
+memside=$(grep -rnE --include='*.ts' '\.(searchLessons|activeLessons)\(|\b(MemorySession|OpenAIConversationsSession|OpenAIResponsesCompactionSession|memory_store_ids?|memoryStores?|memory_20[0-9]{6})\b|beta\.memory' src scripts 2>/dev/null | grep -v '^src/learning/' || true)
+memory="$memread$memside"
 # Step 10: the worker's identity. Only src/identity/ writes its tables (src/records/ writes the work that waits), and
 # activity records are only ever inserted. A company's key (KEY_...) is read from the environment in src/identity/keys.ts
 # alone and opened with .reveal() only where a service is called: the model port, the sources client and (step 11) the
@@ -139,7 +144,7 @@ evidw=$(grep -rnE --include='*.ts' "${W}approval_evidence\b" src scripts 2>/dev/
 wakes=$(grep -rnE --include='*.ts' '\bsetAlarm\(|\.schedule(Every)?\(|\.sendBatch\(|\bsetInterval\(' src/pi src/openai src/runtime src/tools 2>/dev/null || true)
 around=$(for f in src/inbox/actions.ts src/inbox/approval-page.ts src/approvals/links.ts src/approvals/entry-link.ts; do grep -q 'takeApproval(' "$f" || echo "$f takes an approval without src/intake/approval.ts"; done)
 ambient="$logw$taken$peoplew$evidw$wakes$around"
-hits="$hits${ambient:+$'\n'$logw$'\n'$taken$'\n'$peoplew$'\n'$evidw$'\n'$wakes$'\n'$around}${door:+$'\n'$driver$'\n'$vendor$'\n'$wayout}${records:+$'\n'$records}${money:+$'\n'$money}${dutyw:+$'\n'$dutyw}${eventk:+$'\n'$eventk}${schedw:+$'\n'$schedw}${labels:+$'\n'$labels}${sinks:+$'\n'$sinks}${corrw:+$'\n'$corrw}${corri:+$'\n'$corri}${identity:+$'\n'$idw$'\n'$actw$'\n'$reveal$'\n'$keyread$'\n'$secrets$'\n'$sends}${policy:+$'\n'$polw$'\n'$perform$'\n'$actconn$'\n'$approver$'\n'$polread}${safety:+$'\n'$stopw$'\n'$lift$'\n'$quarw}${browser:+$'\n'$bopen$'\n'$bwrite$'\n'$bsubmit$'\n'$blive}${computer:+$'\n'$cstart$'\n'$cwrite$'\n'$cjobs}${switch:+$'\n'$swrite$'\n'$sset$'\n'$sany}${routes:+$'\n'$rname$'\n'$rleague}${alwrite:+$'\n'$alwrite}${port:+$'\n'$port}${toolr:+$'\n'$toolr}${handler:+$'\n'$handler}${rawr:+$'\n'$rawr}"
+hits="$hits${memory:+$'\n'$memread$'\n'$memside}${ambient:+$'\n'$logw$'\n'$taken$'\n'$peoplew$'\n'$evidw$'\n'$wakes$'\n'$around}${door:+$'\n'$driver$'\n'$vendor$'\n'$wayout}${records:+$'\n'$records}${money:+$'\n'$money}${dutyw:+$'\n'$dutyw}${eventk:+$'\n'$eventk}${schedw:+$'\n'$schedw}${labels:+$'\n'$labels}${sinks:+$'\n'$sinks}${corrw:+$'\n'$corrw}${corri:+$'\n'$corri}${identity:+$'\n'$idw$'\n'$actw$'\n'$reveal$'\n'$keyread$'\n'$secrets$'\n'$sends}${policy:+$'\n'$polw$'\n'$perform$'\n'$actconn$'\n'$approver$'\n'$polread}${safety:+$'\n'$stopw$'\n'$lift$'\n'$quarw}${browser:+$'\n'$bopen$'\n'$bwrite$'\n'$bsubmit$'\n'$blive}${computer:+$'\n'$cstart$'\n'$cwrite$'\n'$cjobs}${switch:+$'\n'$swrite$'\n'$sset$'\n'$sany}${routes:+$'\n'$rname$'\n'$rleague}${alwrite:+$'\n'$alwrite}${port:+$'\n'$port}${toolr:+$'\n'$toolr}${handler:+$'\n'$handler}${rawr:+$'\n'$rawr}"
 
 # Part III, step 1: the two rails of docs/worker-bricks.md. The worker isn't split into bricks yet, so this part REPORTS and never
 # fails; from step 12 it fails. INVENTORY.md has a row for every line it prints.
