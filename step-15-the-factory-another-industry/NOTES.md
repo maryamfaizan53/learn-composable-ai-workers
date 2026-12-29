@@ -67,4 +67,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: 97% code reuse hone ke bawajood paanch important bricks change karni parin. Sirf reuse percentage se architecture ki quality prove nahi hoti.
+> * Hard: Apne design ko itna clear likhna ke doosra banda bina baar baar sawal kiye usay samajh sake.
+> * Next: Kisi doosre insaan se `ASSEMBLY.md` follow karwa kar dekhna hai ke instructions kahan unclear hain.
