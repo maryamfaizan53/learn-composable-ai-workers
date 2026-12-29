@@ -32,6 +32,8 @@ import { companyOf, guardSources, revokedFor } from "../quarantine/guard.ts";
 import { putAsideFor } from "../quarantine/hold.ts";
 import { activeStops } from "../stops/stops.ts";
 import { connectSources, lazySources, type SourcesClient } from "../sources/client.ts";
+import { ownerPolicy } from "../inbox/contacts.ts";
+import { createNeonIntakeLog } from "../intake/log.ts";
 import type { Envelope } from "../intake/envelope.ts";
 import { handleBatch, type IntakeDeps, type QueueMessage } from "../intake/queue.ts";
 import { clockOf } from "./made-up-day.ts";
@@ -141,15 +143,15 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
   const billsFor = async (tenant: string): Promise<BillsDeps> => {
     const safe = await guarded(tenant);
     return {
-    run: dutyRun(gate, { orgId: tenant, dutyId: BILLS_DUTY }), orgId: tenant, records, duties, sources: safe, putAside: putAsideFor(db, records, tenant, safe), allowance: allowanceGate(allowance, records, tenant), propose: portProposer(port, tenant), rule: DISAGREEMENT_RULE,
+    run: dutyRun(gate, { orgId: tenant, dutyId: BILLS_DUTY }), orgId: tenant, policyOf: ownerPolicy(db), records, duties, sources: safe, putAside: putAsideFor(db, records, tenant, safe), allowance: allowanceGate(allowance, records, tenant), propose: portProposer(port, tenant), rule: DISAGREEMENT_RULE,
     corrections: corrections(db, duties, tenant, BILLS_DUTY), interrupt: { rule: INTERRUPT_RULES.duties[BILLS_DUTY], classify: interruptClassifier(portClassifier(port, tenant)) },
     };
   };
   // Step 11: for the tick alone, to finish what the owner approved. Intake never gets it.
   const policy = async (tenant: string, company: string, now: () => string) => {
     const p = principals.get(tenant);
-    if (!env.SOURCES_URL || !p || !keys.has(p, "actions")) return undefined;
-    return policyFor({ db, records, duties, sources: await guarded(tenant), url: env.SOURCES_URL, key: keys.key(p, "actions"), company, roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, tenant) } : {}) });
+    if (!env.SOURCES_URL || !p || !keys.has(p, "actions") || !keys.has(p, "approvals")) return undefined;
+    return policyFor({ db, records, duties, sources: await guarded(tenant), url: env.SOURCES_URL, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company, roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, tenant) } : {}) });
   };
   return { records, duties, meter, policy, guarded, closeAll: () => sources.closeAll(), intake: { signingKey: env.EVENTS_SIGNING_KEY ?? "", isTenant: (t) => served.has(t), principalOf: (t) => principalOf(db, t), billsFor, stops: (t, at) => activeStops(db, t, at), modelReady, now } };
 }
@@ -171,7 +173,7 @@ export async function queue(batch: { messages: readonly QueueMessage[] }, env: T
         if (!env.BROWSER_RUNNER || (await w.duties.get(tenant, STATEMENT_DUTY))?.status !== "active") return;
         for (const portal of statementPosted(tenant, item)) await browserClient(env.BROWSER_RUNNER, tenant).fetchStatement(portal, `mail:${pakistanDate(now)}`);
       };
-      await handleBatch(batch.messages, { ...w.intake, results: createNeonResults(db), arrived, trace }); // it logs one line for each company
+      await handleBatch(batch.messages, { ...w.intake, results: createNeonResults(db), arrivals: createNeonIntakeLog(db), arrived, trace }); // it logs one line for each company
     } finally {
       await w.closeAll();
     }
@@ -212,6 +214,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         now: at,
         trace,
         results: createNeonResults(db),
+        arrivals: createNeonIntakeLog(db),
         run: async (x) => {
           if (x.duty === "morning-brief") trace.note({ "bricks.outcome": (await runBrief({ records: w.records, result: x.result, ask, ended: ended(db, w.duties, x.tenant, x.duty), safety: safetyLines(db, x.tenant), allowance: { take: briefGate(createAllowance(db), w.records, x.tenant), deferred: () => deferredLine(w.records, x.tenant) } }, { tenant: x.tenant, duty: x.duty, spec: x.spec, tick: x.tick, missed: x.missed, budget: x.budget, now: at })).written ? "brief" : "stopped" });
           else if (x.duty === STATEMENT_DUTY && env.BROWSER_RUNNER) for (const p of browserFileOf(x.tenant).portals.filter((y) => y.reads.includes("statement"))) await browserClient(env.BROWSER_RUNNER, x.tenant).fetchStatement(p.id, `scheduled:${pakistanDate(new Date(x.tick).toISOString())}`);
@@ -228,7 +231,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         let emailed = 0;
         try {
           if (env.EVENTS_SIGNING_KEY) {
-            const x = await resumeWaiting(tenant, { ...w.intake, results: createNeonResults(db), trace, records: w.records, meter: w.meter, checksLeft: async (t, k, at) => { const s = await createAllowance(db).status(t, at); return s.used[k] < s.limit[k]; } });
+            const x = await resumeWaiting(tenant, { ...w.intake, results: createNeonResults(db), arrivals: createNeonIntakeLog(db), trace, records: w.records, meter: w.meter, checksLeft: async (t, k, at) => { const s = await createAllowance(db).status(t, at); return s.used[k] < s.limit[k]; } });
             waited.resumed += x.resumed;
             waited.still += x.still;
           }

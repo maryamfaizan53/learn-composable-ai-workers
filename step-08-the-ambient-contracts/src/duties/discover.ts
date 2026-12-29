@@ -5,6 +5,7 @@
 // Only the owner turns a proposal into a duty (src/duties/duties.ts confirm); a declined one isn't raised again before
 // the date she gave. The thresholds are the founder's (discovery-thresholds.ts).
 import { DEFAULTS, readBack, type DutySpec } from "../contracts/duty.ts";
+import { mostFor } from "./registry.ts";
 import type { DutyRow, DutyStore } from "./store.ts";
 import type { SourceItem, SourcesClient, SourceTool } from "../sources/client.ts";
 
@@ -61,6 +62,7 @@ export async function discover(args: { orgId: string; owner: string; duties: Dut
       if (existing?.raiseAgainAfter && day(now) < existing.raiseAgainAfter) continue;
       const spec: DutySpec = {
         ...DEFAULTS,
+        may: mostFor(id), // nothing until a version of the worker knows this duty
         id,
         kind: "payroll-week-bills",
         title: `Plan ${supplier}'s large bills around payroll`,

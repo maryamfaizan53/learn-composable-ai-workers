@@ -13,6 +13,8 @@ import { calendarEntry } from "../sources/broken.ts";
 import { SourceBroken, type SourcesClient, type SourceTool } from "../sources/client.ts";
 import { covers } from "./duties.ts";
 import { LEASE_MS, type EventDecision } from "../intake/event-keys.ts";
+import { decideInterruption } from "../inbox/interrupt/decide.ts";
+import type { InterruptionPolicy } from "../contracts/interruption.ts";
 import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 import { alertTime } from "./alert-time.ts";
 import type { DutyStore } from "./store.ts";
@@ -56,6 +58,8 @@ export type BillsDeps = {
   /** Step 4 of Part III: this run's gate. Every read and every option goes through it. */
   run: Run;
   orgId: string; // from the verified identity, never from the event
+  /** Step 8 of Part III: when the owner's phone may ring, from the company's contact contract. */
+  policyOf?(orgId: string): Promise<InterruptionPolicy | undefined>;
   records: Records;
   sources: SourcesClient;
   /** Asks the model for a proposal through the port; returns undefined when the port refused. */
@@ -415,6 +419,8 @@ async function deliver(d: BillsDeps, taskId: string, revision: number, options: 
   if (newEntry) tell(d, out(revision), text);
 }
 
+/** Without a duty in the records (tests alone): the registry's number. */
+const NO_DUTY_ALERTS = 10;
 /** Only a notification leaves the inbox. On a duty she set to "brief only" the entry waits there and in the brief. */
 function tell(d: BillsDeps, out: ReturnType<OutputsFor>, text: string) {
   const e = out.entry!;
@@ -431,10 +437,14 @@ async function outputs(d: BillsDeps, taskId: string, options: unknown[], text: s
   const quiet = alert.quiet_hours;
   const waiting = urgentNow(options, now, quiet) || (!!deadline && Date.parse(deadline) < Date.parse(deliverAfterQuietHours(now, quiet, false)) + 2 * 3600_000);
   const breaks = cls && d.interrupt ? mayBreakQuietHours(d.interrupt.rule, cls, waiting) : waiting;
-  const deliverAt = deliverAfterQuietHours(now, quiet, breaks);
+  // Step 8 of Part III: her own policy has the last word, and it counts what she was told today.
+  const day = pakistanDate(now), today = (await d.records.inbox(d.orgId)).filter((e) => e.kind === "notification" && pakistanDate(e.deliverAt) === day).length;
+  const x = decideInterruption({ action: "notify-now", briefOnly: alert.notify === "brief-only", quietHours: quiet, cantWait: breaks, today, dutyMax: duty?.spec.daily_cap.alerts ?? NO_DUTY_ALERTS }, await d.policyOf?.(d.orgId), now);
+  // One last line, once a day: a cap that nobody hears of would hide a decision.
+  if (x.capped) await d.records.addInboxEntry(d.orgId, { actionKey: `alert-cap:${DUTY}:${day}`, taskId: null, revision: null, kind: "warning", text: "You have had today's most alerts from me. I stop alerting you until tomorrow; what needs a decision is in your inbox and in the next brief.", deliverAt: x.deliverAt, why: x.reason });
   return (revision) => ({
     drafts: (options as StoredOption[]).filter((o) => o.draft).map((o) => ({ actionKey: `${DUTY}:${taskId}:r${revision}:draft:${o.id}`, id: `${taskId}-r${revision}-${o.id}`, recipient: o.recipient ?? "supplier", body: o.draft! })),
-    entry: { actionKey: `${DUTY}:${taskId}:r${revision}:notify`, taskId, revision, kind: alert.notify === "brief-only" ? "brief" : "notification", text, deliverAt },
+    entry: { actionKey: `${DUTY}:${taskId}:r${revision}:notify`, taskId, revision, kind: x.decision === "interrupt" ? "notification" : "brief", text, deliverAt: x.deliverAt, why: x.reason },
   });
 }
 

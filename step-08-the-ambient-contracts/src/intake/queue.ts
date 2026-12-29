@@ -7,7 +7,9 @@ import { SourceBroken, SourceDown } from "../sources/client.ts";
 import { BROKEN, brokenEntry } from "../sources/broken.ts";
 import { DUTY as BILLS, onBankRow, onMessage, type BillsDeps, type Event } from "../duties/bills.ts";
 import { open, type Envelope } from "./envelope.ts";
-import { EVENT_IDENTITY, eventKey, sourceEventId } from "./event-identity.ts";
+import type { IntakeLog } from "./log.ts";
+import { receive } from "./receive.ts";
+import { EVENT_IDENTITY, eventKey, sourceEventId, sourceOf } from "./event-identity.ts";
 import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 import { LEASE_MS } from "./event-keys.ts";
 import { SpendingStop } from "../identity/spending.ts";
@@ -45,6 +47,8 @@ export type IntakeDeps = {
   log?: (line: Record<string, unknown>) => void;
   /** Step 5 of Part III: how each run ended, one checked result for every event taken in. */
   results?: ResultStore;
+  /** Step 8 of Part III: every delivery is written down, and what intake decided about it. */
+  arrivals?: IntakeLog;
   /** Step 3 of Part III: every event taken in leaves one trace, whatever became of it. */
   trace?: Tracer;
 };
@@ -108,9 +112,10 @@ const DOWN_ATTEMPTS = 3;
 export async function handleOne(env: Envelope, d: IntakeDeps, attempts = Infinity): Promise<Outcome> {
   const { trace } = d;
   const seen: Seen = {};
-  if (!trace) return ended(env, d, seen, () => handleSafely(env, d, attempts, seen));
+  const once = () => throughTheDoor(env, d, attempts, seen);
+  if (!trace) return ended(env, d, seen, once);
   return trace.run({ org: env.tenant, wake: "event", dutyId: env.duty ?? BILLS, eventId: (env.item as { source_id?: string }).source_id ?? env.source_event_id, requestId: env.request_id, arrivedAt: env.arrived_at }, async () => {
-    const out = await ended(env, d, seen, () => handleSafely(env, d, attempts, seen));
+    const out = await ended(env, d, seen, once);
     // Read from the records, so the trace says what was recorded. If it can't be read, the event is handled all the same.
     const events = (await d.billsFor(env.tenant)).records.events;
     const got = seen.key ? await events.outcome(env.tenant, seen.key).catch(() => undefined) : undefined;
@@ -122,6 +127,41 @@ export async function handleOne(env: Envelope, d: IntakeDeps, attempts = Infinit
   });
 }
 
+const TYPE: Record<Envelope["kind"], string> = { message: "email", bank_row: "bank-row", document_change: "document-change", calendar_change: "calendar-change" };
+/** Step 8 of Part III: the envelope is a verified event from here on. A copy of what is done stops here and wakes nothing. */
+async function throughTheDoor(env: Envelope, d: IntakeDeps, attempts: number, seen: Seen): Promise<Outcome> {
+  const { duty, key, item, id } = named(env), source = sourceOf(env.kind)!, now = d.now();
+  const events = async () => (await d.billsFor(env.tenant)).records.events;
+  const r = await receive<Outcome>({ ...(d.arrivals ? { log: d.arrivals } : {}), note: (x) => d.trace?.note({ "bricks.intake": x }) }, {
+    version: 1, orgId: env.tenant, source, sender: { verified_by: "signed-envelope", id: item.from ?? `the ${source} feed` }, eventId: key.slice(duty.length + source.length + 2), type: TYPE[env.kind], dutyId: duty,
+    occurredAt: iso(item.at ?? env.arrived_at), receivedAt: iso(now), late: false, payload: env.item,
+  }, {
+    claim: async () => {
+      if (!id.ok) return "new"; // it says no ID of its own, so nobody can say that it is a copy
+      const k = await events();
+      if ((await k.state(env.tenant, key))?.status !== "done") return "new"; // the duty claims it for itself, after what is stopped was looked at
+      await k.claim(env.tenant, key, duty, Date.parse(now), LEASE_MS); // counts the copy
+      return "duplicate";
+    },
+    wake: async () => {
+      const out = await handleSafely(env, d, attempts, seen);
+      if (out === "waiting") return { value: out, decision: "parked" };
+      if (out === "duplicates") return { value: out, decision: "duplicate" };
+      const x = (await (await events()).outcome(env.tenant, key).catch(() => undefined))?.decision;
+      return { value: out, ...(x?.action === "skipped" ? { decision: "unwanted" as const } : {}), ...(x?.reasons.length ? { detail: `${x.by}: ${x.reasons[0]}` } : {}) };
+    },
+  });
+  if (r.claimed === "duplicate") seen.key = key;
+  return r.value ?? "duplicates";
+}
+const iso = (t: string) => new Date(t).toISOString();
+/** The event's key under my identity rule. An item without an ID of its own is known by its place in the feed. */
+function named(env: Envelope) {
+  const item = env.item as Item, duty = env.duty ?? BILLS, sourceId = item.source_id ?? env.source_event_id;
+  const id = sourceEventId({ kind: env.kind, source_id: sourceId, message_id: item.message_id, version: item.version, at: item.at ?? env.arrived_at });
+  return { item, duty, sourceId, id, key: id.ok ? eventKey(duty, id.source, id.id) : `${duty}/${sourceOf(env.kind)}/no-id/${sourceId}` };
+}
+type Item = { source_id?: string; message_id?: string; at?: string; summary?: string; from?: string; routine?: boolean; amount?: number; version?: string; content?: string };
 type Seen = { key?: string; told?: boolean; result?: RoleResult };
 
 /** What each ending is, when no task said more. Being quiet is a result, with its reason from the records. */
@@ -167,14 +207,12 @@ async function handleSafely(env: Envelope, d: IntakeDeps, attempts = Infinity, s
 }
 
 async function handleKnown(env: Envelope, d: IntakeDeps, seen: Seen): Promise<Outcome> {
-  const item = env.item as { source_id?: string; message_id?: string; at?: string; summary?: string; from?: string; routine?: boolean; amount?: number; version?: string; content?: string };
-  const id = sourceEventId({ kind: env.kind, source_id: item.source_id ?? env.source_event_id, message_id: item.message_id, version: item.version, at: item.at ?? env.arrived_at });
+  const { item, id, key } = named(env);
   if (!id.ok && !(id.source && EVENT_IDENTITY.no_id === "ask-owner")) throw new Error(id.reason);
   const given = await d.billsFor(env.tenant);
   const run = given.run.with({ dutyId: env.duty ?? BILLS, eventId: item.source_id ?? env.source_event_id, requestId: env.request_id });
   const bills: BillsDeps = { ...given, run, notify: (n) => { seen.told = true; given.notify?.(n); }, result: (r) => { seen.result = gravest(seen.result, r); } };
   const now = d.now();
-  const key = id.ok ? eventKey(env.duty ?? BILLS, id.source, id.id) : `${env.duty ?? BILLS}/no-id/${item.source_id ?? env.source_event_id}`;
   seen.key = key;
   if (d.principalOf) {
     const p = await d.principalOf(env.tenant);

@@ -3,6 +3,7 @@
 import { authorize, type Action, type Decision, type TrustedContext } from "../contracts/authorize.ts";
 import { TenantEnvelope, workerEnvelope } from "../contracts/tenant-envelope.ts";
 import type { TenantDb } from "../records/db/types.ts";
+import { tooMuch } from "../duties/registry.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { principalOf } from "../identity/principals.ts";
 import type { SourcesClient } from "../sources/client.ts";
@@ -10,7 +11,7 @@ import { local } from "../wake/schedule.ts";
 import { createNeonEventKeys } from "../intake/event-keys.ts";
 import { JOB, WORKER, type Job } from "./job.ts";
 
-export type Facts = Pick<TrustedContext, "worker" | "duty" | "role" | "runs_today">;
+export type Facts = Pick<TrustedContext, "worker" | "duty" | "own" | "role" | "runs_today">;
 export type DecisionRow = { id: string; worker: string; contract: string; action: string; decision: "deny" | "needs_approval"; rule: string; reason: string; actor: string; duty: string | null; process: string | null; caseId: string | null; eventId: string | null; requestId: string; at: string };
 export type GateDeps = { facts(e: TenantEnvelope): Promise<Facts>; record(e: TenantEnvelope, row: DecisionRow): Promise<void>; now(): string; job?: Job; /** Step 3's tracer hears every decision. */ note?: (d: Decision, action: string) => void };
 
@@ -80,7 +81,7 @@ export function neonGate(o: { db: TenantDb; duties: Pick<DutyStore, "get">; now(
       const [p, duty, role, ran] = await Promise.all([
         principalOf(o.db, e.orgId), e.dutyId ? o.duties.get(e.orgId, e.dutyId) : undefined, e.userId ? o.roleOf?.(e.orgId, e.userId) : undefined, e.dutyId ? events.decidedIn(e.orgId, midnight, at) : [],
       ]);
-      return { worker: p?.status ?? "none", duty: duty?.status ?? null, role: role ?? null, runs_today: ran.length };
+      return { worker: p?.status ?? "none", duty: duty ? (tooMuch(duty.spec, o.job).length ? "refused: it asks for more than the worker may do" : duty.status) : null, own: duty ? { may: duty.spec.may, runs_per_day: duty.spec.daily_cap.runs } : null, role: role ?? null, runs_today: ran.length };
     },
     record: (e, r) => o.db.withTenant(e.orgId, async (q) => {
       await q(`INSERT INTO action_decisions (org_id, id, worker, contract, action, decision, rule, reason, actor, duty, process, case_id, event_id, request_id, at)

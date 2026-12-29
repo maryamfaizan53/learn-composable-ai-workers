@@ -2,7 +2,8 @@
 // The tenant always comes from the verified identity, set per transaction for row-level security.
 import { liftTx, stopTx } from "../stops/stops.ts";
 import type { TenantDb } from "../records/db/types.ts";
-import { DutySpec, type DutyStatus } from "../contracts/duty.ts";
+import type { DutySpec, DutyStatus } from "../contracts/duty.ts";
+import { readSpec } from "./registry.ts";
 
 export type DutyRow = { id: string; owner: string; status: DutyStatus; currentVersion: number; proposedBy: "owner" | "accountant" | "worker"; evidence: string[]; raiseAgainAfter: string | null; spec: DutySpec; /** When the owner said yes to the current version; null while it waits. */ confirmedAt: string | null };
 export type VersionRow = { version: number; spec: DutySpec; state: "pending-confirmation" | "applied" | "superseded" | "rejected"; requestedBy: string; confirmedBy: string | null; request: string; readBack: string };
@@ -71,14 +72,14 @@ export function createMemoryDutyStore(): DutyStore {
   };
 }
 
-const vrow = (r: any): VersionRow => ({ version: r.version, spec: DutySpec.parse(r.spec), state: r.state, requestedBy: r.requested_by, confirmedBy: r.confirmed_by, request: r.request, readBack: r.read_back });
+const vrow = (r: any): VersionRow => ({ version: r.version, spec: readSpec(r.spec), state: r.state, requestedBy: r.requested_by, confirmedBy: r.confirmed_by, request: r.request, readBack: r.read_back });
 
 export function createNeonDutyStore(db: TenantDb): DutyStore {
   const load = async (q: any, id: string): Promise<DutyRow | undefined> => {
     const d = (await q(`SELECT * FROM duties WHERE id = $1`, [id])).rows[0];
     if (!d) return undefined;
     const v = (await q(`SELECT spec, state, coalesce(confirmed_at, created_at) AS since FROM duty_versions WHERE duty_id = $1 AND version = $2`, [id, d.current_version])).rows[0];
-    return { id: d.id, owner: d.owner_id, status: d.status, currentVersion: d.current_version, proposedBy: d.proposed_by, evidence: d.evidence, raiseAgainAfter: d.raise_again_after ? new Date(d.raise_again_after).toISOString().slice(0, 10) : null, spec: DutySpec.parse(v.spec), confirmedAt: v.state === "applied" ? new Date(v.since).toISOString() : null };
+    return { id: d.id, owner: d.owner_id, status: d.status, currentVersion: d.current_version, proposedBy: d.proposed_by, evidence: d.evidence, raiseAgainAfter: d.raise_again_after ? new Date(d.raise_again_after).toISOString().slice(0, 10) : null, spec: readSpec(v.spec), confirmedAt: v.state === "applied" ? new Date(v.since).toISOString() : null };
   };
   const insertVersion = (q: any, id: string, n: number, v: Omit<VersionRow, "version" | "state" | "confirmedBy">) =>
     q(`INSERT INTO duty_versions (org_id, duty_id, version, spec, state, requested_by, request, read_back) VALUES (current_setting('app.company_id', true), $1, $2, $3, 'pending-confirmation', $4, $5, $6)`, [id, n, JSON.stringify(v.spec), v.requestedBy, v.request, v.readBack]);

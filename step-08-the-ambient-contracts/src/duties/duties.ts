@@ -5,6 +5,7 @@
 // The accountant may propose, never apply. A message's text is never an identity and never an approval.
 import { ACCOUNTANT_TOPICS, FIELD_RULES, type FieldRules } from "./field-rules.ts";
 import { BRIEF_BUDGET, DEFAULTS, DutySpec, readBack, type DutyChange, type DutyField, type Identity } from "../contracts/duty.ts";
+import { mostFor, tooMuch } from "./registry.ts";
 import type { DutyStore } from "./store.ts";
 
 export type Outcome =
@@ -50,7 +51,7 @@ export async function requestChange(store: DutyStore, who: Identity, change: Dut
     if (who.role !== "owner" && who.role !== "accountant") return { ok: false, reason: "only the owner or the accountant may propose a duty" };
     const kind = change.fields.kind ?? "custom";
     const id = change.duty_id ?? kind;
-    const parsed = DutySpec.safeParse({ ...DEFAULTS, ...(kind === "morning-brief" ? { budget: BRIEF_BUDGET } : {}), title: change.fields.title ?? kind, instruction: change.fields.instruction ?? words, kind, ...change.fields, id, owner: who.role === "owner" ? who.userId : (await ownerOf(store, who.orgId)) ?? "" });
+    const parsed = DutySpec.safeParse({ ...DEFAULTS, may: mostFor(id), ...(kind === "morning-brief" ? { budget: BRIEF_BUDGET } : {}), title: change.fields.title ?? kind, instruction: change.fields.instruction ?? words, kind, ...change.fields, id, owner: who.role === "owner" ? who.userId : (await ownerOf(store, who.orgId)) ?? "" });
     if (!parsed.success) return { ok: false, reason: `that duty doesn't check: ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` };
     if (!parsed.data.owner) return { ok: false, reason: "this company has no owner on record to confirm the duty" };
     const rb = readBack(parsed.data);
@@ -72,6 +73,8 @@ export async function requestChange(store: DutyStore, who: Identity, change: Dut
   const spec = change.op === "resume" ? duty.spec : { ...duty.spec, ...change.fields, scope: { ...duty.spec.scope, ...(change.fields.scope ?? {}) } };
   const parsed = DutySpec.safeParse(spec);
   if (!parsed.success) return { ok: false, reason: `that change doesn't check: ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` };
+  const more = tooMuch(parsed.data);
+  if (more.length) return { ok: false, reason: `that duty would do more than I may: ${more.join("; ")}` };
   const rb = readBack(parsed.data, change.op === "resume" ? "active" : undefined);
   const version = await store.addPending(who.orgId, duty.id, { spec: parsed.data, requestedBy: who.userId, request: words, readBack: rb });
   return { ok: true, kind: "pending", dutyId: duty.id, version, readBack: rb };
@@ -93,6 +96,8 @@ export async function confirm(store: DutyStore, who: Identity, dutyId: string, v
   if (readReply(reply) !== "yes") return { ok: false, reason: noYes(reply) };
   const v = (await store.versions(who.orgId, dutyId)).find((x) => x.version === version);
   if (!v || v.state !== "pending-confirmation") return { ok: false, reason: `version ${version} isn't waiting for you` };
+  const more = tooMuch(v.spec);
+  if (more.length) return { ok: false, reason: `that duty would do more than I may: ${more.join("; ")}` };
   if (!(await store.apply(who.orgId, dutyId, version, who.userId, "active", now))) return { ok: false, reason: "that version changed meanwhile; nothing applied" };
   return { ok: true, kind: "applied", dutyId, version, status: "active", readBack: v.readBack };
 }

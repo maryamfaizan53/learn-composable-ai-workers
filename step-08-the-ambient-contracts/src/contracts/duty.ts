@@ -1,8 +1,9 @@
-// Step 5: a standing duty as a record. One Zod schema gives the type, the runtime check and the JSON Schema the model
+// The duty contract, version 2 (step 8 of Part III added `version`, `may` and `daily_cap`). A standing duty as a record. One Zod schema gives the type, the runtime check and the JSON Schema the model
 // gets when it turns the owner's words into a proposed change. The read-back is generated from this record by code,
 // so what the owner reads is what runs.
 import { z } from "zod";
 
+export const DUTY_VERSION = 2;
 export const SOURCES = ["mail", "bank", "calendar", "documents"] as const;
 export const EVENTS = ["supplier-email", "bank-row", "document-change", "calendar-change", "schedule"] as const;
 /** What always needs the owner's approval. A rail: a duty can add to this list, never remove from it. */
@@ -11,7 +12,9 @@ export const ALWAYS_APPROVED = ["pay", "send", "change-payment-run"] as const;
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+const Name = z.string().regex(/^[a-zA-Z0-9_-]{3,64}$/);
 export const DutySpec = z.strictObject({
+  version: z.literal(DUTY_VERSION),
   id: z.string().regex(/^[a-z0-9-]{3,48}$/),
   kind: z.string().regex(/^[a-z0-9-]{3,48}$/), // morning-brief, watch-bills, chase-missing, keep-close-moving, or one the worker proposes
   title: z.string().min(3).max(80),
@@ -27,6 +30,10 @@ export const DutySpec = z.strictObject({
   schedule: z.strictObject({ days: z.enum(["working-days", "every-day", "mondays", "tuesdays", "wednesdays", "thursdays", "fridays", "saturdays", "sundays"]), at: hhmm }).nullable(),
   deadline: date.nullable(),
   quiet_hours: z.strictObject({ from: hhmm, to: hhmm }),
+  /** What this duty may do at this company: tools, actions and processes. Always a part of what the worker's version may do. */
+  may: z.array(Name).refine((a) => new Set(a).size === a.length, { message: "the same thing twice" }),
+  /** At the cap the duty stops for the day and a person is told. */
+  daily_cap: z.strictObject({ runs: z.number().int().min(1).max(10_000), alerts: z.number().int().min(0).max(50) }),
   approval_needed_for: z.array(z.string()).refine((a) => ALWAYS_APPROVED.every((x) => a.includes(x)), { message: `must include ${ALWAYS_APPROVED.join(", ")}: they always need the owner's approval` }),
   stop_condition: z.union([z.null(), z.strictObject({ until: date }), z.strictObject({ when: z.string().max(200) })]),
   target_level: z.number().int().min(0).max(4),
@@ -34,7 +41,7 @@ export const DutySpec = z.strictObject({
   budget: z.strictObject({ model_requests_per_run: z.number().int().min(1).max(50), usd_per_day: z.number().min(0).max(5) }),
 });
 export type DutySpec = z.infer<typeof DutySpec>;
-export type DutyField = Exclude<keyof DutySpec, "id" | "owner">;
+export type DutyField = Exclude<keyof DutySpec, "id" | "owner" | "version" | "may" | "daily_cap">;
 
 export const DutyStatus = z.enum(["draft", "proposed", "active", "paused", "cancelled", "declined"]);
 export type DutyStatus = z.infer<typeof DutyStatus>;
@@ -43,7 +50,7 @@ export type DutyStatus = z.infer<typeof DutyStatus>;
 export const DutyChange = z.strictObject({
   op: z.enum(["create", "change", "pause", "resume", "cancel"]),
   duty_id: z.string().nullable(),
-  fields: DutySpec.omit({ id: true, owner: true }).partial(),
+  fields: DutySpec.omit({ id: true, owner: true, version: true, may: true, daily_cap: true }).partial(),
   unmapped: z.array(z.string()), // parts of the instruction no field can hold
 });
 export type DutyChange = z.infer<typeof DutyChange>;
@@ -52,7 +59,10 @@ export type DutyChange = z.infer<typeof DutyChange>;
 export type Identity = { orgId: string; userId: string; role: "owner" | "accountant" | "manager" | "staff" };
 
 /** Defaults a shop owner never has to say. */
-export const DEFAULTS: Omit<DutySpec, "id" | "kind" | "title" | "owner" | "instruction"> = {
+export const DEFAULTS: Omit<DutySpec, "id" | "kind" | "title" | "owner" | "instruction" | "may"> = {
+  version: DUTY_VERSION,
+  // PROVISIONAL (Claude's, 29 December 2026): a normal day brings about 50 events and one or two alerts.
+  daily_cap: { runs: 500, alerts: 10 },
   scope: { from_domains: ["*"], ignore_routine: true },
   sources: ["mail", "bank", "documents"],
   events: ["supplier-email", "bank-row", "document-change"],
@@ -82,8 +92,18 @@ export function readBack(s: DutySpec, status?: DutyStatus): string {
   lines.push(`I watch ${who}${s.scope.min_amount_pkr ? `, for amounts of ${rs(s.scope.min_amount_pkr)} or more` : ""}${s.scope.ignore_routine ? ", and leave routine items out" : ""}.`);
   lines.push(s.notify === "brief-only" ? "I put what I find in your morning brief and never send a notification." : `I notify you only when something is urgent, and never between ${s.quiet_hours.from} and ${s.quiet_hours.to} unless it is.`);
   lines.push(`I never ${list(s.approval_needed_for.map((a) => ACTION_WORDS[a] ?? a.replace(/-/g, " ")), "or")} without your approval.`);
+  lines.push(`I stop for the day after ${s.daily_cap.runs} runs or ${s.daily_cap.alerts} alert${s.daily_cap.alerts === 1 ? "" : "s"}, and tell you.`);
   if (s.deadline) lines.push(`The deadline is ${s.deadline}.`);
   if (s.stop_condition) lines.push("until" in s.stop_condition ? `I stop on ${s.stop_condition.until}.` : `I stop when ${s.stop_condition.when}.`);
   lines.push(`I start at level ${s.target_level}${s.target_level <= 1 ? " (I prepare; you decide)" : ""}.`);
   return lines.join(" ");
 }
+
+/** What one version of the worker knows how to do (duties/*.yaml): the most a company's own duty can be. */
+export const DutyRegistry = z.strictObject({
+  schema: z.literal(1),
+  id: Name,
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  duties: z.array(z.strictObject({ id: Name, may: z.array(Name), processes: z.array(Name), budget: z.strictObject({ turns: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(3600), usd: z.number().min(0).max(5), runs_per_day: z.number().int().min(1).max(10_000) }).partial().optional() })).min(1),
+});
+export type DutyRegistry = z.infer<typeof DutyRegistry>;

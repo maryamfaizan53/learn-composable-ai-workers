@@ -2,6 +2,7 @@
 // decides from the Role Contract, the manifest and what code read from the records. It reads no text, calls no model and
 // changes nothing. What it doesn't know, it denies.
 import type { FigureName, RoleContract } from "./role-contract.ts";
+import type { DutyRegistry } from "./duty.ts";
 import type { RoleManifest } from "./role-manifest.ts";
 import type { TenantEnvelope } from "./tenant-envelope.ts";
 
@@ -16,10 +17,12 @@ export type Action = {
 export type TrustedContext = {
   envelope: TenantEnvelope;
   /** `results`: the names of the result schemas the registry knows (step 5). */
-  job: { contract: RoleContract; manifest: RoleManifest; results: readonly string[] };
+  job: { contract: RoleContract; manifest: RoleManifest; duties: DutyRegistry["duties"]; results: readonly string[] };
   worker: "on" | "off" | "none";
   /** The status of the duty in the envelope, from the records. */
   duty: string | null;
+  /** Step 8: this company's own version of the duty. It can only make the registry's list and number shorter. */
+  own: { may: readonly string[]; runs_per_day: number } | null;
   /** The person's role in this company now, from the records. */
   role: string | null;
   runs_today: number;
@@ -38,17 +41,18 @@ export function authorize(a: Action, t: TrustedContext): Decision {
   if (banned) return deny(`never:${a.name}`, banned.says);
   if (t.worker !== "on" && e.service?.startsWith("worker:")) return deny("worker-on", "I am switched off at this company");
 
-  const duty = e.dutyId ? m.duties.find((d) => d.id === e.dutyId) : undefined;
+  const duty = e.dutyId ? t.job.duties.find((d) => d.id === e.dutyId) : undefined;
   if (e.dutyId) {
     if (e.userId) return deny("acts-as-itself", "a duty acts as the worker, never as a person");
     if (!duty) return deny("duty-in-manifest", `the duty "${e.dutyId}" isn't part of my job`);
     if (t.duty !== "active") return deny("duty-active", `the duty "${e.dutyId}" isn't active`);
+    if (!t.own) return deny("duty-active", `the duty "${e.dutyId}" has no version I can read`);
   }
   // Work whose result nobody could check never starts, in a duty's run or in a process.
   const output = `${m.output.schema}@${m.output.version}`;
   if ((a.name === START || c.processes.some((p) => p.name === a.name)) && !t.job.results.includes(output)) return deny("output-registered", `no result schema is called ${output}, so what I hand over couldn't be checked`);
   if (a.name === START) {
-    const most = { ...m.budget, ...duty?.budget }.runs_per_day;
+    const most = Math.min({ ...m.budget, ...duty?.budget }.runs_per_day, t.own?.runs_per_day ?? 0);
     return !duty ? deny("duty-in-manifest", "only a duty has runs") : t.runs_today >= most ? deny("runs-per-day", `I have done my ${most} runs for today`) : { decision: "allow" };
   }
   const process = c.processes.find((p) => p.name === a.name);
@@ -65,7 +69,7 @@ export function authorize(a: Action, t: TrustedContext): Decision {
   if (!asker || !askers.includes(asker)) return deny("who-may-ask", asker ? `the ${asker} can't ask for "${a.name}"` : "only a member of this company can ask");
   if (asker === "duty") {
     const list = duty ? (process ? duty.processes : duty.may) : [];
-    if (!list.includes(a.name)) return deny("duty-list", `"${a.name}" isn't something the duty "${e.dutyId ?? "none"}" may do`);
+    if (!list.includes(a.name) || (e.dutyId && !t.own?.may.includes(a.name))) return deny("duty-list", `"${a.name}" isn't something the duty "${e.dutyId ?? "none"}" may do`);
   }
   if (process) return { decision: "allow" };
 
