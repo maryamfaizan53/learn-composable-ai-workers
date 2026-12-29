@@ -57,7 +57,7 @@ My design call. Nothing here is decided by me yet.
 | --- | --- | --- | --- | --- |
 | Which fields the contract has beyond the book's example | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 | Which limits are in the contract and which in the manifest | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How the payroll rule is written so that code can check it | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| How the payroll rule is written so that code can check it | Data that code checks, or a sentence that a person judges | "Kuch rules code khud check kare, jaise payroll safety" (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | How versions are named | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 | How many allowed runs may be refused by mistake (`max_false_refusal`) | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
 
