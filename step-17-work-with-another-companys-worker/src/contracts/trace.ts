@@ -74,6 +74,9 @@ export const Attributes = z.strictObject({
   "bricks.judge.criterion": z.string().regex(/^[a-z][a-z-]{2,40}$/).optional(),
   "bricks.judge.verdict": z.enum(["pass", "fail", "unknown"]).optional(),
   // Filled in by later bricks: optional now, required from the step that adds them.
+  // Step 17: the partner of an exchange, and the A2A task it runs on. Never what it said.
+  "bricks.partner.id": z.string().regex(/^[a-z0-9-]{1,60}$/).optional(),
+  "bricks.partner.a2a_task": z.string().regex(/^[\x21-\x7e]{1,200}$/).optional(),
   "bricks.adapter": z.string().min(1).optional(), // step 12
 });
 export type Attributes = z.infer<typeof Attributes>;

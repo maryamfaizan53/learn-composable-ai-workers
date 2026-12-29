@@ -21,6 +21,8 @@ export const Params = {
   "send-supplier-reply": z.strictObject({ from: z.email(), to: z.email(), subject: z.string().min(1).max(200), body: z.string().min(1).max(4000), invoice: z.string() }),
   "change-payment-run": z.strictObject({ run: z.string(), run_date: z.string(), change: z.literal("remove"), invoice: z.string(), supplier: z.string(), amount_pkr: z.number().int().positive() }),
   [ADVICE]: AdviceParams,
+  // Step 17: our yes to a question of a partner's agent, on the A2A task it asked it on.
+  "answer-partner": z.strictObject({ exchange: z.string(), partner: z.string(), a2a_task: z.string(), invoice: z.string(), amount_pkr: z.number().int().positive(), pay_on: z.string(), answer: z.literal("confirmed") }),
 } as const;
 export type ActionName = keyof typeof Params;
 export const isAction = (a: string): a is ActionName => Object.hasOwn(Params, a);
@@ -29,7 +31,9 @@ export type SourceVersions = [id: string, digest: string][];
 export type Prepared = { action: string; params: Record<string, unknown>; amountPkr: number; hash: string; sources: SourceVersions; say: string };
 /** Step 13: tell a supplier, on its own portal, that the approved run paid its bill. It moves no money. */
 export type AdviceOption = { id: string; kind: "advice"; invoice: string; date: string; portal: string; supplier: string };
-export type Preparation = { ok: true; option: Option | AdviceOption | { id: string }; actions: Prepared[] } | { ok: false; reason: string };
+/** Step 17: a date a partner's agent agreed to, or asks us to confirm (`answer`). Code wrote it from the exchange on the record. */
+export type PartnerDateOption = { id: string; kind: "partner_date"; invoice: string; date: string; amount_pkr: number; supplier: string; partner: string; exchange: string; a2a_task: string; answer: boolean };
+export type Preparation = { ok: true; option: Option | AdviceOption | PartnerDateOption | { id: string }; actions: Prepared[] } | { ok: false; reason: string };
 
 /**
  * Step 15: one worker's consequential actions: what each one's parameters are, and how the records say what an option would do. The
@@ -75,14 +79,15 @@ const attempt = <T extends { ok: boolean }>(f: () => T): T | { ok: false; reason
 /** The actions one option means, from the records and the sources as they are now; or why it can't be approved. */
 export async function prepare(d: PrepareDeps, p: Principal, t: Task, drafts: Draft[], optionId: string): Promise<Preparation> {
   const no = (reason: string): Preparation => ({ ok: false, reason });
-  const o = (t.latest.options as (StoredOption | AdviceOption)[]).find((x) => x.id === optionId);
+  const o = (t.latest.options as (StoredOption | AdviceOption | PartnerDateOption)[]).find((x) => x.id === optionId);
   if (!o) return no("that isn't one of this revision's options");
   const now = d.now();
   const rows = (await Promise.all(TOOLS.map((x) => d.sources.call(x, { as_of: now })))).flat() as SourceRow[];
   const books = booksFrom(rows, now);
   if (o.kind === "advice") return advicePrepared(p, t, o, books, await versionsOf(rows, ""), now);
-  const surprise = books.problems.filter((x) => !o.unchecked?.includes(x.kind));
+  const surprise = books.problems.filter((x) => o.kind === "partner_date" || !o.unchecked?.includes(x.kind));
   if (surprise.length || !books.payroll) return no(`the figures can't be checked now: ${surprise.map((x) => x.detail).join("; ") || "no payroll document"}`);
+  if (o.kind === "partner_date") return partnerDatePrepared(p, t, o, books, await versionsOf(rows, ""), now);
   const option: Option = { id: o.id, kind: o.kind, invoice: o.invoice, date: o.date };
   // Step 14: the option can outlive the payday it was checked against, and then there is no balance to work out. That is a no, in words.
   const v = attempt(() => verifyOption(option, { ledger: books.ledger, payroll: books.payroll!, bills: books.bills, now }));
@@ -117,6 +122,26 @@ export async function prepare(d: PrepareDeps, p: Principal, t: Task, drafts: Dra
     actions.push({ ...a, params, sources, hash: await revisionHash({ tenant: p.orgId, duty: t.duty, task: t.id, revision: t.currentRevision, option: o.id, action: a.action, params, sources }) });
   }
   return { ok: true, option, actions };
+}
+
+/** Step 17: what her yes to a partner's date means: tell the partner, if it asked, and take the bill out of the approved run. */
+async function partnerDatePrepared(p: Principal, t: Task, o: PartnerDateOption, books: Books, sources: SourceVersions, now: string): Promise<Preparation> {
+  const no = (reason: string): Preparation => ({ ok: false, reason });
+  const bill = books.bills.find((b) => b.invoice === o.invoice && b.supplier === o.supplier);
+  if (!bill || bill.amount.currency !== "PKR" || bill.amount.minor / 100 !== o.amount_pkr) return no(`the books no longer say ${o.amount_pkr} for ${o.invoice}, so what the partner agreed to isn't this bill`);
+  const v = attempt(() => verifyOption({ id: o.id, kind: "ask_supplier_to_accept", invoice: o.invoice, date: o.date }, { ledger: books.ledger, payroll: books.payroll!, bills: books.bills, now }));
+  if (!v.ok) return no(`this date no longer passes the checks: ${v.reasons.join("; ")}`);
+  const day = `${weekday(o.date)} ${o.date}`, amountPkr = o.amount_pkr;
+  const list: Omit<Prepared, "hash" | "sources">[] = o.answer
+    ? [{ action: "answer-partner", amountPkr, params: { exchange: o.exchange, partner: o.partner, a2a_task: o.a2a_task, invoice: o.invoice, amount_pkr: o.amount_pkr, pay_on: o.date, answer: "confirmed" }, say: `Tell ${o.supplier}'s agent: yes, ${o.invoice}, Rs ${amountPkr.toLocaleString("en-US")}, on ${day}` }] : [];
+  for (const m of books.ledger.movements.filter((m) => m.kind === "payment" && m.invoice === o.invoice && m.date !== o.date))
+    list.push({ action: "change-payment-run", amountPkr, params: { run: m.source, run_date: m.date, change: "remove", invoice: o.invoice, supplier: bill.supplier, amount_pkr: amountPkr }, say: `Take ${o.invoice} (${bill.supplier}, Rs ${show(bill.amount)}) out of the approved run of ${weekday(m.date)} ${m.date}. You pay it yourself on ${day}` });
+  if (!list.length) return no(`there is nothing left for me to do: ${o.invoice} is in no approved run, and you pay it yourself on ${day}`);
+  const actions = await Promise.all(list.map(async (a) => {
+    const params = Params[a.action as ActionName].parse(a.params) as Record<string, unknown>;
+    return { ...a, params, sources, hash: await revisionHash({ tenant: p.orgId, duty: t.duty, task: t.id, revision: t.currentRevision, option: o.id, action: a.action, params, sources }) };
+  }));
+  return { ok: true, option: o, actions };
 }
 
 /** Step 13: the advice for one line of the approved run, from the records and the sources as they are now. */

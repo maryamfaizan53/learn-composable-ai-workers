@@ -97,7 +97,7 @@ async function approvals(d: InboxDeps, companyId: string): Promise<(t: Task) => 
 /** A viewer's headline has no name or figure; the owner and the accountant see the task's own title. */
 export const headline = (t: Task, role: InboxRole) => (role === "viewer" ? `A ${t.duty} item was approved` : t.title);
 
-type StoredOption = { id: string; kind: "pay_on" | "ask_supplier_to_accept" | "advice"; supplier?: string; invoice: string; date: string; figures?: Record<string, { value: { minor: number; currency: string }; sources: string[]; how: string }>; draft?: string; recipient?: string; unchecked?: string[]; submitBy?: string };
+type StoredOption = { id: string; kind: "pay_on" | "ask_supplier_to_accept" | "advice" | "partner_date"; supplier?: string; invoice: string; date: string; figures?: Record<string, { value: { minor: number; currency: string }; sources: string[]; how: string }>; draft?: string; recipient?: string; unchecked?: string[]; submitBy?: string };
 
 export type Figure = { name: string; value: string; how: string; sources: string[] };
 export type ItemView = {
@@ -126,7 +126,7 @@ export type ItemView = {
 /** `will`: exactly what Approve does, with the whole text that leaves. `cannot`: why the worker does nothing itself. */
 export type DecisionOption = { id: string; label: string; unchecked: boolean; will?: { say: string; text?: string }[]; cannot?: string };
 
-const didSay = (a: ActionRow) => (a.action === "send-supplier-reply" ? `the reply to ${String(a.params.to)}` : a.action === "submit-remittance-advice" ? `the payment advice for ${String(a.params.invoice)} (${String(a.params.reference)})` : `${String(a.params.invoice)} taken out of ${String(a.params.run_date)}'s payment run`);
+const didSay = (a: ActionRow) => (a.action === "answer-partner" ? `the yes to ${String(a.params.partner)}'s agent for ${String(a.params.invoice)} on ${String(a.params.pay_on)}` : a.action === "send-supplier-reply" ? `the reply to ${String(a.params.to)}` : a.action === "submit-remittance-advice" ? `the payment advice for ${String(a.params.invoice)} (${String(a.params.reference)})` : `${String(a.params.invoice)} taken out of ${String(a.params.run_date)}'s payment run`);
 
 const money = (v: { minor: number; currency: string }) => `${v.currency} ${(v.minor / 100).toLocaleString("en-US")}`;
 /** The balance left after the payment comes first: it is the figure she decides on. */
@@ -134,7 +134,7 @@ const figs = (o: StoredOption): Figure[] =>
   Object.entries(o.figures ?? {})
     .map(([name, f]) => ({ name, value: money(f.value), how: f.how, sources: f.sources }))
     .sort((a, b) => Number(b.name === "balance_after_payment") - Number(a.name === "balance_after_payment"));
-const label = (o: StoredOption) => (o.kind === "advice" ? `Send ${o.supplier} the payment advice for ${o.invoice}, paid on ${o.date}` : o.kind === "pay_on" ? `Pay ${o.invoice} on ${o.date}` : `Ask the supplier to accept ${o.invoice} on ${o.date}`);
+const label = (o: StoredOption) => (o.kind === "partner_date" ? `Use ${o.supplier}'s date for ${o.invoice}: ${o.date}` : o.kind === "advice" ? `Send ${o.supplier} the payment advice for ${o.invoice}, paid on ${o.date}` : o.kind === "pay_on" ? `Pay ${o.invoice} on ${o.date}` : `Ask the supplier to accept ${o.invoice} on ${o.date}`);
 const SOURCE_ID = /\b((?:sb|cs)-[a-z0-9-]+|email-[0-9a-f]{16})\b/g;
 
 /** One task's current revision, as this role may see it. Opening it starts the review clock. */

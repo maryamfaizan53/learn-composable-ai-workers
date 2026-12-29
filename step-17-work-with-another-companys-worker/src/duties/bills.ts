@@ -132,6 +132,12 @@ async function readBooks(d: BillsDeps, now: string): Promise<{ books: Books; row
   return { books: booksFrom(rows, now), rows };
 }
 
+/** Step 17: the same books, for asking a partner about one of their bills. */
+export async function billsBooks(sources: SourcesClient, run: Run, now: string): Promise<Books> {
+  const s = gatedSources(sources, run);
+  return booksFrom((await Promise.all(TOOLS.map((t) => s.call(t, { as_of: now })))).flat() as SourceRow[], now);
+}
+
 export const SYSTEM = `You help a small business owner keep her bills, payroll and close on time. You propose options; code checks every
 figure and date, so never compute balances yourself. Answer with one JSON object only: {"options": [...]}.
 Each option: {"id": short-kebab-id, "kind": "pay_on" | "ask_supplier_to_accept", "invoice": the invoice number, "date": YYYY-MM-DD,
@@ -481,12 +487,15 @@ const asSuspect = (e: Event) => ({ kind: e.kind, source_id: e.source_id, summary
 
 export const taskIdFor = spendKeyOf;
 
+/** Step 17: what a partner's agent said is an item of its own, on this duty. No event about a bill writes over it. */
+const ofBills = (t: Task) => t.duty === DUTY && !t.id.startsWith("partner-");
+
 /**
  * On start: load the open tasks from the record, before any model call or new event, and finish what a crash left
  * half done (a revision written but not yet notified).
  */
 export async function resume(d: BillsDeps): Promise<Task[]> {
-  const open = (await d.records.openTasks(d.orgId)).filter((t) => t.duty === DUTY);
+  const open = (await d.records.openTasks(d.orgId)).filter(ofBills);
   for (const t of open) {
     const r = t.latest;
     if (r.notify && !r.notifiedAt) await deliver(d, t.id, r.revision, r.options, `${t.title}: ${r.reason}`, d.clock?.() ?? new Date().toISOString());
@@ -555,7 +564,7 @@ export function billNamedIn(e: Event, b: Books): Bill | undefined {
 
 /** The open task already about this bill. */
 const taskOn = async (d: BillsDeps, bill: Bill) =>
-  (await d.records.openTasks(d.orgId)).find((t) => t.duty === DUTY && [...(t.latest.options as Option[]), ...(t.latest.rejected as { option: Option }[]).map((r) => r.option)].some((o) => o.invoice === bill.invoice));
+  (await d.records.openTasks(d.orgId)).find((t) => ofBills(t) && [...(t.latest.options as Option[]), ...(t.latest.rejected as { option: Option }[]).map((r) => r.option)].some((o) => o.invoice === bill.invoice));
 
 /** Amounts of money written in a text: with a thousands comma, or beside PKR, Rs or rupees. */
 const moneyIn = (t: string) => [...t.matchAll(/\b(?:PKR|Rs\.?)\s*(\d[\d,]*)|(?<![\d,-])(\d{1,3}(?:,\d{2,3})+)(?![\d-])|(?<![\d,-])(\d{4,9})(?=\s*(?:PKR|rupees)\b)/gi)].map((m) => Number((m[1] ?? m[2] ?? m[3]).replaceAll(",", "")));

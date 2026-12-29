@@ -59,6 +59,7 @@ export const PLAN: Plan[] = [
   { store: "worker_principals", count: "SELECT count(*) FROM worker_principals WHERE org_id = $1", run: "DELETE FROM worker_principals WHERE org_id = $1", action: "deleted" },
   { store: "company_workers", count: "SELECT count(*) FROM company_workers WHERE org_id = $1", run: "DELETE FROM company_workers WHERE org_id = $1", action: "deleted", note: "step 16: which workers it had" },
   { store: "handoffs", count: "SELECT count(*) FROM handoffs WHERE org_id = $1", run: "DELETE FROM handoffs WHERE org_id = $1", action: "deleted", note: "step 16: what its workers handed each other" },
+  { store: "partner_exchanges", count: "SELECT count(*) FROM partner_exchanges WHERE org_id = $1", run: "DELETE FROM partner_exchanges WHERE org_id = $1", action: "deleted", note: "step 17: what was said with partners' agents" },
   { store: "close_items", count: "SELECT count(*) FROM close_items WHERE org_id = $1", run: "DELETE FROM close_items WHERE org_id = $1", action: "deleted", note: "step 16: the close checklist" },
   { store: "run_waits", count: "SELECT count(*) FROM run_waits WHERE org_id = $1", run: "DELETE FROM run_waits WHERE org_id = $1", action: "deleted", note: "what each open task's run waited for" },
   { store: "memory_sets", count: "SELECT count(*) FROM memory_sets WHERE org_id = $1", run: "DELETE FROM memory_sets WHERE org_id = $1", action: "deleted", note: "which memories were released, and by whom" },

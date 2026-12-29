@@ -9,7 +9,7 @@ import { RoleManifest } from "../src/contracts/role-manifest.ts";
 const DIR = new URL("../manifests/", import.meta.url), DUTIES = new URL("../duties/", import.meta.url), OUT = new URL("../src/role/", import.meta.url);
 const POLICIES = new URL("../model-policies/", import.meta.url), POLICIES_OUT = new URL("../src/models/policies.generated.ts", import.meta.url);
 /** The version that runs. An older one stays in manifests/ as it was signed. */
-export const RUNS = "ledger-desk-worker@1.9.0";
+export const RUNS = "ledger-desk-worker@1.10.0";
 /** Step 15: every worker built from these bricks, and the file its job is written to ("#role" in package.json picks one). */
 export const WORKERS: Record<string, string> = { "role.generated.ts": RUNS, "clinic-billing-desk.generated.ts": "clinic-billing-desk@1.0.0", "close-worker.generated.ts": "close-worker@1.0.0" };
 

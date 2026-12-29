@@ -5,8 +5,9 @@
 // Step 13: "portal-..." is the company's own sign-in at a supplier's portal: {"user":"...","password":"..."}.
 // Step 11: "actions" is the key to the two sandbox actions; "sources" can only read.
 // Step 13 of Part III: "anthropic" is the company's key to Claude's own runtime.
+// Step 17: "partner-..." is the key we show another company's agent, and "partner-in-..." the one its agent shows us.
 // Step 8 of Part III: "approvals" signs the proof of an approval. It calls nobody.
-export type Service = "sources" | "actions" | "approvals" | "workers-ai" | "ai-gateway" | "anthropic" | `portal-${string}`;
+export type Service = "sources" | "actions" | "approvals" | "workers-ai" | "ai-gateway" | "anthropic" | `portal-${string}` | `partner-${string}`;
 
 export const keyName = (orgId: string, service: Service) => `KEY_${orgId}__${service}`.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
 

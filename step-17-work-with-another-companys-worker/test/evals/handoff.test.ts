@@ -230,7 +230,7 @@ describe(`two workers of one company, on ${ADAPTER}`, () => {
     const t = await started(w);
     await w.handoffs();
     const h = (await w.record.ofTask(SB, t.id))[0]!.handoff, trace = traceIdOf(h.traceparent), spans = w.traces.filter((x) => x.spans[0]!.trace_id === trace).map((x) => x.spans[0]!);
-    expect(spans.map((s) => [s.attributes["bricks.wake"], s.attributes["bricks.manifest.version"]])).toEqual([["event", "ledger-desk-worker/1.9.0"], ["handoff", "close-worker/1.0.0"]]);
+    expect(spans.map((s) => [s.attributes["bricks.wake"], s.attributes["bricks.manifest.version"]])).toEqual([["event", "ledger-desk-worker/1.10.0"], ["handoff", "close-worker/1.0.0"]]);
     expect(spans[1]!.attributes["bricks.handoff.id"]).toBe(h.id);
     expect(spans[1]!.attributes["bricks.handoff.parent_span"]).toBe(h.traceparent.slice(36, 52));
     expect(new Set(spans.map((s) => s.attributes["bricks.case_id"]))).toEqual(new Set([t.id]));

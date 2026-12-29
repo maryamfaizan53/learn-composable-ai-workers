@@ -1,0 +1,19 @@
+# The other companies' agents that Sunrise Bakery's worker may deal with (contract: src/contracts/partner.ts). Nobody else's agent is
+# called or answered. The partner is a stand-in of ours: everything it says is simulation evidence, never a supplier's.
+# PROVISIONAL (Claude's, 29 December 2026): the limits, the data classes and the questions a day (NOTES.md, Decisions).
+# No secret is here or may be: calls.key and asks.key are names in the vault. The public key below belongs to nobody (its
+# private half was thrown away), so no card passes and the partner isn't called until `npm run partner:keys` puts the real one here.
+version: 1
+company: sunrise-bakery
+partners:
+  - id: metro-flour
+    supplier: Metro Flour
+    simulation: true
+    card:
+      url: https://bricks-step-17-partner.kiryana-ai.workers.dev/.well-known/agent-card.json
+      signed_by:
+        - { kid: nobody-yet, jwk: {"kty":"EC","x":"kKganqG8vw2jYlFeDXimgOFtO9eZn0Vh_YVl1sCU7fA","y":"GnZfsG9QjZD74cLm_mjqJ79hZzWv1puVZlWI2z5KuZE","crv":"P-256"} }
+    calls: { key: partner-metro-flour, skills: [propose-payment-date] }
+    may_send: [invoice-number, invoice-amount, invoice-due-date, payment-date, payment-state]
+    alone: { later_days: 7, max_amount_pkr: 500000, answer_within_hours: 4 }
+    asks: { key: partner-in-metro-flour, client: metro-flour-agent, skills: [invoice-payment-status], duty: answer-supplier-payment-status, a_day: 20 }

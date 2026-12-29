@@ -10,7 +10,7 @@ import { createAllowance } from "../allowance/allowance.ts";
 import { allowanceGate, briefGate, CHECKED, deferredLine } from "../allowance/gate.ts";
 import { dutyRun, neonGate, type GateDeps } from "../role/gate.ts";
 import { neonTenantDb } from "../records/db/neon.ts";
-import { DUTY as BILLS_DUTY, portProposer, type BillsDeps } from "../duties/bills.ts";
+import { billsBooks, DUTY as BILLS_DUTY, portProposer, type BillsDeps } from "../duties/bills.ts";
 import { interruptClassifier, portClassifier } from "../inbox/interrupt/classify.ts";
 import type { TenantDb } from "../records/db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
@@ -45,6 +45,10 @@ import { runsFor } from "./runs.ts";
 import { stillLeft, tellClose } from "../duties/close-changes.ts";
 import { takeBatch, takeDead } from "../handoff/take.ts";
 import { handoffDeps, isDead, type HandoffEnv } from "../handoff/wire.ts";
+import { askPartners, followPartners, partnerActions } from "../partners/ask.ts";
+import { deadQuestions, takeQuestions } from "../partners/take.ts";
+import { isPartnerQueue, partnerDeps, type PartnerEnv } from "../partners/wire.ts";
+import type { PartnerDeps } from "../partners/deps.ts";
 import { holdIn, type HoldNamespace } from "../runtime/pi-durable/hold-client.ts";
 import { managedIn } from "../runtime/claude-managed-agents/index.ts";
 import { resumeWaiting } from "../intake/waiting.ts";
@@ -92,6 +96,8 @@ export type TriggerEnv = HandoffEnv & {
   [k: string]: unknown; // KEY_<COMPANY>__<SERVICE>: the vault's secrets, read by src/identity/keys.ts alone
 };
 
+/** The companies this deployment serves. */
+export const servedBy = (env: Pick<TriggerEnv, "TENANT_CLOCKS">): string[] => tenants(env as TriggerEnv).map((t) => t.tenant);
 function tenants(env: TriggerEnv): TenantClock[] {
   try {
     return TenantClock.array().parse(JSON.parse(env.TENANT_CLOCKS ?? "[]"));
@@ -131,7 +137,7 @@ function sourcesFor(env: TriggerEnv, principals: Map<string, Principal>) {
 export type ReadCorrections = (db: TenantDb, duties: DutyStore, tenant: string, duty: string, note: Tracer["note"]) => NonNullable<BillsDeps["corrections"]>;
 
 /** Everything one run of the worker needs, for every company it serves. */
-async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrections, trace: Tracer): Promise<{ intake: IntakeDeps; runs: ReturnType<typeof runsFor>; gate: GateDeps; handoffs: ReturnType<typeof handoffDeps>; records: Records; duties: DutyStore; meter: Meter; guarded(tenant: string): Promise<SourcesClient>; policy(tenant: string, company: string, now: () => string): Promise<PolicyDeps | undefined>; closeAll(): Promise<void> }> {
+async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrections, trace: Tracer): Promise<{ intake: IntakeDeps; runs: ReturnType<typeof runsFor>; gate: GateDeps; handoffs: ReturnType<typeof handoffDeps>; partners: PartnerDeps; records: Records; duties: DutyStore; meter: Meter; guarded(tenant: string): Promise<SourcesClient>; policy(tenant: string, company: string, now: () => string): Promise<PolicyDeps | undefined>; closeAll(): Promise<void> }> {
   const clocks = tenants(env), time = clockOf(env), now = () => new Date(time()).toISOString();
   const principals = new Map<string, Principal>();
   for (const { tenant } of clocks) {
@@ -153,6 +159,8 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
   const gate = neonGate({ db, duties, now, roleOf: inboxRoleOf(db), note: trace.decided });
   // Step 16: where this deployment has a close worker beside it, what changed for the close is handed over.
   const handoffs = handoffDeps(env, { db, records, meter, now, trace });
+  // Step 17: other companies' agents, from each company's own file.
+  const partners = partnerDeps(env as PartnerEnv, { db, records, duties, now, trace });
   const billsFor = async (tenant: string): Promise<BillsDeps> => {
     const safe = await guarded(tenant), run = dutyRun(gate, { orgId: tenant, dutyId: BILLS_DUTY });
     return {
@@ -164,10 +172,10 @@ async function worker(env: TriggerEnv, db: TenantDb, corrections: ReadCorrection
   const policy = async (tenant: string, company: string, now: () => string) => {
     const p = principals.get(tenant);
     if (!env.SOURCES_URL || !p || !keys.has(p, "actions") || !keys.has(p, "approvals")) return undefined;
-    return policyFor({ db, records, duties, sources: await guarded(tenant), url: env.SOURCES_URL, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company, roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, tenant) } : {}) });
+    return policyFor({ db, records, duties, sources: await guarded(tenant), url: env.SOURCES_URL, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company, roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, tenant) } : {}), partner: partnerActions(partners, tenant) });
   };
   const runs = runsFor({ db, records, now, ...(env.RUN_HOLD ? { hold: holdIn(env.RUN_HOLD) } : {}), managed: managedIn(env) });
-  return { records, duties, meter, policy, guarded, runs, gate, handoffs, closeAll: () => sources.closeAll(), intake: { signingKey: env.EVENTS_SIGNING_KEY ?? "", isTenant: (t) => served.has(t), principalOf: (t) => principalOf(db, t), billsFor, stops: (t, at) => activeStops(db, t, at), modelReady, runs, now } };
+  return { records, duties, meter, policy, guarded, runs, gate, handoffs, partners, closeAll: () => sources.closeAll(), intake: { signingKey: env.EVENTS_SIGNING_KEY ?? "", isTenant: (t) => served.has(t), principalOf: (t) => principalOf(db, t), billsFor, stops: (t, at) => activeStops(db, t, at), modelReady, runs, now } };
 }
 
 /** Step 9: what the owner is asked to confirm again, given by the Worker for the morning brief. */
@@ -206,6 +214,22 @@ export async function handoffAnswers(batch: { queue: string; messages: readonly 
       const d = { ...w.handoffs, serves: (org: string) => w.intake.isTenant(org) as boolean };
       if (isDead(batch.queue)) await takeDead(batch.messages, d);
       else await takeBatch(batch.messages, { ...d, gate: w.gate, runs: w.runs, arrivals: createNeonIntakeLog(db), results: createNeonResults(db), again: stillLeft(w.records) });
+    } finally {
+      await w.closeAll();
+    }
+  } finally {
+    await db.end();
+  }
+}
+
+/** Step 17: the questions of partners' agents, taken in by src/partners/wire.ts and answered here. */
+export async function partnerQuestions(batch: { queue: string; messages: readonly QueueMessage[] }, env: TriggerEnv, corrections: ReadCorrections): Promise<void> {
+  const db = neonTenantDb(env.DATABASE_URL);
+  try {
+    const trace = liveTracer(env), w = await worker(env, db, corrections, trace), serves = (org: string) => w.intake.isTenant(org) as boolean;
+    try {
+      if (isDead(batch.queue)) await deadQuestions(batch.messages, { ...w.partners, serves });
+      else await takeQuestions(batch.messages, { ...w.partners, gate: w.gate, runs: w.runs, arrivals: createNeonIntakeLog(db), results: createNeonResults(db), serves, sources: w.guarded });
     } finally {
       await w.closeAll();
     }
@@ -281,6 +305,9 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
           const month = closeDue(new Date(at).toISOString());
           if (month && env.COMPUTER && (await w.duties.get(tenant, CLOSE_DUTY))?.status === "active" && (await computerStore(db, tenant, () => new Date(at).toISOString()).latest(CLOSE_DUTY, month))?.status !== "done")
             await computerClient(env.COMPUTER, tenant).prepareClose(month);
+          // Step 17: go on with what is under way at a partner's agent, then ask where asking is all that is left.
+          await followPartners(w.partners, tenant);
+          await askPartners(w.partners, tenant, (taskId) => dutyRun(w.gate, { orgId: tenant, dutyId: BILLS_DUTY, caseId: taskId, requestId: crypto.randomUUID() }), async (run) => billsBooks(await w.guarded(tenant), run, now()));
           const p = await w.policy(tenant, names[tenant] ?? tenant, now);
           if (p) {
             const x = await trace.run({ org: tenant, wake: "approval" }, () => carryOn(p, tenant), (y) => (y.done + y.asked + y.unknown ? { "bricks.outcome": `done ${y.done}, asked ${y.asked}, unknown ${y.unknown}`, "bricks.acted": true } : "nothing"));

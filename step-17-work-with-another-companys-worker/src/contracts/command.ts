@@ -12,6 +12,7 @@ export const COMMAND_VERSION = 1;
 export const CONSEQUENTIAL = [
   "send-supplier-reply", "change-payment-run", "submit-remittance-advice", "send-email", "contact-person",
   "propose_udhaar", "confirm_udhaar", "import_opening_balances", "approve_shop_rules",
+  "ask-partner", "answer-partner", "share-payment-status", // step 17: what is said to another company's agent
   "hand-off", "update-close-checklist", // step 16: work given to another worker, and what it writes for the accountant
   "finalise-claim", // step 15: a clinic's claim is locked in its billing system. On this list means checked and recorded; it allows nobody anything.
 ] as const;

@@ -41,3 +41,9 @@ export const STATEMENT_DUTY: { change: DutyChange; words: string } = {
   words: "Every Thursday, fetch Metro Flour's statement from their portal and check it against my books. Tell me only if something doesn't match. Never pay, and ask me before you send them anything.",
   change: { op: "create", duty_id: "fetch-supplier-statement", unmapped: [], fields: { kind: "fetch-supplier-statement", title: "Fetch the supplier's statement", instruction: "Every Thursday, fetch Metro Flour's statement from their portal and check it against my books. Tell me only if something doesn't match. Never pay, and ask me before you send them anything.", sources: ["mail", "bank", "documents"], events: ["schedule", "supplier-email"], schedule: { days: "thursdays", at: "08:00" }, notify: "alert-when-urgent" } },
 };
+
+/** Step 17: the duty that answers a supplier's agent. Kept apart from the four of the reference day. */
+export const PARTNER_DUTY: { change: DutyChange; words: string } = {
+  words: "When Metro Flour's agent asks how one of its own invoices stands, tell it the amount, the due date and whether it is paid, planned, being decided or open. Nothing else, and nothing about anyone else.",
+  change: { op: "create", duty_id: "answer-supplier-payment-status", unmapped: [], fields: { kind: "answer-supplier-payment-status", title: "Answer a supplier's agent about its invoice", instruction: "When Metro Flour's agent asks how one of its own invoices stands, tell it the amount, the due date and whether it is paid, planned, being decided or open. Nothing else, and nothing about anyone else.", sources: ["bank", "documents"], events: ["partner-message"], notify: "brief-only" } },
+};

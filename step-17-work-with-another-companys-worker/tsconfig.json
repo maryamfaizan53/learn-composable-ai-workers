@@ -18,6 +18,7 @@
     "src/**/*.ts",
     "sources/**/*.ts",
     "portal/**/*.ts",
+    "partner/**/*.ts",
     "cloudflare.config.ts",
     "wrangler.config.ts"
   ],

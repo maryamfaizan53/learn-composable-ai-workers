@@ -36,6 +36,7 @@ export const CARRIED: Carried[] = [
   { table: "contact_opt_outs", people: ["user_id"], order: "seq" },
   { table: "raw_outputs", order: "seq" },
   { table: "handoffs", order: "seq", busy: { where: "status = 'sent'", say: "a handoff between two workers has no answer yet" } },
+  { table: "partner_exchanges", order: "seq", busy: { where: "state IN ('writing', 'sent', 'asks-us', 'answering')", say: "a partner's agent hasn't finished its answer yet" } },
   { table: "close_items", order: "seq" },
   { table: "stop_records", people: ["set_by", "lifted_by"], order: "at, id" },
   { table: "received_emails", order: "at, message_id" },

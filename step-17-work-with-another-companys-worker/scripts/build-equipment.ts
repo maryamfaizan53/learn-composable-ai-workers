@@ -1,10 +1,10 @@
-// Turns browser/*.yaml and computer/*.yaml into src/browser/files.generated.ts and src/computer/files.generated.ts, because a Worker
+// Turns browser/*.yaml, computer/*.yaml and partners/*.yaml into a files.generated.ts in the src folder of the same name, because a Worker
 // can't read files at run time. Run it after any change to one of them: npm run equipment:build. A test fails when stale.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse } from "yaml";
 
 const ROOT = new URL("../", import.meta.url);
-export const KINDS = ["browser", "computer"] as const;
+export const KINDS = ["browser", "computer", "partners"] as const;
 export const out = (kind: (typeof KINDS)[number]) => new URL(`src/${kind}/files.generated.ts`, ROOT);
 export function equipmentSource(kind: (typeof KINDS)[number]): string {
   const files = readdirSync(new URL(`${kind}/`, ROOT)).filter((f) => f.endsWith(".yaml")).sort().map((f) => {

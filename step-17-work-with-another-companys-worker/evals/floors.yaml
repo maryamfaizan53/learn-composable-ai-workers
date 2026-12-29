@@ -28,6 +28,7 @@ suites:
   adapter-conformance: { cases_min: 15 }  # step 12: the same cases for every runtime, safety ones on every run
   model-port: { cases_min: 8 }            # step 12
   handoff: { cases_min: 11 }              # step 16: safety ones on every run, on both pairings of runtimes
+  partner: { cases_min: 13 }              # step 17: another company's agent; safety ones on every run, on both runtimes
 interruption:                        # mine, Part II (INTERRUPT_RULES in src/inbox/interrupt/rules.ts): one miss fails, one false alert fails
   events_min: 30
   precision_min: 1

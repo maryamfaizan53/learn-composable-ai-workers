@@ -6,6 +6,7 @@
 //   --mode free        step 19's trial on Cloudflare's free plan: one made-up bakery and the bills duty
 //   --mode sources     the sandbox sources Worker (sources/): test data only, never production
 //   --mode close       the close worker (step 16), which takes work from the dev Worker and gives none
+//   --mode partner     the stand-in for Metro Flour's own agent (partner/, A2A): simulation, never production
 //   --mode portal      the stand-in Metro Flour portal (portal/): simulation, never production
 // Nothing here deploys by itself: every deploy needs the founder's yes (docs/deploy.md). No secret is ever in this file.
 import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/config";
@@ -97,6 +98,15 @@ const portalWorker = {
     exports: { PortalState: sqlite() },
   },
 };
+/** Step 17: questions from partners' agents wait on their own queue, and what fails every try is read back from its dead-letter
+ *  queue, so the partner sees `failed`. The stand-in partner is a website of its own: simulation. */
+const FROM_PARTNERS = "bricks-step-17-partner-events", PARTNER = "bricks-step-17-partner";
+const partnerWorker = {
+  worker: {
+    name: PARTNER, entrypoint: "partner/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
+    env: { PARTNER: bindings.durableObject({ worker: PARTNER, exportName: "PartnerState" }) }, exports: { PartnerState: sqlite() },
+  },
+};
 /** Step 16: the close worker. Its bundle holds its own job alone (npm run deploy:close picks it), and its secrets are DATABASE_URL
  *  and nothing else: no source, no supplier, no model. */
 const CLOSE = "bricks-step-17-close";
@@ -161,6 +171,8 @@ export default defineConfig((ctx) => {
       return sourcesWorker;
     case "portal":
       return portalWorker;
+    case "partner":
+      return partnerWorker;
     case "close":
       return closeWorker;
     default: {
@@ -168,9 +180,9 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER)],
+          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER), handoffQueue(FROM_PARTNERS), deadLetters(FROM_PARTNERS)],
           env: {
-            ...s.env, ...browser(name), ...handoffQueues, TEST_SOURCES, MODEL_ID,
+            ...s.env, ...browser(name), ...handoffQueues, PARTNER_EVENTS: bindings.queue({ name: FROM_PARTNERS }), TEST_SOURCES, MODEL_ID,
             HANDOFF_WAIT: bindings.workflow({ name: `${name}-handoff-wait`, worker: name, exportName: "HandoffWait" }),
             COMPUTER: bindings.durableObject({ worker: name, exportName: "WorkerComputer" }),
             WORKING_FOLDERS: bindings.r2({ name: "bricks-step-17-folders" }),

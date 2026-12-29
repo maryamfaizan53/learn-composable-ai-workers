@@ -35,7 +35,8 @@ export function createDutyRuns(d: { /** Step 14: a company's own runtime, as the
   const log = d.log ?? ((l) => console.log(JSON.stringify(l)));
   // Step 16: another worker of the company keeps its own tasks and its own sleeping runs. This one leaves them as they are.
   const asleep = async (orgId: string) => (await waits.asleep(orgId)).filter((w) => w.manifest.startsWith(`${m.worker}@`));
-  const mine = (t: Pick<Task, "duty">) => JOB.duties.some((x) => x.id === t.duty);
+  // Step 17: what a partner said waits in the inbox alone. The run it came from is asleep on its own task.
+  const mine = (t: Pick<Task, "id" | "duty">) => JOB.duties.some((x) => x.id === t.duty) && !t.id.startsWith("partner-");
   const wake = <T>(w: Pick<Wait, "taskId" | "revision">, envelope: TenantEnvelope, event: WakeEvent, work: () => Promise<{ result?: unknown; value: T }>) => {
     const runtime = runtimeOf(envelope.orgId);
     return runtime.wake(requestOf({ envelope, event, task: { id: w.taskId, revision: w.revision }, adapter: runtime.name }), () => madeOn(runtime.name, work));

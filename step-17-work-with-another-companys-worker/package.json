@@ -17,12 +17,18 @@
       "clinic-billing-desk": "./src/role/no-equipment.ts",
       "close-worker": "./src/role/no-equipment.ts",
       "default": "./src/computer/files.generated.ts"
+    },
+    "#partner-files": {
+      "clinic-billing-desk": "./src/role/no-equipment.ts",
+      "close-worker": "./src/role/no-equipment.ts",
+      "default": "./src/partners/files.generated.ts"
     }
   },
   "scripts": {
     "test": "vitest run",
     "test:clinic": "vitest run -c vitest.clinic.config.ts",
     "evals:handoff": "SUITE_REPORT=1 vitest run test/evals/handoff.test.ts && ADAPTER=claude-managed-agents SUITE_REPORT=1 vitest run test/evals/handoff.test.ts",
+    "evals:partner": "SUITE_REPORT=1 vitest run test/evals/partner.test.ts && ADAPTER=claude-managed-agents SUITE_REPORT=1 vitest run test/evals/partner.test.ts",
     "evals:clinic": "node --experimental-strip-types scripts/clinic-evals.ts",
     "reuse": "node --experimental-strip-types scripts/reuse.ts",
     "live": "node --env-file=.env --experimental-strip-types scripts/live.ts",
@@ -139,6 +145,7 @@
     "deploy": "cf deploy",
     "deploy:close": "WRANGLER_BUILD_CONDITIONS=close-worker,workerd,worker,browser cf deploy --mode close",
     "deploy:sources": "cf deploy --mode sources",
+    "deploy:partner": "cf deploy --mode partner",
     "deploy:portal": "cf deploy --mode portal",
     "cf-typegen": "cf workers types"
   },

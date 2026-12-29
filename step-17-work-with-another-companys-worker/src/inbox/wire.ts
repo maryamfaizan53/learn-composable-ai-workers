@@ -12,6 +12,8 @@ import { principalOf } from "../identity/principals.ts";
 import { receivedItems } from "../identity/received.ts";
 import { createNeonMeter } from "../identity/spending.ts";
 import { today } from "../identity/today.ts";
+import { partnerActions } from "../partners/ask.ts";
+import { partnerDeps, type PartnerEnv } from "../partners/wire.ts";
 import { policyFor } from "../records/dsor/policy/wire.ts";
 import { browserClient, type RunnerNamespace } from "../browser/client.ts";
 import type { InboxDeps, Viewer } from "./inbox.ts";
@@ -64,7 +66,7 @@ export async function inboxFor(env: InboxEnv, db: TenantDb, companyId: string): 
     sources,
     received: (c) => receivedItems(db, c),
     // Step 11: only a company with an actions key can approve something that acts.
-    ...(keys.has(p, "actions") && keys.has(p, "approvals") ? { policy: policyFor({ runs: runsFor({ db, records, now, ...(env.RUN_HOLD ? { hold: holdIn(env.RUN_HOLD) } : {}), managed: managedIn(env) }), db, records, duties, sources, url, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company: companyName(env.COMPANY_NAMES, companyId), roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, companyId) } : {}) }) } : {}),
+    ...(keys.has(p, "actions") && keys.has(p, "approvals") ? { policy: policyFor({ runs: runsFor({ db, records, now, ...(env.RUN_HOLD ? { hold: holdIn(env.RUN_HOLD) } : {}), managed: managedIn(env) }), db, records, duties, sources, url, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company: companyName(env.COMPANY_NAMES, companyId), roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, companyId) } : {}), partner: partnerActions(partnerDeps(env as unknown as PartnerEnv, { db, records, duties, now }), companyId) }) } : {}),
     now,
     arrivals: createNeonIntakeLog(db),
     itemLink: (_c, taskId) => `${env.BETTER_AUTH_URL}/inbox/${encodeURIComponent(taskId)}`,

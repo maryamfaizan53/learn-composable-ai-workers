@@ -102,6 +102,8 @@ duties:
             - change-payment-run
             - contact-person
             - hand-off
+            - ask-partner
+            - answer-partner
           daily_cap:
             runs: 500
             alerts: 10

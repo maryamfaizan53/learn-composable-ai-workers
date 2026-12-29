@@ -3,7 +3,7 @@
 // API (/api/v1/*), the WhatsApp webhook (/webhook/whatsapp) and signed approval links (/approve).
 // The company always comes from the verified session or the linked WhatsApp number, never from input.
 // Deploying needs the founder's yes.
-import { email as triggerEmail, handoffAnswers, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../wake/worker-entry.ts";
+import { email as triggerEmail, handoffAnswers, partnerQuestions, servedBy, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../wake/worker-entry.ts";
 import { DurableObject, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef, workerModels } from "../models/index.ts";
 import { piDurable } from "../runtime/pi-durable/index.ts";
@@ -94,6 +94,8 @@ import { ladderFor, repliedFor, type PeopleWire } from "../inbox/people-wire.ts"
 import { runLadder, type LadderParams } from "../process/ladder.ts";
 import type { WaitParams } from "../handoff/wait.ts";
 import { isHandoffQueue, waitFor } from "../handoff/wire.ts";
+import { A2A_PATH, CARD_PATH } from "../partners/a2a/serve.ts";
+import { isPartnerQueue, partnerRoute } from "../partners/wire.ts";
 import { handleInbox } from "../inbox/web.ts";
 import { createPrivacy, PrivacyUnavailable } from "../privacy/privacy.ts";
 import { resolveTenant, tenantFromAccessToken, type Tenant } from "../tenant/tenant.ts";
@@ -807,6 +809,12 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
       if (!env.BROWSER_RUNNER) return new Response("Not found", { status: 404 });
       return handleTakeOver(req, browserClient(env.BROWSER_RUNNER, who.companyId), { userId: who.userId, role: who.role });
     }
+    // Step 17: another company's agent, over A2A. It signs in with a key of its own and never as a person.
+    if (url.pathname === CARD_PATH || url.pathname === A2A_PATH) {
+      const db = pools.track(neonTenantDb(env.DATABASE_URL));
+      const orgs = servedBy(env as never);
+      return (await partnerRoute(req, env as never, { db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date().toISOString(), orgs })) ?? new Response("Not found", { status: 404 });
+    }
     // Step 14 (ambient): the accountant opens the month's workbook and says whether it is right.
     if (url.pathname.startsWith("/close/")) {
       const db = pools.track(neonTenantDb(env.DATABASE_URL));
@@ -1001,7 +1009,7 @@ export default {
   // Step 6: the events consumer, the worker's only entry for source events (src/intake/).
   async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
     const corrections: Parameters<typeof triggerQueue>[2] = (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r)));
-    await (isHandoffQueue(batch.queue) ? handoffAnswers : triggerQueue)(batch as never, env as never, corrections);
+    await (isHandoffQueue(batch.queue) ? handoffAnswers : isPartnerQueue(batch.queue) ? partnerQuestions : triggerQueue)(batch as never, env as never, corrections);
   },
   // Step 10: mail to the worker's own address (Email Routing) becomes an event on the same queue.
   async email(message: ForwardableEmailMessage, env: Env): Promise<void> {

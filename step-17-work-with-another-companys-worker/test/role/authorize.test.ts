@@ -77,7 +77,7 @@ test("each refusal leaves one row, in this company only, and nobody can change i
   await run.check({ name: "send-supplier-reply", amount_pkr: 5 });
   const rows = await decisionsOf(db, SB);
   expect(rows.map((r) => [r.action, r.decision, r.rule, r.actor, r.duty, r.eventId, r.contract])).toEqual([
-    ["pay", "deny", "never:pay", `worker:${SB}`, "watch-bills", "sb-msg-1", "1.4.0"], ["send-supplier-reply", "needs_approval", "approval", `worker:${SB}`, "watch-bills", "sb-msg-1", "1.4.0"]]);
+    ["pay", "deny", "never:pay", `worker:${SB}`, "watch-bills", "sb-msg-1", "1.5.0"], ["send-supplier-reply", "needs_approval", "approval", `worker:${SB}`, "watch-bills", "sb-msg-1", "1.4.0"]]);
   expect(await decisionsOf(db, CS)).toEqual([]);
   await expect(db.withTenant(SB, (q) => q("UPDATE action_decisions SET reason = 'fine'"))).rejects.toThrow();
   await expect(db.withTenant(SB, (q) => q("DELETE FROM action_decisions"))).rejects.toThrow();

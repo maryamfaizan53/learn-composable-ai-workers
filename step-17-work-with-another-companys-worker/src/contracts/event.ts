@@ -4,9 +4,9 @@ import { z } from "zod";
 import { Org } from "./tenant-envelope.ts";
 
 export const EVENT_VERSION = 1;
-export const EVENT_SOURCES = ["mail", "bank", "documents", "calendar", "schedule", "whatsapp", "approval", "handoff"] as const;
+export const EVENT_SOURCES = ["mail", "bank", "documents", "calendar", "schedule", "whatsapp", "approval", "handoff", "partner"] as const;
 /** How we know who sent it. There is no "unknown": such an event isn't one. */
-export const VERIFIED_BY = ["signed-envelope", "scheduler", "channel-signature", "signed-in", "company-record"] as const; // step 16: a handoff is known by its row in this company's own record
+export const VERIFIED_BY = ["signed-envelope", "scheduler", "channel-signature", "signed-in", "company-record", "partner-credential"] as const; // step 16: a handoff is known by its row in this company's own record
 
 export const WorkerEvent = z
   .strictObject({
@@ -29,6 +29,7 @@ export const WorkerEvent = z
     if ((e.source === "schedule") !== (e.sender.verified_by === "scheduler")) ctx.addIssue({ code: "custom", path: ["sender"], message: "only the scheduler sends a schedule" });
     if ((e.source === "approval") !== (e.sender.verified_by === "signed-in")) ctx.addIssue({ code: "custom", path: ["sender"], message: "an approval comes from a signed-in person, and from nowhere else" });
     if ((e.source === "handoff") !== (e.sender.verified_by === "company-record")) ctx.addIssue({ code: "custom", path: ["sender"], message: "a handoff is known by the company's own record, and nothing else is" });
+    if ((e.source === "partner") !== (e.sender.verified_by === "partner-credential")) ctx.addIssue({ code: "custom", path: ["sender"], message: "a partner is known by the key it showed, and by nothing it says" });
     if (e.source === "schedule" && !e.eventId.startsWith(`${e.dutyId}:`)) ctx.addIssue({ code: "custom", path: ["eventId"], message: "a slot is its duty and its time" });
   });
 export type WorkerEvent = z.infer<typeof WorkerEvent>;

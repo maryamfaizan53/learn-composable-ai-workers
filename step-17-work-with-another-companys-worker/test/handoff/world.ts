@@ -35,7 +35,7 @@ export async function handoffWorld(o: { closeWorker?: "on" | "off" | "none"; /**
   for (const [orgId, userId] of [[SB, "nadia"], [CS, "u-farah"]] as const) await close.seed(db, { orgId, userId, role: "owner" }, at("07:00", "2027-03-02"));
   const tracer = (make: typeof createTracer, version: string, manifest: string) => make({ version, manifest, kind: "eval", now: () => w.clock.t, onEnd: (t) => traces.push(t) } as Parameters<typeof createTracer>[0]);
   const waits: Handoff[] = [], base = { db, record, records: w.records, meter, queues, now };
-  const billsTrace = tracer(createTracer, "bills", "ledger-desk-worker/1.9.0");
+  const billsTrace = tracer(createTracer, "bills", "ledger-desk-worker/1.10.0");
   const sender: HandoffDeps = { ...base, trace: billsTrace, watch: async (h) => { waits.push(h); } };
   const gate = neonGate({ db, duties: w.duties, now });
   const serves = (org: string) => org === SB || org === CS;
