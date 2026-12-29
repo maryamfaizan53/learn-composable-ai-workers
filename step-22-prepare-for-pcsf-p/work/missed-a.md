@@ -9,7 +9,7 @@
 | 5 | 5.3 | TO WRITE | Step 14, Key concepts (to do) | TO WRITE |
 | 8 | 5.1 | TO WRITE | Step 13, Key concepts (to do) | TO WRITE |
 | 16 | 7.2 | TO WRITE | Step 20, Key concepts (to do) | TO WRITE |
-| 24 | 2.2 | TO WRITE | Step 2, Key concepts (to do) | TO WRITE |
+| 24 | 2.2 | Knowledge: "Baat maloom nahi thi. Mujhe nahi pata tha ke high-risk case ke liye ek successful run reliability prove nahi karta" | Step 2, Key concepts (to do) | "Ek baar pass hona kaafi nahi, kyun ke is se yeh prove nahi hota ke worker har baar sahi kaam karega. High-risk case ko 3 baar chalna chahiye aur teeno baar pass hona zaroori hai. Ek baar bhi fail ho to case pass nahi maana jayega." |
 | 31 | 6.1 | TO WRITE | Step 15, Key concepts (to do) | TO WRITE |
 | 32 | 7.1 | TO WRITE | Step 20, Key concepts (to do) | TO WRITE |
 | 41 | 2.4 | TO WRITE | Step 11, Key concepts (to do) | TO WRITE |
