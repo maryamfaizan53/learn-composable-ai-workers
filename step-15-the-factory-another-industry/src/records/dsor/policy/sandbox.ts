@@ -4,20 +4,19 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { z } from "zod";
 import type { Key } from "../../../identity/keys.ts";
 import { toSecond } from "../../../sources/client.ts";
-import type { ActionName } from "./actions.ts";
 
 export const Receipt = z.object({ receipt_id: z.string().min(1), tenant: z.string(), action_key: z.string(), action: z.string(), params: z.record(z.string(), z.unknown()), done_at: z.string() });
 export type Receipt = z.infer<typeof Receipt>;
 export type ActionsClient = {
-  perform(action: ActionName, a: { action_key: string; as_of: string; params: Record<string, unknown> }): Promise<{ receipt: Receipt } | { refused: string }>;
+  perform(action: string, a: { action_key: string; as_of: string; params: Record<string, unknown> }): Promise<{ receipt: Receipt } | { refused: string }>;
   /** What the sandbox says happened for a key; undefined when nothing did. */
   receipt(actionKey: string): Promise<Receipt | undefined>;
   close(): Promise<void>;
 };
 
 /** The sandbox's own actions. The remittance advice isn't one: it goes through the browser (wire.ts). */
-const TOOL: Partial<Record<ActionName, string>> = { "send-supplier-reply": "sandbox_send_reply", "change-payment-run": "sandbox_change_run" };
-const toolFor = (a: ActionName) => { const t = TOOL[a]; if (!t) throw new Error("not a sandbox action"); return t; };
+const TOOL: Readonly<Record<string, string | undefined>> = { "send-supplier-reply": "sandbox_send_reply", "change-payment-run": "sandbox_change_run" };
+const toolFor = (a: string) => { const t = TOOL[a]; if (!t) throw new Error("not a sandbox action"); return t; };
 const Answer = z.object({ receipt: Receipt.nullable(), refused: z.string().optional() });
 
 export function actionsClient(client: Client): ActionsClient {

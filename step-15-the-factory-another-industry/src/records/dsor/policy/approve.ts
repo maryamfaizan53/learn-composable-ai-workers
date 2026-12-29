@@ -7,7 +7,7 @@ import type { EvidenceClaims } from "../../../contracts/approval-evidence.ts";
 import { enough, proofFor, type Proof } from "../../../contracts/contact.ts";
 import { contactsOf } from "../../../inbox/contacts.ts";
 import { keepEvidence } from "../../../inbox/evidence.ts";
-import { isAction, prepare, type Preparation } from "./actions.ts";
+import { BILLS_BOOK, isAction, type Preparation } from "./actions.ts";
 import { authorize, resolve, type ActionRow, type Outcome, type PolicyDeps } from "./authorize.ts";
 import { actionsOf, approvalsOf } from "./carry-on.ts";
 import { firstAction, mayApprove, ROLE_MATRIX } from "./matrix.ts";
@@ -23,7 +23,7 @@ export async function show(d: PolicyDeps, who: Viewer, taskId: string, revision:
   if (t.currentRevision !== revision) return { ok: false, reason: `the options changed (now revision ${t.currentRevision}); open the item again` };
   const p = await principalOf(d.db, who.companyId);
   if (!p) return { ok: false, reason: "the worker has no identity at this company yet" };
-  return prepare(d, p, t, await d.records.drafts(who.companyId, taskId), option);
+  return (d.book ?? BILLS_BOOK).prepare(d, p, t, await d.records.drafts(who.companyId, taskId), option);
 }
 
 export type Step = { action: string; say: string; outcome: Outcome };

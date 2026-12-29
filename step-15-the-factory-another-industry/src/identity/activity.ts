@@ -5,7 +5,7 @@ import type { Query, TenantDb } from "../records/db/types.ts";
 import { principalTx } from "./principals.ts";
 import { spentOnTx } from "./spending.ts";
 
-export type Action = "open-task" | "revise-task" | "close-task" | "draft" | "alert" | "brief" | "keep-for-brief" | "stop" | "send-email" | "send-supplier-reply" | "change-payment-run" | "submit-remittance-advice" | "quarantine" | "contact-person";
+export type Action = "open-task" | "revise-task" | "close-task" | "draft" | "alert" | "brief" | "keep-for-brief" | "stop" | "send-email" | "send-supplier-reply" | "change-payment-run" | "submit-remittance-advice" | "quarantine" | "contact-person" | /** Step 15: a worker's own consequential action, from its action book. */ (string & {});
 export type Activity = { actionKey: string; action: Action; duty: string; taskId: string | null; revision: number | null; sourceId: string | null; approval: string | null; spendKey: string | null; detail: string };
 export type ActivityRow = Activity & { principalId: string; costUsd: number; at: string };
 

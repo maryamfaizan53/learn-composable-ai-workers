@@ -19,7 +19,7 @@ import { actTx } from "../../../identity/activity.ts";
 import { principalOf } from "../../../identity/principals.ts";
 import type { InboxRole } from "../../../inbox/views.ts";
 import type { Records } from "../../ssor/business.ts";
-import { canonical, changedSince, isAction, Params, prepare, revisionHash, type ActionName, type PrepareDeps, type Prepared, type SourceVersions } from "./actions.ts";
+import { BILLS_BOOK, canonical, changedSince, isAction, revisionHash, type ActionBook, type PrepareDeps, type Prepared, type SourceVersions } from "./actions.ts";
 import { enough, proofFor } from "../../../contracts/contact.ts";
 import { contactsOf } from "../../../inbox/contacts.ts";
 import { evidenceTx, whyNoProof, type Signer } from "../../../inbox/evidence.ts";
@@ -42,6 +42,8 @@ export type PolicyDeps = PrepareDeps & {
   /** Step 12 of Part III: her yes wakes the run that waits for it. */
   runs?: import("../../../duties/runs.ts").DutyRuns;
   matrix?: Matrix;
+  /** Step 15 of Part III: this worker's own actions. Absent: the bookkeeping worker's. */
+  book?: ActionBook;
   standing?: StandingRule;
   /** Tests only: crash at a point, to prove the retry. */
   crashAt?: "inside-the-transaction" | "after-the-transaction";
@@ -56,7 +58,7 @@ export type Outcome =
   | { ok: false; status: "denied" | "refused" | "unknown" | "mismatch" | "in-progress"; reason: string };
 
 export type ApprovalRow = { id: string; duty: string; taskId: string; revision: number; option: string; action: string; params: Record<string, unknown>; sources: SourceVersions; hash: string; approvedBy: string; approvedAt: string; expiresAt: string; usedAt: string | null; closedAt: string | null };
-export type ActionRow = { id: string; actionKey: string; approvalId: string | null; grantId: string | null; duty: string; taskId: string; revision: number; option: string; action: ActionName; params: Record<string, unknown>; hash: string; status: "acting" | "done" | "unknown" | "refused" | "cancelled" | "mismatch"; receipt: Receipt | null; note: string | null; triedAt: string };
+export type ActionRow = { id: string; actionKey: string; approvalId: string | null; grantId: string | null; duty: string; taskId: string; revision: number; option: string; action: string; params: Record<string, unknown>; hash: string; status: "acting" | "done" | "unknown" | "refused" | "cancelled" | "mismatch"; receipt: Receipt | null; note: string | null; triedAt: string };
 
 const iso = (x: unknown) => (x === null || x === undefined ? null : new Date(x as string).toISOString());
 export const approvalRow = (r: any): ApprovalRow => ({ id: r.id, duty: r.duty, taskId: r.task_id, revision: r.revision, option: r.option_id, action: r.action, params: r.params, sources: r.sources, hash: r.hash, approvedBy: r.approved_by, approvedAt: iso(r.approved_at)!, expiresAt: iso(r.expires_at)!, usedAt: iso(r.used_at), closedAt: iso(r.closed_at) });
@@ -105,8 +107,9 @@ export async function authorize(d: PolicyDeps, r: Request): Promise<Outcome> {
 async function decide(d: PolicyDeps, r: Request, run: Run, go: Go): Promise<{ outcome: Outcome; needs?: boolean }> {
   const deny = (reason: string, needs?: true): { outcome: Outcome; needs?: true } => ({ outcome: { ok: false, status: "denied", reason }, ...(needs ? { needs } : {}) });
   const matrix = d.matrix ?? ROLE_MATRIX;
-  if (!isAction(r.action)) return deny(`"${r.action}" isn't an action I have`);
-  const params = Params[r.action].safeParse(r.parameters);
+  const shape = (d.book ?? BILLS_BOOK).params;
+  if (!Object.hasOwn(shape, r.action)) return deny(`"${r.action}" isn't an action I have`);
+  const params = shape[r.action]!.safeParse(r.parameters);
   if (!params.success) return deny(`the parameters of "${r.action}" aren't complete`);
   // Someone is asking: they need the permission themselves, now. Nobody is asking (a retry): the approver needs it, below.
   const person = r.person ? await d.roleOf(r.tenant, r.person.userId) : undefined;
@@ -162,7 +165,7 @@ async function decide(d: PolicyDeps, r: Request, run: Run, go: Go): Promise<{ ou
       );
       if (!made.rows.length) throw new Lost("this action is already under way");
       await go(q); // step 7: the decision and the intent, with the approval and the action, or none of them
-      await actTx(q, { actionKey: `authorised:${id}`, action: r.action as ActionName, duty: r.duty, taskId: r.task, revision: r.revision, spendKey: r.task, approval: "approval" in by ? by.approval.id : by.grant, detail: now.prepared.say }, at);
+      await actTx(q, { actionKey: `authorised:${id}`, action: r.action, duty: r.duty, taskId: r.task, revision: r.revision, spendKey: r.task, approval: "approval" in by ? by.approval.id : by.grant, detail: now.prepared.say }, at);
     });
   } catch (e) {
     if (!(e instanceof Lost)) throw e;
@@ -185,7 +188,7 @@ async function standing(d: PolicyDeps, run: Run, r: Pick<Request, "tenant" | "du
   const t = await d.records.task(r.tenant, r.task);
   if (!t || t.duty !== r.duty || t.status !== "open") return no("that task isn't open");
   if (t.currentRevision !== r.revision) return no(`the options changed (now revision ${t.currentRevision}), so I need your approval again`);
-  const now = await prepare(d, p, t, await d.records.drafts(r.tenant, r.task), r.option);
+  const now = await (d.book ?? BILLS_BOOK).prepare(d, p, t, await d.records.drafts(r.tenant, r.task), r.option);
   if (!now.ok) return no(now.reason);
   const same = now.actions.find((a) => a.action === r.action);
   if (!same) return no(`this option doesn't need "${r.action}"`);
@@ -227,7 +230,7 @@ async function stillGranted(d: PolicyDeps, q: Query, id: string, at: string) {
   const g = (await q(`SELECT * FROM standing_grants WHERE id = $1 AND revoked_at IS NULL AND expires_at > $2 FOR UPDATE`, [id, at])).rows[0];
   if (!g) throw new Lost("the standing permission just ended");
   const used = Number((await q(`SELECT count(*) AS n FROM authorised_actions WHERE grant_id = $1 AND authorised_at > $2::timestamptz - interval '24 hours' AND status NOT IN ('refused', 'cancelled')`, [id, at])).rows[0].n);
-  const limit = (d.standing ?? STANDING_RULE).allowed[g.action as ActionName];
+  const limit = (d.standing ?? STANDING_RULE).allowed[g.action as keyof StandingRule["allowed"]];
   if (!limit || used >= Math.min(g.max_per_day, limit.max_per_day)) throw new Lost("the standing permission has reached its number for the day, so I need your approval");
 }
 

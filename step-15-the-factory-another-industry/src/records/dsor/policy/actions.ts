@@ -26,11 +26,16 @@ export type ActionName = keyof typeof Params;
 export const isAction = (a: string): a is ActionName => Object.hasOwn(Params, a);
 
 export type SourceVersions = [id: string, digest: string][];
-export type Prepared = { action: ActionName; params: Record<string, unknown>; amountPkr: number; hash: string; sources: SourceVersions; say: string };
+export type Prepared = { action: string; params: Record<string, unknown>; amountPkr: number; hash: string; sources: SourceVersions; say: string };
 /** Step 13: tell a supplier, on its own portal, that the approved run paid its bill. It moves no money. */
 export type AdviceOption = { id: string; kind: "advice"; invoice: string; date: string; portal: string; supplier: string };
-export type Preparation = { ok: true; option: Option | AdviceOption; actions: Prepared[] } | { ok: false; reason: string };
+export type Preparation = { ok: true; option: Option | AdviceOption | { id: string }; actions: Prepared[] } | { ok: false; reason: string };
 
+/**
+ * Step 15: one worker's consequential actions: what each one's parameters are, and how the records say what an option would do. The
+ * gate, the approval and the door around it are the same for every worker.
+ */
+export type ActionBook = { params: Readonly<Record<string, z.ZodType>>; prepare(d: PrepareDeps, p: Principal, t: Task, drafts: Draft[], optionId: string): Promise<Preparation> };
 export type Bound = { tenant: string; duty: string; task: string; revision: number; option: string; action: string; params: unknown; sources: SourceVersions };
 export const revisionHash = (b: Bound) => sha256(canonical(b));
 
@@ -108,7 +113,7 @@ export async function prepare(d: PrepareDeps, p: Principal, t: Task, drafts: Dra
   }
   const actions: Prepared[] = [];
   for (const a of list) {
-    const params = Params[a.action].parse(a.params) as Record<string, unknown>;
+    const params = Params[a.action as ActionName].parse(a.params) as Record<string, unknown>;
     actions.push({ ...a, params, sources, hash: await revisionHash({ tenant: p.orgId, duty: t.duty, task: t.id, revision: t.currentRevision, option: o.id, action: a.action, params, sources }) });
   }
   return { ok: true, option, actions };
@@ -129,3 +134,6 @@ async function advicePrepared(p: Principal, t: Task, o: AdviceOption, books: Boo
   const hash = await revisionHash({ tenant: p.orgId, duty: t.duty, task: t.id, revision: t.currentRevision, option: o.id, action: ADVICE, params, sources });
   return { ok: true, option: o, actions: [{ action: ADVICE, params, amountPkr, hash, sources, say: `Upload this payment advice to ${o.supplier}'s portal, once: ${o.invoice}, Rs ${amountPkr.toLocaleString("en-US")}, paid on ${o.date}` }] };
 }
+
+/** Ledger Desk's own worker. */
+export const BILLS_BOOK: ActionBook = { params: Params, prepare };
