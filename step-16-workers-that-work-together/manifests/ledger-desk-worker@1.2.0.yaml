@@ -1,0 +1,34 @@
+# How version 1.2.0 of the worker is put together. It may ask for less than its contract, never for more.
+# PROVISIONAL (Claude's, 28 December 2026): which limits sit here and not in the contract, and the number of runs in a day.
+schema: 2
+worker: ledger-desk-worker
+version: 1.2.0
+contract: { id: ledger-desk-worker, version: 1.1.0 }
+# Step 5: what every run ends in. The registry (src/results/registry.ts) must know it, or no run starts.
+output: { schema: bookkeeping-result, version: 1 }
+duties:
+  - id: morning-brief
+    may: [mail_search, bank_transactions, calendar_list, documents_read, load_skill]
+    processes: []
+    budget: { seconds: 180 }
+  - id: watch-bills
+    may: [mail_search, bank_transactions, calendar_list, documents_read, load_skill, offer-payment-option, send-supplier-reply, change-payment-run]
+    processes: []
+  - id: fetch-supplier-statement
+    may: [mail_search, bank_transactions, calendar_list, documents_read, open-supplier-portal, submit-remittance-advice]
+    processes: [supplier-portal-visit]
+  - id: prepare-close-workbook
+    may: [mail_search, bank_transactions, calendar_list, documents_read, load_skill, close_files, start_computer, run_job, read_file, save_folder, stop_computer]
+    processes: [close-workbook]
+  # Confirmed by an owner but not built: they may read, and do nothing else.
+  - { id: chase-missing, may: [mail_search, documents_read], processes: [] }
+  - { id: keep-close-moving, may: [mail_search, calendar_list, documents_read], processes: [] }
+skills:
+  - { name: using-ledger-desk, version: "1", served: true }
+servers:
+  - { name: sources, tools: [mail_search, bank_transactions, calendar_list, documents_read, close_files] }
+  - { name: sandbox-actions, tools: [send-supplier-reply, change-payment-run] }
+memory: { set: null }        # step 10
+model_policy: null           # step 8
+budget: { turns: 6, seconds: 60, usd: 0.05, runs_per_day: 500 }
+runtime: { adapter: pi-durable }

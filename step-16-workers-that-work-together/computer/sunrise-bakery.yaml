@@ -1,0 +1,18 @@
+# What Sunrise Bakery's worker may do on its own computer (contract: src/contracts/computer.ts). No host is listed, so it
+# reaches nothing. No key is here or may be: the computer never gets one.
+# My design calls from Part II (src/computer/rules.ts): approved scripts only, and 15 idle minutes.
+# PROVISIONAL (Claude's, 29 December 2026): the money limit.
+version: 1
+company: sunrise-bakery
+name: Sunrise Bakery
+duties:
+  prepare-close-workbook:
+    image: { name: workspace, base: "node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6" }
+    jobs: [reconcile-bank]
+    model_may_write_code: false
+    hosts: []
+    files_in: [in/manifest.json, in/bank.csv, in/books.csv, in/settlements.csv, in/payroll.csv, in/bills.csv, in/statement.csv, in/supplier-*.pdf, in/supplier-*.txt, in/previous.xlsx]
+    files_out: [out/workbook.xlsx]
+    idle_minutes: 15
+    limits: { job_seconds: 60, run_minutes: 10, output_bytes: 1000000, usd: 0.005 }
+    supplier_portal: metro-flour

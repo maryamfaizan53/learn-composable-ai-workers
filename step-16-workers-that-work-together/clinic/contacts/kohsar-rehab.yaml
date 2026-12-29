@@ -1,0 +1,19 @@
+# Whom the worker may reach at Kohsar Rehab, the look-alike second clinic (step 15). Invented people.
+version: 1
+org: kohsar-rehab
+people:
+  - user_id: u-hina
+    name: Hina Shah
+    role: owner
+    consent: { at: 2027-02-22, how: "simulation: an invented person" }
+    intents: [INFORM, COLLECT, AUTHORIZE, ESCALATE, RESULT]
+    channels:
+      - { channel: email, may_hold: [notice, task-summary] }
+    time_zone: Asia/Karachi
+    interruption: { version: 1, quiet_hours: { from: "21:00", to: "07:00" }, max_a_day: 4, breaks_quiet_hours: never }
+    approves:
+      - { up_to_pkr: 250000, proof: signed-in }
+ladder: [u-hina]
+remind_after_minutes: 120
+next_person_after_minutes: 240
+link_minutes: 60
