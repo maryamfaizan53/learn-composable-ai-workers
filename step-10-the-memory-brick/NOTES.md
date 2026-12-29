@@ -66,9 +66,9 @@ Migration 046 gives each confirmed correction its history and releases it as its
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Where memory lives | Files in git, Neon tables, or files with an index in Neon | **TO WRITE** | **TO WRITE** | Me |
+| Where memory lives | Files in git, Neon tables, or files with an index in Neon | "worker ki memory company ke apne database mein store ho, versions aur approvals ke sath" (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | How a set is released and taken back | On her yes, by hand, or both | **TO WRITE** | **TO WRITE** | Me |
-| The runtime's own memory | Off, or fed from the released set | **TO WRITE** | **TO WRITE** | Me |
+| The runtime's own memory | Off, or fed from the released set | "runtime ki apni memory band rakhni hai" (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | How long each kind is kept | Part II, option B: a supplier's preference 30 days, wording 90 days | Still my choice here? **TO WRITE** | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
