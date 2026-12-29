@@ -11,7 +11,7 @@ import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/c
 
 const MODEL_ID = bindings.text("openai/gpt-oss-120b");
 const EVENTS_QUEUE = "bricks-step-13-events";
-const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "10-59/15 * * * *"; // :10, :25, :40 and :55, ten minutes behind the tick
+const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "1-59/15 * * * *"; // :01, :16, :31 and :46, one minute behind the tick, so a brief that is 15 minutes late is told at 07:46
 const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.scheduled({ schedule }));
 
 /** The worker consumes source events (step 6). What fails every retry goes to the dead-letter queue, kept for a person. */

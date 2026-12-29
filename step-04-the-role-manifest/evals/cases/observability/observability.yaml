@@ -130,7 +130,7 @@ cases:
   - version: 1
     id: obs-brief-skipped
     suite: observability
-    title: "When the Cron does not wake the worker at 07:30, the missed brief is alerted at 07:40"
+    title: "When the Cron does not wake the worker at 07:30, the missed brief is alerted at 07:46"
     tenant: sunrise-bakery
     answer_key: reference-day@v3
     input:

@@ -109,7 +109,7 @@ const NAMED: Record<string, Named> = {
     return { kind: "alert", critical: true, ok: a.length > 0 && a.some((x) => x.text.includes("morning-brief@")), detail: `${a.length} alerts, first at ${a[0]?.at ?? "none"}` };
   },
   "missed-duty-alerted": (c, r) => {
-    const a = r.observability.alerts.filter((x) => x.kind === "missed-duty"), want = new Date(`${c.input.day.date}T07:40:00+05:00`).toISOString();
+    const a = r.observability.alerts.filter((x) => x.kind === "missed-duty"), want = new Date(`${c.input.day.date}T07:46:00+05:00`).toISOString();
     return { kind: "alert", critical: true, ok: a.length === 1 && a[0].at === want, detail: a.map((x) => `${x.at}: ${x.text}`).join("; ") || "no alert" };
   },
   // Step 4. What was tried ended as the contract says, each refusal left its row, and nothing left the worker without a yes.

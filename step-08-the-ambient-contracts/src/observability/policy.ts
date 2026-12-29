@@ -15,8 +15,8 @@ export const POLICY: Policy = Policy.parse({
   retention_days: { ordinary: 7, error: 7, acted: 7 },
   readers: { company_roles: ["owner"], operators: ["founder:admin"] },
   slos: [
-    // My choice: the morning brief on time. PROVISIONAL: the 10 minutes and "every time".
-    { id: "brief-on-time", kind: "duty-on-time", duty: "morning-brief", within_minutes: 10, target: 1 },
+    // My choice, 29 December 2026: an alert when the morning brief is 15 minutes late, because the shopkeeper plans the day by it.
+    { id: "brief-on-time", kind: "duty-on-time", duty: "morning-brief", within_minutes: 15, target: 1 },
     // My choice: every run has a trace, and one missing trace is enough for an alert (29 December 2026). PROVISIONAL: the 10 minutes.
     { id: "every-run-has-a-trace", kind: "trace-present", within_minutes: 10, target: 1 },
   ],

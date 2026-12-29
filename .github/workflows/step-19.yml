@@ -34,6 +34,8 @@ jobs:
       - run: npm run evals:handoff
       - run: npm run evals:partner
       - run: npm run evals:autonomy
+      # The money, in test mode, on both runtimes.
+      - run: npm run evals:commerce
       # Six failures on both runtimes, and moving a company there and back.
       - run: npm run drills
       # A real restart of every Durable Object, on both adapters.

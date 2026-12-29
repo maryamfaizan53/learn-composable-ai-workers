@@ -76,10 +76,10 @@ describe("Cloudflare's logs as the store", () => {
 });
 
 describe("the watch", () => {
-  const at = Date.parse("2027-03-03T07:40:00+05:00"), tick = Date.parse("2027-03-03T07:30:00+05:00");
+  const at = Date.parse("2027-03-03T07:46:00+05:00"), tick = Date.parse("2027-03-03T07:30:00+05:00");
   const w = (due: { duty: string; tick: number; done: boolean }[], ran: { eventId: string; at: number }[], found: { event: string }[] | undefined, now = at) => watchCompany({ org: "sunrise-bakery", policy: POLICY, now, expected: { due, ran }, found });
   const brief = (done: boolean) => [{ duty: "morning-brief", tick, done }], trace = { event: `morning-brief@${new Date(tick).toISOString()}` };
-  it("alerts once about a brief that isn't there at 07:40, and is quiet when it is", () => {
+  it("alerts once about a brief that isn't there at 07:46, and is quiet when it is", () => {
     expect(w(brief(false), [], []).map((a) => a.kind)).toEqual(["missed-duty"]);
     expect(w(brief(false), [], [], at + 15 * 60_000)).toEqual([]);
     expect(w(brief(true), [], [trace])).toEqual([]);

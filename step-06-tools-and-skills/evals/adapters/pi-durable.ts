@@ -117,7 +117,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
   // The watch, at each time its own Cron would have woken it. It asks the records what ran and the store what is there.
   const alerts: (Alert & { at: string })[] = [], who = TenantClock.parse({ tenant: c.tenant, timeZone: "Asia/Karachi" });
   const parts = { records, duties: createNeonDutyStore(db), runs: createNeonScheduleStore(db) }, found = store.lines.filter((l) => l.org === c.tenant);
-  for (let t = Date.parse(day.start) + 10 * 60_000; t <= Date.parse(day.end) + 2 * WATCH_EVERY; t += WATCH_EVERY)
+  for (let t = Date.parse(day.start) + 60_000; t <= Date.parse(day.end) + 2 * WATCH_EVERY; t += WATCH_EVERY)
     for (const x of watchCompany({ org: c.tenant, policy: POLICY, now: t, expected: await expectedBy(parts, who, POLICY, t), found, privateWords: PRIVATE[c.tenant] })) alerts.push({ ...x, at: new Date(t).toISOString() });
   const own = spans.filter((s) => s.attributes["bricks.org_id"] === c.tenant);
   const out: CaseRun = {

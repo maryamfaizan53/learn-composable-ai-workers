@@ -1022,8 +1022,8 @@ export default {
       await triggerTick(controller.scheduledTime, env as never, (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r))), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty));
       return;
     }
-    // Step 3 of Part III: ten minutes behind it, on its own, the watch looks for what should have run and didn't.
-    if (controller.cron === "10-59/15 * * * *") {
+    // Step 3 of Part III: one minute behind it, on its own, the watch looks for what should have run and didn't.
+    if (controller.cron === "1-59/15 * * * *") {
       await triggerWatch(controller.scheduledTime, env as never, async (text) => { if (env.FOUNDER_WA_ID) await sendWhatsApp(whatsApp(env), env.FOUNDER_WA_ID, text); });
       return;
     }

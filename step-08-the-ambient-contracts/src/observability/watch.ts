@@ -1,5 +1,5 @@
-// The watch: it compares what the records say must have run with the traces that are there. It has its own Cron, ten
-// minutes behind the worker's, so a worker that doesn't wake is noticed. It alerts and changes nothing.
+// The watch: it compares what the records say must have run with the traces that are there. It has its own Cron, one
+// minute behind the worker's, so a worker that doesn't wake is noticed. It alerts and changes nothing.
 // Each due time falls in exactly one watch, so an alert goes out once and nothing has to be remembered.
 import type { Policy, TraceLine } from "../contracts/observability.ts";
 import { redactText } from "./redact.ts";
