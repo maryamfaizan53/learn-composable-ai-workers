@@ -96,6 +96,10 @@ Nothing changed in `src/runtime/`, and no runtime knows that there is a switch.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Worker ko model ke sochte waqt bhi roka ja sakta hai, lekin task ka record phir bhi save rehna chahiye.
+> * Hard: Pehle version mein accountant ko Nadia ka private calendar nazar aa raha tha. Is se samajh aaya ke permissions ko har data source par alag check karna zaroori hai.
+> * Next: OWASP Agentic Top 10 mein se ek risk choose karke apne worker mein uske against evidence check karna hai.
 
 My hours: **TO WRITE**
