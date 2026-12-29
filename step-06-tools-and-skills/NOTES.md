@@ -94,4 +94,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Tool ka description bhi model ko instructions dene ka kaam karta hai. Is liye us ke words bhi important hain.
+> * Hard: Tools ko match karte waqt company ID ki ek purani problem mili. Capital letters ki wajah se valid shop reject ho sakti thi.
+> * Next on my own: Main MCP specification parhungi taake tools ke connection ko behtar samajh sakun.
