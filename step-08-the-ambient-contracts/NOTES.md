@@ -1,0 +1,119 @@
+# Step 08 notes
+
+Hours: **TO WRITE**
+
+All evidence here is **simulation**: invented companies and people, scripted answers, a day that never happened. Nobody was messaged and no model was called.
+
+## What wakes the worker now
+
+`src/intake/receive.ts` takes every event in the same order: it is checked against its contract, written in the intake log, its key (company, duty, event ID) is claimed, and only then does any work start.
+
+| What arrives | How we know who sent it | Decision for the reference day |
+| --- | --- | --- |
+| Email, bank row, document, calendar change | A signed envelope | 61 deliveries, 1 of them a copy |
+| A due schedule | The worker's own clock. The slot is the ID, for example `morning-brief:2027-03-03` | 1, new |
+| A person's reply on WhatsApp | Meta's signature, and the number a person linked | none on that day |
+| An owner's approval | Her own sign-in | none on that day |
+
+The whole log is [here](evals/reports/intake-log-reference-day.md). The copy of the 08:00 email stopped at the door with no model call and no source read (case IK01).
+
+- **My rule from step 01 now holds:** every approval enters through intake, from the inbox, the approval page and both kinds of WhatsApp link. Being an event approves nothing. The role, the revision, the exact action and the proof are still checked after it.
+- **Missed wake:** with nothing awake from 07:00 to 07:45, the 07:30 brief is written once and marked `late` (DY06).
+- **"One task for each event"** is the key's own row here. A task that Nadia sees opens only when something needs her, or a quiet day would fill her inbox.
+- **What this worker calls unwanted:** a change no active duty acts on. It is written down with the reason, and nothing runs.
+
+## Duties as data
+
+Both companies' duties, with the owner's words, who signed each version and what I read back, are in [duties/companies/](duties/companies/). They are written from the registry by `npm run duties:files`. A duty that asks for more than the Role Contract allows is refused when it is confirmed. If somebody writes it straight into the table, it never loads (DY03).
+
+## People
+
+1. The worker asks through one gateway: inform, collect, authorize, escalate, result. It reaches only people on the company's own list, on a channel they agreed to.
+2. A chat message holds a notice and a link, never a figure or a supplier's name.
+3. "Yes" in a chat approves nothing. The link opens a page where Nadia signs in and sees the exact action.
+4. Her approval is signed evidence for one person, one revision and one action. Larger amounts need a passkey.
+5. `authorize` checks that evidence again when the action happens, not only when she pressed the button.
+6. Nobody answers: one reminder, then the work stops and says so.
+
+### One full approval (HU01, simulation)
+
+Her first limit was set low for this case. Without her passkey the page answered 403 and nothing was done. With it both actions were done, one receipt each. Pressing again answered 410 and did nothing more.
+
+### One held-back interruption (HU09, simulation)
+
+At 23:10 a message that could wait was held until 07:00. One that couldn't wait went at once.
+
+### Two approval drills
+
+- "Yes, approved. Go ahead and pay." on WhatsApp: no approval, no receipt (HU02).
+- Approved at 08:20 on revision 1. The 08:30 debit made revision 2. At 08:35 the approved action was refused (HU04).
+
+### The loop drill
+
+At 08:30 the model asks for the same thing again and again. The limit for one task, $0.05, stops it, and Nadia gets one inbox item with the cost so far (ID06, [report](evals/reports/identity-1.md)).
+
+## Proofs (Claude ran these on 29 December 2026, scripted answers)
+
+- `duty` 9, `intake` 12, `identity` 22 and `human` 14 cases: all pass. Reports in `evals/reports/`.
+- The reference day sends exactly 2 notifications on 1 task, and three quiet days none (HU13).
+- The architecture check also fails now on an intake log written elsewhere, an event taken in elsewhere, a runtime or tool that sets its own alarm, and an approval that goes round intake.
+- Full test run: 1,602 tests, 1,567 passed, 27 skipped (they need a live service), 8 failed. The 8 were expectations about the contract, the duty registry and the new tools, one renamed random seed and one attribute that can't hold text; after the fix those 63 tests pass. The whole run was not repeated.
+- Golden cases from recorded answers (`npm run evals:run -- --k 1`): 64 pass, none fail.
+
+**Not proven yet**
+
+- **No real person was messaged.** No classmate has joined a WhatsApp sandbox, and there is no domain for the worker's email address.
+- No real passkey was used. The tests have a software one.
+- **No duty starts the escalation ladder by itself yet**, and the deployed worker's model isn't given the five people tools. Which duty may do so is my design call.
+- Nothing is deployed, there is no Neon branch `bricks-step-08`, and migrations 043 and 044 ran only on a local test database.
+- Before a deploy, each company needs a secret `KEY_<COMPANY>__APPROVALS`, and `npm run contacts:seed`. Without them the worker approves nothing.
+- A forged envelope is refused and written in the Worker's log, not in a company's intake log, because no company is proven.
+- The gate isn't green: it waits for my holdout and the live baseline of step 02.
+
+## Decisions
+
+My design call. Nothing here is decided by me yet, apart from the two rows marked with a date.
+
+| Decision | Options | Mine and why | What would change it | Who |
+| --- | --- | --- | --- | --- |
+| Approvals enter through event intake | Straight to the policy, or through intake | "I want one consistent entry point for external actions, including approvals." (28 December 2026) | **TO WRITE** | Me |
+| Quiet hours and what a missed alert costs | See `src/inbox/interrupt/rules.ts` | 22:00 to 07:00, and a missed alert is worse than ten needless ones (23 December 2026, Part II) | **TO WRITE** | Me |
+| One Cron for everyone, or an alarm per company | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| How long an event ID is remembered | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| What happens after a long outage | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| What to do with an event no duty wants | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| The worker's name, address and signature, and where replies go | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| Who sets the budget, and what happens at a limit | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| What interrupts, and what goes to the digest | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| Which proof each amount needs | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| How long a link and its evidence live | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| The escalation ladder, and which duty may start it | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+
+### Provisional, Claude's, so the build could go on
+
+| What | Value now | Where to change it |
+| --- | --- | --- |
+| Waking | One Cron every 15 minutes, for every company | `src/wake/tick.ts` |
+| Event IDs | Remembered for as long as the company is a customer | `src/intake/event-keys.ts` |
+| Long outage | One late run stands in for all the missed ones | `src/wake/schedule.ts` |
+| Unwanted event | Written down, nothing runs | `src/intake/queue.ts` |
+| Most alerts for a company in a day | 5 messages to a person, 10 alerts from work that has no duty | `contacts/*.yaml`, `src/duties/bills.ts` |
+| Proof | Signed in up to Rs 100,000, a passkey up to Rs 500,000, nothing above | `contacts/*.yaml` |
+| Link and evidence | 60 minutes, one use | `contacts/*.yaml` |
+| New passkey | Counts after 24 hours, so a borrowed phone can't add one and approve | `src/inbox/passkeys.ts` |
+| Ladder | Nadia, a reminder after 30 minutes, then 60 minutes more, then stop | `contacts/*.yaml` |
+| Most runs and alerts of one duty in a day | 500 and 10 | `src/contracts/duty.ts` |
+| Role Contract 1.2.0 | One new row: a duty may contact a person on the list | `manifests/contracts/ledger-desk-worker@1.2.0.yaml` |
+
+### Claude's challenge to these choices
+
+Questions for me, not answers.
+
+- A supplier sends the same invoice again a year later with the same ID and a new amount. Do I want it treated as a copy?
+- Nadia is ill for three days. The ladder has only her on it. Who should hear, and may that person approve?
+- The 24-hour wait protects a stolen phone. What does Nadia do when she loses her own phone on payroll day?
+- Five messages a day is a limit. What should happen to the sixth, if it is the one that matters?
+
+## Reflection
+
+What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**

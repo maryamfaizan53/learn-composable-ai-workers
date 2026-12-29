@@ -70,7 +70,7 @@ function build(id: string, kind: Day["kind"], quiet: Template[], material: Templ
 }
 
 /** 22 quiet days and one material day per visible material template, from a fixed seed. */
-export function syntheticDays(seed = "step-08"): Day[] {
+export function syntheticDays(seed = "step-07"): Day[] {
   const t = loadTemplates("templates.yaml");
   const r = rng(seed);
   const days: Day[] = [];

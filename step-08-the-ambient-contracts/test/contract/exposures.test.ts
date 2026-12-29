@@ -22,7 +22,7 @@ const ctx = { companyId: "shop-a", userId: "owner-a" };
 /** Every part there is, so every tool is offered. `touched` says which part a handler reached for. */
 function everything(run: Run, touched: string[] = []): Env {
   const part = (name: string) => new Proxy({}, { get: (_, k) => { if (typeof k === "string" && !["then", "today", "role"].includes(k)) touched.push(`${name}.${k}`); return k === "role" ? "owner" : k === "today" ? async () => undefined : undefined; } });
-  return { ctx, run, book: part("book"), close: part("close"), rules: part("rules"), inbox: part("inbox"), sources: part("sources"), computer: part("computer"), skills: part("skills"), entries: part("entries") } as unknown as Env;
+  return { ctx, run, book: part("book"), close: part("close"), rules: part("rules"), inbox: part("inbox"), sources: part("sources"), computer: part("computer"), skills: part("skills"), entries: part("entries"), people: part("people") } as unknown as Env;
 }
 /** What a client can see of a tool. The older clients' copy of the screen's address is the SDK's own addition. */
 const seen = ({ execute: _, ...t }: LocalTool) => { const m = { ...t._meta } as Record<string, unknown>; delete m["ui/resourceUri"]; return { ...t, ...(t._meta ? { _meta: m } : {}) }; };
@@ -32,6 +32,8 @@ const ARGS: Record<string, object> = {
   propose_udhaar: { messageId: "m", customerName: "Aslam", kind: "udhaar", amount: "500" }, confirm_udhaar: { proposalId: "p" }, answer_udhaar_from_screen: { proposalId: "p", answer: "yes" }, show_dashboard: { parts: ["waiting"] },
   inbox_item: { taskId: "t" }, inbox_act: { action: "open", taskId: "t" }, start_close: { period: "2027-02" }, get_job_status: { jobId: "j" }, approve_close: { jobId: "j" },
   set_shop_rules: { udhaarLimit: null, rules: [] }, approve_shop_rules: { version: 1 }, run_job: { job: "reconcile-bank" }, read_file: { name: "in/bank.csv" }, load_skill: { name: "using-ledger-desk" },
+  inform_person: { to: "owner", taskId: "t", revision: 1, text: "It is ready." }, collect_from_person: { to: "owner", taskId: "t", revision: 1, text: "Which invoice?" }, escalate_to_person: { to: "owner", taskId: "t", revision: 1, text: "This can't wait." },
+  request_approval: { taskId: "t", revision: 1, text: "Pay on Friday?" }, send_result: { to: "owner", taskId: "t", revision: 1, text: "Done." },
 };
 
 test("both exposures give the same tools: name, words, schemas, hints and screens", async () => {
