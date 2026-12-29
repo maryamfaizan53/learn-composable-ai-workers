@@ -238,6 +238,8 @@ async function withOwnerQuery<T>(env: Env, work: (q: (t: string, p?: unknown[]) 
   try { return await work((t, p) => pool.query(t, p as any[])); } finally { await pool.end(); }
 }
 
+const whatsApp = (env: Env) => ({ version: env.WHATSAPP_GRAPH_VERSION, phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID, token: env.WHATSAPP_TOKEN });
+
 /** Step 45: the udhaar port for this request: native-neon, or per company QuickBooks once that shop switched it on. */
 function qboConfigured(env: Env) {
   return !!(env.INTUIT_CLIENT_ID && env.INTUIT_CLIENT_SECRET && env.QBO_SEAL_KEY && env.QBO_SEAL_KEY.length >= 32);
@@ -319,7 +321,7 @@ async function buildMonthlyFinance(env: Env, month: string) {
 /** Step 46: sends a report to the founder, and each escalation to the person its contract names (by role). */
 async function deliverReport(env: Env, at: string, report: { text: string; escalations: Escalation[] }) {
   console.log(JSON.stringify({ at, escalations: report.escalations.length }));
-  const send = (to: string | undefined, text: string) => (to ? sendWhatsApp(env, to, text).catch((e) => console.log(JSON.stringify({ at, sent: false, error: errName(e) }))) : undefined);
+  const send = (to: string | undefined, text: string) => (to ? sendWhatsApp(whatsApp(env), to, text).catch((e) => console.log(JSON.stringify({ at, sent: false, error: errName(e) }))) : undefined);
   await send(env.FOUNDER_WA_ID, report.text);
   const forPartner = report.escalations.filter((e) => e.to === "founding_partner");
   if (forPartner.length) {
@@ -863,7 +865,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
         acceptOnce: createNeonAcceptOnce(db),
         converse: (t: TenantContext, text: string, messageId: string) =>
           env.CONVERSATION.get(env.CONVERSATION.idFromName(memberConversation(t))).message(t, text, messageId),
-        send: (to: string, text: string) => sendWhatsApp(env, to, text),
+        send: (to: string, text: string) => sendWhatsApp(whatsApp(env), to, text),
         allow: (waId: string, kind: "message" | "invite") => createNeonRateLimit(db, { message: DAILY_MESSAGES, invite: DAILY_INVITES })(waId, kind),
         balancesText: async (t: TenantContext) => {
           const port = udhaarPortFor(env, db);
@@ -965,7 +967,7 @@ export default {
     }
     // Step 3 of Part III: ten minutes behind it, on its own, the watch looks for what should have run and didn't.
     if (controller.cron === "10-59/15 * * * *") {
-      await triggerWatch(controller.scheduledTime, env as never, async (text) => { if (env.FOUNDER_WA_ID) await sendWhatsApp(env, env.FOUNDER_WA_ID, text); });
+      await triggerWatch(controller.scheduledTime, env as never, async (text) => { if (env.FOUNDER_WA_ID) await sendWhatsApp(whatsApp(env), env.FOUNDER_WA_ID, text); });
       return;
     }
     const coordinator = env.COORDINATOR.get(env.COORDINATOR.idFromName("udhaar-worker"));
@@ -975,7 +977,7 @@ export default {
     if (controller.cron === "0 3 * * *" && at.getUTCDay() === 1) {
       const brief = await buildWeeklyBrief(env, lastWeekStart(at));
       console.log(JSON.stringify({ at: "weekly-brief", activeShops: brief.thisWeek.activeShops, entries: brief.thisWeek.entries }));
-      if (env.FOUNDER_WA_ID) await sendWhatsApp(env, env.FOUNDER_WA_ID, brief.text).catch((e) => console.log(JSON.stringify({ at: "weekly-brief", sent: false, error: errName(e) })));
+      if (env.FOUNDER_WA_ID) await sendWhatsApp(whatsApp(env), env.FOUNDER_WA_ID, brief.text).catch((e) => console.log(JSON.stringify({ at: "weekly-brief", sent: false, error: errName(e) })));
     }
     // Step 46: the company's own workers. Daily count at 00:30 Karachi (for the day that ended), monthly finance
     // on the 1st at 8 AM Karachi (for the month that ended). Both only read counts and message people.
@@ -1000,7 +1002,7 @@ export default {
     // name configured, nothing is sent (and staging has no Cron at all).
     if (controller.cron === "0 3 * * *" && env.WHATSAPP_OUTREACH_TEMPLATE) {
       const template = env.WHATSAPP_OUTREACH_TEMPLATE;
-      const r = await withOwnerQuery(env, (q) => createOutreachStore(q).sendApproved((to) => sendOutreachTemplate(env, to, template)));
+      const r = await withOwnerQuery(env, (q) => createOutreachStore(q).sendApproved((to) => sendOutreachTemplate(whatsApp(env), to, template)));
       console.log(JSON.stringify({ at: "outreach", ...r }));
     }
     for (const shop of await allShops(env)) {
