@@ -101,6 +101,7 @@ duties:
             - send-supplier-reply
             - change-payment-run
             - contact-person
+            - hand-off
           daily_cap:
             runs: 500
             alerts: 10
