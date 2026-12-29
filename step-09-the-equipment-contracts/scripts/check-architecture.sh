@@ -147,7 +147,7 @@ hits="$hits${ambient:+$'\n'$logw$'\n'$taken$'\n'$peoplew$'\n'$evidw$'\n'$wakes$'
 #   Rail 2b: only src/models/ calls a model provider.
 # Not counted, and listed on their own: agents/mcp and agents/browser (Cloudflare's connector and browser libraries, not the
 # agent loop) and Pi's helper packages (chord, pi-schema), which leave with the runtime imports beside them.
-code() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources computer 2>/dev/null | grep -v 'node_modules/' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*|/\*)' || true; }
+code() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources portal computer 2>/dev/null | grep -v 'node_modules/' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*|/\*)' || true; }
 IMPORT="(from|import|require)[[:space:]]*\\(?[[:space:]]*[\"'\`]"
 END="[\"'\`]"
 runtime_all=$(code "$IMPORT(@anthropic-ai/claude-agent-sdk[^\"'\`]*|@earendil-works/pi-durable[^\"'\`]*|@earendil-works/pi-ai[^\"'\`]*|@openai/agents[^\"'\`]*|agents(/[^\"'\`]*)?)$END" | grep -v '^src/runtime/' | grep -vE '^src/models/[^:]+:[0-9]+:.*@earendil-works/pi-ai' || true)
@@ -175,7 +175,9 @@ unasked=$(code "\.postMovement\(" | grep '^src/' | grep -vE '^src/records/dsor/(
 chancalls=$(code "^import[[:space:]]+(\{|[a-zA-Z*]).*from[[:space:]]+[\"'](\.\./)+(tools|duties|records|models|browser|computer)/" | grep -E '^src/(channels|webhook|mcp|api|inbox)/' | grep -vE ':import type |duties/schema\.ts' || true)
 #   Owner approval: every approval enters through src/intake/. From step 8 that is a rule above, not a report.
 dutyrt=$(code "$IMPORT(@earendil-works/|@openai/agents|@anthropic-ai/|agents[\"'/])" | grep '^src/duties/' || true)
-testhosts=$(code "\-sources\.[a-z0-9.-]*workers\.dev" | grep '^src/browser/companies/.*allowedDomains' || true)
+# Step 9: a host of ours stands in for a supplier only if its company's file says so; the worker then opens it only where
+# TEST_SOURCES is on, and production's config never has that switch.
+testhosts=$(grep -nE -A1 "^[[:space:]]*host:.*workers\.dev" "${BROWSER_FILES:-browser}"/*.yaml 2>/dev/null | grep -E "simulation:[[:space:]]*false" || true)
 prod=$(node --experimental-strip-types --no-warnings --input-type=module-typescript -e '
 import config from "./cloudflare.config.ts";
 const { worker } = await (config as any)({ mode: "production" });
@@ -186,8 +188,10 @@ echo "Rule 4, udhaar posted without authorize(): $(count "$unasked")"; show "$un
 echo "Rule 5, runtime imports in duties: $(count "$dutyrt")"; show "$dutyrt"
 echo "Allowed calls, channels that call past event intake: $(count "$chancalls")"; show "$chancalls"
 echo "Rule 6, test sources named in production's config: $(count "$prod")"; show "$prod"
-echo "Rule 6, companies whose browser may open the test sources' host: $(count "$testhosts")"; show "$testhosts"
+echo "Rule 6, stand-in portals not marked as simulation: $(count "$testhosts")"; show "$testhosts"
 echo
+switchon=$(echo "$prod" | grep TEST_SOURCES || true)
+[ -n "$testhosts$switchon" ] && config="$config"$'\n'"$testhosts$switchon"
 if [ -n "$hits$config" ]; then
   echo "Architecture check FAILED: a model client, provider call, provider key or outbound-log write outside src/models/, the database driver or a vendor's API outside src/records/, a runtime or tool with a way out of its own, a commitment-table write outside src/records/, a duty write outside src/duties/, event_keys outside src/intake/event-keys.ts, a schedule write outside src/wake/, a label read from src/, an HTML string written by a screen, a correction written or reachable outside src/memory/, an approval or action outside src/records/dsor/policy/, a browser session opened or a submit made outside its one path, a computer run or recorded outside its one path, a script for it that reaches out, a provider setting written or reachable outside src/switch/ and its script, a model named outside src/models/, the league in the worker, a check counted outside src/allowance/, a company's export or restore reachable from the worker, a model's raw answer read outside src/results/parse.ts, or I/O in src/money/:"
   [ -n "$hits" ] && echo "$hits"

@@ -1,7 +1,8 @@
 // Work item 5: the architecture check catches a model client outside src/models/ in every spelling,
 // and accepts the same import inside the port.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -188,6 +189,22 @@ describe("scripts/check-architecture.sh", () => {
     } finally {
       rmSync(probe, { force: true });
     }
+  });
+
+  it("fails on a portal of ours that isn't marked as a stand-in", () => {
+    const dir = mkdtempSync(join(tmpdir(), "browser-files-"));
+    try {
+      writeFileSync(join(dir, "x.yaml"), "portals:\n  - id: x\n    host: x-portal.example.workers.dev\n    simulation: false\n");
+      const r = spawnSync("bash", ["scripts/check-architecture.sh"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, BROWSER_FILES: dir } });
+      expect(r.status).toBe(1);
+      expect(r.stdout).toContain("simulation: false");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+  it("fails on a browser session opened by a tool or a runtime", () => {
+    writeFileSync(PROBE_OUTSIDE, 'import { browserTool } from "agents/browser/pi";\n');
+    expect(check().status).toBe(1);
   });
 
   it("fails on I/O in src/money/", () => {
