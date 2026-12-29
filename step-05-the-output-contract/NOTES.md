@@ -91,4 +91,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-**TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Sirf JSON ka valid hona kaafi nahi. Agar JSON ke sath extra text ho aur us mein koi ghalat instruction ho to woh bhi risk ban sakta hai.
+> * Hard: Pehle jo model pass ho raha tha, stricter rules lagne ke baad fail ho sakta tha. Is difference ko samajhna zaroori tha.
+> * Next on my own: Main Zod schema khud likhna seekhungi.
