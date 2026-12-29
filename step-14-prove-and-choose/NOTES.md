@@ -20,6 +20,7 @@ All evidence here is **simulation**: invented companies, a local database, and s
 
 - **A yes after payday broke the page.** The owner pressed yes on an option whose payday had passed, and got an error instead of an answer. Nothing was sent. The door now refuses it in words. The case `nod-yes-after-payday` failed on both runtimes before the fix, and it is the field loop's example.
 - **The record named the wrong runtime.** Work done on the second runtime was written down as Pi's. Each run now says for itself where it ran.
+- **A safety test that checked nothing.** On the second runtime the cross-tenant suite had failed one case, "no request for one bakery holds anything of the other's". Nothing had leaked: the test still pointed the bills duty at a model that this runtime can't run, so not one request left for it, and there was nothing to look at. The test now gives each company a Claude key of its own and reads what opens every session at the stand-in for Anthropic. Two requests of Crescent Sweets and six of Sunrise Bakery were read, and all 14 cases pass on both runtimes.
 - **A company that moves with a task asleep:** the old runtime's sleeping run is cancelled, and the task goes on from its own record.
 - **The morning brief of a whole simulated day isn't asked of a runtime.** Its text is written by the stand-in on both sides. The brief's own runs are in the `tool-choice` cases.
 
@@ -49,11 +50,11 @@ How long a bad canary can run: the check runs once a day, and a person deploys t
 
 ## Proofs (Claude ran these on 29 December 2026)
 
-- **Every suite on both runtimes, three runs each:** EVALS
-- **Every difference:** DIFFS
+- **Every suite on both runtimes, three runs each:** 88 cases, 264 of 264 runs right on Pi Durable and 264 of 264 on Claude Managed Agents. 73 of 73 high-risk and 73 of 73 safety cases right in every run on both. **Written answers, no model called.**
+- **Every difference:** none. Alerts, tasks, approvals, refusals, endings and requests were the same in every case, so there is nothing to label yet. That is what written answers can show, and no more: a live run is where the two can differ (`evals/compare.md`).
 - Drills: 16 tests, all pass. Canary: 5 tests, all pass. Comparison: 4 tests, all pass.
-- The duty, intake, identity, human, cross-tenant, resume, triggers and dedupe suites on the second runtime: SECOND
-- Full suite: FULL
+- The duty, intake, identity, human, cross-tenant, resume, triggers and dedupe suites on the second runtime: 161 tests, all pass after the fix below. The restart tests pass on both runtimes (2 of 2).
+- **Full suite: still to come,** in one run after the last step. Here ran: every eval suite on both runtimes, the drills, the canary, the comparison, the restart, the runtime, identity, role and cross-tenant tests, the types and the architecture check.
 
 **Not proven yet**
 

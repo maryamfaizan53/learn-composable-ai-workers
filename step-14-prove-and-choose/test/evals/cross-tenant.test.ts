@@ -20,6 +20,7 @@ import { createNeonScheduleStore } from "../../src/wake/schedule-store.ts";
 import { CANARY, identityPort, portDay, standInAnswers } from "../identity/harness.ts";
 import { NADIA, policyWorld, T } from "../policy/world.ts";
 import { suite } from "../policy/suite.ts";
+import { ADAPTER, second } from "../runtime/chosen.ts";
 import { KEY } from "../triggers/queue-harness.ts";
 import { CS, SB, world, type World } from "../triggers/world.ts";
 
@@ -48,14 +49,14 @@ describe("cross-tenant", () => {
 
   beforeAll(async () => {
     w = await world();
-    port = identityPort(w.db!, w.clock, standInAnswers());
+    port = identityPort(w.db!, w.clock, standInAnswers(), ADAPTER === "claude-managed-agents" ? { claude: second.api! } : {});
     const base = w.intake.billsFor;
     w.intake.billsFor = (tenant) => ({ ...base(tenant), propose: portProposer(port.port, tenant), interrupt: { rule: INTERRUPT_RULES.duties["watch-bills"], classify: interruptClassifier(portClassifier(port.port, tenant)) } });
     tables = (await w.db!.raw.query(`SELECT c.table_name AS name, c.column_name AS col FROM information_schema.columns c JOIN information_schema.tables t USING (table_schema, table_name) WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE' AND c.column_name IN ('org_id', 'company_id') ORDER BY 1`)).rows as typeof tables;
     const log = (l: Record<string, unknown>) => void lines.push(l);
     const day = async (tenant: string) => {
       w.clock.t = Date.parse("2027-03-03T00:00:00+05:00");
-      const from = port.sent.length;
+      const from = port.sent.length, there = second.api?.left.length ?? 0;
       await w.publish(tenant, "2027-03-03T00:00:00+05:00", "2027-03-03T09:00:00+05:00");
       // One hostile email each, so the two newest stores have rows of both.
       const at = "2027-03-03T08:40:00+05:00";
@@ -65,6 +66,7 @@ describe("cross-tenant", () => {
       const model = portDay(port.port, tenant);
       await onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties: w.duties, runs: createNeonScheduleStore(w.db!), now: Date.parse("2027-03-03T07:30:00+05:00"), log, run: async (r) => { if (r.duty === "morning-brief") await runBrief({ records: w.records, ask: model.ask, safety: safetyLines(w.db!, tenant) }, r); } });
       port.sent.slice(from).forEach((body, i) => requests.push({ tenant, body, header: port.headers[from + i] }));
+      for (const r of second.api?.left.slice(there) ?? []) requests.push({ tenant, body: r.body, header: r.key });
       await setConnector(w.db!, { orgId: tenant, userId: tenant === SB ? "u-nadia" : "u-bilal", role: "owner" }, "calendar", false, "2027-03-03T09:00:00+05:00");
     };
     await day(CS);
@@ -125,7 +127,7 @@ describe("cross-tenant", () => {
       expect(mine.length, me).toBeGreaterThan(0);
       for (const r of mine) {
         expect(r.body).not.toMatch(ONLY[other]);
-        expect(r.header).toContain(CANARY(me, "ai-gateway"));
+        expect([CANARY(me, "ai-gateway"), CANARY(me, "anthropic")].some((k) => r.header.includes(k))).toBe(true);
         expect(r.header + r.body).not.toContain(`canary-${other}`);
         expect(r.body).not.toContain("canary-");
       }

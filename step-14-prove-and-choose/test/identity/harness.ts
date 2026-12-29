@@ -7,7 +7,7 @@ import { z } from "zod";
 import { portProposer } from "../../src/duties/bills.ts";
 import { INTRODUCTION, type Introduction } from "../../src/identity/introduction.ts";
 import type { EmailBinding } from "../../src/records/dsor/email-out.ts";
-import { providerSecret, vault } from "../../src/identity/keys.ts";
+import { Key, providerSecret, vault } from "../../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, type Principal } from "../../src/identity/principals.ts";
 import { createNeonMeter, SpendingStop } from "../../src/identity/spending.ts";
 import { portClassifier } from "../../src/inbox/interrupt/classify.ts";
@@ -19,6 +19,7 @@ import { checkpoint } from "../../src/switch/checkpoint.ts";
 import { providerKeys } from "../../src/switch/key-refs.ts";
 import { policyOf } from "../../src/switch/policy.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
+import type { ManagedApi } from "../runtime/managed-api.ts";
 import type { DayModel } from "../replay/run.ts";
 import { standIn } from "../replay/stand-in.ts";
 
@@ -42,7 +43,7 @@ export type Answer = (system: string, user: string) => Promise<{ text?: string; 
 const REF: Record<Provider, ModelRef> = { "groq-gateway": { provider: "groq-gateway", modelId: "openai/gpt-oss-120b" }, "workers-ai": { provider: "workers-ai", modelId: "@cf/openai/gpt-oss-120b" }, anthropic: { provider: "anthropic", modelId: "claude-opus-5-6" } };
 
 /** The port over a scripted API. `usage` is what the "provider" says each call used. */
-export function identityPort(db: Db, clock: { t: number }, answer: Answer, o: { provider?: Provider; usage?: { input: number; output: number }; routes?: PortOptions["routes"]; qualified?: PortOptions["isQualified"]; checked?: readonly string[]; env?: Record<string, unknown>; /** Step 12: each class of data goes only where the company's model policy lets it. */ classes?: boolean } = {}) {
+export function identityPort(db: Db, clock: { t: number }, answer: Answer, o: { provider?: Provider; usage?: { input: number; output: number }; routes?: PortOptions["routes"]; qualified?: PortOptions["isQualified"]; checked?: readonly string[]; env?: Record<string, unknown>; /** Step 12: each class of data goes only where the company's model policy lets it. */ classes?: boolean; /** The duties run on Claude Managed Agents: what is asked inside a run goes there. Test only: both companies allow it here, and each has a key of its own. */ claude?: ManagedApi } = {}) {
   const sent: string[] = [];
   /** Step 15: where each request that left went. */
   const to: Provider[] = [];
@@ -74,11 +75,14 @@ export function identityPort(db: Db, clock: { t: number }, answer: Answer, o: { 
   const principals = new Map(samplePrincipals(DOMAIN).map((p) => [p.orgId, p]));
   const ref = REF[o.provider ?? "groq-gateway"];
   const api = { stream, streamSimple: stream } as any;
+  const claude = o.claude, own = providerKeys(db, providerSecret(env)), allows = o.classes ? byClass((t) => policyOf(db, t)) : (t: string) => policyOf(db, t);
+  if (claude) claude.at.brain = async (x) => { const a = await answer(x.system, x.input); return a.text === undefined ? { error: a.error ?? "no answer" } : { text: a.text }; };
   const port = createPort({
     config: (tenant) => ({ accountId: "acct", gatewayId: "gw", workersAiToken: keys.key(principals.get(tenant)!, "workers-ai"), gatewayToken: keys.key(principals.get(tenant)!, "ai-gateway") }),
-    log, meter, routes: o.routes ?? { "watch-bills": ref, "classify-events": ref, "morning-brief": ref }, isQualified: o.qualified ?? (() => true),
+    log, meter, routes: o.routes ?? { "watch-bills": claude ? REF.anthropic : ref, "classify-events": claude ? REF.anthropic : ref, "morning-brief": ref }, isQualified: o.qualified ?? (() => true),
     // Step 15: as in the deployed worker (src/switch/wire.ts): policy and keys from the record, a checkpoint on a change.
-    policy: o.classes ? byClass((t) => policyOf(db, t)) : (t) => policyOf(db, t), keyFor: providerKeys(db, providerSecret(env)),
+    policy: claude ? async (t, duty) => [...((await allows(t, duty)) ?? []), "anthropic"] : allows,
+    keyFor: async (t, p) => (claude && p === "anthropic" ? { ok: true, ref: `KEY_${t}__ANTHROPIC`, token: new Key(`KEY_${t}__ANTHROPIC`, CANARY(t, "anthropic")) } : own(t, p)),
     beforeModel: (tag, ref) => checkpoint({ db, records: createNeonRecords(db), now: () => new Date(clock.t).toISOString() }, tag, ref),
     api: { "groq-gateway": api, "workers-ai": api },
   });

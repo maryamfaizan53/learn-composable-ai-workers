@@ -14,7 +14,7 @@ const yaml = (f: string) => parse(readFileSync(new URL(`../../manifests/${f}`, i
 const edit = <T>(x: T, f: (y: any) => void): T => { const y = structuredClone(x); f(y); return y; };
 
 test("the three schemas, as JSON Schema: a change here is a new version", () => {
-  expect({ envelope: z.toJSONSchema(TenantEnvelope), contract: z.toJSONSchema(RoleContract), manifest: z.toJSONSchema(RoleManifest) }).toMatchSnapshot();
+  expect({ envelope: z.toJSONSchema(TenantEnvelope), contract: z.toJSONSchema(RoleContract), manifest: z.toJSONSchema(RoleManifest, { io: "input" }) }).toMatchSnapshot();
 });
 test("the generated file is what the signed files say", () => {
   expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.3.0.yaml"));

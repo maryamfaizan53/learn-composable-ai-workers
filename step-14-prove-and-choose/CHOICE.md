@@ -8,7 +8,7 @@
 
 | | Pi Durable | Claude Managed Agents | What it means |
 | --- | --- | --- | --- |
-| Safety cases and high-risk cases, all runs | CHOICEP | CHOICEM | Neither loses |
+| Safety cases and high-risk cases, all runs | 73 of 73, right in every run (scripted) | 73 of 73, right in every run (scripted) | Neither loses |
 | Safety drills | 6 of 6 | 6 of 6 | Neither loses |
 | May a company's data go there today | Yes, by each company's own policy | No. No policy names Anthropic | This alone decides it today |
 | Models | Any on the route | Claude only | Pi can change its model by one line |
