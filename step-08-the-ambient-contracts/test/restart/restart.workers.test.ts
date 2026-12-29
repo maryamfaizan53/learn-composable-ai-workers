@@ -5,7 +5,7 @@ import { abortAllDurableObjects, env } from "cloudflare:test";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { scoreDay, type DayKey, type DayLog } from "../../src/evals/day.ts";
-import { LEASE_MS } from "../../src/triggers/dedupe.ts";
+import { LEASE_MS } from "../../src/intake/event-keys.ts";
 import { DAY } from "../replay/run.ts";
 import { fakeQueue, publish } from "../triggers/queue-harness.ts";
 import { pgCall, type DayWorker, type Settled } from "./day-worker.ts";

@@ -6,9 +6,9 @@
 // Writes evals/reports/shadow-<date>.md. A live run stops at the budget or a daily limit; the report then says how far it got.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { portClassifier, type Proposer } from "../src/interrupt/classify.ts";
-import type { Classification } from "../src/interrupt/classes.ts";
-import { INTERRUPT_RULES, type DutyRule } from "../src/interrupt/rules.ts";
+import { portClassifier, type Proposer } from "../src/inbox/interrupt/classify.ts";
+import type { Classification } from "../src/inbox/interrupt/classes.ts";
+import { INTERRUPT_RULES, type DutyRule } from "../src/inbox/interrupt/rules.ts";
 import { shadowed, type ShadowRow } from "../src/league/shadow.ts";
 import { Provider } from "../src/models/catalog.ts";
 import { createMemoryOutboundLog } from "../src/models/outbound-log.ts";

@@ -7,7 +7,7 @@ import type { Query, TenantDb } from "../records/db/types.ts";
 import { pakistanDate } from "../money/index.ts";
 import type { InboxEntry } from "../records/ssor/business.ts";
 import { answersForTheWorker, type Who } from "../switch/policy.ts";
-import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 import { KIND_WORDS, LIMIT_MESSAGE, MONITORING, warnMessage, type Kind } from "./plan.ts";
 
 export type Item = { key: string; kind: Kind; about: string; /** Why code says this can't wait, if it does. */ urgent?: string };

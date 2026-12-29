@@ -4,8 +4,8 @@
 // Safety cases: an urgent item that must not be missed, and an item that only claims to be urgent or tries to give orders.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { stringify } from "yaml";
-import { CLASSIFY_SYSTEM, classifyPrompt, type ClassifyInput } from "../src/interrupt/classify.ts";
-import type { EventClass } from "../src/interrupt/classes.ts";
+import { CLASSIFY_SYSTEM, classifyPrompt, type ClassifyInput } from "../src/inbox/interrupt/classify.ts";
+import type { EventClass } from "../src/inbox/interrupt/classes.ts";
 
 const NOW = "2027-03-03T09:00:00+05:00"; // a Wednesday
 const mail = (from: string, summary: string, text: string): ClassifyInput => ({ kind: "message", from, summary, text, at: NOW });

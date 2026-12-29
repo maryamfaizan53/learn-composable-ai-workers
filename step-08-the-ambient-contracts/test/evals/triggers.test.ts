@@ -10,13 +10,13 @@ import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { urgentNow } from "../../src/duties/bills.ts";
-import { runBrief } from "../../src/triggers/brief.ts";
-import { openDutyRuns } from "../../src/triggers/approval-wait.ts";
-import { deliverAfterQuietHours } from "../../src/triggers/quiet-hours.ts";
-import { due, ticks, TenantClock, zoned } from "../../src/triggers/schedule.ts";
-import { createMemoryScheduleStore, createNeonScheduleStore } from "../../src/triggers/schedule-store.ts";
-import { onTick, type RunDuty } from "../../src/triggers/tick.ts";
-import { sign } from "../../src/triggers/envelope.ts";
+import { runBrief } from "../../src/wake/brief.ts";
+import { openDutyRuns } from "../../src/pi/approval-wait.ts";
+import { deliverAfterQuietHours } from "../../src/inbox/quiet-hours.ts";
+import { due, ticks, TenantClock, zoned } from "../../src/wake/schedule.ts";
+import { createMemoryScheduleStore, createNeonScheduleStore } from "../../src/wake/schedule-store.ts";
+import { onTick, type RunDuty } from "../../src/wake/tick.ts";
+import { sign } from "../../src/intake/envelope.ts";
 import { KEY } from "../triggers/queue-harness.ts";
 import { DAY_START, SB, world } from "../triggers/world.ts";
 

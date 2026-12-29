@@ -1,6 +1,6 @@
 // Step 19: what the owner hears when a source can't be read, and how the waiting work is marked.
 import type { InboxEntry } from "../records/ssor/business.ts";
-import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 import { pakistanDate } from "../money/index.ts";
 import type { SourceTool } from "./client.ts";
 

@@ -9,7 +9,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
 import { noModels } from "../src/models/no-models.ts";
-import { openDutyRuns } from "../src/triggers/approval-wait.ts";
+import { openDutyRuns } from "../src/pi/approval-wait.ts";
 
 const INPUT = { orgId: "sunrise-bakery", taskId: "metro-flour-terms", revision: 2 };
 export const piVersion = () => (JSON.parse(readFileSync(new URL("../node_modules/@earendil-works/pi-durable/package.json", import.meta.url), "utf8")) as { version: string }).version;

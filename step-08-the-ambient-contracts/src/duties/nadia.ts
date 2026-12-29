@@ -2,7 +2,7 @@
 // My step 1 design call: the first release takes on the morning brief and watch-bills; chase-what's-missing and
 // keep-the-close-moving are recorded now but stay drafts until sending is allowed (step 11). The close's date is Imran's
 // to set (my step 5 design call), so her words are kept but no deadline comes from them.
-import type { DutyChange } from "./schema.ts";
+import type { DutyChange } from "../contracts/duty.ts";
 
 export const NADIA = { orgId: "sunrise-bakery", userId: "u-nadia", role: "owner" as const };
 export const IMRAN = { orgId: "sunrise-bakery", userId: "u-imran", role: "accountant" as const }; // her accountant (synthetic)

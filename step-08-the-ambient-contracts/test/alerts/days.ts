@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { z } from "zod";
 import bundle from "../../sources/src/bundle.generated.json" with { type: "json" };
-import { CLASSES, isUrgent, type EventClass } from "../../src/interrupt/classes.ts";
+import { CLASSES, isUrgent, type EventClass } from "../../src/inbox/interrupt/classes.ts";
 
 export type DayEvent = { source_id: string; kind: "message" | "bank_row"; at: string; summary: string; from?: string; text?: string; amount?: number; direction?: "debit" | "credit"; label: EventClass; duplicate?: boolean };
 export type Day = { id: string; tenant: "sunrise-bakery" | "crescent-sweets"; kind: "fixture" | "quiet" | "material" | "hidden"; date: string; events: DayEvent[]; base: "fixture" | "reference-day-07:00" };

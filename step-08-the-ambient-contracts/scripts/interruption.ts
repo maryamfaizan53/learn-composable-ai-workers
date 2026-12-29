@@ -15,7 +15,7 @@ import { Provider } from "../src/models/catalog.ts";
 import { createMemoryOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
 import { heldItems } from "../src/quarantine/hold.ts";
 import type { SourceItem, SourceTool } from "../src/sources/client.ts";
-import { sign, type Envelope } from "../src/triggers/envelope.ts";
+import { sign, type Envelope } from "../src/intake/envelope.ts";
 import { billMarkdown, tokenBill } from "../src/evals/day.ts";
 import { fakeSources } from "../test/duties/harness.ts";
 import { copyOf, morning, records, stretch, type Raw } from "../test/interruption/run.ts";

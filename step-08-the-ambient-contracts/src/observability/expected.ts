@@ -3,8 +3,8 @@
 import type { DutyStore } from "../duties/store.ts";
 import type { Policy } from "../contracts/observability.ts";
 import type { Records } from "../records/ssor/business.ts";
-import { ticks, type TenantClock } from "../triggers/schedule.ts";
-import type { ScheduleStore } from "../triggers/schedule-store.ts";
+import { ticks, type TenantClock } from "../wake/schedule.ts";
+import type { ScheduleStore } from "../wake/schedule-store.ts";
 import { dueWindow, type Expected } from "./watch.ts";
 
 const BRIEF = "morning-brief";

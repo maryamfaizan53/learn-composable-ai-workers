@@ -1,7 +1,7 @@
 // Step 10: the one inbox item a limit makes. Its key is the limit and its period (this task, this duty today, this company
 // this month), so whatever else stops at the same limit adds nothing. Written by code from the meter's figures.
 import type { InboxEntry } from "../records/ssor/business.ts";
-import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 import { describeStop, type LimitStop } from "./spending.ts";
 
 const QUIET = { from: "22:00", to: "07:00" };

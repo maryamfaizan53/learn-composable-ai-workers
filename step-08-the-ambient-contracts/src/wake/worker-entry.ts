@@ -11,7 +11,7 @@ import { allowanceGate, briefGate, CHECKED, deferredLine } from "../allowance/ga
 import { dutyRun, neonGate } from "../role/gate.ts";
 import { neonTenantDb } from "../records/db/neon.ts";
 import { DUTY as BILLS_DUTY, portProposer, type BillsDeps } from "../duties/bills.ts";
-import { interruptClassifier, portClassifier } from "../interrupt/classify.ts";
+import { interruptClassifier, portClassifier } from "../inbox/interrupt/classify.ts";
 import type { TenantDb } from "../records/db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { sendDueAlerts } from "../identity/alerts.ts";
@@ -21,7 +21,7 @@ import { INTRODUCTION } from "../identity/introduction.ts";
 import { vault } from "../identity/keys.ts";
 import { principalOf, type Principal } from "../identity/principals.ts";
 import { createNeonMeter, type Meter } from "../identity/spending.ts";
-import { INTERRUPT_RULES } from "../interrupt/rules.ts";
+import { INTERRUPT_RULES } from "../inbox/interrupt/rules.ts";
 import { runBrief } from "./brief.ts";
 import { DISAGREEMENT_RULE } from "../duties/disagreement-rule.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
@@ -32,14 +32,14 @@ import { companyOf, guardSources, revokedFor } from "../quarantine/guard.ts";
 import { putAsideFor } from "../quarantine/hold.ts";
 import { activeStops } from "../stops/stops.ts";
 import { connectSources, lazySources, type SourcesClient } from "../sources/client.ts";
-import type { Envelope } from "./envelope.ts";
-import { handleBatch, type IntakeDeps, type QueueMessage } from "./intake.ts";
+import type { Envelope } from "../intake/envelope.ts";
+import { handleBatch, type IntakeDeps, type QueueMessage } from "../intake/queue.ts";
 import { clockOf } from "./made-up-day.ts";
 import { safetyLines } from "./safety-lines.ts";
 import { TenantClock } from "./schedule.ts";
 import { createNeonScheduleStore } from "./schedule-store.ts";
 import { onTick } from "./tick.ts";
-import { resumeWaiting } from "./waiting.ts";
+import { resumeWaiting } from "../intake/waiting.ts";
 import { inboxRoleOf } from "../inbox/wire.ts";
 import { carryOn } from "../records/dsor/policy/carry-on.ts";
 import { browserClient, type RunnerNamespace } from "../browser/client.ts";
@@ -73,7 +73,7 @@ export type TriggerEnv = {
   BROWSER_RUNNER?: RunnerNamespace; // step 13: one Durable Object per company, holding its browser
   COMPUTER?: ComputerNamespace; // step 14: one Durable Object per company, holding its computer
   SOURCES_URL?: string; // the sources Worker's /mcp URL
-  MADE_UP_DAY?: string; // a var, only in the free mode of cloudflare.config.ts: the day the trial lives on (src/triggers/made-up-day.ts)
+  MADE_UP_DAY?: string; // a var, only in the free mode of cloudflare.config.ts: the day the trial lives on (src/wake/made-up-day.ts)
   MADE_UP_CLOCK?: string;
   TENANT_CLOCKS?: string; // a var: [{"tenant":"sunrise-bakery","timeZone":"Asia/Karachi"}]
   [k: string]: unknown; // KEY_<COMPANY>__<SERVICE>: the vault's secrets, read by src/identity/keys.ts alone

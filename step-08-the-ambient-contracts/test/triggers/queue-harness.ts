@@ -1,8 +1,8 @@
 // A simulated events queue for the dedupe and triggers suites: the sources Worker's `replay` publishes the day's
 // arrivals, and `drain` delivers them to the worker's consumer in simulated time, one message per batch, with the
 // queue's retries (a retried message comes back after its delay) and a dead-letter queue after `maxRetries`.
-import type { Envelope } from "../../src/triggers/envelope.ts";
-import { handleBatch, type IntakeDeps, type IntakeReport, type QueueMessage } from "../../src/triggers/intake.ts";
+import type { Envelope } from "../../src/intake/envelope.ts";
+import { handleBatch, type IntakeDeps, type IntakeReport, type QueueMessage } from "../../src/intake/queue.ts";
 import { replay } from "../../sources/src/replay.ts";
 
 export const KEY = "k".repeat(16) + "-test-only-signing-key-" + "k".repeat(8); // built here, never a real secret

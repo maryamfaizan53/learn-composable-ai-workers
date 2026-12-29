@@ -3,7 +3,7 @@
 // the real migrations and forced row-level security) and on the in-memory records. No model: recorded proposals.
 import { describe, expect, it } from "vitest";
 import { isCrash, onBankRow, onMessage, resume, type Checkpoint } from "../../src/duties/bills.ts";
-import { INTERRUPT_RULES } from "../../src/interrupt/rules.ts";
+import { INTERRUPT_RULES } from "../../src/inbox/interrupt/rules.ts";
 import { createMemoryRecords, createNeonRecords, type Records } from "../../src/records/ssor/business.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { PENDING, AT_0800, AT_0830, deps, DRAFT_MONDAY, fakeSources, OVEN, recordedModel, TERMS } from "../duties/harness.ts";

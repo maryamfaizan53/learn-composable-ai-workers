@@ -31,12 +31,12 @@ COMPANY_DELETE='^src/deletion/delete-company\.ts:[0-9]+:  \{ store: "[a-z_]+", c
 # Step 4: only src/records/ writes the commitment tables; src/money/ imports no model, network or database code.
 RECORD_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+(tasks|task_revisions|drafts|inbox_entries|brief_items|inbox_reviews)\b'
 records=$(grep -rnE --include='*.ts' "$RECORD_WRITES" src scripts sources 2>/dev/null | grep -v '^src/records/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
-# Step 6: src/triggers/dedupe.ts is the only reader (and writer) of event_keys; only src/triggers/ writes the
+# Step 6: src/intake/event-keys.ts is the only reader (and writer) of event_keys; only src/wake/ writes the
 # schedule's record (duty_runs, schedule_wakes).
 EVENT_KEYS='(FROM|INTO|UPDATE|JOIN)[[:space:]]+event_keys\b'
-eventk=$(grep -rnE --include='*.ts' "$EVENT_KEYS" src scripts sources 2>/dev/null | grep -v '^src/triggers/dedupe\.ts:' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
+eventk=$(grep -rnE --include='*.ts' "$EVENT_KEYS" src scripts sources 2>/dev/null | grep -v '^src/intake/event-keys\.ts:' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
 SCHEDULE_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+(duty_runs|schedule_wakes)\b'
-schedw=$(grep -rnE --include='*.ts' "$SCHEDULE_WRITES" src scripts sources 2>/dev/null | grep -v '^src/triggers/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
+schedw=$(grep -rnE --include='*.ts' "$SCHEDULE_WRITES" src scripts sources 2>/dev/null | grep -v '^src/wake/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
 # Step 5: only src/duties/ writes the duty record.
 DUTY_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+(duties|duty_versions)\b'
 dutyw=$(grep -rnE --include='*.ts' "$DUTY_WRITES" src scripts sources 2>/dev/null | grep -v '^src/duties/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
@@ -46,11 +46,11 @@ labels=$(grep -rnE --include='*.ts' "$LABELS" src 2>/dev/null | grep -v '^src/co
 # Step 8: outside text is data. No screen writes HTML from a string: every text is set with textContent.
 HTML_SINKS='\.(innerHTML|outerHTML)[[:space:]]*\+?=|insertAdjacentHTML[[:space:]]*\(|document\.write[[:space:]]*\('
 sinks=$(grep -rnE --include='*.ts' "$HTML_SINKS" src/screens 2>/dev/null | grep -v '\.generated\.ts:' || true)
-# Step 9: only src/memory/ writes corrections, and nothing that reads outside text (duties, triggers, interrupt, sources,
+# Step 9: only src/memory/ writes corrections, and nothing that reads outside text (duties, intake, wake, interrupt, sources,
 # models) may import more of it than apply.ts and the types: an email has no path to a correction.
 CORRECTION_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+corrections\b'
 corrw=$(grep -rnE --include='*.ts' "$CORRECTION_WRITES" src scripts sources 2>/dev/null | grep -v '^src/memory/' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
-corri=$(grep -rnE --include='*.ts' "[\"'](\.\./)+memory/" src/duties src/triggers src/interrupt src/sources src/models src/records 2>/dev/null | grep -vE "memory/(apply|schema)\.ts[\"']" || true)
+corri=$(grep -rnE --include='*.ts' "[\"'](\.\./)+memory/" src/duties src/intake src/wake src/inbox/interrupt src/sources src/models src/records 2>/dev/null | grep -vE "memory/(apply|schema)\.ts[\"']" || true)
 # Step 10: the worker's identity. Only src/identity/ writes its tables (src/records/ writes the work that waits), and
 # activity records are only ever inserted. A company's key (KEY_...) is read from the environment in src/identity/keys.ts
 # alone and opened with .reveal() only where a service is called: the model port, the sources client and (step 11) the
@@ -62,7 +62,7 @@ actw=$(grep -rnE --include='*.ts' '(UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+ac
 reveal=$(grep -rnE --include='*.ts' '\.reveal\(' src scripts 2>/dev/null | grep -vE '^src/(models/port|sources/client|records/dsor/policy/sandbox|browser/wire)\.ts:' || true)
 keyread=$(grep -rnE --include='*.ts' "(env\??\.|env\[[\"'\`]|\{[^}]*)KEY_[A-Z0-9]|SOURCES_TOKENS_BY_TENANT" src 2>/dev/null | grep -vE '^src/identity/keys\.ts:' | grep -vE ':[[:space:]]*(//|\*)' || true)
 SECRET_ENV='env\??\.[A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)\b'
-secrets=$(grep -rnE --include='*.ts' "$SECRET_ENV" src 2>/dev/null | grep -vE '^src/(worker/index|auth/better-auth|triggers/worker-entry)\.ts:|^src/models/port\.ts:.*CLOUDFLARE_ACCOUNT_ID' || true)
+secrets=$(grep -rnE --include='*.ts' "$SECRET_ENV" src 2>/dev/null | grep -vE '^src/(worker/index|auth/better-auth|wake/worker-entry)\.ts:|^src/models/port\.ts:.*CLOUDFLARE_ACCOUNT_ID' || true)
 sends=$(grep -rnE --include='*.ts' '\bWORKER_EMAIL\b[^:]*\.send\(|binding\.send\(' src scripts 2>/dev/null | grep -v '^src/records/dsor/email-out\.ts:' || true)
 # Step 11: the policy. Only src/records/dsor/policy/ writes approvals, grants and actions; only authorize.ts performs an action; only the
 # policy's own wiring opens the actions connection. approve.ts is reachable from the inbox alone, and nothing that reads
@@ -72,7 +72,7 @@ polw=$(grep -rnE --include='*.ts' "$POLICY_WRITES" src scripts sources 2>/dev/nu
 perform=$(grep -rnE --include='*.ts' '\.perform\(' src scripts 2>/dev/null | grep -vE '^src/records/dsor/policy/(authorize|wire)\.ts:' || true)
 actconn=$(grep -rnE --include='*.ts' '\bconnectActions\b|sandbox_(send_reply|change_run)' src scripts 2>/dev/null | grep -vE '^src/records/dsor/policy/(sandbox|wire)\.ts:' || true)
 approver=$(grep -rnE --include='*.ts' "[\"'\`][^\"'\`]*policy/approve\.ts[\"'\`]" src scripts 2>/dev/null | grep -vE '^src/inbox/(inbox|actions)\.ts:' || true)
-polread=$(grep -rnE --include='*.ts' "[\"'\`](\.\.?/)+(records/)?(dsor/)?policy/" src/duties src/interrupt src/sources src/models src/records src/memory src/money src/triggers 2>/dev/null | grep -v '^src/records/dsor/' | grep -vE '^src/triggers/worker-entry\.ts:.*policy/(carry-on|wire|authorize)\.ts' || true)
+polread=$(grep -rnE --include='*.ts' "[\"'\`](\.\.?/)+(records/)?(dsor/)?policy/" src/duties src/inbox/interrupt src/sources src/models src/records src/memory src/money src/intake src/wake 2>/dev/null | grep -v '^src/records/dsor/' | grep -vE '^src/wake/worker-entry\.ts:.*policy/(carry-on|wire|authorize)\.ts' || true)
 policy="$polw$perform$actconn$approver$polread"
 # Step 12: only src/stops/ writes stop records, and only what an owner does may lift one; only src/quarantine/ writes what
 # was put aside. Nothing that reads outside text may import the lifting.
@@ -160,8 +160,8 @@ unasked=$(code "\.postMovement\(" | grep '^src/' | grep -vE '^src/records/dsor/(
 #   Allowed calls: a channel calls event intake only. Listed: each file where people come in that imports the udhaar door, a business
 #   tool, the policy, the duties, the records or a model (type-only imports are left out: they call nothing).
 chancalls=$(code "^import[[:space:]]+(\{|[a-zA-Z*]).*from[[:space:]]+[\"'](\.\./)+(tools|duties|records|models|browser|computer)/" | grep -E '^src/(channels|webhook|mcp|api|inbox)/' | grep -vE ':import type |duties/schema\.ts' || true)
-#   Owner approval: every approval enters through src/triggers/. Listed: the places that take one another way.
-approvals=$(code "\b(approveItem|answerEntryLink|useApprovalLink)\(" | grep '^src/' | grep -vE '^src/triggers/|export (async )?function' || true)
+#   Owner approval: every approval enters through src/intake/. Listed: the places that take one another way.
+approvals=$(code "\b(approveItem|answerEntryLink|useApprovalLink)\(" | grep '^src/' | grep -vE '^src/intake/|export (async )?function' || true)
 dutyrt=$(code "$IMPORT(@earendil-works/|@openai/agents|@anthropic-ai/|agents[\"'/])" | grep '^src/duties/' || true)
 testhosts=$(code "\-sources\.[a-z0-9.-]*workers\.dev" | grep '^src/browser/companies/.*allowedDomains' || true)
 prod=$(node --experimental-strip-types --no-warnings --input-type=module-typescript -e '
@@ -178,9 +178,9 @@ echo "Rule 6, test sources named in production's config: $(count "$prod")"; show
 echo "Rule 6, companies whose browser may open the test sources' host: $(count "$testhosts")"; show "$testhosts"
 echo
 if [ -n "$hits$config" ]; then
-  echo "Architecture check FAILED: a model client, provider call, provider key or outbound-log write outside src/models/, the database driver or a vendor's API outside src/records/, a runtime or tool with a way out of its own, a commitment-table write outside src/records/, a duty write outside src/duties/, event_keys outside src/triggers/dedupe.ts, a schedule write outside src/triggers/, a label read from src/, an HTML string written by a screen, a correction written or reachable outside src/memory/, an approval or action outside src/records/dsor/policy/, a browser session opened or a submit made outside its one path, a computer run or recorded outside its one path, a script for it that reaches out, a provider setting written or reachable outside src/switch/ and its script, a model named outside src/models/, the league in the worker, a check counted outside src/allowance/, a company's export or restore reachable from the worker, a model's raw answer read outside src/results/parse.ts, or I/O in src/money/:"
+  echo "Architecture check FAILED: a model client, provider call, provider key or outbound-log write outside src/models/, the database driver or a vendor's API outside src/records/, a runtime or tool with a way out of its own, a commitment-table write outside src/records/, a duty write outside src/duties/, event_keys outside src/intake/event-keys.ts, a schedule write outside src/wake/, a label read from src/, an HTML string written by a screen, a correction written or reachable outside src/memory/, an approval or action outside src/records/dsor/policy/, a browser session opened or a submit made outside its one path, a computer run or recorded outside its one path, a script for it that reaches out, a provider setting written or reachable outside src/switch/ and its script, a model named outside src/models/, the league in the worker, a check counted outside src/allowance/, a company's export or restore reachable from the worker, a model's raw answer read outside src/results/parse.ts, or I/O in src/money/:"
   [ -n "$hits" ] && echo "$hits"
   [ -n "$config" ] && echo "$config"
   exit 1
 fi
-echo "Architecture check passed: only src/records/ opens the database or calls a vendor, no runtime or tool has a way out of its own, only src/models/ talks to a model, only src/records/ writes tasks, only src/duties/ writes duties, only src/triggers/dedupe.ts touches event_keys, only src/memory/ writes corrections, only src/identity/ spends and sends email as the worker, only src/records/dsor/policy/ approves and acts, only src/browser/session.ts opens a browser, only src/computer/machine.ts runs a computer, only src/switch/ sets providers, keys and routes, no module but the port knows a route's models, only src/allowance/ counts checks, only scripts export or restore a company, screens set text only, only src/results/parse.ts reads a model's raw words, src/money/ is pure."
+echo "Architecture check passed: only src/records/ opens the database or calls a vendor, no runtime or tool has a way out of its own, only src/models/ talks to a model, only src/records/ writes tasks, only src/duties/ writes duties, only src/intake/event-keys.ts touches event_keys, only src/memory/ writes corrections, only src/identity/ spends and sends email as the worker, only src/records/dsor/policy/ approves and acts, only src/browser/session.ts opens a browser, only src/computer/machine.ts runs a computer, only src/switch/ sets providers, keys and routes, no module but the port knows a route's models, only src/allowance/ counts checks, only scripts export or restore a company, screens set text only, only src/results/parse.ts reads a model's raw words, src/money/ is pure."

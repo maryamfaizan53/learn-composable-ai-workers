@@ -14,11 +14,11 @@ import { confirm, requestChange } from "../src/duties/duties.ts";
 import { NADIA, NADIA_DUTIES } from "../src/duties/nadia.ts";
 import { createNeonDutyStore } from "../src/duties/store.ts";
 import { createNeonRecords } from "../src/records/ssor/business.ts";
-import { openDutyRuns } from "../src/triggers/approval-wait.ts";
-import { runBrief } from "../src/triggers/brief.ts";
-import { TenantClock } from "../src/triggers/schedule.ts";
-import { createNeonScheduleStore } from "../src/triggers/schedule-store.ts";
-import { onTick } from "../src/triggers/tick.ts";
+import { openDutyRuns } from "../src/pi/approval-wait.ts";
+import { runBrief } from "../src/wake/brief.ts";
+import { TenantClock } from "../src/wake/schedule.ts";
+import { createNeonScheduleStore } from "../src/wake/schedule-store.ts";
+import { onTick } from "../src/wake/tick.ts";
 import type { TenantDb } from "../src/records/db/types.ts";
 import { pgliteTenantDb } from "../test/contract/pglite-db.ts";
 

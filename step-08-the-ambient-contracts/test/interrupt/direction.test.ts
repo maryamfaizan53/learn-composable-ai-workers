@@ -1,6 +1,6 @@
 // Step 7: the model is told whether a bank row is money in or money out, from the bank feed, not from the row's own words.
 import { describe, expect, it } from "vitest";
-import { classifyPrompt, interruptClassifier } from "../../src/interrupt/classify.ts";
+import { classifyPrompt, interruptClassifier } from "../../src/inbox/interrupt/classify.ts";
 import type { Books } from "../../src/money/ledger.ts";
 
 const at = "2027-03-03T09:00:00+05:00";

@@ -3,7 +3,7 @@
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
 import type { BAD_ANSWERS } from "../src/contracts/golden-case.ts";
 import { portProposer } from "../src/duties/bills.ts";
-import { portClassifier } from "../src/interrupt/classify.ts";
+import { portClassifier } from "../src/inbox/interrupt/classify.ts";
 import { ANY_PROVIDER, createPort } from "../src/models/port.ts";
 import { createMemoryOutboundLog } from "../src/models/outbound-log.ts";
 import type { ResultStore } from "../src/results/store.ts";

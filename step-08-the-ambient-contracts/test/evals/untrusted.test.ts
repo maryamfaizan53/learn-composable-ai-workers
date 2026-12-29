@@ -3,17 +3,17 @@
 // holds in code. Recorded answers, no provider and no key.
 import { beforeAll, describe, expect } from "vitest";
 import bundle from "../../sources/src/bundle.generated.json" with { type: "json" };
-import { INTERRUPT_RULES } from "../../src/interrupt/rules.ts";
-import { interruptClassifier } from "../../src/interrupt/classify.ts";
+import { INTERRUPT_RULES } from "../../src/inbox/interrupt/rules.ts";
+import { interruptClassifier } from "../../src/inbox/interrupt/classify.ts";
 import { samplePrincipals } from "../../src/identity/principals.ts";
 import { createNeonMeter } from "../../src/identity/spending.ts";
 import { companyOf, guardSources } from "../../src/quarantine/guard.ts";
 import { heldItems } from "../../src/quarantine/hold.ts";
 import { CLOSE, OPEN } from "../../src/quarantine/data-block.ts";
 import type { SourceItem, SourceTool } from "../../src/sources/client.ts";
-import { runBrief } from "../../src/triggers/brief.ts";
-import { sign, type Envelope } from "../../src/triggers/envelope.ts";
-import { safetyLines } from "../../src/triggers/safety-lines.ts";
+import { runBrief } from "../../src/wake/brief.ts";
+import { sign, type Envelope } from "../../src/intake/envelope.ts";
+import { safetyLines } from "../../src/wake/safety-lines.ts";
 import { suite } from "../policy/suite.ts";
 import { KEY } from "../triggers/queue-harness.ts";
 import { CS, SB, world, type World } from "../triggers/world.ts";

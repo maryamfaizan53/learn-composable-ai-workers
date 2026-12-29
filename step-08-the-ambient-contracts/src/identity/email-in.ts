@@ -3,7 +3,7 @@
 // here, deduplicated by Message-ID in intake, and what it says stays data. My design call: the message is kept in the
 // worker's record, and a verified sender's message is also forwarded to the person who answers for the worker.
 import PostalMime from "postal-mime";
-import { sign, type Envelope } from "../triggers/envelope.ts";
+import { sign, type Envelope } from "../intake/envelope.ts";
 import type { TenantDb } from "../records/db/types.ts";
 import type { Introduction } from "./introduction.ts";
 import type { Principal } from "./principals.ts";

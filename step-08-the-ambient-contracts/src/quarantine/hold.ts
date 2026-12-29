@@ -7,7 +7,7 @@ import { actTx } from "../identity/activity.ts";
 import { pakistanDate, show } from "../money/index.ts";
 import type { Books } from "../money/ledger.ts";
 import type { Records } from "../records/ssor/business.ts";
-import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 import type { Guarded } from "./guard.ts";
 import type { Sign, Suspect } from "./signs.ts";
 

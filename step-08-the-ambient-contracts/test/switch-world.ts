@@ -6,7 +6,7 @@ import { entryOf, type GatewayEntry } from "../src/models/gateway-log.ts";
 import type { ModelRef } from "../src/models/port.ts";
 import { principalOf, samplePrincipals } from "../src/identity/principals.ts";
 import { routesOf, setRoute } from "../src/switch/routes.ts";
-import { resumeWaiting } from "../src/triggers/waiting.ts";
+import { resumeWaiting } from "../src/intake/waiting.ts";
 import { pgliteTenantDb } from "./contract/pglite-db.ts";
 import { fakeSources } from "./duties/harness.ts";
 import { CS, DOMAIN, identityPort, portDay, SB, standInAnswers, vaultEnv, type Answer, type Db } from "./identity/harness.ts";

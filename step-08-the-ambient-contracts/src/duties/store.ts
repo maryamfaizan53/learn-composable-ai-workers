@@ -2,7 +2,7 @@
 // The tenant always comes from the verified identity, set per transaction for row-level security.
 import { liftTx, stopTx } from "../stops/stops.ts";
 import type { TenantDb } from "../records/db/types.ts";
-import { DutySpec, type DutyStatus } from "./schema.ts";
+import { DutySpec, type DutyStatus } from "../contracts/duty.ts";
 
 export type DutyRow = { id: string; owner: string; status: DutyStatus; currentVersion: number; proposedBy: "owner" | "accountant" | "worker"; evidence: string[]; raiseAgainAfter: string | null; spec: DutySpec; /** When the owner said yes to the current version; null while it waits. */ confirmedAt: string | null };
 export type VersionRow = { version: number; spec: DutySpec; state: "pending-confirmation" | "applied" | "superseded" | "rejected"; requestedBy: string; confirmedBy: string | null; request: string; readBack: string };

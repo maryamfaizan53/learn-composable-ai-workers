@@ -3,7 +3,7 @@
 import type { Refusal } from "../models/port.ts";
 import { pakistanDate } from "../money/index.ts";
 import type { InboxEntry } from "../records/ssor/business.ts";
-import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 
 const KINDS: Refusal["kind"][] = ["policy", "no-key", "unqualified", "not-in-catalog", "not-configured"];
 export const leavesNoModel = (kind: string) => (KINDS as string[]).includes(kind);

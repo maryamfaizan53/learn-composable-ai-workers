@@ -8,8 +8,8 @@ import type { Records } from "../records/ssor/business.ts";
 import { NEEDED_SOURCES, BROKEN } from "../sources/broken.ts";
 import type { Kind } from "../allowance/plan.ts";
 import { open } from "./envelope.ts";
-import { local } from "./schedule.ts";
-import { handleOne, StillProcessing, type IntakeDeps } from "./intake.ts";
+import { local } from "../wake/schedule.ts";
+import { handleOne, StillProcessing, type IntakeDeps } from "./queue.ts";
 
 const dailyLook = (now: string) => { const t = local(Date.parse(now), "Asia/Karachi").hhmm; return t >= "08:00" && t < "08:15"; };
 

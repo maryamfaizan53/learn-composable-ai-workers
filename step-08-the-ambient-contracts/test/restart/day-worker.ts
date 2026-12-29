@@ -1,7 +1,7 @@
 // The worker inside a real Durable Object, for the restart test. It holds the same things in memory as the deployed
 // worker (stores, sources, the duty's dependencies) and nothing else: what must survive is in Postgres.
 import { DurableObject } from "cloudflare:workers";
-import { handleBatch, type QueueMessage } from "../../src/triggers/intake.ts";
+import { handleBatch, type QueueMessage } from "../../src/intake/queue.ts";
 import { resume } from "../../src/duties/bills.ts";
 import { dayLog } from "../../src/evals/day.ts";
 import type { TenantDb } from "../../src/records/db/types.ts";

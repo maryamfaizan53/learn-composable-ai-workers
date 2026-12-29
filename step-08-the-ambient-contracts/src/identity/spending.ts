@@ -3,7 +3,7 @@
 // refused, so nothing is spent past a limit; after the call the row is settled at its real cost. The check and the
 // reservation are one transaction under a per-company lock, so two calls at once can't both take the last cent.
 import type { Query, TenantDb } from "../records/db/types.ts";
-import { local, zoned } from "../triggers/schedule.ts";
+import { local, zoned } from "../wake/schedule.ts";
 import { activeTx, limitTarget, spendingStop, stopTx } from "../stops/stops.ts";
 import { principalTx } from "./principals.ts";
 

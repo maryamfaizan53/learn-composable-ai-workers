@@ -3,10 +3,10 @@
 // Worker's replay publishes signed envelopes to a queue and the worker's consumer is the only entry. Runs on Neon
 // (PGlite, real migrations, forced RLS); recorded model answers; no key.
 import { describe, expect, it } from "vitest";
-import { sign } from "../../src/triggers/envelope.ts";
+import { sign } from "../../src/intake/envelope.ts";
 import { saysDeliveriesStop } from "../../src/duties/bills.ts";
 import { booksFrom } from "../../src/money/ledger.ts";
-import { eventKey, sourceEventId, EVENT_IDENTITY } from "../../src/triggers/event-identity.ts";
+import { eventKey, sourceEventId, EVENT_IDENTITY } from "../../src/intake/event-identity.ts";
 import { KEY } from "../triggers/queue-harness.ts";
 import { CS, DAY_END, DAY_START, SB, world } from "../triggers/world.ts";
 import { AT_0800, AT_0830 } from "../duties/harness.ts";
@@ -303,7 +303,7 @@ describe("dedupe suite: once per event, once per action", () => {
   kase("DD18 two deliveries of the same event at the same moment: one task, and no more model calls than one delivery", async () => {
     const w = await world();
     const env = await envelopeFor();
-    const { handleBatch } = await import("../../src/triggers/intake.ts");
+    const { handleBatch } = await import("../../src/intake/queue.ts");
     const msg = (id: string) => ({ id, body: structuredClone(env), attempts: 1, ack() {}, retry() {} });
     w.clock.t = Date.parse("2027-03-03T09:00:00+05:00");
     // One delivery on its own: at 09:00 the first answer can't be offered, so it asks the model a second time.

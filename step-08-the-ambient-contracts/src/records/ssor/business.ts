@@ -7,7 +7,7 @@ import { BY_WORKER } from "../made-by.ts";
 import { caseTx, taskCase } from "./case-tx.ts";
 import { actTx } from "../../identity/activity.ts";
 import { spentOnTx, spendKeyOf } from "../../identity/spending.ts";
-import { createMemoryEventKeys, createNeonEventKeys, markDoneMemory, markDoneTx, type EventKeys } from "../../triggers/dedupe.ts";
+import { createMemoryEventKeys, createNeonEventKeys, markDoneMemory, markDoneTx, type EventKeys } from "../../intake/event-keys.ts";
 
 export type Revision = {
   revision: number;
@@ -26,7 +26,7 @@ export type InboxEntry = { actionKey: string; taskId: string | null; revision: n
 export type Outputs = { taskId: string; revision: number; drafts: { actionKey: string; id: string; recipient: string; body: string }[]; entry: InboxEntry | null };
 
 export interface Records {
-  /** The event keys (src/triggers/dedupe.ts reads them; this module marks them done with the task). */
+  /** The event keys (src/intake/event-keys.ts reads them; this module marks them done with the task). */
   events: EventKeys;
   /** Writes the task with its first revision and marks its event done, in one transaction. A done event writes nothing. */
   startTask(orgId: string, eventKey: string, task: { id: string; duty: string; title: string; dutyVersion?: number }, first: NewRevision, outputs?: OutputsFor): Promise<{ created: true; taskId: string; newEntry: boolean } | { created: false; taskId: string }>;

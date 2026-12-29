@@ -8,7 +8,7 @@ import { createModels } from "@earendil-works/pi-ai";
 import type { Wake } from "@earendil-works/pi-durable";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
 import { describe, expect, it } from "vitest";
-import { openDutyRuns } from "../../src/triggers/approval-wait.ts";
+import { openDutyRuns } from "../../src/pi/approval-wait.ts";
 
 const HOUR = 3600_000;
 const T0 = Date.parse("2027-03-03T08:00:00+05:00");

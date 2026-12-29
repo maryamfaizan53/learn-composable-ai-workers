@@ -2,8 +2,8 @@
 // class code settled on, the bill if it is in the books, and the time to act by. Every field is an ID, a fixed word or a
 // date, so nothing the first model wrote, and nothing it read in a source, can ride along.
 import { z } from "zod";
-import { CLASSES } from "../interrupt/classes.ts";
-import type { Classified } from "../interrupt/classify.ts";
+import { CLASSES } from "../inbox/interrupt/classes.ts";
+import type { Classified } from "../inbox/interrupt/classify.ts";
 
 export const Handoff = z.strictObject({
   event: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/),

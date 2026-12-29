@@ -4,8 +4,8 @@
 // the choice only, bound to the revision on screen. Step 11: approveItem is the one that acts, on the exact hashes of what
 // the screen showed, through src/records/dsor/policy/.
 import { confirm, requestChange } from "../duties/duties.ts";
-import type { Identity } from "../duties/schema.ts";
-import { SOURCES } from "../duties/schema.ts";
+import type { Identity } from "../contracts/duty.ts";
+import { SOURCES } from "../contracts/duty.ts";
 import { approve, takeBack } from "../records/dsor/policy/approve.ts";
 import { actionsOf } from "../records/dsor/policy/carry-on.ts";
 import { ITEM_VIEW } from "./views.ts";

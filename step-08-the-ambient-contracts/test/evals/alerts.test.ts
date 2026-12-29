@@ -5,12 +5,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
-import { isUrgent } from "../../src/interrupt/classes.ts";
-import { classify, interruptClassifier, postRules } from "../../src/interrupt/classify.ts";
-import { INTERRUPT_RULES } from "../../src/interrupt/rules.ts";
+import { isUrgent } from "../../src/inbox/interrupt/classes.ts";
+import { classify, interruptClassifier, postRules } from "../../src/inbox/interrupt/classify.ts";
+import { INTERRUPT_RULES } from "../../src/inbox/interrupt/rules.ts";
 import { createMemoryRecords } from "../../src/records/ssor/business.ts";
-import { runBrief } from "../../src/triggers/brief.ts";
-import { inQuietHours } from "../../src/triggers/quiet-hours.ts";
+import { runBrief } from "../../src/wake/brief.ts";
+import { inQuietHours } from "../../src/inbox/quiet-hours.ts";
 import { fixtureDays, hiddenDays, isQuietDay, loadTemplates, syntheticDays, type Day } from "../alerts/days.ts";
 import { alwaysUrgent, codeBaseline, recordedSystem, reportMarkdown, runDay, score, shortOf, type DayRun, type Item, type System } from "../alerts/run.ts";
 import { SB, world } from "../triggers/world.ts";

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS duty_versions (
   org_id      text NOT NULL,
   duty_id     text NOT NULL,
   version     integer NOT NULL CHECK (version >= 1),
-  spec        jsonb NOT NULL,              -- the full duty, validated by src/duties/schema.ts
+  spec        jsonb NOT NULL,              -- the full duty, validated by src/contracts/duty.ts
   state       text NOT NULL CHECK (state IN ('pending-confirmation', 'applied', 'superseded', 'rejected')),
   requested_by text NOT NULL,             -- the verified user who asked for this version
   confirmed_by text,                      -- the owner whose reply applied it

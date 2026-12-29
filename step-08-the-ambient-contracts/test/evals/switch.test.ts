@@ -59,7 +59,7 @@ describe("switch", () => {
 
   kase("SW03", async () => {
     const w = await switchWorld();
-    const files = ["src/duties/bills.ts", "src/duties/disagreement-rule.ts", "src/records/dsor/policy/matrix.ts", "src/records/dsor/policy/standing.ts", "src/records/dsor/policy/actions.ts", "src/interrupt/rules.ts"];
+    const files = ["src/duties/bills.ts", "src/duties/disagreement-rule.ts", "src/records/dsor/policy/matrix.ts", "src/records/dsor/policy/standing.ts", "src/records/dsor/policy/actions.ts", "src/inbox/interrupt/rules.ts"];
     const TABLES = ["duties", "duty_versions", "spending_limits", "provider_policies", "provider_key_refs", "worker_principals"];
     const state = async () => ({
       code: files.map((f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8")),

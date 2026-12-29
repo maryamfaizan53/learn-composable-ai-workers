@@ -7,7 +7,7 @@
 // The model sees one item and the time, never a label, the books or another tenant's data.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { CLASSIFY_SYSTEM, classifyPrompt, portClassifier, routineBySender } from "../src/interrupt/classify.ts";
+import { CLASSIFY_SYSTEM, classifyPrompt, portClassifier, routineBySender } from "../src/inbox/interrupt/classify.ts";
 import { adapterConfigFromEnv, ANY_PROVIDER, createPort } from "../src/models/port.ts";
 import { createMemoryOutboundLog } from "../src/models/outbound-log.ts";
 import { qualifiedBy } from "../src/models/qualify.ts";

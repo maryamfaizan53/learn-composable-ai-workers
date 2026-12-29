@@ -7,7 +7,7 @@ import { pakistanDate, weekday } from "../money/index.ts";
 import type { ModelRef } from "../models/port.ts";
 import { endPermissionsTx } from "../records/dsor/policy/end-for-switch.ts";
 import type { Records } from "../records/ssor/business.ts";
-import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 
 export type CarriedOption = { kind: string; invoice: string; date: string; submitBy?: string };
 export type Carried = { task: string; revision: number; status: string; options: CarriedOption[]; sources: string[] };

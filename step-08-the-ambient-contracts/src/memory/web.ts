@@ -1,7 +1,7 @@
 // Step 9: what the worker remembers, as a page the owner can read and clear (/memory). The person comes from their own
 // sign-in, never from the URL or the form. Every text is escaped and the page holds no script. A correction is made
 // from choices here, so no model has to read her words; her words are kept beside it as where it came from.
-import type { Identity } from "../duties/schema.ts";
+import type { Identity } from "../contracts/duty.ts";
 import { esc } from "../inbox/web.ts";
 import { pakistanDate } from "../money/index.ts";
 import { scopeText } from "./apply.ts";

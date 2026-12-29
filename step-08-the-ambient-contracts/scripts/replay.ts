@@ -19,7 +19,7 @@ import { parse } from "yaml";
 import { portProposer } from "../src/duties/bills.ts";
 import { askLevel0, BRIEF_RUN } from "../src/duties/level0.ts";
 import { billMarkdown, logMarkdown, passK, reconcile, scoreDay, tokenBill, type Check, type DayKey } from "../src/evals/day.ts";
-import { portClassifier } from "../src/interrupt/classify.ts";
+import { portClassifier } from "../src/inbox/interrupt/classify.ts";
 import { Provider } from "../src/models/catalog.ts";
 import { createMemoryOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
 import { adapterConfigFromEnv, ANY_PROVIDER, createPort } from "../src/models/port.ts";

@@ -4,7 +4,7 @@
 import type { Records, Task } from "../records/ssor/business.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { booksFrom, type SourceRow } from "../money/ledger.ts";
-import { CALENDAR_UNREAD } from "../interrupt/classify.ts";
+import { CALENDAR_UNREAD } from "./interrupt/classify.ts";
 import { SourceBroken, type SourceItem, type SourcesClient, type SourceTool } from "../sources/client.ts";
 import { show } from "../records/dsor/policy/approve.ts";
 import type { ActionRow, PolicyDeps } from "../records/dsor/policy/authorize.ts";

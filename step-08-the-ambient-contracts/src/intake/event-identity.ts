@@ -3,7 +3,7 @@
 // the same are not. The same bank row ID is the same transaction; the same amount on the same day is not. The same
 // invoice number from the same supplier is one invoice: one bill in the books (src/money/ledger.ts) and one task
 // (src/duties/bills.ts), though a second email about it is still read. An item with no ID is never judged by the worker:
-// it asks the owner (src/triggers/intake.ts).
+// it asks the owner (src/intake/queue.ts).
 export type Source = "mail" | "bank" | "documents" | "calendar";
 
 export type IdentityRule = {

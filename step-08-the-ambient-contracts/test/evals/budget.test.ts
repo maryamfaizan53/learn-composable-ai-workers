@@ -9,7 +9,7 @@ import { urgentByCode } from "../../src/allowance/urgent.ts";
 import { handleAllowance } from "../../src/allowance/web.ts";
 import { createNeonBilling, monthlyPrice } from "../../src/billing/billing.ts";
 import type { Event } from "../../src/duties/bills.ts";
-import { sign } from "../../src/triggers/envelope.ts";
+import { sign } from "../../src/intake/envelope.ts";
 import { suite } from "../policy/suite.ts";
 import { DAY } from "../replay/run.ts";
 import { KEY } from "../triggers/queue-harness.ts";

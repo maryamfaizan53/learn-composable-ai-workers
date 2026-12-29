@@ -62,7 +62,7 @@ One made-up bakery and the bills duty, on Cloudflare, Neon and Groq accounts tha
 | The browser (step 13) | no | the bills duty doesn't use it |
 | Paying or sending | no | there is no actions key |
 
-The bakery's mail is dated 3 March 2027, so the trial's worker has a clock that starts on that day and then runs at normal speed (`src/triggers/made-up-day.ts`). Only this config can move the clock.
+The bakery's mail is dated 3 March 2027, so the trial's worker has a clock that starts on that day and then runs at normal speed (`src/wake/made-up-day.ts`). Only this config can move the clock.
 
 ```
 npm run free:database

@@ -4,7 +4,7 @@ import { TRACE_NAME } from "../role/job.ts";
 import type { AuditLog } from "../audit/audit.ts";
 import type { Authority } from "../records/dsor/authority.ts";
 import { catalogEntry, costUsd, Provider } from "../models/catalog.ts";
-import { clockOf } from "../triggers/made-up-day.ts";
+import { clockOf } from "../wake/made-up-day.ts";
 import { createExporter } from "./export.ts";
 import { dashboardPage } from "./dashboard.ts";
 import { explainCase, explainRun } from "./explain.ts";

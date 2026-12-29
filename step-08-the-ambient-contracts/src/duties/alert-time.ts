@@ -4,7 +4,7 @@
 // Every read-back shows both fields, so a yes to any change of the duty confirms them again. A duty that keeps the
 // defaults has no alert time of mine to end, and a brief never alerts, so it has no `notify` to ask about.
 import { confirm, requestChange, type Outcome } from "./duties.ts";
-import { DEFAULTS, type DutySpec, type Identity } from "./schema.ts";
+import { DEFAULTS, type DutySpec, type Identity } from "../contracts/duty.ts";
 import type { DutyRow, DutyStore } from "./store.ts";
 
 export const ALERT_TIME_DAYS = 90;

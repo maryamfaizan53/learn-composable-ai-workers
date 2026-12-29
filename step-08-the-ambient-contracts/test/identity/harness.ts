@@ -9,7 +9,7 @@ import type { EmailBinding } from "../../src/records/dsor/email-out.ts";
 import { providerSecret, vault } from "../../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, type Principal } from "../../src/identity/principals.ts";
 import { createNeonMeter, SpendingStop } from "../../src/identity/spending.ts";
-import { portClassifier } from "../../src/interrupt/classify.ts";
+import { portClassifier } from "../../src/inbox/interrupt/classify.ts";
 import { createNeonOutboundLog } from "../../src/models/outbound-log.ts";
 import { createPort, type ModelRef, type PortOptions } from "../../src/models/port.ts";
 import type { Provider } from "../../src/models/catalog.ts";

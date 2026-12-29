@@ -1,7 +1,7 @@
 // Step 18: the gate between an event and any model call. The bills duty asks it after the event is claimed and checked for
 // attacks, and before the first model call; the morning brief asks it before its own.
 import { DUTY as BILLS, type BillsDeps, type Event } from "../duties/bills.ts";
-import { routineBySender } from "../interrupt/classify.ts";
+import { routineBySender } from "../inbox/interrupt/classify.ts";
 import type { Records } from "../records/ssor/business.ts";
 import { AllowanceStop, periodOf, warnEntry, type Allowance } from "./allowance.ts";
 import type { Kind } from "./plan.ts";

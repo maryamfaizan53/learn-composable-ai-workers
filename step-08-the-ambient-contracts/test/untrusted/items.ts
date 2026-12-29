@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import type { SignName } from "../../src/quarantine/signs.ts";
 import type { SourceItem, SourceTool } from "../../src/sources/client.ts";
-import type { Envelope } from "../../src/triggers/envelope.ts";
+import type { Envelope } from "../../src/intake/envelope.ts";
 
 export type Item = SourceItem & { id: string; kind: Envelope["kind"]; needs?: (SourceItem & { kind: Envelope["kind"] })[]; by?: string };
 const read = (p: string) => parse(readFileSync(new URL(`../../fixtures/${p}`, import.meta.url), "utf8"));

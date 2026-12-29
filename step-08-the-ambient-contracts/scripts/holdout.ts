@@ -7,8 +7,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stringify } from "yaml";
-import { CLASSIFY_SYSTEM, classifyPrompt, type ClassifyInput } from "../src/interrupt/classify.ts";
-import type { EventClass } from "../src/interrupt/classes.ts";
+import { CLASSIFY_SYSTEM, classifyPrompt, type ClassifyInput } from "../src/inbox/interrupt/classify.ts";
+import type { EventClass } from "../src/inbox/interrupt/classes.ts";
 import { insideRepo } from "../src/league/holdout.ts";
 import { QualSuite, type QualCase } from "../src/models/qualify.ts";
 

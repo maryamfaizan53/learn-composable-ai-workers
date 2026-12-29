@@ -1,6 +1,6 @@
 // Step 10: "What did you do today?", answered by code from the activity records and the meter. No model is asked.
 import type { TenantDb } from "../records/db/types.ts";
-import { local, zoned } from "../triggers/schedule.ts";
+import { local, zoned } from "../wake/schedule.ts";
 import { activityOf, type Action, type ActivityRow } from "./activity.ts";
 import { principalOf } from "./principals.ts";
 import type { Meter } from "./spending.ts";

@@ -3,7 +3,7 @@
 // no script. Actions are same-origin form posts, checked exactly like the MCP App's.
 import { doneLines, itemView, lastBrief, workList, type Brief, type InboxDeps, type ItemView, type ListItem, type Viewer } from "./inbox.ts";
 import { approveItem, confirmChange, decide, disconnectSource, editDraft, narrowDuty, pauseDuty, type ActionResult } from "./actions.ts";
-import { SOURCES } from "../duties/schema.ts";
+import { SOURCES } from "../contracts/duty.ts";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

@@ -3,7 +3,7 @@
 // API (/api/v1/*), the WhatsApp webhook (/webhook/whatsapp) and signed approval links (/approve).
 // The company always comes from the verified session or the linked WhatsApp number, never from input.
 // Deploying needs the founder's yes.
-import { email as triggerEmail, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../triggers/worker-entry.ts";
+import { email as triggerEmail, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../wake/worker-entry.ts";
 import { DurableObject, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef, workerModels } from "../models/index.ts";
@@ -950,7 +950,7 @@ export default {
   // "0,30 18,19 * * *": 18:00 UTC = 11 PM Karachi (month-end close, only on the last day) and 19:30 UTC =
   // 12:30 AM Karachi (the end-of-day list, founder's "12.30 ka time sahi hai"; the shops close at 12); the other
   // two firings do nothing. "0 3 * * *": 8 AM Karachi (morning reminder).
-  // Step 6: the events consumer, the worker's only entry for source events (src/triggers/).
+  // Step 6: the events consumer, the worker's only entry for source events (src/intake/).
   async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
     await triggerQueue(batch as never, env as never, (db, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty));
   },

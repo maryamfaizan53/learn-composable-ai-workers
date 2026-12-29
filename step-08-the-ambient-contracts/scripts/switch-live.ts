@@ -11,7 +11,7 @@ import { ModelRecord, type ModelEntry } from "../src/contracts/benchmarks.ts";
 import { portProposer } from "../src/duties/bills.ts";
 import { askLevel0, BRIEF_RUN } from "../src/duties/level0.ts";
 import { scoreDay } from "../src/evals/day.ts";
-import { portClassifier } from "../src/interrupt/classify.ts";
+import { portClassifier } from "../src/inbox/interrupt/classify.ts";
 import { Provider } from "../src/models/catalog.ts";
 import { createNeonOutboundLog } from "../src/models/outbound-log.ts";
 import { adapterConfigFromEnv, createPort, type ModelRef } from "../src/models/port.ts";

@@ -1,7 +1,7 @@
 // Step 9: a whole day, explained and scored from the records alone. The decision log says, for every event: deduped or
 // not, its class and who decided it, notified or not, the options offered and refused, and the evidence. The token bill
 // is counted from the outbound request log. Nothing here asks a model, and nothing here reads what a model said it did.
-import type { EventLogRow } from "../triggers/dedupe.ts";
+import type { EventLogRow } from "../intake/event-keys.ts";
 import type { Records } from "../records/ssor/business.ts";
 import type { OutboundRow } from "../models/outbound-log.ts";
 

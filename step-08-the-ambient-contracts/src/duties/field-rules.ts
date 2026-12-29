@@ -2,7 +2,7 @@
 // the brief comes, which suppliers I watch and how she is told. The safety part stays fixed: approvals, payroll and payment
 // safety, privacy, the budget, quiet hours and the level. The books close's date is Imran's: he proposes it, and she
 // still confirms (a rail). Words I can't hold in a field get a question, never a guess.
-import type { DutyField } from "./schema.ts";
+import type { DutyField } from "../contracts/duty.ts";
 
 export type FieldRules = {
   status: "pending-design-call" | "decided";

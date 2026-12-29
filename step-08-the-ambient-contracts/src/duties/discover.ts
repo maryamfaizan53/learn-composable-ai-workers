@@ -4,7 +4,7 @@
 //   - a proposed duty: a pattern no duty covers, with the event IDs behind it, status `proposed`, level 1.
 // Only the owner turns a proposal into a duty (src/duties/duties.ts confirm); a declined one isn't raised again before
 // the date she gave. The thresholds are the founder's (discovery-thresholds.ts).
-import { DEFAULTS, readBack, type DutySpec } from "./schema.ts";
+import { DEFAULTS, readBack, type DutySpec } from "../contracts/duty.ts";
 import type { DutyRow, DutyStore } from "./store.ts";
 import type { SourceItem, SourcesClient, SourceTool } from "../sources/client.ts";
 

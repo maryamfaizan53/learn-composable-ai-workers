@@ -6,9 +6,9 @@ import { BROWSER_RULES } from "../../src/browser/rules.ts";
 import { handleTakeOver, type TakeOver } from "../../src/browser/takeover.ts";
 import type { BrowserRun } from "../../src/browser/store.ts";
 import { statementPosted } from "../../src/browser/wire.ts";
-import { DEFAULTS, DutySpec, readBack } from "../../src/duties/schema.ts";
+import { DEFAULTS, DutySpec, readBack } from "../../src/contracts/duty.ts";
 import { STATEMENT_DUTY } from "../../src/duties/nadia.ts";
-import { ticks } from "../../src/triggers/schedule.ts";
+import { ticks } from "../../src/wake/schedule.ts";
 
 const ID = `br-${"a".repeat(24)}`;
 const LIVE = "https://live.browser.example.com/secret-link";

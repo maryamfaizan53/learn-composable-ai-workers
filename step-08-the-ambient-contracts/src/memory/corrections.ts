@@ -4,7 +4,7 @@
 // verified person on the inbox or the chat, and the words are theirs.
 import type { Bill } from "../money/index.ts";
 import { addDays, pakistanDate } from "../money/index.ts";
-import type { Identity } from "../duties/schema.ts";
+import type { Identity } from "../contracts/duty.ts";
 import { endedAlertTimes } from "../duties/alert-time.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { isActive, replayOn, ruleText, scopeText, type PastCase } from "./apply.ts";

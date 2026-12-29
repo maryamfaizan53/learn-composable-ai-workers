@@ -6,8 +6,8 @@ import type { TenantDb } from "../records/db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { principalOf } from "../identity/principals.ts";
 import type { SourcesClient } from "../sources/client.ts";
-import { local } from "../triggers/schedule.ts";
-import { createNeonEventKeys } from "../triggers/dedupe.ts";
+import { local } from "../wake/schedule.ts";
+import { createNeonEventKeys } from "../intake/event-keys.ts";
 import { JOB, WORKER, type Job } from "./job.ts";
 
 export type Facts = Pick<TrustedContext, "worker" | "duty" | "role" | "runs_today">;

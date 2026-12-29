@@ -4,11 +4,11 @@
 //   3. post-rules (code): an urgent class must be backed by the books. A supplier writing "URGENT" doesn't make an event
 //      urgent; an event about an invoice in the approved run is never routine.
 import type { z } from "zod";
-import type { Books } from "../money/ledger.ts";
-import { addDays, atPakistan, balanceAt, pakistanDate } from "../money/index.ts";
-import { SpendingStop, spendKeyOf, type LimitStop } from "../identity/spending.ts";
-import { leavesNoModel, NoModelStop } from "../switch/stop.ts";
-import { dataBlock, DATA_RULE } from "../quarantine/data-block.ts";
+import type { Books } from "../../money/ledger.ts";
+import { addDays, atPakistan, balanceAt, pakistanDate } from "../../money/index.ts";
+import { SpendingStop, spendKeyOf, type LimitStop } from "../../identity/spending.ts";
+import { leavesNoModel, NoModelStop } from "../../switch/stop.ts";
+import { dataBlock, DATA_RULE } from "../../quarantine/data-block.ts";
 import { BRIEF, Classification, NEVER, type EventClass } from "./classes.ts";
 import { BILL_REMINDER_DAYS } from "./rules.ts";
 

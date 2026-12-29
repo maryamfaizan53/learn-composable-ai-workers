@@ -1,7 +1,7 @@
 // "Why did it do that?" and "why did it stay quiet?", from the traces alone. It names what decided, by which rule or
 // model, and the cost; the words of an email or an alert are in the records, not here.
 import type { TraceLine } from "../contracts/observability.ts";
-import { local } from "../triggers/schedule.ts";
+import { local } from "../wake/schedule.ts";
 
 const usd = (n: number) => `$${n.toFixed(n && n < 0.01 ? 5 : 2)}`;
 const WOKE: Record<string, string> = { schedule: "its schedule", event: "an event", reply: "a reply", partner: "a partner's message", approval: "an approval", restart: "a restart", request: "a person's message" };

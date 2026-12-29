@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { TenantDb } from "../records/db/types.ts";
 import { esc } from "../inbox/web.ts";
 import { liftTx } from "../stops/stops.ts";
-import { local } from "../triggers/schedule.ts";
+import { local } from "../wake/schedule.ts";
 import type { Limits } from "./introduction.ts";
 import { principalOf } from "./principals.ts";
 import type { Meter } from "./spending.ts";

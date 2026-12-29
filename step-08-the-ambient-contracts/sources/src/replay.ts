@@ -2,7 +2,7 @@
 // producer: each arrival becomes a signed envelope carrying the tenant (from the caller's token, never the request
 // body), the source event ID, the arrival time and a request ID.
 import bundle from "./bundle.generated.json" with { type: "json" };
-import { sign, type Envelope } from "../../src/triggers/envelope.ts";
+import { sign, type Envelope } from "../../src/intake/envelope.ts";
 
 type Item = { tenant: string; kind: Envelope["kind"]; at: string; source_id: string; message_id?: string; scenario?: string } & Record<string, unknown>;
 export type Producer = { sendBatch(messages: { body: Envelope; delaySeconds?: number }[]): Promise<void> };

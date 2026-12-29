@@ -2,7 +2,7 @@
 // reads the item and the books. When the books can't answer, the item is urgent. A false yes costs one check; a false no
 // could cost a delivery or payday.
 import { billNamedIn, saysDeliveriesStop, type Event } from "../duties/bills.ts";
-import { atRisk, calendarUnread, closeDeadlines } from "../interrupt/classify.ts";
+import { atRisk, calendarUnread, closeDeadlines } from "../inbox/interrupt/classify.ts";
 import { addDays, pakistanDate } from "../money/index.ts";
 import type { Books, SourceRow } from "../money/ledger.ts";
 import { asksForNewAccount } from "../quarantine/signs.ts";

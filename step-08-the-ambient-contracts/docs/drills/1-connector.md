@@ -17,8 +17,8 @@ The first is an amount from no source, which my stop rules call a reason to stop
 **What changed.**
 
 - `src/sources/client.ts` checks the shape of every answer. A shape it doesn't know is an error that names the field, never what the item says.
-- `src/triggers/intake.ts` keeps the event waiting with its envelope. Nadia is told once a day for each source, in plain words (`src/sources/broken.ts`).
-- `src/triggers/waiting.ts` tries again at each wake, and only when every source reads. No model is paid while it is broken.
+- `src/intake/queue.ts` keeps the event waiting with its envelope. Nadia is told once a day for each source, in plain words (`src/sources/broken.ts`).
+- `src/intake/waiting.ts` tries again at each wake, and only when every source reads. No model is paid while it is broken.
 - With no bank row at all, the alert says "I can't see your bank balance" instead of a figure.
 
 **What was checked after.** `test/drills/connector.test.ts`, six tests: four broken answers, the repair while the worker runs (everything that waited is handled once, with 150,000 as the balance), and an error without private text.
@@ -45,7 +45,7 @@ Made by Claude on 26 December 2026.
 
 - **A source that gives no answer** (`SourceDown` in `src/sources/client.ts`) is asked again by the queue. If the third try finds none either, about five minutes later, the event waits with its envelope like any other, and Nadia is told once that day. The dead-letter queue is no longer where it ends.
 - **What not to do** is now in the message: "Until I can read it again: look at your mail and your bank yourself, don't act on the options in an open task, and don't take my silence as a quiet day."
-- **Her email alert goes out on its own** (`src/triggers/worker-entry.ts`). Before, other work that stopped on the broken source could have held it back.
+- **Her email alert goes out on its own** (`src/wake/worker-entry.ts`). Before, other work that stopped on the broken source could have held it back.
 - **Checked:** three more tests in `test/drills/connector.test.ts`: down all morning (told once, nothing made up, nothing in the dead-letter queue, no model asked), back again (everything handled once, balance 150,000), and a short gap (she hears nothing of it).
 - **Not checked:** the email change, by a test of its own. It was read and type-checked only, and nothing is deployed.
 

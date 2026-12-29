@@ -2,7 +2,7 @@
 // checks the result against the schema. The model never applies anything; src/duties/duties.ts does, after the owner
 // reads the read-back and says yes. The model sees the duty records, never a message from outside the company.
 import type { z } from "zod";
-import { DutyChange } from "./schema.ts";
+import { DutyChange } from "../contracts/duty.ts";
 import type { DutyRow } from "./store.ts";
 
 export const PARSE_SYSTEM = `You turn a shop owner's instruction about her standing duties into one JSON change. Answer with one JSON object only:

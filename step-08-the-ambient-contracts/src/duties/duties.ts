@@ -4,7 +4,7 @@
 // duty owner's verified identity. Pause and cancel make the duty do less, so the owner's own request applies at once.
 // The accountant may propose, never apply. A message's text is never an identity and never an approval.
 import { ACCOUNTANT_TOPICS, FIELD_RULES, type FieldRules } from "./field-rules.ts";
-import { BRIEF_BUDGET, DEFAULTS, DutySpec, readBack, type DutyChange, type DutyField, type Identity } from "./schema.ts";
+import { BRIEF_BUDGET, DEFAULTS, DutySpec, readBack, type DutyChange, type DutyField, type Identity } from "../contracts/duty.ts";
 import type { DutyStore } from "./store.ts";
 
 export type Outcome =

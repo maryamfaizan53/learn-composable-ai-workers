@@ -3,11 +3,11 @@
 import { memoryRun } from "../role/harness.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { onBankRow, onMessage, type BillsDeps, type Event } from "../../src/duties/bills.ts";
-import { Classification, isUrgent, type EventClass } from "../../src/interrupt/classes.ts";
-import { interruptClassifier, type Proposer } from "../../src/interrupt/classify.ts";
-import type { DutyRule, PassRule } from "../../src/interrupt/rules.ts";
+import { Classification, isUrgent, type EventClass } from "../../src/inbox/interrupt/classes.ts";
+import { interruptClassifier, type Proposer } from "../../src/inbox/interrupt/classify.ts";
+import type { DutyRule, PassRule } from "../../src/inbox/interrupt/rules.ts";
 import { createMemoryRecords, type Records } from "../../src/records/ssor/business.ts";
-import { inQuietHours } from "../../src/triggers/quiet-hours.ts";
+import { inQuietHours } from "../../src/inbox/quiet-hours.ts";
 import { fakeSources, PENDING } from "../duties/harness.ts";
 import { isQuietDay, type Day, type DayEvent } from "./days.ts";
 

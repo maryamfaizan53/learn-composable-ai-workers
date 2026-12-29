@@ -3,7 +3,7 @@
 // list of companies, never from the Cron or a request.
 import { alertTime } from "../duties/alert-time.ts";
 import type { DutyStore } from "../duties/store.ts";
-import type { DutySpec } from "../duties/schema.ts";
+import type { DutySpec } from "../contracts/duty.ts";
 import { due, type TenantClock } from "./schedule.ts";
 import { dutyEvent } from "../observability/watch.ts";
 import { failed, gravest, quiet, sealed, type RoleResult, type Tell } from "../results/make.ts";

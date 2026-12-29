@@ -5,9 +5,9 @@ import { failed, quiet as nothing, type Tell } from "../results/make.ts";
 import type { Records } from "../records/ssor/business.ts";
 import { SpendingStop } from "../identity/spending.ts";
 import { stoppedEntry } from "../identity/stopped.ts";
-import type { DutySpec } from "../duties/schema.ts";
+import type { DutySpec } from "../contracts/duty.ts";
 import type { AllowanceStop } from "../allowance/allowance.ts";
-import { deliverAfterQuietHours } from "./quiet-hours.ts";
+import { deliverAfterQuietHours } from "../inbox/quiet-hours.ts";
 
 export type AskBrief = (asOf: string, budget: DutySpec["budget"], about?: { spendKey: string; check?: string }) => Promise<{ text: string }>;
 

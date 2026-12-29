@@ -2,7 +2,7 @@
 // every call, and no tool takes a company, a person or a role. The screen's clicks call inbox_act, checked like any other call.
 import { z } from "zod";
 import type { TenantContext } from "../records/dsor/types.ts";
-import { SOURCES } from "../duties/schema.ts";
+import { SOURCES } from "../contracts/duty.ts";
 import { tell, type Today } from "../identity/today.ts";
 import { approveItem, confirmChange, decide, disconnectSource, editDraft, narrowDuty, pauseDuty, type ActionResult } from "../inbox/actions.ts";
 import { itemText, itemView, lastBrief, workList, type InboxDeps, type Viewer } from "../inbox/inbox.ts";
