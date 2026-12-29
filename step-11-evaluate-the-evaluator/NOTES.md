@@ -45,8 +45,8 @@ Five sentences, in my own words: **TO WRITE**
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
 | How often the judge may be wrong | Agreement, kappa and false passes, for each criterion | **TO WRITE** | **TO WRITE** | Me |
-| What a judge may grade at all | Style only, or also whether an answer is right | **TO WRITE** | **TO WRITE** | Me |
-| When I label again | On each new rubric or model, or on a calendar | **TO WRITE** | **TO WRITE** | Me |
+| What a judge may grade at all | Style only, or also whether an answer is right | "Judge sirf jawab ke andaz ko grade karega. Safety, format, numbers, dates aur names ki checking code karega." (from my correction, 30 December 2026) | **TO WRITE** | Me |
+| When I label again | On each new rubric or model, or on a calendar | "Rubric ya model badalne par labels dobara review honge." (from my brief, 30 December 2026) | **TO WRITE** | Me |
 | Runs for each risk level | Part III, step 02: 3 for all | Still my choice here? **TO WRITE** | **TO WRITE** | Me |
 | Budget for a live run of the evals | A number in dollars | **TO WRITE** | **TO WRITE** | Me |
 | A stranger who names a real invoice | Alert her, or put it in the inbox quietly | **TO WRITE** | **TO WRITE** | Me |
