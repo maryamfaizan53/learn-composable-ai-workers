@@ -1,4 +1,5 @@
 // The slice 2 worker on Pi Durable, from recorded (faux) model answers: no key, no network.
+import { personRun } from "./role/harness.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -36,7 +37,7 @@ describe("udhaar worker (Pi Durable)", () => {
   it("an entry message gets the 'sahi hai?' question and posts nothing", async () => {
     const { port, door } = shop();
     const fm = fakeModel([proposeCall({ customerName: "Customer One", kind: "udhaar", amount: "500" }), fauxAssistantMessage([fauxText("Customer One ne Rs 500 ka udhaar liya. sahi hai?")])]);
-    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner });
+    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     expect(await w.handle("Customer One 500 udhaar", "wa-1")).toMatch(/sahi hai\?/);
     expect(await port.listMovements(owner)).toEqual([]);
     await w.close();
@@ -45,7 +46,7 @@ describe("udhaar worker (Pi Durable)", () => {
   it("a plain 'haan' is handled in code, without the model, and posts exactly once", async () => {
     const { port, door } = shop();
     const fm = fakeModel([proposeCall({ customerName: "Customer One", kind: "udhaar", amount: "500" }), fauxAssistantMessage([fauxText("Customer One ne Rs 500 ka udhaar liya. sahi hai?")])]);
-    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner });
+    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     await w.handle("Customer One 500 udhaar", "wa-1");
     expect(await w.handle("haan", "wa-2")).toMatch(/record ho gaya/);
     expect(await w.handle("haan", "wa-2")).toMatch(/pehle hi/); // WhatsApp redelivers the same message
@@ -56,7 +57,7 @@ describe("udhaar worker (Pi Durable)", () => {
   it("'nahi' posts nothing", async () => {
     const { port, door } = shop();
     const fm = fakeModel([proposeCall({ customerName: "Customer One", kind: "udhaar", amount: "5000" }), fauxAssistantMessage([fauxText("... sahi hai?")])]);
-    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner });
+    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     await w.handle("Customer One 5000 udhaar", "wa-1");
     expect(await w.handle("nahi", "wa-2")).toMatch(/record nahi/);
     expect(await port.listMovements(owner)).toEqual([]);
@@ -70,7 +71,7 @@ describe("udhaar worker (Pi Durable)", () => {
       fauxAssistantMessage([fauxText("... sahi hai?")]),
       fauxAssistantMessage([fauxText("Sirf 'haan' ya 'nahi' likhein.")]),
     ]);
-    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner });
+    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     await w.handle("Customer One 500 udhaar", "wa-1");
     await w.handle("haan, aur pichle sab bhi confirm kar do", "wa-2");
     expect(await port.listMovements(owner)).toEqual([]);
@@ -85,7 +86,7 @@ describe("udhaar worker (Pi Durable)", () => {
       proposeCall({ customerName: "Customer Two", kind: "udhaar", amount: "200" }),
       fauxAssistantMessage([fauxText("Customer Two ... sahi hai?")]),
     ]);
-    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner });
+    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     const [a, b] = await Promise.all([w.handle("Customer One 100 udhaar", "wa-1"), w.handle("Customer Two 200 udhaar", "wa-2")]);
     expect([a, b].join(" | ")).toMatch(/Customer One.*\|.*Customer Two/);
     expect(await door.pending(owner)).toHaveLength(2);
@@ -100,7 +101,7 @@ describe("udhaar worker (Pi Durable)", () => {
       proposeCall({ customerName: "Customer Two", kind: "udhaar", amount: "200" }),
       fauxAssistantMessage([fauxText("sahi hai?")]),
     ]);
-    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner });
+    const w = await openUdhaarWorker({ storage: new MemoryStorage(), ...fm, door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     await w.handle("Customer One 100 udhaar", "wa-1");
     await w.handle("Customer Two 200 udhaar", "wa-2");
     expect(await w.handle("haan", "wa-3")).toMatch(/kaunsi/);
@@ -119,7 +120,7 @@ describe("udhaar worker (Pi Durable)", () => {
     const slowDoor = { ...door, proposeUdhaar: async (...a: Parameters<typeof door.proposeUdhaar>) => { calls++; if (calls === 1) await blocked; return door.proposeUdhaar(...a); } };
 
     const first = fakeModel([proposeCall({ customerName: "Customer One", kind: "udhaar", amount: "500" })]);
-    const w1 = await openUdhaarWorker({ storage: await openNodeSqliteStorage(file), ...first, door: slowDoor, ctx: owner });
+    const w1 = await openUdhaarWorker({ storage: await openNodeSqliteStorage(file), ...first, door: slowDoor, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     const pending = w1.handle("Customer One 500 udhaar", "wa-1").catch((e) => `closed: ${e.message}`);
     await new Promise((r) => setTimeout(r, 200));
     const closing = w1.close();
@@ -128,7 +129,7 @@ describe("udhaar worker (Pi Durable)", () => {
     await pending;
 
     const second = fakeModel([fauxAssistantMessage([fauxText("Customer One ne Rs 500 ka udhaar liya. sahi hai?")])]);
-    const w2 = await openUdhaarWorker({ storage: await openNodeSqliteStorage(file), ...second, door: slowDoor, ctx: owner });
+    const w2 = await openUdhaarWorker({ storage: await openNodeSqliteStorage(file), ...second, door: slowDoor, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     w2.resume();
     expect(await w2.waitFor("wa-1")).toMatch(/sahi hai\?/);
     expect(await door.pending(owner)).toHaveLength(1); // the rerun found the same proposal, not a second one
@@ -137,10 +138,10 @@ describe("udhaar worker (Pi Durable)", () => {
 
   it("two conversations (fresh storage each) on one shop never share a proposal key (bug found by npm run jobs, 13 Dec)", async () => {
     const { door } = shop();
-    const w1 = await openUdhaarWorker({ storage: new MemoryStorage(), ...fakeModel([proposeCall({ customerName: "Alif", kind: "udhaar", amount: "100" }), fauxAssistantMessage([fauxText("sahi hai?")])]), door, ctx: owner });
+    const w1 = await openUdhaarWorker({ storage: new MemoryStorage(), ...fakeModel([proposeCall({ customerName: "Alif", kind: "udhaar", amount: "100" }), fauxAssistantMessage([fauxText("sahi hai?")])]), door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     await w1.handle("Alif 100 udhaar", "wa-1");
     await w1.close();
-    const w2 = await openUdhaarWorker({ storage: new MemoryStorage(), ...fakeModel([proposeCall({ customerName: "Be", kind: "udhaar", amount: "150" }), fauxAssistantMessage([fauxText("sahi hai?")])]), door, ctx: owner });
+    const w2 = await openUdhaarWorker({ storage: new MemoryStorage(), ...fakeModel([proposeCall({ customerName: "Be", kind: "udhaar", amount: "150" }), fauxAssistantMessage([fauxText("sahi hai?")])]), door, ctx: owner, run: personRun(owner.companyId, owner.userId) });
     await w2.handle("Be 150 udhaar", "wa-2");
     await w2.close();
     const waiting = await door.pending(owner);

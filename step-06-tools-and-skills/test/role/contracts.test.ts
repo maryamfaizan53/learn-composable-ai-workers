@@ -17,8 +17,8 @@ test("the three schemas, as JSON Schema: a change here is a new version", () => 
   expect({ envelope: z.toJSONSchema(TenantEnvelope), contract: z.toJSONSchema(RoleContract), manifest: z.toJSONSchema(RoleManifest) }).toMatchSnapshot();
 });
 test("the generated file is what the signed files say", () => {
-  expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.0.0.yaml"));
-  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.1.0.yaml"));
+  expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.1.0.yaml"));
+  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.2.0.yaml"));
 });
 test("a manifest that asks for more than its contract stops the worker at startup", () => {
   expect(checkManifest(JOB.manifest, [JOB.contract])).toEqual([]);
@@ -40,6 +40,12 @@ test("an envelope is a person or the worker, and a duty is never a person", () =
   expect(TenantEnvelope.safeParse({ ...p, service: "worker:sunrise-bakery" }).success).toBe(false);
   expect(TenantEnvelope.safeParse({ ...workerEnvelope({ orgId: "sunrise-bakery" }), orgId: "crescent-sweets" }).success).toBe(false);
   expect(TenantEnvelope.safeParse({ ...p, note: "x" }).success).toBe(false);
+});
+test("a company that signed up has an id from Better Auth, with capital letters", () => {
+  const orgId = "xK3vQ9mZ2LpT7aBcD1eFgH5iJkLmN0oP";
+  expect(personEnvelope({ orgId, userId: "u-1" }).orgId).toBe(orgId);
+  expect(workerEnvelope({ orgId, dutyId: "watch-bills" }).service).toBe(`worker:${orgId}`);
+  for (const bad of ["", "a b", "../x", "a:b"]) expect(() => personEnvelope({ orgId: bad, userId: "u-1" })).toThrow();
 });
 test("who may do what among people is my table of Part II, word for word", () => {
   const O = ["owner"];

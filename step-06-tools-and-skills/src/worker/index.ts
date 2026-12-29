@@ -94,7 +94,7 @@ import type { Tracer } from "../observability/tracer.ts";
 import { traced, tracesRoute, type TraceEnv } from "../observability/wire.ts";
 import { personEnvelope, systemEnvelope } from "../contracts/tenant-envelope.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
-import { createRun, neonGate } from "../role/gate.ts";
+import { createRun, neonGate, type GateDeps } from "../role/gate.ts";
 import type { Door } from "../dsor/door.ts";
 import { ownsJob, type Jobs, type JobStatus } from "../process/jobs.ts";
 import { createNeonUsageLog, usageDelta } from "../usage/usage.ts";
@@ -125,9 +125,9 @@ function workflowJobs(env: Env): Jobs {
 // Step 21: one stateless MCP handler for the Worker, created once. Each request's verified tenant and door
 // reach the factory through authInfo.extra, set below after the tenant module has resolved the caller.
 const mcpHandler = createMcpHandler((c) => {
-  const extra = (c.authInfo as { extra?: { tenant: Tenant; door: Door; longWork?: any; skills?: any; entryLink?: any; inbox?: any } } | undefined)?.extra;
+  const extra = (c.authInfo as { extra?: { tenant: Tenant; door: Door; longWork?: any; gate: GateDeps; skills?: any; entryLink?: any; inbox?: any } } | undefined)?.extra;
   if (!extra) throw new Error("MCP request without a verified tenant");
-  return buildMcpServer({ door: extra.door, tenant: extra.tenant, longWork: extra.longWork, skills: extra.skills, entryLink: extra.entryLink, inbox: extra.inbox, log: (e) => console.log(JSON.stringify({ at: "mcp", ...e })) });
+  return buildMcpServer({ door: extra.door, tenant: extra.tenant, gate: extra.gate, longWork: extra.longWork, skills: extra.skills, entryLink: extra.entryLink, inbox: extra.inbox, log: (e) => console.log(JSON.stringify({ at: "mcp", ...e })) });
 }, { route: "/mcp" });
 
 export interface Env {
@@ -210,6 +210,8 @@ const WALLET_ACCOUNTS: Record<string, string> = { "test-wallet-1": TEST_SHOP }; 
 const paidGate = (db: TenantDb) => (ctx: TenantContext, today: string) => createNeonBilling(db).requirePaid(ctx, today);
 // Code review, 17 Dec 2026: logs carry an error's name only; its message can quote a phone number or a database value.
 const errName = (e: unknown) => (e instanceof Error ? e.name : "Error");
+/** The gate for work a signed-in person asks for: their role is read from the database, never from the request. */
+const personGate = (db: TenantDb): GateDeps => neonGate({ db, duties: createNeonDutyStore(db), now: () => new Date().toISOString(), roleOf: authorityFor(db).roleOf });
 const authorityFor = (db: TenantDb) => createNeonAuthority(db, { "system:close": "system", "system:wallet": "system", "system:dailylist": "system", "system:access-review": "system", "system:export": "system" });
 
 /** Every company that has signed up (Better Auth organizations). Read as the owner role: a list of ids only. */
@@ -488,6 +490,7 @@ export class Conversation extends DurableObject<Env> {
       model: modelRef(this.env.MODEL_ID, this.env.MODEL_PROVIDER),
       door,
       ctx: tenant,
+      run: createRun(personGate(db), personEnvelope({ orgId: tenant.companyId, userId: tenant.userId })),
       privacy: createPrivacy(() => port.listCustomers(tenant)), // step 31 (c): masked before the model
       onWake: (wake: Wake) => void this.#arm(wake).catch(() => this.ctx.abort("Alarm write failed")),
       onAnswered: async (entryMessageId, status) => {
@@ -861,7 +864,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
       // Step 8 (ambient): the person's inbox, when the company's sources are connected; its role is re-read per call.
       const inboxDeps = await inboxFor(env, db, t.tenant.ctx.companyId);
       const inbox = inboxDeps ? { deps: inboxDeps, roleOf: inboxRoleOf(db), today: (companyId: string) => todayFor(db, companyId) } : undefined;
-      return mcpHandler.fetch(req, { authInfo: { token: "verified-by-tenant-module", clientId: "ledger-desk", scopes: [], extra: { tenant: t.tenant, door, longWork, skills, entryLink, inbox } } as any });
+      return mcpHandler.fetch(req, { authInfo: { token: "verified-by-tenant-module", clientId: "ledger-desk", scopes: [], extra: { tenant: t.tenant, gate: personGate(db), door, longWork, skills, entryLink, inbox } } as any });
     }
     if (url.pathname === "/webhook/whatsapp" && req.method === "GET") {
       // Meta's one-time webhook check: echo the challenge only if the verify token matches ours.

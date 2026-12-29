@@ -2,9 +2,11 @@
 // The company comes from the signed-in session the host passes in, never from the question or the model.
 import { textOf } from "../results/parse.ts";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import { AssistantEntry, createRegistry, defineExtension, defineTool, Harness } from "@earendil-works/pi-durable";
-import { obj } from "@earendil-works/pi-schema";
-import { countEntriesToday, type Entry } from "../count-entries-today.ts";
+import { AssistantEntry, createRegistry, defineExtension, Harness } from "@earendil-works/pi-durable";
+import type { Entry } from "../count-entries-today.ts";
+import type { Run } from "../role/gate.ts";
+import { inProcess } from "../tools/in-process.ts";
+import { piTool } from "./tools.ts";
 
 export type ModelChoice = { provider: string; modelId: string };
 
@@ -14,32 +16,20 @@ export const INSTRUCTIONS =
   "'Aaj N entries hui.' where N is the number the tool returned. " +
   "Never guess a number, never answer about another shop, and never change anything.";
 
-/** The extension for one signed-in company. `readEntries` is the store, read-only. */
-export function ledgerExtension(companyId: string, readEntries: () => Promise<readonly Entry[]>, now: () => Date) {
-  const countTool = defineTool({
-    name: "count_entries_today",
-    description: "Counts the entries this shop recorded in today's business day (4 AM to 4 AM Karachi). Takes no input.",
-    parameters: obj({}),
-    replay: "safe", // read-only, so a call cut off by a crash may run again
-    execute: async () => {
-      const n = countEntriesToday(await readEntries(), companyId, now());
-      return { output: [{ type: "text", text: String(n) }] };
-    },
-  });
-  return defineExtension({ name: "ledger-desk", tools: [countTool] });
-}
-
 export async function openWorker(opts: {
   storage: Parameters<typeof Harness.open>[0];
   models: Parameters<typeof Harness.open>[1]["models"];
   model: ModelChoice;
-  companyId: string;
+  /** Who asks, and for which company. */
+  run: Run;
   readEntries: () => Promise<readonly Entry[]>;
   now?: () => Date;
 }) {
   const context = BACKGROUND_CONTEXT;
   const registry = createRegistry();
-  registry.install(ledgerExtension(opts.companyId, opts.readEntries, opts.now ?? (() => new Date())));
+  const e = opts.run.envelope;
+  const tools = inProcess({ ctx: { companyId: e.orgId, userId: e.userId ?? e.service! }, run: opts.run, entries: { read: opts.readEntries, now: opts.now ?? (() => new Date()) } });
+  registry.install(defineExtension({ name: "ledger-desk", tools: tools.map((t) => piTool(t)) }));
   const harness = await Harness.open(opts.storage, { models: opts.models, registry }, context);
   const root = await harness.root(context, { agent: { model: opts.model, instructions: INSTRUCTIONS, maxTurns: 3 } });
 

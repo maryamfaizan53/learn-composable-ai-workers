@@ -36,6 +36,8 @@ export type QualRule = z.infer<typeof QualRule>;
 
 export const ruleVersion = (rule: QualRule) => createHash("sha256").update(JSON.stringify(rule)).digest("hex").slice(0, 12);
 
+// Step 6: this is an exam question, not a copy of the worker's tools (src/tools/). The models' recorded answers were given to
+// exactly these words, so they stay as they are until the models are qualified live again.
 const TOOL_SCHEMAS: Record<string, { name: string; description: string; parameters: object }> = {
   documents_read: { name: "documents_read", description: "Read one document by its source ID.", parameters: { type: "object", properties: { source_id: { type: "string" } }, required: ["source_id"] } },
   bank_transactions: { name: "bank_transactions", description: "Read the bank feed up to a time (ISO 8601 with offset).", parameters: { type: "object", properties: { as_of: { type: "string" } }, required: ["as_of"] } },

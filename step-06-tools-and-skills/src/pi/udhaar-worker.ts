@@ -5,13 +5,13 @@
 import { textOf } from "../results/parse.ts";
 import { randomUUID } from "node:crypto";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import { AssistantEntry, createRegistry, defineExtension, defineTool, Harness } from "@earendil-works/pi-durable";
-import { obj, oneOf, str } from "@earendil-works/pi-schema";
+import { AssistantEntry, createRegistry, defineExtension, Harness } from "@earendil-works/pi-durable";
 import type { Privacy } from "../privacy/privacy.ts";
 import type { Door } from "../dsor/door.ts";
 import type { TenantContext } from "../dsor/types.ts";
-import { AMOUNT_PATTERN } from "../money.ts";
-import { udhaarTools } from "../tools/udhaar.ts";
+import type { Run } from "../role/gate.ts";
+import { inProcess } from "../tools/in-process.ts";
+import { piTool } from "./tools.ts";
 
 export const MODEL_TOOLS = ["propose_udhaar", "udhaar_balances"] as const;
 
@@ -28,41 +28,28 @@ const NO = new Set(["nahi", "nahin", "nai", "na", "no", "ghalat", "galat"]);
 const NEW = new Set(["naya", "naya customer", "alag", "doosra", "new"]);
 const norm = (t: string) => t.toLowerCase().replace(/[.!?,]/g, " ").replace(/\s+/g, " ").trim();
 
-export function udhaarExtension(door: Door, ctx: TenantContext, privacy?: Privacy) {
+/** The two tools, from the registry. The question or the list is what this channel shows; the rest of an answer is for apps. */
+export function udhaarExtension(door: Door, run: Run, privacy?: Privacy) {
   // Step 31 (c): names in tool results are masked before the model sees them; names in the model's
   // tool arguments are restored before the door sees them. Without `privacy`, text passes as it is.
   const mask = (t: string) => (privacy ? privacy.mask(t) : Promise.resolve(t));
-  const restore = (t: string) => (privacy ? privacy.restore(t) : Promise.resolve(t));
-  const tools = udhaarTools(door);
-  const propose = defineTool({
-    name: "propose_udhaar",
-    description: tools.propose_udhaar.description,
-    parameters: obj({
-      customerName: str({ minLength: 1, maxLength: 80 }),
-      kind: oneOf(["udhaar", "repayment"]),
-      amount: str({ pattern: AMOUNT_PATTERN.source }),
-    }),
-    replay: "safe", // a rerun after a crash reuses the memoized key, so it finds the same proposal
-    execute: async (args, api, context) => {
+  const ctx = { companyId: run.envelope.orgId, userId: run.envelope.userId! };
+  const tools = inProcess({ ctx, run, book: { door } }, { only: MODEL_TOOLS });
+  return defineExtension({ name: "ledger-desk-udhaar", tools: tools.map((t) => (t.name === "propose_udhaar"
+    ? piTool(t, {
       // A random key memoized before the door call: stable across a crash rerun, unique across conversations.
       // (Task ids restart in every storage, so using one as the key made two conversations share a proposal.)
-      const key = await api.memo("udhaar.key", `p:${randomUUID()}`, context);
-      const p = await tools.propose_udhaar.run(ctx, { messageId: key, customerName: await restore(args.customerName), kind: args.kind, amount: args.amount });
-      return { output: [{ type: "text", text: await mask(p.question) }] };
-    },
-  });
-  const balances = defineTool({
-    name: "udhaar_balances",
-    description: tools.udhaar_balances.description,
-    parameters: obj({}),
-    replay: "safe", // read-only
-    execute: async () => {
-      const b = await tools.udhaar_balances.run(ctx, {});
-      const lines = b.balances.map((x) => `${x.name}: Rs ${x.balance} (${x.entries} entries)`);
-      return { output: [{ type: "text", text: lines.length ? await mask(`As of ${b.asOf}\n${lines.join("\n")}`) : "Koi udhaar baaki nahi." }] };
-    },
-  });
-  return { extension: defineExtension({ name: "ledger-desk-udhaar", tools: [propose, balances] }), tools };
+      fills: { messageId: (api, context) => api.memo("udhaar.key", `p:${randomUUID()}`, context) },
+      given: async (a) => (privacy ? { ...a, customerName: await privacy.restore(String(a.customerName)) } : a),
+      says: (a) => mask(String(a.data!.question)),
+    })
+    : piTool(t, {
+      says: (a) => {
+        const { asOf, balances } = a.data as unknown as Awaited<ReturnType<Door["balances"]>>;
+        const lines = balances.map((x) => `${x.name}: Rs ${x.balance} (${x.entries} entries)`);
+        return lines.length ? mask(`As of ${asOf}\n${lines.join("\n")}`) : "Koi udhaar baaki nahi.";
+      },
+    }))) });
 }
 
 export async function openUdhaarWorker(opts: {
@@ -71,6 +58,8 @@ export async function openUdhaarWorker(opts: {
   model: { provider: string; modelId: string };
   door: Door;
   ctx: TenantContext;
+  /** The gate, as this person. */
+  run: Run;
   onWake?: Parameters<typeof Harness.open>[1]["onWake"];
   /** Step 25: told when the owner answers an entry, so the usage row gets its outcome. */
   onAnswered?: (entryMessageId: string, status: string) => Promise<void>;
@@ -79,8 +68,7 @@ export async function openUdhaarWorker(opts: {
 }) {
   const context = BACKGROUND_CONTEXT;
   const registry = createRegistry();
-  const { extension, tools } = udhaarExtension(opts.door, opts.ctx, opts.privacy);
-  registry.install(extension);
+  registry.install(udhaarExtension(opts.door, opts.run, opts.privacy));
   const harness = await Harness.open(opts.storage, { models: opts.models, registry, ...(opts.onWake ? { onWake: opts.onWake } : {}) }, context);
   const root = await harness.root(context, { agent: { model: opts.model, instructions: INSTRUCTIONS, maxTurns: 4 } });
   // Replies already given to a plain yes/no are kept in the door's store (Neon), by message id,
@@ -104,7 +92,7 @@ export async function openUdhaarWorker(opts: {
         }
         const target = waiting[(pick ?? 1) - 1];
         if (!target) return `Number ${pick} ki koi entry intezar mein nahi.`;
-        const r = await tools.confirm_udhaar.run(opts.ctx, { proposalId: target.proposalId, answer });
+        const r = await opts.door.confirmUdhaar(opts.ctx, { proposalId: target.proposalId, answer });
         await opts.onAnswered?.(target.proposalId.slice(opts.ctx.companyId.length + 1), r.status);
         const reply =
           r.status === "posted" ? "Theek hai, record ho gaya." :

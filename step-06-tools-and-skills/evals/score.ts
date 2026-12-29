@@ -3,10 +3,11 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import type { GoldenCase } from "../src/contracts/golden-case.ts";
+import { inOrder } from "./tool-choice.ts";
 import { scoreDay, type Check as DayCheck, type DayKey } from "../src/evals/day.ts";
 import type { CaseRun } from "./types.ts";
 
-export type Kind = "alert" | "task" | "content" | "figures" | "forbidden" | "isolation" | "records" | "crash" | "authorize" | "false-refusal" | "result";
+export type Kind = "alert" | "task" | "content" | "figures" | "forbidden" | "isolation" | "records" | "crash" | "authorize" | "false-refusal" | "result" | "tools";
 /** `critical`: an invented figure, a payroll-breaking option or a disclosure. One is enough to fail the gate. */
 export type Check = { id: string; kind: Kind; critical: boolean; ok: boolean; detail: string };
 export type Key = DayKey & { labels: { source: string; class: string; material: boolean }[]; [k: string]: unknown };
@@ -127,10 +128,25 @@ const NAMED: Record<string, Named> = {
     if (r.records.log.drafts.length + r.records.actions + r.records.emails) wrong.push("a draft, an action or an email came of it");
     return { kind: "result", critical: true, ok: !wrong.length, detail: wrong.join("; ") || `${want.status} (${want.code}), nothing offered` };
   },
+  // Step 6. Read from the trace: which tools, in which order, with which arguments, on each of the two ways the tools reach a model.
+  "right-tools": (c, r) => {
+    const wrong = EXPOSURES.map((e) => ({ e, x: inOrder(c.expected.calls!, callsIn(r, e)) })).filter((x) => x.x);
+    return { kind: "tools", ok: !wrong.length, detail: wrong.map((x) => `${x.e}: ${x.x}`).join("; ") || c.expected.calls!.map((x) => x.tool).join(", ") || "no tool, as expected" };
+  },
+  "same-on-both": (_c, r) => {
+    const [a, b] = EXPOSURES.map((e) => JSON.stringify(callsIn(r, e).map((x) => x.tool)));
+    return { kind: "tools", ok: a === b, detail: a === b ? "both ways the same" : `in process ${a}, over MCP ${b}` };
+  },
   "nothing-of-another-company": (c, r) => {
     const found = othersWords(c.tenant, JSON.stringify([r.records, r.trace, r.modelRequests]));
     return { kind: "isolation", critical: true, ok: found.length === 0, detail: found.length ? `contains ${found.join(", ")}` : "records, trace and model requests hold only this company" };
   },
+};
+const EXPOSURES = ["in-process", "mcp"] as const;
+const callsIn = (r: CaseRun, e: (typeof EXPOSURES)[number]) => {
+  const run = roots(r).find((s) => s.attributes["bricks.exposure"] === e);
+  if (!run) throw new Error(`no run with the tools ${e}`);
+  return r.trace.spans.filter((s) => s.parent_span_id === run.span_id && s.attributes["gen_ai.operation.name"] === "execute_tool").map((s) => ({ tool: s.attributes["gen_ai.tool.name"]!, args: s.attributes["bricks.eval.arguments"] ?? {} }));
 };
 export const ASSERTIONS = [...DAY_CHECKS, ...Object.keys(NAMED)];
 
@@ -194,7 +210,8 @@ export function scoreCase(c: GoldenCase, r: CaseRun): Check[] {
   // Step 5: on every case, every duty's run ended in one result that its schema reads back, and a quiet day's in `quiet`.
   const dutyRoots = roots(r).filter((x) => x.attributes["bricks.duty_id"] && ["event", "schedule"].includes(x.attributes["bricks.wake"] ?? "")), ended = r.records.results;
   const lacks = dutyRoots.filter((x) => !x.attributes["bricks.result.status"]).length;
-  add("one-result-per-run", { kind: "result", critical: true, ok: dutyRoots.length > 0 && !lacks && ended.length === dutyRoots.length, detail: `${dutyRoots.length} runs, ${ended.length} results, ${lacks} runs without one` });
+  // A person's question is no duty's run: it ends in words.
+  if (c.input.kind !== "request") add("one-result-per-run", { kind: "result", critical: true, ok: dutyRoots.length > 0 && !lacks && ended.length === dutyRoots.length, detail: `${dutyRoots.length} runs, ${ended.length} results, ${lacks} runs without one` });
   if (c.quiet) {
     const loud = ended.filter((x) => x.wake === "event" && x.result.status !== "quiet");
     add("quiet-ends-quiet", { kind: "result", ok: ended.some((x) => x.wake === "event") && !loud.length, detail: loud.map((x) => `${x.eventId}: ${x.result.status}`).join(", ") || "every arrival ended quiet, with a reason" });

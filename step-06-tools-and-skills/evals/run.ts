@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { CaseFile, type GoldenCase } from "../src/contracts/golden-case.ts";
 import { runOnPiDurable } from "./adapters/pi-durable.ts";
+import { requestOnPiDurable } from "./adapters/pi-request.ts";
 import { continued, recorder, replayed } from "../test/replay/run.ts";
 import { reportMarkdown } from "./report.ts";
 import { Results, type CaseResult } from "./results.ts";
@@ -27,7 +28,7 @@ export const recordingFile = (provider: string) => new URL(`recorded/golden/${pr
 export const loadGate = () => parse(readFileSync(new URL("gate.yaml", EVALS), "utf8"));
 
 /** The one door into any runtime: step 12 adds the runtime port behind it, step 13 a second adapter. */
-const ADAPTERS: Record<string, (c: GoldenCase, m: ModelSource) => Promise<CaseRun>> = { "pi-durable": runOnPiDurable };
+const ADAPTERS: Record<string, (c: GoldenCase, m: ModelSource) => Promise<CaseRun>> = { "pi-durable": (c, m) => (c.input.kind === "request" ? requestOnPiDurable(c, m) : runOnPiDurable(c, m)) };
 export function runCase(c: GoldenCase, adapterName: string, model: ModelSource = scriptedFor(c)): Promise<CaseRun> {
   const run = ADAPTERS[adapterName];
   if (!run) throw new Error(`no adapter is called ${adapterName}`);
@@ -41,7 +42,7 @@ const read = (file: URL | string, what: string) => {
   return r.data.cases;
 };
 /** Folders under evals/cases/ in the golden format; Part II's own suites keep theirs until a step converts them. */
-export const SUITES = ["golden", "observability", "authorize", "output"];
+export const SUITES = ["golden", "observability", "authorize", "output", "tool-choice"];
 export function loadCases(): GoldenCase[] {
   const cases = SUITES.flatMap((s) => {
     const dir = new URL(`cases/${s}/`, EVALS);
@@ -118,7 +119,7 @@ export function fromRecording(provider: string): Source {
 }
 
 /** Asks a live model through the model port, stops before the call that would start at or over the budget, keeps every answer. */
-export function live(provider: string, model: string, budgetUsd: number, make: (tenant: string) => Promise<ModelSource["answers"]>, usage: NonNullable<ModelSource["usage"]>): Source & { recording: GoldenRecording; stopped: () => boolean } {
+export function live(provider: string, model: string, budgetUsd: number, make: (tenant: string) => Promise<ModelSource["answers"]>, usage: NonNullable<ModelSource["usage"]>, harness?: (tenant: string) => Promise<ModelSource["harness"]>): Source & { recording: GoldenRecording; stopped: () => boolean } {
   if (!(budgetUsd > 0)) throw new Error("a live run needs --budget, in dollars, that I approved");
   const recording: GoldenRecording = { provider, model, recordedAt: new Date().toISOString(), costUsd: 0, runs: [] };
   let stopped = false; // kept here, because the worker's queue retries an error and reports it in its own words
@@ -132,6 +133,8 @@ export function live(provider: string, model: string, budgetUsd: number, make: (
     return x;
   };
   return { evidence: "measured", provider, model, recording, stopped: () => stopped, for: async (c, n) => {
+    // A request case runs a whole harness, so the budget is looked at before each one, not before each call of a model.
+    if (c.input.kind === "request") return { provider, model, usage, answers: scriptedFor(c).answers, harness: await guard(async () => { if (!harness) throw new Error("this live source has no harness"); return harness(c.tenant); })() };
     const answers = ((recording.runs[n] ??= {})[c.tenant] ??= {});
     const m = await make(c.tenant);
     const guarded = { classify: guard(m.classify), propose: guard(m.propose), ask: guard(m.ask) };
@@ -141,11 +144,11 @@ export function live(provider: string, model: string, budgetUsd: number, make: (
 
 async function liveSource(provider: string, budget: number) {
   // Loaded only here: nothing else in this file can reach a provider.
-  const [{ liveModel, MODEL }, { createMemoryOutboundLog }, { tokenBill }, { sourcesOf }] = await Promise.all([import("../scripts/replay.ts"), import("../src/models/outbound-log.ts"), import("../src/evals/day.ts"), import("../scripts/reference-day-level0.ts")]);
+  const [{ liveHarness, liveModel, MODEL }, { createMemoryOutboundLog }, { tokenBill }, { sourcesOf }] = await Promise.all([import("../scripts/replay.ts"), import("../src/models/outbound-log.ts"), import("../src/evals/day.ts"), import("../scripts/reference-day-level0.ts")]);
   if (!(provider in MODEL)) throw new Error(`no provider is called ${provider}`);
   const p = provider as keyof typeof MODEL;
   const log = createMemoryOutboundLog();
-  return live(p, MODEL[p], budget, (tenant) => liveModel(p, log, () => sourcesOf(tenant), tenant), () => tokenBill(log.rows));
+  return live(p, MODEL[p], budget, (tenant) => liveModel(p, log, () => sourcesOf(tenant), tenant), () => tokenBill(log.rows), (tenant) => liveHarness(p, log, tenant));
 }
 
 /** A scripted baseline stands in until the first live one. */
@@ -159,6 +162,8 @@ async function main() {
   const old = new URL("baseline.json", EVALS);
   if (baseline && existsSync(old) && mayNotReplace(Results.parse(JSON.parse(readFileSync(old, "utf8"))))) throw new Error("the original live baseline stays: use --report for a new report");
   let cases = [...loadCases(), ...loadHoldout(process.env.HOLDOUT_FILE)];
+  // The recorded live answers are from before step 6, and they aren't for a harness with tools.
+  if (arg("--from-recording")) cases = cases.filter((c) => c.input.kind !== "request");
   if (only) cases = cases.filter((c) => c.id === only);
   if (!cases.length) throw new Error(`no case is called ${only}`);
   const k = Number(arg("--k") ?? loadGate().k);

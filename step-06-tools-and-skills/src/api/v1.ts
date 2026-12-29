@@ -1,9 +1,9 @@
 // A small API for the slice (step 20), under /api/v1. Every route: tenant module first (person, company
-// and role from the verified session, re-checked in the database), then the shared tool, which calls the
+// and role from the verified session, re-checked in the database), then the
 // door, which checks the role contract again. No route takes a company id: one in the URL, a header or
 // the body is ignored, and an unknown field in the body is refused by the tool's strict schema.
 import { Refused, type Door } from "../dsor/door.ts";
-import { udhaarTools } from "../tools/udhaar.ts";
+import { ConfirmInput, ProposeInput } from "../tools/book.ts";
 import { resolveTenant, type SessionSource } from "../tenant/tenant.ts";
 import type { Authority } from "../dsor/authority.ts";
 import type { LinkStore } from "../channels/whatsapp/links.ts";
@@ -26,15 +26,14 @@ export async function apiV1(deps: ApiDeps, req: Request): Promise<Response> {
   const t = await resolveTenant(deps.sessions, deps.authority, req);
   if (!t.ok) return json(t.status, { error: t.reason });
   const { ctx, role } = t.tenant;
-  const tools = udhaarTools(deps.door);
   try {
-    if (req.method === "GET" && url.pathname === "/api/v1/balances") return json(200, await tools.udhaar_balances.run(ctx, {}));
+    if (req.method === "GET" && url.pathname === "/api/v1/balances") return json(200, await deps.door.balances(ctx));
     if (req.method === "GET" && url.pathname === "/api/v1/pending") {
       if (!may(role, "udhaar_pending")) return json(403, { error: "not allowed" });
       return json(200, { pending: await deps.door.pending(ctx) });
     }
-    if (req.method === "POST" && url.pathname === "/api/v1/udhaar/propose") return json(200, await tools.propose_udhaar.run(ctx, await req.json()));
-    if (req.method === "POST" && url.pathname === "/api/v1/udhaar/confirm") return json(200, await tools.confirm_udhaar.run(ctx, await req.json()));
+    if (req.method === "POST" && url.pathname === "/api/v1/udhaar/propose") return json(200, await deps.door.proposeUdhaar(ctx, ProposeInput.parse(await req.json())));
+    if (req.method === "POST" && url.pathname === "/api/v1/udhaar/confirm") return json(200, await deps.door.confirmUdhaar(ctx, ConfirmInput.parse(await req.json())));
     if (req.method === "POST" && url.pathname === "/api/v1/feedback" && deps.feedback) {
       if (!may(role, "send_feedback")) return json(403, { error: "not allowed" });
       await deps.feedback.add(ctx, await req.json(), role === "staff" ? "staff" : "owner");

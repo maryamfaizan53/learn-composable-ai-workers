@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer } from "../src/mcp/server.ts";
+import { buildMcpServer } from "../test/role/harness.ts";
 import { createDoor } from "../src/dsor/door.ts";
 import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
 import { createMemoryAuthority } from "../src/dsor/authority.ts";

@@ -32,4 +32,4 @@ export type CaseRun = { trace: Trace; records: Records; sourcesReturned: string[
 
 export type Usage = { tokensIn: number; tokensOut: number; costUsd: number };
 /** Where a trial's model answers come from. `usage` is the running total, so each call's share is the difference. */
-export type ModelSource = { provider: string; model: string; answers: DayModel; usage?: () => Usage };
+export type ModelSource = { provider: string; model: string; answers: DayModel; usage?: () => Usage; /** Step 6: the model itself, for a case that needs a whole harness. Scripted when absent. */ harness?: { models: any; model: { provider: string; modelId: string } } };

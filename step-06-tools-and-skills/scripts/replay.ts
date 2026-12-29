@@ -11,6 +11,7 @@
 // uses (watch-bills, classify-events, morning-brief). It stops before a run when the bill so far reached --budget.
 // A limit stops it with the answers so far: the same command goes on, giving the interrupted day its own answers again.
 // The database is a fresh one in this process, with the real migrations and row-level security; Neon isn't touched.
+import { memoryRun } from "../test/role/harness.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MemoryStorage } from "@earendil-works/pi-durable";
@@ -41,6 +42,14 @@ export const BRIEF_QUESTION = "My morning brief: the balance, what is due this w
 const arg = (f: string) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : undefined);
 const count = (f: string) => { const n = Number(arg(f)); if (!Number.isInteger(n) || n < 0) throw new Error(`${f} needs a whole number`); return n; };
 
+/** The model itself, for an eval that needs a whole harness (step 6). Its answers are counted in the same log. */
+export async function liveHarness(provider: Provider, log: ReturnType<typeof createMemoryOutboundLog>, tenant: string) {
+  const ref = { provider, modelId: MODEL[provider] };
+  const port = createPort({ config: adapterConfigFromEnv(process.env), policy: ANY_PROVIDER, log, routes: { "morning-brief": ref }, isQualified: qualifiedBy(loadRecords(), loadRule()) });
+  const r = await port.route("morning-brief", tenant);
+  if (!r.ok) throw new Error(`no live run, nothing was spent: ${r.refusal.detail}`);
+  return { models: port.modelsFor({ companyId: tenant, duty: "morning-brief" }), model: ref };
+}
 export async function liveModel(provider: Provider, log: ReturnType<typeof createMemoryOutboundLog>, sourcesFor: () => Promise<SourcesClient> = sunriseSources, tenant: string = DAY.tenant): Promise<DayModel> {
   const ref = { provider, modelId: MODEL[provider] };
   const port = createPort({ config: adapterConfigFromEnv(process.env), policy: ANY_PROVIDER, log, routes: Object.fromEntries(DUTIES.map((d) => [d, ref])), isQualified: qualifiedBy(loadRecords(), loadRule()) });
@@ -56,7 +65,7 @@ export async function liveModel(provider: Provider, log: ReturnType<typeof creat
     ask: async (asOf, budget) => {
       const sources = await sourcesFor();
       try {
-        const r = await wait(() => askLevel0({ storage: new MemoryStorage(), models: port.modelsFor({ companyId: tenant, duty: "morning-brief" }), model: ref, sources, asOf, question: BRIEF_QUESTION, requestId: `brief-${crypto.randomUUID()}`, budget: { ...BRIEF_RUN, maxTurns: budget.model_requests_per_run } }), (x) => (x.stoppedBy === "error" ? { kind: "provider-error", detail: x.error ?? "" } : undefined), true);
+        const r = await wait(() => askLevel0({ storage: new MemoryStorage(), models: port.modelsFor({ companyId: tenant, duty: "morning-brief" }), model: ref, sources, run: memoryRun(tenant, "morning-brief"), asOf, question: BRIEF_QUESTION, requestId: `brief-${crypto.randomUUID()}`, budget: { ...BRIEF_RUN, maxTurns: budget.model_requests_per_run } }), (x) => (x.stoppedBy === "error" ? { kind: "provider-error", detail: x.error ?? "" } : undefined), true);
         return { text: r.answer || `The brief could not be written (${r.stoppedBy}).` };
       } finally {
         await sources.close();

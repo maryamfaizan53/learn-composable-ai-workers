@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { createMcpHandler } from "agents/mcp/server";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { buildMcpServer } from "../../src/mcp/server.ts";
+import { buildMcpServer } from "../role/harness.ts";
 import { A, world } from "../tenant/helpers.ts";
 
 async function connectOver(mode: "auto" | "legacy", caps: Record<string, unknown> = {}, opts: { role?: string; entryLink?: (c: any, id: string) => Promise<string> } = {}) {

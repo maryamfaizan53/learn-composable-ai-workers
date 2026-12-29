@@ -1,5 +1,6 @@
 // Step 31 canaries: unique made-up personal values are planted in an owner's message, then searched for
 // in everything the model was sent. Recorded (faux) model answers: no key, no network.
+import { personRun } from "../role/harness.ts";
 import { describe, expect, it } from "vitest";
 import { createModels, fauxAssistantMessage, fauxProvider, fauxText, fauxToolCall } from "@earendil-works/pi-ai";
 import { MemoryStorage } from "@earendil-works/pi-durable";
@@ -35,7 +36,7 @@ describe("canaries: what the model is sent", () => {
     const models = createModels(); models.setProvider(faux.provider);
     const m = faux.getModel();
     const w = await openUdhaarWorker({
-      storage: new MemoryStorage(), models, model: { provider: m.provider, modelId: m.id }, door, ctx: owner,
+      storage: new MemoryStorage(), models, model: { provider: m.provider, modelId: m.id }, door, ctx: owner, run: personRun(owner.companyId, owner.userId),
       privacy: createPrivacy(() => port.listCustomers(owner)),
     });
     const reply = await w.handle(`${CANARY_NAME} ko 500 udhaar diya, number ${CANARY_PHONE}`, "wa-1");

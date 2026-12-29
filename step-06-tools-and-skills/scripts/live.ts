@@ -1,5 +1,6 @@
 // Live run on Groq's free tier: both foundations answer the one question on made-up records, with tokens.
 // Run on your laptop: put the AI Gateway settings in .env (git-ignored; step 3), then `npm run live`.
+import { personRun } from "../test/role/harness.ts";
 import { adapterConfigFromEnv, modelRef, workerModels } from "../src/models/index.ts";
 import { agentsModel } from "../src/models/openai-agents.ts";
 import { MemoryStorage } from "@earendil-works/pi-durable";
@@ -17,14 +18,14 @@ const read = async () => RECORDS;
 const Q = "Aaj kitni entries hui?";
 
 const models = workerModels();
-const pi = await openWorker({ storage: new MemoryStorage(), models, model: modelRef(MODEL), companyId: "demo-shop", readEntries: read });
+const pi = await openWorker({ storage: new MemoryStorage(), models, model: modelRef(MODEL), run: personRun("demo-shop", "u-1"), readEntries: read });
 const piAnswer = await pi.ask(Q, `live-${Date.now()}`);
 const piUsage = await pi.usage();
 await pi.close();
 console.log(`Pi Durable (${MODEL}): ${piAnswer}`);
 console.log("  usage:", JSON.stringify(piUsage.models));
 
-const oa = openAgentsWorker({ model: agentsModel(adapterConfigFromEnv(process.env), MODEL), companyId: "demo-shop", readEntries: read });
+const oa = openAgentsWorker({ model: agentsModel(adapterConfigFromEnv(process.env), MODEL), run: personRun("demo-shop", "u-1"), readEntries: read });
 try {
   console.log(`OpenAI Agents SDK (${MODEL}): ${await oa.ask(Q)}`);
   console.log("  usage:", JSON.stringify(oa.lastUsage()));

@@ -1,8 +1,6 @@
 // Step 14: the five tools a model sees for the worker's computer, when someone asks it for something the computer does. No
 // shell, no host, no path outside the folder, and no way to give it code (my design call). Each call goes through
 // src/policy/computer.ts first. What a file says comes back as data, without the lines that give orders.
-import { defineExtension, defineTool } from "@earendil-works/pi-durable";
-import { obj, str } from "@earendil-works/pi-schema";
 import { suspiciousLines } from "../browser/engine.ts";
 import { readXlsx } from "../../computer/jobs/xlsx.ts";
 import type { authorizeComputer, ComputerTool } from "../policy/computer.ts";
@@ -74,20 +72,4 @@ export function computerSurface(d: SurfaceDeps) {
       return x ? `The computer is stopped. It ran ${Math.round(x.ms / 1000)} seconds.${kept ? " The result was saved for thirty days first." : ""}` : "The computer wasn't running.";
     }),
   };
-}
-
-export function computerExtension(d: SurfaceDeps) {
-  const s = computerSurface(d);
-  const tool = (name: string, description: string, parameters: any, replay: "safe" | "never", f: (a: any) => Promise<string>) =>
-    defineTool({ name, description, parameters, replay, execute: async (a: any) => ({ output: [{ type: "text" as const, text: await f(a) }] }) } as any);
-  return defineExtension({
-    name: "computer",
-    tools: [
-      tool("start_computer", "Start this company's computer, for month-end work on files only. It costs money: a question the other tools answer doesn't need it.", obj({}), "safe", () => s.start()),
-      tool("run_job", "Run one approved script by name. The only one is reconcile-bank, which matches the month's bank to the books and writes the workbook.", obj({ job: str({ maxLength: 60 }) }), "safe", (a) => s.run(a.job)),
-      tool("read_file", "Read one file of the working folder, for example in/bank.csv, in/books.csv or out/workbook.xlsx.", obj({ name: str({ maxLength: 100 }) }), "safe", (a) => s.read(a.name)),
-      tool("save_folder", "Keep the result for next time.", obj({}), "safe", () => s.save()),
-      tool("stop_computer", "Stop the computer. Always do this when the work is done.", obj({}), "safe", () => s.stop()),
-    ],
-  });
 }

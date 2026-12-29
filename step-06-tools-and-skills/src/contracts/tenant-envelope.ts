@@ -5,9 +5,10 @@ import { z } from "zod";
 
 export const ENVELOPE_VERSION = 1;
 const Id = z.string().min(1).max(512);
-export const Org = z.string().regex(/^[a-z0-9-]{3,64}$/);
+/** A company's id as the sign-in gives it. Better Auth makes ids with capital letters, so they are allowed. */
+export const Org = z.string().regex(/^[A-Za-z0-9-]{3,64}$/);
 /** The worker's own identity at one company, or a scheduled process of Ledger Desk. Never a person. */
-export const Service = z.string().regex(/^(worker|system):[a-z0-9-]{3,64}$/);
+export const Service = z.string().regex(/^(worker|system):[A-Za-z0-9-]{3,64}$/);
 
 export const TenantEnvelope = z
   .strictObject({

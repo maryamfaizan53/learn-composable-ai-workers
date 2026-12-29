@@ -2,7 +2,10 @@
 // through any route. Written before the API (red first), then made to pass by the tenant module.
 import { describe, expect, it } from "vitest";
 import { apiV1 } from "../../src/api/v1.ts";
-import { udhaarTools } from "../../src/tools/udhaar.ts";
+import { z } from "zod";
+import { udhaarTools, personRun } from "../role/harness.ts";
+import { inProcess } from "../../src/tools/in-process.ts";
+import { TOOLS } from "../../src/tools/registry.ts";
 import { A, B, req, world } from "./helpers.ts";
 
 async function seedB(w: ReturnType<typeof world>) {
@@ -64,12 +67,10 @@ describe("cross-tenant: the company comes from the session only", () => {
   });
   it("the worker, asked by A for B's records, has no way to name B: no tool takes a company", async () => {
     const w = world(); await seedB(w);
-    const t = udhaarTools(w.door);
-    for (const tool of Object.values(t)) {
-      const shape = Object.keys((tool.input as any).shape);
-      expect(shape.some((k) => /company|tenant|org/i.test(k))).toBe(false);
-    }
-    expect(() => t.udhaar_balances.input.parse({ companyId: "shop-b" })).toThrow();
-    expect((await t.udhaar_balances.run(A, {})).balances).toEqual([]);
+    // Every tool there is, not only the credit book's: the registry is the whole list.
+    for (const t of TOOLS) expect(JSON.stringify(z.toJSONSchema(t.input, { io: "input" })).match(/"(company|tenant|org)[^"]*":/i), t.name).toBeNull();
+    const t = inProcess({ ctx: A, run: personRun(A.companyId, A.userId), book: { door: w.door } }).find((x) => x.name === "udhaar_balances")!;
+    expect(await t.execute({ companyId: "shop-b" })).toMatchObject({ isError: true });
+    expect((await t.execute({})).data).toMatchObject({ balances: [] });
   });
 });

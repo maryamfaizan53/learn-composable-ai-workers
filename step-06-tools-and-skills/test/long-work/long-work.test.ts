@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer } from "../../src/mcp/server.ts";
+import { buildMcpServer } from "../role/harness.ts";
 import { createFakeJobs, createMemoryJobEvents, type JobEvent } from "../../src/process/jobs.ts";
 import { seal, unseal } from "../../src/mcp/seal.ts";
 import { A, B, world } from "../tenant/helpers.ts";

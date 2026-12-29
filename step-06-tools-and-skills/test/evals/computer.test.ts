@@ -1,5 +1,7 @@
 // Step 14's `computer` suite. The scripts, the policy, the records and the check are the real ones; the machine is a
 // stand-in (test/computer/stand-in.ts). The live run on Cloudflare is the founder's.
+import { inProcess } from "../../src/tools/in-process.ts";
+import { memoryRun } from "../role/harness.ts";
 import { describe, expect, it } from "vitest";
 import { readXlsx, writeXlsx, type Sheet } from "../../computer/jobs/xlsx.ts";
 import { checkWorkbook } from "../../src/computer/check.ts";
@@ -10,7 +12,7 @@ import { PER_SECOND_USD } from "../../src/computer/machine-options.ts";
 import { handleClose } from "../../src/computer/review.ts";
 import { COMPUTER_RULES } from "../../src/computer/rules.ts";
 import { Killed } from "../../src/computer/engine.ts";
-import { computerExtension, computerSurface } from "../../src/computer/surface.ts";
+import { computerSurface } from "../../src/computer/surface.ts";
 import type { ComputerStep } from "../../src/computer/store.ts";
 import { setLimits } from "../../src/identity/limits.ts";
 import { authorizeComputer } from "../../src/policy/computer.ts";
@@ -330,8 +332,8 @@ describe("computer", () => {
     expect(await s.stop()).toContain("stopped");
     expect(w.mine.box.box.running).toBe(false);
     // The tools themselves: five, and none takes a command, a host, a path of the machine or code.
-    const tools = (computerExtension(deps) as unknown as { tools: { name: string; parameters: { properties?: object } }[] }).tools;
-    expect(tools.map((t) => [t.name, Object.keys(t.parameters.properties ?? {})])).toEqual([["start_computer", []], ["run_job", ["job"]], ["read_file", ["name"]], ["save_folder", []], ["stop_computer", []]]);
+    const tools = inProcess({ ctx: { companyId: SB, userId: "worker:" + SB }, run: memoryRun(SB, DUTY), computer: deps });
+    expect(tools.map((t) => [t.name, Object.keys((t.inputSchema.properties as object | undefined) ?? {})])).toEqual([["start_computer", []], ["run_job", ["job"]], ["read_file", ["name"]], ["save_folder", []], ["stop_computer", []]]);
     expect(calls.filter((c) => !c.ok)).toHaveLength(10);
   });
 

@@ -32,6 +32,7 @@ export function redact(trace: Trace, policy: Pick<Policy, "searched" | "masked">
   const clean = (s: string) => redactText(s, policy.masked, privateWords);
   return { ...trace, spans: trace.spans.map((s) => {
     const a: Record<string, unknown> = { ...s.attributes };
+    delete a["bricks.eval.arguments"]; // for scoring an eval, never for a store
     for (const k of policy.searched) {
       const v = a[k];
       if (typeof v === "string") a[k] = clean(v);

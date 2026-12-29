@@ -2,8 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer, type CallLog } from "../../src/mcp/server.ts";
-import { udhaarTools } from "../../src/tools/udhaar.ts";
+import { buildMcpServer } from "../role/harness.ts";
+import { type CallLog } from "../../src/mcp/server.ts";
+import { udhaarTools } from "../role/harness.ts";
 import { A, A_STAFF, B, world } from "../tenant/helpers.ts";
 
 type Answer = "yes" | "no" | "new_customer" | "decline";

@@ -1,4 +1,4 @@
-// The trace contract (step 2), version 1; step 3 added optional attributes only; step 4 made the manifest version required. Every runtime's events are turned into these spans, and every score is read
+// The trace contract (step 2), version 1; step 3 added optional attributes only; step 4 made the manifest version required; step 6 added the exposure, and a tool's arguments in an eval. Every runtime's events are turned into these spans, and every score is read
 // from them and from the records, never from a runtime's own event format.
 // Names come from the OpenTelemetry generative AI conventions where one exists, at the commit below; the rest are
 // `bricks.*`. An unknown attribute is refused, so no prompt, answer or tool result can slip into a trace.
@@ -53,6 +53,10 @@ export const Attributes = z.strictObject({
   "bricks.acted": z.boolean().optional(), // it took or proposed something with consequences: a task, an alert, an approved action
   "bricks.waited_ms": z.number().nonnegative().optional(), // from the event's arrival to this run's start
   "bricks.run_kind": z.enum(["live", "eval"]).optional(),
+  /** Step 6: how the tools reached the model in this run. */
+  "bricks.exposure": z.enum(["in-process", "mcp"]).optional(),
+  /** Step 6: what a tool was called with, in an eval only. The exporter drops it, so the store never sees one. */
+  "bricks.eval.arguments": z.record(z.string(), z.unknown()).optional(),
   // Filled in by later bricks: optional now, required from the step that adds them.
   "bricks.adapter": z.string().min(1).optional(), // step 12
 });
@@ -81,6 +85,7 @@ export const Trace = z.strictObject({ version: z.literal(TRACE_VERSION), semconv
   trace.spans.forEach((s, i) => {
     const a = s.attributes;
     if (a["bricks.org_id"] !== org) bad(i, "attributes", "one trace carries one company");
+    if (a["bricks.eval.arguments"] && a["bricks.run_kind"] !== "eval") bad(i, "attributes", "a live run never keeps a tool's arguments");
     const parent = s.parent_span_id === null ? undefined : ids.get(s.parent_span_id);
     if (s.parent_span_id !== null && !parent) bad(i, "parent_span_id", "no such span");
     if (parent && parent.trace_id !== s.trace_id) bad(i, "trace_id", "not its parent's trace");

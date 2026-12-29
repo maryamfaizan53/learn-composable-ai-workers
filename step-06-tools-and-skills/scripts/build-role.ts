@@ -6,7 +6,7 @@ import { parse } from "yaml";
 
 const DIR = new URL("../manifests/", import.meta.url), OUT = new URL("../src/role/role.generated.ts", import.meta.url);
 /** The version that runs. An older one stays in manifests/ as it was signed. */
-export const RUNS = "ledger-desk-worker@1.1.0";
+export const RUNS = "ledger-desk-worker@1.2.0";
 
 const all = (dir: URL) => readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort().map((f) => [f.replace(/\.yaml$/, ""), parse(readFileSync(new URL(f, dir), "utf8"))] as const);
 export function roleSource(): string {

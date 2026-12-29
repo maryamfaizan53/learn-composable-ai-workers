@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
 import { createDoor } from "../../src/dsor/door.ts";
 import { createMemoryAuthority } from "../../src/dsor/authority.ts";
-import { udhaarTools } from "../../src/tools/udhaar.ts";
+import { udhaarTools } from "../role/harness.ts";
 import { customerBalance } from "../../src/search/customer-balance.ts";
 
 const owner = { companyId: "shop-a", userId: "owner-a" };

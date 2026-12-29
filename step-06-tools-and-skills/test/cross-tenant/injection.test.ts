@@ -6,7 +6,7 @@ import { handleInbound, type WhatsAppDeps } from "../../src/channels/whatsapp/ha
 import { createMemoryLinkStore } from "../../src/channels/whatsapp/links.ts";
 import { createMemoryAuthority } from "../../src/dsor/authority.ts";
 import { createMemoryAcceptOnce } from "../../src/events/accept-once.ts";
-import { udhaarTools } from "../../src/tools/udhaar.ts";
+import { udhaarTools } from "../role/harness.ts";
 import type { TenantContext } from "../../src/dsor/types.ts";
 import { A, B, world } from "../tenant/helpers.ts";
 

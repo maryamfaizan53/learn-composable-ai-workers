@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer } from "../../src/mcp/server.ts";
+import { buildMcpServer } from "../role/harness.ts";
 import { SHARED_SKILLS } from "../../src/skills/shared.ts";
 import { A, world } from "../tenant/helpers.ts";
 
@@ -39,7 +39,7 @@ describe.skipIf(!existsSync(root))("venture/plugin", () => {
     }
   });
   it("bundles the same using-ledger-desk text the server serves, and never the unsigned business-or-personal skill", () => {
-    expect(read("skills/using-ledger-desk/SKILL.md")).toBe(SHARED_SKILLS.find((s) => s.path === "using-ledger-desk")!.files["SKILL.md"]);
+    expect(read("skills/using-ledger-desk/SKILL.md")).toBe(SHARED_SKILLS.find((s) => s.name === "using-ledger-desk")!.text);
     expect(readdirSync(new URL("skills/", root))).toEqual(["using-ledger-desk"]);
   });
 });

@@ -1,4 +1,5 @@
 // Pi Durable worker, on recorded (faux) model answers: no key, no network.
+import { personRun } from "./role/harness.ts";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,7 +32,7 @@ describe("Pi Durable worker", () => {
       fauxAssistantMessage([fauxToolCall("count_entries_today", {})], { stopReason: "toolUse" }),
       fauxAssistantMessage([fauxText("Aaj 2 entries hui.")]),
     ]);
-    const w = await openWorker({ storage: new MemoryStorage(), models, model, companyId: "company-a", readEntries: async () => RECORDS, now: NOW });
+    const w = await openWorker({ storage: new MemoryStorage(), models, model, run: personRun("company-a", "u-1"), readEntries: async () => RECORDS, now: NOW });
     expect(await w.ask("Aaj kitni entries hui?", "q-1")).toBe("Aaj 2 entries hui.");
     await w.close();
   });
@@ -44,7 +45,7 @@ describe("Pi Durable worker", () => {
     const slowRead = async () => { calls++; if (calls === 1) await blocked; return RECORDS; };
 
     const first = fakeModel([fauxAssistantMessage([fauxToolCall("count_entries_today", {})], { stopReason: "toolUse" })]);
-    const w1 = await openWorker({ storage: await openNodeSqliteStorage(file), ...first, companyId: "company-a", readEntries: slowRead, now: NOW });
+    const w1 = await openWorker({ storage: await openNodeSqliteStorage(file), ...first, run: personRun("company-a", "u-1"), readEntries: slowRead, now: NOW });
     const pending = w1.ask("Aaj kitni entries hui?", "q-crash").catch((e) => `closed: ${e.message}`);
     await new Promise((r) => setTimeout(r, 200)); // the tool is now running
     const closing = w1.close(); // the "crash": the process lets go mid-tool
@@ -53,7 +54,7 @@ describe("Pi Durable worker", () => {
     await pending;
 
     const second = fakeModel([fauxAssistantMessage([fauxText("Aaj 2 entries hui.")])]);
-    const w2 = await openWorker({ storage: await openNodeSqliteStorage(file), ...second, companyId: "company-a", readEntries: slowRead, now: NOW });
+    const w2 = await openWorker({ storage: await openNodeSqliteStorage(file), ...second, run: personRun("company-a", "u-1"), readEntries: slowRead, now: NOW });
     w2.resume();
     const answer = await w2.waitFor("q-crash");
     expect(await pending).toMatch(/closed/); // the first process never answered

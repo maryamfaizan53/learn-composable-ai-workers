@@ -9,8 +9,8 @@ import { itemView, itemText, lastBrief, workList, type InboxDeps, type Viewer } 
 import { confirmChange, decide, disconnectSource, editDraft, narrowDuty, pauseDuty } from "../../src/inbox/actions.ts";
 import { alertText, assertSafeAlert, Leak, whatsappAlert } from "../../src/inbox/whatsapp.ts";
 import { handleInbox, page } from "../../src/inbox/web.ts";
-import { INBOX_URI } from "../../src/inbox/mcp.ts";
-import { buildMcpServer } from "../../src/mcp/server.ts";
+import { INBOX_URI } from "../../src/tools/inbox.ts";
+import { buildMcpServer } from "../role/harness.ts";
 import type { InboxRole } from "../../src/inbox/views.ts";
 import { fakeSources } from "../duties/harness.ts";
 import { CS, SB, world, type World } from "../triggers/world.ts";

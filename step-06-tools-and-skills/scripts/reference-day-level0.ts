@@ -5,6 +5,7 @@
 //                                            and that adapter's settings in .env; every request in the outbound log)
 //   --only id,id                             records just those cases and keeps the rest of the last recording
 // The worker reaches the sources only over MCP, through the sources Worker's own fetch with a caller token.
+import { memoryRun } from "../test/role/harness.ts";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -80,7 +81,7 @@ async function record() {
       for (let attempt = 1; attempt <= 4; attempt++) {
         attempts = attempt;
         const sources = await sunriseSources();
-        run = await askLevel0({ storage: new MemoryStorage(), models, model: modelRef(modelId, provider), sources, asOf: SUITE.as_of, question: c.question, requestId: `${c.id}-${randomUUID()}` });
+        run = await askLevel0({ storage: new MemoryStorage(), models, model: modelRef(modelId, provider), sources, run: memoryRun("sunrise-bakery", "morning-brief"), asOf: SUITE.as_of, question: c.question, requestId: `${c.id}-${randomUUID()}` });
         await sources.close();
         // A per-day limit won't lift in 30 seconds: stop the whole recording and keep the answers already good.
         if (/requests per day|RPD|tokens per day|TPD/i.test(run.error ?? "")) {

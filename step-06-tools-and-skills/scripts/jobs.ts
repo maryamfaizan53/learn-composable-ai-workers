@@ -1,6 +1,7 @@
 // Fifty made-up jobs through the slice 2 worker on Groq, to price it (step 18, docs/cost-report.md).
 // Run on your laptop: `npm run jobs` (AI Gateway settings in .env; with DATABASE_URL set it writes to Neon dev
 // under a fresh made-up company id, otherwise to the in-memory fake). Made-up names only.
+import { personRun } from "../test/role/harness.ts";
 import { randomUUID } from "node:crypto";
 import { modelRef, workerModels } from "../src/models/index.ts";
 import { MemoryStorage } from "@earendil-works/pi-durable";
@@ -41,7 +42,7 @@ const totals: Record<string, Tally> = {};
 let k = 0;
 for (const job of jobs) {
   k++;
-  const w = await openUdhaarWorker({ storage: new MemoryStorage(), models, model: modelRef(modelId), door, ctx });
+  const w = await openUdhaarWorker({ storage: new MemoryStorage(), models, model: modelRef(modelId), door, ctx, run: personRun(ctx.companyId, ctx.userId) });
   const before = (await door.pending(ctx)).length;
   let reply = "";
   try {

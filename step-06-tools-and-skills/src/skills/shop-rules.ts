@@ -3,6 +3,7 @@
 // version is ever served. The limit is guidance the skill gives the AI app, not a control in the door:
 // a limit the door enforces would be a KSoR control, approved by the expert (not built).
 import { z } from "zod";
+import type { SkillFile } from "../contracts/skill.ts";
 import type { TenantDb } from "../db/types.ts";
 import type { TenantContext } from "../dsor/types.ts";
 import { AMOUNT_PATTERN, fromPaisa, toPaisa } from "../money.ts";
@@ -24,6 +25,10 @@ export function checkRules(input: ShopRulesInput) {
 }
 
 export const SKILL_NAME = "shop-rules";
+export const SHOP_RULES_URI = `skill://ledger-desk/shop/${SKILL_NAME}/SKILL.md`;
+const describe = (r: ShopRules) => `This shop's own udhaar rules, set and approved by the shop's owner (version ${r.version}). Use whenever you propose an udhaar entry or answer a question about who may get udhaar in this shop.`;
+/** The owner's approved rules as a skill. The document it encodes is the owner's own, one version for one version. */
+export const shopRulesSkill = (r: ShopRules): SkillFile => ({ name: SKILL_NAME, description: describe(r), metadata: { version: String(r.version), ksor_document: SKILL_NAME, ksor_version: String(r.version) }, uri: SHOP_RULES_URI, text: renderShopRules(r) });
 /** The skill's SKILL.md, built from the approved settings. Plain text from the owner, set in a list. */
 export function renderShopRules(r: ShopRules): string {
   const limit = r.udhaarLimit
@@ -32,9 +37,11 @@ export function renderShopRules(r: ShopRules): string {
   const rules = r.rules.length ? r.rules.map((x) => `- ${x.replace(/\s+/g, " ")}`).join("\n") : "- None yet.";
   return `---
 name: ${SKILL_NAME}
-description: This shop's own udhaar rules, set and approved by the shop's owner (version ${r.version}). Use whenever you propose an udhaar entry or answer a question about who may get udhaar in this shop.
+description: ${describe(r)}
 metadata:
   version: "${r.version}"
+  ksor_document: ${SKILL_NAME}
+  ksor_version: "${r.version}"
 ---
 
 # This shop's rules (version ${r.version})

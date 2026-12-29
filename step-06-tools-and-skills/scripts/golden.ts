@@ -1,6 +1,7 @@
 // Five golden questions on made-up records (step 16): the Pi worker on a main model and an economy model,
 // switched only through its model setting. Scored by code: the answer must be exactly "Aaj N entries hui."
 // Run on your laptop: `npm run golden` (needs the AI Gateway settings in .env).
+import { personRun } from "../test/role/harness.ts";
 import { modelRef, workerModels } from "../src/models/index.ts";
 import { MemoryStorage } from "@earendil-works/pi-durable";
 import { openWorker } from "../src/pi/worker.ts";
@@ -23,7 +24,7 @@ for (const modelId of MODELS) {
   let right = 0;
   let cost = 0;
   for (const c of CASES) {
-    const w = await openWorker({ storage: new MemoryStorage(), models, model: modelRef(modelId), companyId: "shop", readEntries: async () => c.records, now: () => NOW });
+    const w = await openWorker({ storage: new MemoryStorage(), models, model: modelRef(modelId), run: personRun("shop", "u-1"), readEntries: async () => c.records, now: () => NOW });
     const answer = await w.ask(c.question, `golden-${c.id}`);
     const usage = Object.values((await w.usage()).models)[0] as { cost?: { total?: number } } | undefined;
     cost += usage?.cost?.total ?? 0;

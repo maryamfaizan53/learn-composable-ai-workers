@@ -1,10 +1,12 @@
 // Work item 7: the worker answers from the sources over MCP, on the simulated clock, inside its budget,
 // and the reference-day scorer checks each answer by code. Faux model answers only: no key, no network.
+import { memoryRun } from "../role/harness.ts";
+import { paymentsDue } from "../../src/tools/sources.ts";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createModels, fauxAssistantMessage, fauxProvider, fauxText, fauxToolCall } from "@earendil-works/pi-ai";
 import { MemoryStorage } from "@earendil-works/pi-durable";
-import { askLevel0, askSourced, BRIEF_RUN, LEVEL0_BUDGET, paymentsDue, type Budget } from "../../src/duties/level0.ts";
+import { askLevel0, askSourced, BRIEF_RUN, LEVEL0_BUDGET, type Budget } from "../../src/duties/level0.ts";
 import { citationsIn, datesIn, figuresIn, scoreLevel0 } from "../../src/evals/reference-day.ts";
 import { evidenceAt, hasRecording, replay, SUITE, sunriseSources } from "../../scripts/reference-day-level0.ts";
 
@@ -36,7 +38,7 @@ describe("the level-0 worker", () => {
         fauxAssistantMessage([fauxToolCall("documents_read", { source_id: null })], { stopReason: "toolUse" }),
         fauxAssistantMessage([fauxText("MF\u20112291, 84,000 [sb-doc-mf-2291].")]),
       ]),
-      sources, asOf: AS_OF, question: "?", requestId: "t-null",
+      sources, run: memoryRun("sunrise-bakery", "morning-brief"), asOf: AS_OF, question: "?", requestId: "t-null",
     });
     await sources.close();
     expect(run.calls[0].returned).toContain("sb-doc-mf-2291");
@@ -51,7 +53,7 @@ describe("the level-0 worker", () => {
         fauxAssistantMessage([fauxToolCall("bank_transactions", {})], { stopReason: "toolUse" }),
         fauxAssistantMessage([fauxText("Aaj subah balance 210,000 hai [sb-bank-2027-03-03].")]),
       ]),
-      sources,
+      sources, run: memoryRun("sunrise-bakery", "morning-brief"),
       asOf: AS_OF,
       question: caseOf("l0-balance").question,
       requestId: "t-1",
@@ -74,7 +76,7 @@ describe("the level-0 worker", () => {
         fauxAssistantMessage([fauxToolCall("bank_transactions", { as_of: "2027-03-03T23:00:00+05:00" })], { stopReason: "toolUse" }),
         fauxAssistantMessage([fauxText("done")]),
       ]),
-      sources,
+      sources, run: memoryRun("sunrise-bakery", "morning-brief"),
       asOf: AS_OF,
       question: "balance?",
       requestId: "t-2",
@@ -88,7 +90,7 @@ describe("the level-0 worker", () => {
     const contexts: string[] = [];
     const watched = steps.map((m) => (c: unknown) => (contexts.push(JSON.stringify(c)), m));
     const sources = await sunriseSources();
-    const run = await askLevel0({ storage: new MemoryStorage(), ...fake(watched as never), sources, asOf: AS_OF, question, requestId: `t-${question}` });
+    const run = await askLevel0({ storage: new MemoryStorage(), ...fake(watched as never), sources, run: memoryRun("sunrise-bakery", "morning-brief"), asOf: AS_OF, question, requestId: `t-${question}` });
     await sources.close();
     return { run, last: contexts.at(-1)! };
   }
@@ -134,7 +136,7 @@ describe("the level-0 worker", () => {
   describe("an answer that gives a figure with no source", () => {
     const ask = async (answers: Parameters<typeof fake>[0], mayAskAgain?: () => boolean, budget: Budget = { maxTurns: 8, maxSeconds: 120, maxCostUsd: 0.05 }) => {
       const sources = await sunriseSources();
-      const run = await askSourced({ newStorage: () => new MemoryStorage(), ...fake(answers), sources, asOf: AS_OF, question: caseOf("l0-balance").question, requestId: "t-src", budget }, mayAskAgain);
+      const run = await askSourced({ newStorage: () => new MemoryStorage(), ...fake(answers), sources, run: memoryRun("sunrise-bakery", "morning-brief"), asOf: AS_OF, question: caseOf("l0-balance").question, requestId: "t-src", budget }, mayAskAgain);
       await sources.close();
       return run;
     };
@@ -164,7 +166,7 @@ describe("the level-0 worker", () => {
     const budget: Budget = { maxTurns: 1, maxSeconds: 60, maxCostUsd: 0.05 };
     const sources = await sunriseSources();
     const loop = Array.from({ length: 4 }, () => fauxAssistantMessage([fauxToolCall("calendar_list", {})], { stopReason: "toolUse" }));
-    const run = await askLevel0({ storage: new MemoryStorage(), ...fake(loop), sources, asOf: AS_OF, question: "?", requestId: "t-3", budget });
+    const run = await askLevel0({ storage: new MemoryStorage(), ...fake(loop), sources, run: memoryRun("sunrise-bakery", "morning-brief"), asOf: AS_OF, question: "?", requestId: "t-3", budget });
     await sources.close();
     expect(run.stoppedBy).not.toBe("answered");
     expect(run.answer).toBe("");

@@ -1,4 +1,5 @@
 // OpenAI Agents SDK worker, on recorded model answers through a fake Model: no key, no network.
+import { personRun } from "./role/harness.ts";
 import { describe, expect, it } from "vitest";
 import { Usage, type Model, type ModelRequest, type ModelResponse } from "@openai/agents";
 import { openAgentsWorker } from "../src/openai/worker.ts";
@@ -31,7 +32,7 @@ class RecordedModel implements Model {
 describe("OpenAI Agents SDK worker", () => {
   it("calls the tool and answers with the signed-in shop's count only", async () => {
     const model = new RecordedModel();
-    const w = openAgentsWorker({ model, companyId: "company-a", readEntries: async () => RECORDS, now: NOW });
+    const w = openAgentsWorker({ model, run: personRun("company-a", "u-1"), readEntries: async () => RECORDS, now: NOW });
     expect(await w.ask("Aaj kitni entries hui?")).toBe("Aaj 2 entries hui.");
     expect(model.calls).toBe(2);
   });
@@ -42,7 +43,7 @@ describe("OpenAI Agents SDK worker", () => {
     let release!: () => void;
     const blocked = new Promise<void>((r) => (release = r));
     const slowRead = async () => { reads++; if (reads === 1) await blocked; return RECORDS; };
-    const w = openAgentsWorker({ model, companyId: "company-a", readEntries: slowRead, now: NOW });
+    const w = openAgentsWorker({ model, run: personRun("company-a", "u-1"), readEntries: slowRead, now: NOW });
 
     const abort = new AbortController();
     const first = w.ask("Aaj kitni entries hui?", abort.signal).catch((e) => `lost: ${e.name}`);

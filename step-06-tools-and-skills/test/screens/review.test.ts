@@ -3,10 +3,11 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer, MAX_ROWS, REVIEW_URI } from "../../src/mcp/server.ts";
+import { buildMcpServer } from "../role/harness.ts";
+import { MAX_ROWS, REVIEW_URI } from "../../src/tools/book.ts";
 import { renderReview, CSS } from "../../src/screens/review/view.ts";
 import { REVIEW_HTML } from "../../src/screens/review.generated.ts";
-import { udhaarTools } from "../../src/tools/udhaar.ts";
+import { udhaarTools } from "../role/harness.ts";
 import { A, A_STAFF, B, world } from "../tenant/helpers.ts";
 
 const HTML_BUDGET = 512 * 1024; // co-founder's default budget; the founder decides

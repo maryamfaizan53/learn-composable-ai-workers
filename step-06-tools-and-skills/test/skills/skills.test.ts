@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer } from "../../src/mcp/server.ts";
-import { createMemoryShopRulesStore, createNeonShopRulesStore, renderShopRules, type ShopRulesStore } from "../../src/skills/shop-rules.ts";
-import { createLedgerSkillSource, SHOP_RULES_URI } from "../../src/skills/source.ts";
+import { buildMcpServer } from "../role/harness.ts";
+import { createMemoryShopRulesStore, createNeonShopRulesStore, renderShopRules, SHOP_RULES_URI, type ShopRulesStore } from "../../src/skills/shop-rules.ts";
+import { createLedgerSkillSource } from "../../src/skills/source.ts";
 import { SHARED_SKILLS } from "../../src/skills/shared.ts";
 import { createMemoryConnectRules, mayConnect } from "../../src/tenant/connect-rules.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
@@ -31,13 +31,13 @@ const RULES = { udhaarLimit: "5000", rules: ["Naye customer ko 1000 se zyada udh
 describe("shared skills", () => {
   it("a shared skill that is a draft (not signed or not approved) is never served", async () => {
     // Today: using-ledger-desk is approved by the founder; business-or-personal waits for an accountant's signature.
-    expect(SHARED_SKILLS.find((s) => s.path === "business-or-personal")!.approved).toBeNull();
+    expect(SHARED_SKILLS.find((s) => s.name === "business-or-personal")!.approved).toBeNull();
     const { skills } = await connect(createMemoryShopRulesStore(), A, "owner");
     expect(skills.supported).toBe(true);
     expect((await skills.list()).skills.map((s) => s.uri)).toEqual(["skill://ledger-desk/using-ledger-desk/SKILL.md"]);
   });
   it("once approved, a shared skill is listed and its file verifies against the digest", async () => {
-    const shared = [{ ...SHARED_SKILLS[0]!, approved: { by: "founder" as const, on: "2026-12-16" } }];
+    const shared = [{ ...SHARED_SKILLS.find((s) => s.name === "using-ledger-desk")!, approved: { by: "founder" as const, on: "2026-12-16", version: "1" } }];
     const src = createLedgerSkillSource({ shared, shopRules: async () => undefined });
     const { skills } = await src.list({}, {} as any);
     expect(skills.map((s) => s.uri)).toEqual(["skill://ledger-desk/using-ledger-desk/SKILL.md"]);

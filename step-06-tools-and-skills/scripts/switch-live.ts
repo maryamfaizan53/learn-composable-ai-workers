@@ -3,6 +3,7 @@
 //   npm run switch:live -- --from workers-ai --to groq-gateway --budget 0.05      changes provider at 08:15
 //   npm run switch:live -- --prohibit groq-gateway --budget 0.05                  groq first in every route, but not allowed
 // Then: npm run zero-bytes -- --run <the file it wrote> --prohibited groq-gateway
+import { memoryRun } from "../test/role/harness.ts";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { MemoryStorage } from "@earendil-works/pi-durable";
 import { parse, stringify } from "yaml";
@@ -73,7 +74,7 @@ async function main() {
       await checkpoint(cp, { companyId: DAY.tenant, duty: "morning-brief" }, m);
       const sources = await sunriseSources();
       try {
-        const r = await waits[m.provider](() => askLevel0({ storage: new MemoryStorage(), models: port.modelsFor({ companyId: DAY.tenant, duty: "morning-brief" }), model: m, sources, asOf, question: BRIEF_QUESTION, requestId: `brief-${crypto.randomUUID()}`, budget: { ...BRIEF_RUN, maxTurns: b.model_requests_per_run } }), (x) => (x.stoppedBy === "error" ? { kind: "provider-error", detail: x.error ?? "" } : undefined), true);
+        const r = await waits[m.provider](() => askLevel0({ storage: new MemoryStorage(), models: port.modelsFor({ companyId: DAY.tenant, duty: "morning-brief" }), model: m, sources, run: memoryRun(DAY.tenant, "morning-brief"), asOf, question: BRIEF_QUESTION, requestId: `brief-${crypto.randomUUID()}`, budget: { ...BRIEF_RUN, maxTurns: b.model_requests_per_run } }), (x) => (x.stoppedBy === "error" ? { kind: "provider-error", detail: x.error ?? "" } : undefined), true);
         return { text: r.answer || `The brief could not be written (${r.stoppedBy}).` };
       } finally {
         await sources.close();

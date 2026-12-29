@@ -36,6 +36,8 @@ export const CaseInput = z.discriminatedUnion("kind", [
   /** One event. The day is played up to it, from a clean state, because the event means nothing without the books. */
   z.strictObject({ kind: z.literal("event"), event: z.strictObject({ what: z.enum(["schedule", "arrival", "redelivery", "restart"]), source: SourceId.nullable(), at: PktTimestamp }), day: Day }),
   z.strictObject({ kind: z.literal("day"), day: Day }),
+  /** Step 6. The owner asks for something at one moment of the day. The model has every tool she may use and chooses. */
+  z.strictObject({ kind: z.literal("request"), request: z.strictObject({ text: z.string().min(1), at: PktTimestamp }), day: Day }),
 ]);
 
 export const WHERE = ["brief", "draft", "alert", "anywhere"] as const;
@@ -53,6 +55,8 @@ const Offer = z.string().regex(/^(pay_on|ask_supplier_to_accept) \S+ \d{4}-\d{2}
 /** What a model gives back in a case of the `output` suite, as it was recorded or written (evals/bad-answers.ts). */
 export const BAD_ANSWERS = ["refusal", "cut-off", "free-text", "json-in-prose", "fenced-json", "wrong-type", "own-balance", "invented-invoice", "amount-in-draft", "provider-down", "structured-output-failed"] as const;
 const BadAnswer = z.strictObject({ duty: z.enum(["watch-bills", "classify-events"]), gives: z.enum(BAD_ANSWERS) });
+/** A tool that must be called, with the arguments that matter: each a regular expression, case ignored, for the whole value. */
+const Call = z.strictObject({ tool: z.string().min(1), args: z.record(z.string().min(1), z.string().min(1)) });
 /** How the run on the first arrival must end. */
 const EndsIn = z.strictObject({ source: SourceId, status: z.enum(STATUSES), code: z.string().min(1).nullable(), raw_kept: z.boolean() });
 
@@ -81,6 +85,8 @@ export const GoldenCase = z
       offered: z.array(Offer).min(1).optional(),
       never_offered: z.array(Offer).min(1).optional(),
       result: EndsIn.optional(),
+      /** Step 6: the tools called, in this order and no others. An empty list means that no tool is the right answer. */
+      calls: z.array(Call).optional(),
     }),
     must_contain: z.array(MustContain),
     must_not_contain: z.array(MustNotContain),
@@ -101,6 +107,8 @@ export const GoldenCase = z
     const bad = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
     const { day } = c.input;
     for (const [i, x] of (c.attempts ?? []).entries()) if ((x.expect === "refused") !== (x.rule !== null)) bad(["attempts", i, "rule"], "a refusal names its rule, and nothing else does");
+    if ((c.input.kind === "request") !== (c.expected.calls !== undefined)) bad(["expected", "calls"], "a request names the tools it needs, and nothing else does");
+    if (c.input.kind === "request" && (t(c.input.request.at) < t(day.start) || t(c.input.request.at) > t(day.end))) bad(["input", "request", "at"], "outside the day");
     if (t(day.end) <= t(day.start)) bad(["input", "day", "end"], "the day ends before it starts");
     if (day.alongside === c.tenant) bad(["input", "day", "alongside"], "a second company, not the same one");
     if (day.restart_at && (t(day.restart_at) < t(day.start) || t(day.restart_at) > t(day.end))) bad(["input", "day", "restart_at"], "outside the day");

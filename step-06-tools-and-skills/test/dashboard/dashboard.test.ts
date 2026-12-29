@@ -2,10 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { buildMcpServer, DASHBOARD_URI } from "../../src/mcp/server.ts";
+import { buildMcpServer } from "../role/harness.ts";
+import { DASHBOARD_URI } from "../../src/tools/book.ts";
 import { buildDashboard, dashboardText, Layout } from "../../src/dashboard/parts.ts";
 import { DASHBOARD_HTML } from "../../src/screens/dashboard.generated.ts";
-import { udhaarTools } from "../../src/tools/udhaar.ts";
+import { udhaarTools } from "../role/harness.ts";
 import { A, A_STAFF, B, world } from "../tenant/helpers.ts";
 
 const NOW = new Date("2026-12-14T10:00:00Z"); // the helpers' door clock: 14 Dec in Karachi

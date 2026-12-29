@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
 import { createDoor, type Door } from "../src/dsor/door.ts";
 import { createMemoryAuthority } from "../src/dsor/authority.ts";
-import { udhaarTools } from "../src/tools/udhaar.ts";
+import { personRun, udhaarTools } from "./role/harness.ts";
+import { inProcess } from "../src/tools/in-process.ts";
 
 const owner = { companyId: "shop-a", userId: "owner-a" };
 const staff = { companyId: "shop-a", userId: "staff-a" };
@@ -160,8 +161,9 @@ describe("door (named after DSoR requirements; not a conformance claim)", () => 
   });
 
   it("tool inputs never carry a company: a companyId in the input is rejected", async () => {
-    const { tools } = setup();
-    await expect(tools.udhaar_balances.run(owner, { companyId: "shop-b" } as any)).rejects.toThrow();
+    const { door } = setup();
+    const t = inProcess({ ctx: owner, run: personRun(owner.companyId, owner.userId), book: { door } });
+    for (const x of t) expect(await x.execute({ companyId: "shop-b" }), x.name).toMatchObject({ isError: true });
   });
 });
 
