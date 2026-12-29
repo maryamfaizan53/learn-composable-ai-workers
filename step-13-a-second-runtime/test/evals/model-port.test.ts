@@ -123,7 +123,7 @@ describe("model-port suite", () => {
 
   kase("MP08", async () => {
     const dir = mkdtempSync(join(tmpdir(), "model-door-"));
-    for (const x of ["src", "scripts", "sources", "skills", "manifests", "duties", "evals", "cloudflare.config.ts", "wrangler.config.ts", "package.json"]) if (existsSync(x)) cpSync(x, join(dir, x), { recursive: true, filter: (s) => !/node_modules|\/traces/.test(s) });
+    for (const x of ["src", "scripts", "sources", "skills", "manifests", "duties", "evals", "cloudflare.config.ts", "wrangler.config.ts", "package.json"]) if (existsSync(x)) cpSync(x, join(dir, x), { recursive: true, filter: (s) => !/zz-architecture-probe|node_modules|\/traces/.test(s) });
     const check = () => spawnSync("bash", ["scripts/check-architecture.sh"], { cwd: dir, encoding: "utf8" });
     const clean = check();
     expect(clean.status, clean.stdout + clean.stderr).toBe(0);

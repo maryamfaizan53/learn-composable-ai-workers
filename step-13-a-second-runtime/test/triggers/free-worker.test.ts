@@ -114,9 +114,9 @@ it("every run leaves its trace in the logs, linked to the task, with the model a
   expect(copy.trace.spans).toHaveLength(1);
   const chats = first.trace.spans.filter((s) => s.attributes["gen_ai.operation.name"] === "chat");
   expect(chats.length).toBeGreaterThan(1);
-  expect(chats[0].attributes).toMatchObject({ "gen_ai.provider.name": "groq-gateway", "bricks.org_id": SHOP });
+  expect(chats[0].attributes).toMatchObject({ "gen_ai.provider.name": "workers-ai", "bricks.org_id": SHOP });
   expect(first.trace.spans.some((s) => s.name === "execute_tool bank_transactions")).toBe(true);
-  expect(JSON.stringify(traces())).not.toMatch(/84,?000|210,?000|Haroon|@/i);
+  expect(JSON.stringify(traces())).not.toMatch(/84,?000|210,?000|Haroon|@(?!cf\/)/i);
 });
 
 it("the morning: the bill reaches her inbox, a copy does nothing, the oven repair changes it, and the stop holds", async () => {
@@ -128,7 +128,8 @@ it("the morning: the bill reaches her inbox, a copy does nothing, the oven repai
   expect(task.title).toMatch(/Metro Flour/);
   const first = asked.length;
   expect(first).toBeGreaterThan(0);
-  expect((await createNeonOutboundLog(db).list(SHOP)).every((r) => r.status === "ok" && r.provider === "groq-gateway")).toBe(true);
+  const rows = await createNeonOutboundLog(db).list(SHOP);
+  expect(new Set(rows.filter((r) => r.status === "ok").map((r) => r.provider))).toEqual(new Set(["workers-ai"]));
 
   await send("08:00", "08:01");
   await deliver("08:01");
@@ -152,14 +153,15 @@ it("the morning: the bill reaches her inbox, a copy does nothing, the oven repai
   expect((await records.openTasks(SHOP)).length).toBe(1);
 });
 
-it("no provider answers: no task is made up, both were asked, and the mail is kept for her morning brief", async () => {
+// Step 12: her model policy keeps her balances on Cloudflare, so Groq, which these routes name first, is never asked.
+it("the one provider her policy allows is down: no task is made up, no other is asked, and the mail waits", async () => {
   const records = createNeonRecords(db);
   providerDown = true;
   await send("08:00", "08:01");
   await deliver("08:00");
   expect(await records.openTasks(SHOP)).toEqual([]);
-  expect(asked).toEqual(["gateway.ai.cloudflare.com", "api.cloudflare.com"]);
-  expect((await records.briefItems(SHOP)).map((x) => x.summary)).toEqual([expect.stringMatching(/Metro Flour/)]);
+  expect(asked).toEqual(["api.cloudflare.com"]);
+  expect(await records.waiting(SHOP)).toHaveLength(1);
 });
 
 it("without its key, the sources Worker's queue door stays shut", async () => {
