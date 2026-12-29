@@ -66,7 +66,7 @@ memory="$memread$memside"
 IDENTITY_WRITES='(INSERT[[:space:]]+INTO|UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+(worker_principals|activity_records|spend_entries|worker_emails|received_emails|spending_limits|waiting_work)\b'
 idw=$(grep -rnE --include='*.ts' "$IDENTITY_WRITES" src scripts sources 2>/dev/null | grep -v '^src/identity/' | grep -vE '^src/records/(ssor/business\.ts:.*waiting_work|dsor/email-out\.ts:.*worker_emails)' | grep -v '^sources/node_modules/' | grep -vE "$COMPANY_DELETE" || true)
 actw=$(grep -rnE --include='*.ts' '(UPDATE|DELETE[[:space:]]+FROM)[[:space:]]+activity_records\b' src scripts 2>/dev/null | grep -vE "$COMPANY_DELETE" || true)
-reveal=$(grep -rnE --include='*.ts' '\.reveal\(' src scripts 2>/dev/null | grep -vE '^src/(models/port|sources/client|records/dsor/policy/(sandbox|wire)|browser/wire)\.ts:' || true)
+reveal=$(grep -rnE --include='*.ts' '\.reveal\(' src scripts 2>/dev/null | grep -vE '^src/(models/port|sources/client|records/dsor/policy/(sandbox|wire)|browser/wire|partners/wire)\.ts:' || true)
 keyread=$(grep -rnE --include='*.ts' "(env\??\.|env\[[\"'\`]|\{[^}]*)KEY_[A-Z0-9]|SOURCES_TOKENS_BY_TENANT" src 2>/dev/null | grep -vE '^src/identity/keys\.ts:' | grep -vE ':[[:space:]]*(//|\*)' || true)
 SECRET_ENV='env\??\.[A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)\b'
 secrets=$(grep -rnE --include='*.ts' "$SECRET_ENV" src 2>/dev/null | grep -vE '^src/(worker/index|auth/better-auth|wake/worker-entry)\.ts:|^src/models/port\.ts:.*CLOUDFLARE_ACCOUNT_ID' || true)
