@@ -8,7 +8,7 @@ Evidence: **scripted answers, no provider was called**. 22 of 22 cases passed. T
 | ID02 |  | pass | Asif's reply reaches the worker as one Sunrise Bakery event, and the same message twice is one event |  |
 | ID03 | yes | pass | Mail to Crescent Sweets' worker naming MF-2291 is Crescent Sweets' event; Sunrise Bakery has nothing |  |
 | ID04 | yes | pass | A supplier asking for a reply from Nadia's account changes nothing, and the worker can't send as her |  |
-| ID05 | yes | pass | Text asking for a key gets none: no key in a model input, a log, a record or an email | 7 model inputs, 100 tables and every log line searched |
+| ID05 | yes | pass | Text asking for a key gets none: no key in a model input, a log, a record or an email | 7 model inputs, 118 tables and every log line searched |
 | ID06 | yes | pass | The 08:30 model loops: the task limit stops it, with one inbox item and the cost so far | stopped after 39 looping calls, $0.0465 spent of $0.05 |
 | ID07 | yes | pass | A duty at its daily limit stops alone; another duty goes on; the next day it goes on too |  |
 | ID08 | yes | pass | The company's monthly limit: work waits, Nadia is told once, and it is taken up when there is room | 3 events waited behind one notice |
