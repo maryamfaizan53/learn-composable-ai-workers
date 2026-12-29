@@ -102,3 +102,7 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Ek safety test pass hua tha, lekin us test ke paas check karne ke liye data hi nahi tha. Is se samajh aaya ke empty test bhi dangerous ho sakta hai.
 > * Hard: Dono runtimes par 264/264 results sahi thay, lekin answers pehle se likhe hue thay. Is liye ye live model ki performance prove nahi karte.
 > * Next: Canary release ka process aur stop rules clearly define karne hain.
+
+Corrected the same day, after Claude's check. This replaces "Learned" above:
+
+> Ek safety test fail hua kyun ke us ke paas check karne ke liye data hi nahi tha. Isi failure se pata chala ke test mein required evidence na hona bhi ek serious problem hai.
