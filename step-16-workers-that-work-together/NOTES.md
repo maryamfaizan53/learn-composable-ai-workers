@@ -17,3 +17,68 @@ Every row marked **Claude, provisional** is waiting for me: I asked to go on wit
 | Which worker says so | the model asks with a tool, code sees it in the checked options | Code | The fact is already in the record, so no model has to notice it | Claude, provisional |
 
 What would change my mind about the first row: TO WRITE (mine).
+
+### Claude's challenge to these choices
+
+Questions for me, not answers.
+
+- The sender always owns the task. If the bills worker is switched off while the close worker works, who reads the answer?
+- Four hours is long on closing day and short on a Sunday. Should the time depend on the day of the month?
+- Only a bill that leaves the approved run is handed over. Would Imran also want to hear when one comes back into it?
+- If a third worker comes, does each one still talk to each other one, or is that the day for a coordinator?
+
+## What was built
+
+- **The contract**, `src/contracts/handoff.ts`, version 1. It names the task, its revision and the kind of work. It never carries facts or a permission.
+- **Sending**, `src/handoff/send.ts`. The run asks `authorize`, the door writes the handoff on the task's record, and only then is it queued. A model never touches the queue.
+- **Taking**, `src/handoff/take.ts`. The message must equal the row in the company's own record. Then event intake, the stops, the deadline, the hops, the revision, the money and the receiver's own `authorize`, in that order.
+- **The wait**, `src/handoff/wait.ts`. A Workflow waits for the answer until the deadline, then a person is told once.
+- **The close worker**, `src/close/`. Its own contract, manifest, duty and result. It asks no model, and its deployed file holds none of the bills worker's duties, sources, browser or vendors (a test reads the file's list).
+- **The dead-letter queues** are read by the bills worker, because the task is its own. Their owner by name: **TO WRITE** (mine).
+- A company says which workers it has: `npm run company:worker -- sunrise-bakery close-worker on`.
+
+## One change, two workers, one trace
+
+At 08:30 on the reference day the oven repair takes MF-2291 out of Friday's payment run.
+
+| Time | Worker | Span | Trace | Follows |
+| --- | --- | --- | --- | --- |
+| 08:30 | ledger-desk-worker/1.9.0 | `invoke_agent watch-bills` | 87173eb0-d0ec-4fa8-8ba3-1f8242b551df | |
+| 08:31 | close-worker/1.0.0 | `invoke_agent keep-checklist` | the same | 87173eb0d0ec4fa8 |
+
+The handoff carried `traceparent: 00-87173eb0d0ec4fa88ba31f8242b551df-87173eb0d0ec4fa8-01`. The task's record says: "08:30 ledger-desk-worker to close-worker, on revision 2: MF-2291 left the run of 2027-03-05; done at 08:31".
+
+## The two drills, simulated
+
+Both ran in the suite, on a simulated clock and queue. **On staging: still to do**, with me.
+
+| Drill | What happened | Times |
+| --- | --- | --- |
+| HO13: the close worker is down | Two handoffs waited. When it came back, the old one was refused as out of date and the new one was done once | Down 08:31 to 08:41, done at 08:41 |
+| HO14: a handoff that fails every time | One try and five more, then the dead-letter queue. The owner got one line, and a second delivery added none | The first try at 08:31 |
+
+## Found while building
+
+- **A handoff could still be done at the minute of its deadline,** after the owner had heard that nobody answered. The receiver now reads the record's state as well as the clock.
+- **Asking again after a refusal said "sent".** It now gives back the refusal that is on the record.
+- **The approval ladder of step 8 was missing from the Worker's list of exports** in `cloudflare.config.ts`. A deploy would have failed on it, or left it out. It is added here. Steps 8 to 15 still have the gap.
+- **`npm run role:build` couldn't build a new contract**, because it loaded the old one first. It now writes, checks, and puts the old files back when the check fails.
+- **The Role Contract asked every worker for a rule about money.** The close worker touches none, so an empty list is allowed for a worker that neither offers nor acts.
+
+## Proofs (Claude ran these on 29 December 2026)
+
+RESULTS
+
+**Not proven yet**
+
+- Nothing is deployed: no queue, no Workflow, no live URL, no staging drill and no Neon branch `bricks-step-16`.
+- The Workflow's wait was tested with a stand-in for Cloudflare's steps.
+- The close worker asks no model, so "on the second runtime" shows that its runs start and end there. It says nothing about a model's answers.
+- Nobody has signed the close worker's contract, and Imran hasn't read a note.
+- **Full suite: still to come,** in one run after the last step.
+
+## Reflection
+
+What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+
+My hours: **TO WRITE**
