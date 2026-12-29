@@ -1,7 +1,17 @@
 # Mock A: what I missed
 
-**TO WRITE, by me, after the sitting is scored.** The cause is **knowledge**, **reading** or **time**. Question numbers only: no question's text and no option's text goes in here.
+**The first version, 29 December 2026: 61 of 70 (87.1 percent).** By domain: 10 of 10, 8 of 11, 10 of 10, 9 of 10, 6 of 8, 11 of 12, 7 of 9. The scores of the two versions can't be compared. The second version: not sat yet.
+
+**TO WRITE, by me, for the cause and what I know now.** The cause is **knowledge**, **reading** or **time**. Question numbers only: no question's text and no option's text goes in here.
 
 | Question | Objective | Cause | The step and section I went back to | What I know now |
 | --- | --- | --- | --- | --- |
-| TO WRITE | | | | |
+| 5 | 5.3 | TO WRITE | Step 14, Key concepts (to do) | TO WRITE |
+| 8 | 5.1 | TO WRITE | Step 13, Key concepts (to do) | TO WRITE |
+| 16 | 7.2 | TO WRITE | Step 20, Key concepts (to do) | TO WRITE |
+| 24 | 2.2 | TO WRITE | Step 2, Key concepts (to do) | TO WRITE |
+| 31 | 6.1 | TO WRITE | Step 15, Key concepts (to do) | TO WRITE |
+| 32 | 7.1 | TO WRITE | Step 20, Key concepts (to do) | TO WRITE |
+| 41 | 2.4 | TO WRITE | Step 11, Key concepts (to do) | TO WRITE |
+| 56 | 2.3 | TO WRITE | Step 2, Key concepts (to do) | TO WRITE |
+| 63 | 4.4 | TO WRITE | Step 8, Key concepts (to do) | TO WRITE |
