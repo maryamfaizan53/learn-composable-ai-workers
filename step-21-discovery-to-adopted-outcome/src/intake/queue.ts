@@ -5,7 +5,7 @@
 // valid envelope is never retried: it is acknowledged and counted as rejected.
 import { SourceBroken, SourceDown } from "../sources/client.ts";
 import { BROKEN, brokenEntry } from "../sources/broken.ts";
-import { DUTY as BILLS, onBankRow, onMessage, type BillsDeps, type Event } from "../duties/bills.ts";
+import { DUTY as BILLS, onBankRow, onMessage, paperDisagrees, type BillsDeps, type Event } from "../duties/bills.ts";
 import { open, type Envelope } from "./envelope.ts";
 import type { IntakeLog } from "./log.ts";
 import { receive } from "./receive.ts";
@@ -25,6 +25,7 @@ import { errorType, type Tracer } from "../observability/tracer.ts";
 import { failed, gravest, quiet, review, sealed, type RoleResult } from "../results/make.ts";
 import type { ResultStore } from "../results/store.ts";
 import { taskIdFor } from "../duties/bills.ts";
+import { BRIEF } from "../inbox/interrupt/classes.ts";
 import type { DutyRuns } from "../duties/runs.ts";
 import { RunStopped } from "../contracts/runtime-port.ts";
 
@@ -262,6 +263,13 @@ async function handleKnown(env: Envelope, d: IntakeDeps, seen: Seen): Promise<Ou
       await bills.records.events.decide(env.tenant, key, decision("quarantine", "quarantined", ["put aside: it showed signs of an attack"]));
       await bills.records.events.done(env.tenant, key);
       return "quarantined";
+    }
+    const differs = env.kind === "document_change" && item.source_id ? await paperDisagrees(bills, item.source_id, now) : undefined;
+    if (differs) {
+      const sourceId = item.source_id!;
+      await bills.records.events.decide(env.tenant, key, { sourceId, summary: item.summary ?? "", arrivedAt: item.at ?? env.arrived_at, decidedAt: now, class: BRIEF, by: "intake", action: "brief", reasons: ["it disagrees with a paper she already has"] });
+      await bills.records.keepForBrief(env.tenant, key, { duty: BILLS, class: BRIEF, summary: differs, sourceId, arrivedAt: item.at ?? env.arrived_at });
+      return "skipped";
     }
     await bills.records.events.decide(env.tenant, key, { sourceId: item.source_id ?? env.source_event_id, summary: item.summary ?? "", arrivedAt: item.at ?? env.arrived_at, decidedAt: now, class: null, by: "intake", action: "never", reasons: [routine ? "marked routine by the source" : "a change the duties read when they need it; no duty acts on it"] });
     await bills.records.events.done(env.tenant, key);

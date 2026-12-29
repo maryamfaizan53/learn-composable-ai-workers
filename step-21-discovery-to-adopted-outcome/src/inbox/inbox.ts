@@ -137,7 +137,8 @@ const figs = (o: StoredOption): Figure[] =>
     .map(([name, f]) => ({ name, value: money(f.value), how: f.how, sources: f.sources }))
     .sort((a, b) => Number(b.name === "balance_after_payment") - Number(a.name === "balance_after_payment"));
 const label = (o: StoredOption) => (o.kind === "mandate" ? "Sign for this payment" : o.kind === "open_mandate" ? "Sign this mandate" : o.kind === "pay_switch" ? `Turn the pay switch ${o.to}` : o.kind === "file_lines" ? `File ${o.lines!.length} bank ${o.lines!.length === 1 ? "line" : "lines"} as I propose` : o.kind === "rung" ? `Let me go one step further with ${o.proposal!.type}` : o.kind === "partner_date" ? `Use ${o.supplier}'s date for ${o.invoice}: ${o.date}` : o.kind === "advice" ? `Send ${o.supplier} the payment advice for ${o.invoice}, paid on ${o.date}` : o.kind === "pay_on" ? `Pay ${o.invoice} on ${o.date}` : `Ask the supplier to accept ${o.invoice} on ${o.date}`);
-const SOURCE_ID = /\b((?:sb|cs)-[a-z0-9-]+|email-[0-9a-f]{16})\b/g;
+/** Any company's: two letters for the company, then the kind of source (step 21, from the field: it knew only the two bakeries). */
+const SOURCE_ID = /\b([a-z]{2}-(?:mail|doc|bank|cal|close)-[a-z0-9-]+|email-[0-9a-f]{16})\b/g;
 
 /** One task's current revision, as this role may see it. Opening it starts the review clock. */
 export async function itemView(d: InboxDeps, who: Viewer, taskId: string): Promise<ItemView | undefined> {

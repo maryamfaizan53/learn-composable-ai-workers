@@ -77,7 +77,7 @@ export function measures(c: OutcomeContract, f: Facts, idleUsdPerMonth: number |
     { measure: "alerts_read", value: share(mine.filter((a) => a.read).length, mine.length), of: `${mine.filter((a) => a.read).length} of ${mine.length} alerts were opened`, source: "inbox_entries, inbox_reviews" },
     { measure: "wrong_where_it_costs_money", value: n ? wrong.length : null, of: n ? `${wrong.length} of ${n} cases${wrong.length ? `: ${wrong.map((s) => s.caseId).join(", ")}` : ""}` : "no case was marked", source: "pilot_scores" },
     { measure: "minutes_per_case", value: mean(worker.map((s) => s.minutes)), of: `a person's minutes on each of ${n} cases, corrections included`, source: "pilot_scores" },
-    { measure: "cost_usd_per_case", value: n && idle !== null ? (f.modelUsd.acting + idle) / n : null, of: idle === null ? "the idle cost isn't known" : `model $${f.modelUsd.acting.toFixed(4)} and idle $${idle.toFixed(4)} for ${days} days, over ${n} cases`, source: "spend_entries, evals/reports/idle" },
+    { measure: "cost_usd_per_case", value: n && idle !== null ? (f.modelUsd.acting + idle) / n : null, of: idle === null ? "the idle cost isn't known" : `model $${f.modelUsd.acting.toFixed(4)} and idle $${idle.toFixed(4)} for ${days} days, over ${n} cases`, source: "spend_entries, handover/price.yaml (idle week of step 14)" },
   ];
 }
 

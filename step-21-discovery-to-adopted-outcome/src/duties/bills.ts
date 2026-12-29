@@ -132,6 +132,13 @@ async function readBooks(d: BillsDeps, now: string): Promise<{ books: Books; row
   return { books: booksFrom(rows, now), rows };
 }
 
+/** Step 21, from the field: a paper that disagrees with one she already has, though no email mentions it. Undefined: it agrees. */
+export async function paperDisagrees(d: BillsDeps, source: string, now: string): Promise<string | undefined> {
+  if ((await d.duties?.get(d.orgId, DUTY))?.status !== "active" || (await d.run.check({ name: "documents_read" }, { fresh: true })).decision !== "allow") return undefined;
+  const { books } = await readBooks(d, now), p = books.problems.find((x) => x.kind === "amount-mismatch" && x.sources.includes(source));
+  return p && `${p.detail[0]!.toUpperCase()}${p.detail.slice(1)}. ${QUESTION["amount-mismatch"]}`;
+}
+
 /** Step 17: the same books, for asking a partner about one of their bills. */
 export async function billsBooks(sources: SourcesClient, run: Run, now: string): Promise<Books> {
   const s = gatedSources(sources, run);
@@ -213,7 +220,7 @@ export function checkDraft(body: string, o: Option, b: Books, privateWords: stri
   return f;
 }
 
-type Checked = { offered: (Verdict & { ok: true; draft?: string })[]; rejected: { option: Option; reasons: string[]; sources: string[] }[]; flags: string[]; problems: Problem[]; refused?: string; /** The answer nobody could use. */ unusable?: Unusable; /** What a figure of the result said that the record doesn't. */ mismatch?: string };
+type Checked = { offered: (Verdict & { ok: true; draft?: string })[]; rejected: { option: Option; reasons: string[]; sources: string[] }[]; flags: string[]; problems: Problem[]; refused?: string; /** Step 21: what the Role Contract refused, when that is why nothing is offered. */ barred?: string; /** The answer nobody could use. */ unusable?: Unusable; /** What a figure of the result said that the record doesn't. */ mismatch?: string };
 
 /** The run's result, with every figure worked out by code. */
 const resultOf = (c: Checked, b: Books, task: string, revision: number, now: string, interrupt = false): RoleResult => {
@@ -310,6 +317,7 @@ async function propose(d: BillsDeps, b: Books, now: string, why: string, event: 
   const offered: Checked["offered"] = [];
   const rejected: Checked["rejected"] = [];
   const ruledOut = new Set<string>();
+  let barred: string | undefined;
   const check = async (options: Proposal["options"], kept = false) => { for (const proposed of options) {
     const raw = kept ? proposed : onTheLastDay(asPayment(proposed, b), b, now, event);
     if (offered.length >= 3 || offered.some((x) => x.option.kind === raw.kind && x.option.invoice === raw.invoice && x.option.date === raw.date)) continue;
@@ -322,7 +330,7 @@ async function propose(d: BillsDeps, b: Books, now: string, why: string, event: 
       const rupees = (m: { minor: number }) => m.minor / 100;
       const may = await d.run.check({ name: "offer-payment-option", amount_pkr: rupees(bill.amount), figures: { payday_balance: rupees(payday_balance.value), lowest_balance: rupees(balance_after_payment.value), payroll: rupees(payroll.amount) } });
       // The checks above say the same of payroll and zero, with the figures; anything else the contract refuses is said here.
-      if (may.decision !== "allow" && v.ok) reasons.push(may.reason);
+      if (may.decision !== "allow" && v.ok) { reasons.push(may.reason); barred ??= may.reason; }
     }
     if (o.kind === "ask_supplier_to_accept") {
       if (!raw.draft) reasons.push("no draft for an ask-the-supplier option");
@@ -371,7 +379,7 @@ async function propose(d: BillsDeps, b: Books, now: string, why: string, event: 
   if (!run.ok) for (const inv of new Set(b.ledger.movements.filter((m) => m.kind === "payment").map((m) => m.invoice))) flags.push(`${inv} can no longer stay in ${weekday(b.payroll.date)}'s run without breaking the payroll rule (payday balance ${show(run.payday.value)}, payroll ${show(b.payroll.amount)})`);
   // Nothing left because of her own correction: say so, and never loosen the payroll rule to make room.
   const refused = !offered.length && ruledOut.size ? [...ruledOut].join("; ") : undefined;
-  return { offered, rejected, flags, problems: b.problems, ...(refused ? { refused } : {}), ...(p.ok ? {} : { unusable: p.refusal }) };
+  return { offered, rejected, flags, problems: b.problems, ...(refused ? { refused } : {}), ...(barred && !offered.length ? { barred } : {}), ...(p.ok ? {} : { unusable: p.refusal }) };
 }
 
 /** Each figure with its sum written out, once: two figures with the same sum are one line. */
@@ -416,7 +424,7 @@ const noOptionSources = (c: Checked) => {
 const describe = (c: Checked) =>
   c.offered.length
     ? c.offered.map((o) => `${o.option.id}: ${o.option.kind === "pay_on" ? `pay ${o.option.invoice} on ${weekday(o.option.date)} ${o.option.date}${o.submitBy ? ` before ${o.submitBy.slice(11, 16)}` : ""}` : `ask the supplier to accept ${o.option.date}`} (${sums(o.figures)}; ${status(c, o.sources)})`).join("; ")
-    : `no option can be offered${c.refused ? ` (${c.refused})` : ""}${noOptionSources(c)}`;
+    : `no option can be offered${c.refused ?? c.barred ? ` (${c.refused ?? c.barred})` : ""}${noOptionSources(c)}`;
 
 const revisionOf = (c: Checked, reason: string, notify: boolean, recipient: string, over?: string) => ({
   reason,

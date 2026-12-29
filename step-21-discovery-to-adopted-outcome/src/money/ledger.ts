@@ -45,7 +45,9 @@ export function booksFrom(items: SourceRow[], asOf: string): Books {
   // Step 6 design call: the same supplier and invoice number is one bill, however many documents carry it. A new version
   // of a document replaces the old one; two documents that disagree are a mismatch, never settled by guessing.
   const bills: Bill[] = [];
-  const one = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+  // Step 21, from the field: a supplier's name written short or in full is the same supplier, so only what the law adds at the end is
+  // left out. A town stays: two suppliers may share a name and a number.
+  const one = (s: string) => s.toLowerCase().replace(/[.,]/g, " ").replace(/\s+/g, " ").trim().replace(/(?:\s*\(?\b(?:pvt|private|limited|ltd|llp|smc)\b\)?)+$/, "").trim();
   for (const b of copies) {
     const i = bills.findIndex((x) => x.invoice === b.invoice && one(x.supplier) === one(b.supplier));
     if (i < 0) bills.push(b);
