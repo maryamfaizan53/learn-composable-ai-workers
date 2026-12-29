@@ -1,11 +1,11 @@
-# What the price of a handed-over worker rests on. PROVISIONAL (Claude's, 29 December 2026). `npm run price` reads this and writes
+# What the price of a handed-over worker rests on. The price is mine (30 December 2026); the estimates are Claude's. `npm run price` reads this and writes
 # handover/PRICE.md. Each number says how it is known: decided, documented, counted, measured or estimate.
 version: 1
 usd_to_pkr: { value: 276.17, known: documented, from: "benchmarks/workload.yaml" }
 client: { name: Roshan Bakers, branches: 3, simulation: true }
 price:
-  month_per_branch_pkr: { value: 5000, known: decided, from: "NOTES.md, Decisions; provisional" }
-  accepted_close_pkr: { value: 15000, known: decided, from: "commerce/, and NOTES.md, Decisions; provisional" }
+  month_per_branch_pkr: { value: 0, known: decided, from: "step 20's NOTES.md, Decisions: mine, no monthly fee" }
+  accepted_close_pkr: { value: 15000, known: decided, from: "commerce/, and step 20's NOTES.md, Decisions: mine" }
   early_discount_percent: { value: 2, known: decided, from: "commerce/; taken as always used" }
 acceptance_percent: { value: 95, known: estimate, from: "no real close has been accepted or refused yet" }
 # One branch's month: the ordinary shop of benchmarks/workload.md, with three times its mail and bank rows.

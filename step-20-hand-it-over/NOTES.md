@@ -15,7 +15,7 @@ Every row marked **Claude, provisional** is waiting for me: I asked to go on wit
 | How fast I answer an incident | 1, 4 or 24 hours | 4 hours on a working day from 09:00 to 18:00 in Karachi, and by 10:00 the next morning otherwise. The client's stop doesn't wait for me | I am one person. A promise of one hour at night would be broken the first time | Claude, provisional |
 | How often the evals run, and who reads them | each change; each night; each week | On each change to the code, by the gate, and once a week from live runs. I read the weekly one, and the client's IT person gets a copy | More often costs model money and nobody would read it | Claude, provisional |
 | Who runs the worker after go-live | (a) their team runs it and I support them; (b) I keep running it | (a), after two weeks side by side | Their review asks for it, and one person can't be on duty for every client | Claude, provisional |
-| The price | (a) a fee for each month; (b) for each accepted close; (c) a small fee and a price for each accepted close | (c): Rs 5,000 a month for each branch, and Rs 15,000 for each accepted close, 2 percent off when paid within five days | The fee covers what runs whether a close is accepted or not. The rest is paid only for work Imran accepts | Claude, provisional |
+| The price | (a) a fee for each month; (b) for each accepted close; (c) a small fee and a price for each accepted close | (b): Rs 15,000 for each accepted close and no monthly fee, 2 percent off when paid within five days. Claude had proposed (c), with Rs 5,000 a month for each branch | My answer in step 19: "har accepted close par Rs 15,000. Step 19 ka maqsad accepted close par payment lena hai, is liye monthly fee se behtar hai ke payment actual accepted result ke saath linked ho. Agar Imran us mahine koi close accept nahi karta to us mahine close fee nahi milegi. Is se customer ko bhi us kaam ki payment karni hogi jo us ne accept kiya hai." The 2 percent is still Claude's | Me, 30 December 2026 |
 
 What would change my mind about the first row: TO WRITE (mine).
 
@@ -101,5 +101,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Worker ko model ke sochte waqt bhi roka ja sakta hai, lekin task ka record phir bhi save rehna chahiye.
 > * Hard: Pehle version mein accountant ko Nadia ka private calendar nazar aa raha tha. Is se samajh aaya ke permissions ko har data source par alag check karna zaroori hai.
 > * Next: OWASP Agentic Top 10 mein se ek risk choose karke apne worker mein uske against evidence check karna hai.
+
+Corrected the same day, after Claude's check. This replaces "Learned" above:
+
+> Worker ko stop karne ke baad bhi task record ho raha tha. Ab stop ke baad koi naya task record nahi hoga.
 
 My hours: **TO WRITE**
