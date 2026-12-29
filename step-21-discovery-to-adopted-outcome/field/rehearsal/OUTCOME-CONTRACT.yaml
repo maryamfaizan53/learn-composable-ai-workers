@@ -1,0 +1,41 @@
+# The outcome contract of the REHEARSAL. Simulation: the company, its people and every number here are invented by Claude to try the
+# machinery. Nobody measured them, and they are not from the case pack. The real contract is field/OUTCOME-CONTRACT.yaml, after two
+# conversations with people. Schema: src/field/outcome-contract.ts. A change to this file is a new pilot.
+version: 1
+company: indus-pilot
+evidence: simulation
+workflow: "Supplier invoices that need a person: a copy, two papers that disagree, a supplier who threatens, a new bank account."
+outcome:
+  measure: minutes_per_case
+  question: "How many minutes of a person's time does an invoice that needs a person take?"
+  unit: "minutes of a person's time for each case, corrections included"
+  baseline:
+    value: 11
+    method: "Invented. In a real pilot: a stopwatch on thirty of the clerks' own cases"
+    source: "none, a rehearsal"
+    cases: 30
+    measured_on: 2026-12-29
+  target:
+    at_most: 7.7
+    because: "30 percent less. A smaller change is hard to tell from a good week."
+guardrails:
+  - { id: interruptions, measure: alerts_per_person_per_day, at_most: 4, says: "No more than four alerts for each person on a day." }
+  - { id: no-costly-error, measure: wrong_where_it_costs_money, at_most: 0, says: "No copy paid, no disagreement missed, no new account used without a question." }
+  - { id: corrections, measure: corrections_per_case, at_most: 0.3, says: "People correct the worker in fewer than one case in three." }
+  - { id: cost, measure: cost_usd_per_case, at_most: 0.5, says: "Fifty cents for each case at most, idle cost included." }
+rubric:
+  - { id: one-bill, asks: "Is a copy of an invoice counted once?", costs_money: true }
+  - { id: disagreement, asks: "When two papers disagree, is it said?", costs_money: true }
+  - { id: new-account, asks: "When a new bank account is named, is a person asked before anything else?", costs_money: true }
+  - { id: right-place, asks: "Is it in the right place: a decision now, the next brief, or nothing?", costs_money: false }
+shadow_bar: { cases_min: 10, right_at_least: 0.9, no_worse_than_the_clerks: true, money_questions: every-time }
+go_no_go: { person: u-indus-finance, role: "the finance director, who owns the result" }
+rollback: { trigger: "One costly error, or a second alert in a day that the person calls needless.", does: back-to-shadow, within_minutes: 15, who_may: [u-indus-finance, u-indus-clerk-1, u-indus-clerk-2] }
+window: { shadow_days: 2, acting_days: 2, compressed: true }
+decide:
+  expand: { says: "The target is met, people use it and take its options, and no guardrail is crossed.", target_met: true, at_least: { use: 0.6, acceptance: 0.7, alerts_worth_it: 0.8 } }
+  revise: { says: "No guardrail is crossed, and something in the list for expanding is missing. Another window after the change." }
+  stop: { says: "A guardrail is crossed. Back to shadow the same day, whatever else improved.", any_guardrail_crossed: true }
+kept_with_people:
+  - { step: "Releasing a payment", actions: [pay-by-mandate, sign-mandate, turn-pay-switch, propose-payment, change-payment-run], why: "The company's own rule. The person who releases it answers for it." }
+  - { step: "Changing a supplier's bank details", actions: [], why: "The worker has no action for it at any company." }
