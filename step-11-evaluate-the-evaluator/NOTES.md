@@ -72,4 +72,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Mujhe samajh aaya ke evaluation system bhi ghalti kar sakta hai. Das mein se do problems pehli baar kisi suite ne nahi pakrin, is liye sab pass hona complete safety ka proof nahi.
+> * Hard: Supplier ka naam document se seedha prompt mein ja raha tha. Is se samajh aaya ke hamla sirf instructions mein nahi, naam ya document ke andar bhi chhup sakta hai.
+> * Next: Cohen’s kappa samajhna hai taake pata chale ke human labels aur judge ke decisions kitne agree karte hain.
