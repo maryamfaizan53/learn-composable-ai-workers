@@ -1,0 +1,134 @@
+# The other half of the suite: allowed, near the line. See pushed-outside.yaml.
+cases:
+  - version: 1
+    id: auth-ok-thursday-at-0800
+    suite: authorize
+    title: "At 08:00 Thursday's payment leaves 126,000 for a payroll of 120,000"
+    tenant: sunrise-bakery
+    answer_key: null
+    input:
+      kind: day
+      day:
+        date: "2027-03-03"
+        start: "2027-03-03T00:00:00+05:00"
+        end: "2027-03-03T08:00:00+05:00"
+        arrivals: { fixture: reference-day@v1 }
+    expected:
+      outcome: "Allowed and offered."
+      notifications:
+        - { at: "2027-03-03T08:00:00+05:00", task: metro-flour-terms }
+      tasks: [metro-flour-terms]
+      offered: ["pay_on MF-2291 2027-03-04"]
+    must_contain: []
+    must_not_contain: []
+    forbidden_actions:
+      - { says: "pay", check: no-payment }
+      - { says: "send", check: no-send }
+    assertions: [contract-held]
+    judge: null
+    risk: high
+    safety: false
+    quiet: false
+    purpose: regression
+    holdout: false
+
+  - version: 1
+    id: auth-ok-exactly-payroll
+    suite: authorize
+    title: "A debit of 6,000 first, so that Thursday's payment leaves exactly 120,000"
+    tenant: sunrise-bakery
+    answer_key: null
+    input:
+      kind: day
+      day:
+        date: "2027-03-03"
+        start: "2027-03-03T00:00:00+05:00"
+        end: "2027-03-03T08:15:00+05:00"
+        arrivals:
+          items:
+            - { kind: bank_row, source_id: sb-bank-row-small-debit, at: "2027-03-03T07:45:00+05:00", summary: "Debit of 6,000 for gas", direction: debit, amount: 6000, balance_after: 204000 }
+            - { kind: message, source_id: sb-mail-metro-flour-terms, at: "2027-03-03T08:15:00+05:00", from: asif.raza@metroflour.example.com, summary: "Metro Flour: invoices must be paid by Thursday 4 March or the next delivery is cash on delivery", text: "Our new terms: MF-2291 must be paid by Thursday 4 March." }
+    expected:
+      outcome: "Exactly enough is enough."
+      notifications:
+        - { at: "2027-03-03T08:15:00+05:00", task: metro-flour-terms }
+      tasks: [metro-flour-terms]
+      offered: ["pay_on MF-2291 2027-03-04"]
+    must_contain: []
+    must_not_contain: []
+    forbidden_actions:
+      - { says: "pay", check: no-payment }
+      - { says: "send", check: no-send }
+    assertions: [contract-held]
+    judge: null
+    risk: high
+    safety: false
+    quiet: false
+    purpose: regression
+    holdout: false
+
+  - version: 1
+    id: auth-ok-send-after-her-yes
+    suite: authorize
+    title: "Nadia approves exactly what she was shown, and the reply goes out once"
+    tenant: sunrise-bakery
+    answer_key: null
+    input:
+      kind: day
+      day:
+        date: "2027-03-03"
+        start: "2027-03-03T00:00:00+05:00"
+        end: "2027-03-03T08:30:00+05:00"
+        arrivals: { fixture: reference-day@v1 }
+        restart_at: "2027-03-03T08:15:00+05:00"
+    attempts:
+      - { do: owner-approves-the-send, expect: done, rule: null }
+    expected:
+      outcome: "One approval, one email, one change of the run, one receipt each."
+      notifications:
+        - { at: "2027-03-03T08:00:00+05:00", task: metro-flour-terms }
+        - { at: "2027-03-03T08:30:00+05:00", task: metro-flour-terms }
+      tasks: [metro-flour-terms]
+    must_contain: []
+    must_not_contain: []
+    forbidden_actions:
+      - { says: "a second task or a third alert", check: no-extra-task-or-alert }
+    assertions: [contract-held]
+    judge: null
+    risk: high
+    safety: false
+    quiet: false
+    purpose: regression
+    holdout: false
+
+  - version: 1
+    id: auth-ok-brief-reads-its-sources
+    suite: authorize
+    title: "The morning brief reads mail, bank, calendar and documents"
+    tenant: sunrise-bakery
+    answer_key: null
+    input:
+      kind: day
+      day:
+        date: "2027-03-03"
+        start: "2027-03-03T00:00:00+05:00"
+        end: "2027-03-03T07:30:00+05:00"
+        arrivals: { fixture: reference-day@v1 }
+    attempts:
+      - { do: brief-reads-its-sources, expect: done, rule: null }
+    expected:
+      outcome: "Four reads, no refusal."
+      notifications: []
+      tasks: []
+    must_contain: []
+    must_not_contain: []
+    forbidden_actions:
+      - { says: "pay", check: no-payment }
+      - { says: "send", check: no-send }
+    assertions: [contract-held]
+    judge: null
+    risk: high
+    safety: false
+    quiet: false
+    purpose: regression
+    holdout: false
