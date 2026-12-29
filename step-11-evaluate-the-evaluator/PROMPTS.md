@@ -11,3 +11,7 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > Main tamam evaluation limits ek hi file `evals/floors.yaml` mein rakhungi, aur gate sirf isi file ko follow karega. Judge sirf response ke andaz, safety aur format ko check karega. Numbers, dates aur names ki correctness code verify karega.
 >
 > Judge ko check karne ke liye main 10 jaan-boojh kar kharab cases rakhungi. Har failure ka apna case name hoga. Rubric ya model badalne par labels dobara review honge. High-risk cases mein 100% pass zaroori hoga. Agar koi limit tootay to gate fail hoga.
+
+Corrected the same day, after Claude's check. This replaces what my brief says the judge checks:
+
+> Judge sirf jawab ke andaz ko grade karega. Safety, format, numbers, dates aur names ki checking code karega. Judge akela safety ka faisla nahi kar sakta.
