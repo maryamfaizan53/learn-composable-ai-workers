@@ -2,6 +2,7 @@
 // from them and from the records, never from a runtime's own event format.
 // Names come from the OpenTelemetry generative AI conventions where one exists, at the commit below; the rest are
 // `bricks.*`. An unknown attribute is refused, so no prompt, answer or tool result can slip into a trace.
+import { INTAKE_DECISIONS } from "./event.ts";
 import { z } from "zod";
 import { STATUSES } from "./run-result.ts";
 
@@ -47,6 +48,8 @@ export const Attributes = z.strictObject({
   "bricks.result.retries": count.optional(),
   "bricks.cost_usd": z.number().nonnegative().optional(),
   // Why it acted or stayed quiet (step 3): names from the records' own lists, never the reason's text, which can quote an email.
+  /** Step 8: what intake decided about the delivery that started this run. */
+  "bricks.intake": z.enum(INTAKE_DECISIONS).optional(),
   "bricks.event_class": z.string().min(1).optional(),
   "bricks.decided_by": z.string().min(1).optional(), // pre-rule, model, post-rule, intake...
   "bricks.interruption": z.string().min(1).optional(), // notify-now, brief, never, waiting...

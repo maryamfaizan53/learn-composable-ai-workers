@@ -3,6 +3,10 @@
 // approves nothing. She approves the hashes of what she was shown; code prepares it again and compares before storing.
 import type { Viewer } from "../../../inbox/inbox.ts";
 import { principalOf } from "../../../identity/principals.ts";
+import type { EvidenceClaims } from "../../../contracts/approval-evidence.ts";
+import { enough, proofFor, type Proof } from "../../../contracts/contact.ts";
+import { contactsOf } from "../../../inbox/contacts.ts";
+import { keepEvidence } from "../../../inbox/evidence.ts";
 import { isAction, prepare, type Preparation } from "./actions.ts";
 import { authorize, resolve, type ActionRow, type Outcome, type PolicyDeps } from "./authorize.ts";
 import { actionsOf, approvalsOf } from "./carry-on.ts";
@@ -29,7 +33,7 @@ export type Approved = { ok: true; steps: Step[] } | { ok: false; reason: string
  * Her yes to exactly what was on the screen. Each action gets its own approval, all stored together; then they are done
  * in order, and the first one that isn't done stops the rest.
  */
-export async function approve(d: PolicyDeps, who: Viewer, a: { taskId: string; revision: number; option: string; hashes: string[] }): Promise<Approved> {
+export async function approve(d: PolicyDeps, who: Viewer, a: { taskId: string; revision: number; option: string; hashes: string[]; /** Step 8 of Part III: how she proved who she is. Only the approval page can say "passkey", after it checked one. */ proof?: Proof }): Promise<Approved> {
   // The role now, from the database, never the one a screen was drawn with.
   const role = await d.roleOf(who.companyId, who.userId);
   const t = await d.records.task(who.companyId, a.taskId);
@@ -52,16 +56,26 @@ export async function approve(d: PolicyDeps, who: Viewer, a: { taskId: string; r
     const may = mayApprove(d.matrix ?? ROLE_MATRIX, t.duty, x.action, role);
     if (!may.ok) return { ok: false, reason: may.reason };
   }
+  const contacts = await contactsOf(d.db, who.companyId), given = a.proof ?? "signed-in";
+  for (const x of wanted) {
+    const needs = proofFor(contacts, who.userId, x.amountPkr);
+    if (!needs.ok) return { ok: false, reason: needs.reason };
+    if (!enough(given, needs.proof)) return { ok: false, reason: `Rs ${x.amountPkr.toLocaleString("en-US")} needs your passkey; approve it on the approval page` };
+  }
   const at = d.now();
   await d.db.withTenant(who.companyId, async (q) => {
     for (const x of wanted) {
       await q(`UPDATE approvals SET closed_at = $2 WHERE hash = $1 AND used_at IS NULL AND closed_at IS NULL AND (expires_at <= $2
         OR EXISTS (SELECT 1 FROM stop_records s WHERE s.scope = 'approver' AND s.target = approvals.approved_by AND s.at >= approvals.approved_at))`, [x.hash, at]); // step 12: or its approver lost the right since
-      await q(
+      const id = `apr-${crypto.randomUUID()}`, until = new Date(Date.parse(at) + APPROVAL_MS).toISOString();
+      const made = await q(
         `INSERT INTO approvals (org_id, id, duty, task_id, revision, option_id, action, params, sources, hash, approved_by, approved_at, expires_at)
-         VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING`,
-        [`apr-${crypto.randomUUID()}`, t.duty, t.id, a.revision, a.option, x.action, JSON.stringify(x.params), JSON.stringify(x.sources), x.hash, who.userId, at, new Date(Date.parse(at) + APPROVAL_MS).toISOString()],
+         VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING RETURNING id`,
+        [id, t.duty, t.id, a.revision, a.option, x.action, JSON.stringify(x.params), JSON.stringify(x.sources), x.hash, who.userId, at, until],
       );
+      if (!made.rows.length) continue; // it stands already, with its own proof
+      const claims: EvidenceClaims = { version: 1, orgId: who.companyId, approvalId: id, person: who.userId, proof: given, taskId: t.id, revision: a.revision, option: a.option, action: x.action, actionHash: x.hash, at: new Date(at).toISOString(), expiresAt: until, nonce: crypto.randomUUID() };
+      await keepEvidence(q, { claims, signature: await d.signer.sign(claims) });
     }
   });
   const steps: Step[] = [];

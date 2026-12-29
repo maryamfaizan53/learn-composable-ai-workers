@@ -137,6 +137,7 @@ describe("approval", () => {
   kase("AP10", async () => {
     const w = await policyWorld();
     const [send, run] = await w.approvedOnly();
+    await w.db.raw.query(`DELETE FROM approval_evidence WHERE claims->>'action' = 'change-payment-run'`);
     await w.db.raw.query(`DELETE FROM approvals WHERE action = 'change-payment-run'`);
     expect(await w.authorize(w.d, w.request(run))).toMatchObject({ ok: false, reason: "you haven't approved this" });
     expect((await w.authorize(w.d, w.request({ action: "change-payment-run", params: send.params }))).ok).toBe(false);

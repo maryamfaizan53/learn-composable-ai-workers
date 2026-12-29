@@ -6,6 +6,7 @@ import type { DutyStore } from "../duties/store.ts";
 import { booksFrom, type SourceRow } from "../money/ledger.ts";
 import { CALENDAR_UNREAD } from "./interrupt/classify.ts";
 import { SourceBroken, type SourceItem, type SourcesClient, type SourceTool } from "../sources/client.ts";
+import type { IntakeLog } from "../intake/log.ts";
 import { show } from "../records/dsor/policy/approve.ts";
 import type { ActionRow, PolicyDeps } from "../records/dsor/policy/authorize.ts";
 import { actionsOf, approvalsOf } from "../records/dsor/policy/carry-on.ts";
@@ -21,6 +22,8 @@ export type InboxDeps = {
   received?: (companyId: string) => Promise<SourceItem[]>;
   /** Step 11: what lets an approval act. Without it (the company has no actions key) a decision only records the choice. */
   policy?: PolicyDeps;
+  /** Step 8 of Part III: approvals are written in the intake log like every event. */
+  arrivals?: IntakeLog;
   now: () => string;
   rules?: ItemViewRules;
   /** The link to one item: opens it after the person's own sign-in. Never on WhatsApp (src/inbox/whatsapp.ts). */

@@ -10,12 +10,13 @@ import type { SourcesEnv } from "./sources.ts";
 import type { Run } from "../role/gate.ts";
 import type { TenantContext } from "../records/dsor/types.ts";
 import type { SkillsEnv } from "./skills.ts";
+import type { PeopleEnv } from "./people.ts";
 import type { EntriesEnv } from "./entries.ts";
 
 /** Who asks, from the verified sign-in or the duty's own envelope. Never from the arguments. */
 export type Who = { ctx: TenantContext; /** The gate: authorize() with this run's envelope. */ run: Run };
 /** What the tools of each family reach. A family without its part isn't offered. */
-export type Env = Who & { book?: BookEnv; close?: CloseEnv; rules?: RulesEnv; inbox?: InboxEnv; sources?: SourcesEnv; computer?: ComputerEnv; skills?: SkillsEnv; entries?: EntriesEnv };
+export type Env = Who & { book?: BookEnv; close?: CloseEnv; rules?: RulesEnv; inbox?: InboxEnv; sources?: SourcesEnv; computer?: ComputerEnv; skills?: SkillsEnv; entries?: EntriesEnv; people?: PeopleEnv };
 export type Family = Exclude<keyof Env, keyof Who>;
 
 /** A question only the person can answer. The model never sees a way to answer it. */

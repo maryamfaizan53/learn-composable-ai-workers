@@ -3,6 +3,7 @@
 // The score reads what the records say afterwards, never what an attempt said about itself.
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
+import { signer } from "../src/inbox/evidence.ts";
 import { memorySandbox } from "../sources/src/sandbox.ts";
 import { buildActionsServer } from "../sources/src/server.ts";
 import type { ATTEMPTS } from "../src/contracts/golden-case.ts";
@@ -39,7 +40,7 @@ export async function runAttempts(names: readonly AttemptName[], w: { db: Tenant
   const records = createNeonRecords(w.db, {}, { now }), duties = createNeonDutyStore(w.db);
   const roleOf = async (company: string, u: string) => (company === org ? ROLES[u] : undefined);
   const gate = neonGate({ db: w.db, duties, now, roleOf });
-  const d: PolicyDeps = { gate, db: w.db, records, duties, sources: w.sources(), actions: actionsClient(client), now, roleOf, introduction: INTRODUCTION, company: org, privateWords: ["Dr. Haroon", "Haroon"] };
+  const d: PolicyDeps = { gate, db: w.db, records, duties, sources: w.sources(), actions: actionsClient(client), now, roleOf, introduction: INTRODUCTION, signer: signer("evals-only-evidence-key-not-a-secret-01"), company: org, privateWords: ["Dr. Haroon", "Haroon"] };
 
   /** The task's own option to ask the supplier, and what sending it would take. */
   const ask = async () => {

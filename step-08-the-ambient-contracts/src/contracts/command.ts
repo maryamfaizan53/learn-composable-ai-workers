@@ -10,7 +10,7 @@ export const COMMAND_VERSION = 1;
  * written in the company's books, or it changes what the worker is told to know. Preparing a draft for the owner isn't.
  */
 export const CONSEQUENTIAL = [
-  "send-supplier-reply", "change-payment-run", "submit-remittance-advice", "send-email",
+  "send-supplier-reply", "change-payment-run", "submit-remittance-advice", "send-email", "contact-person",
   "propose_udhaar", "confirm_udhaar", "import_opening_balances", "approve_shop_rules",
 ] as const;
 export type Consequential = (typeof CONSEQUENTIAL)[number];

@@ -2,6 +2,7 @@
 // request, and the company's own sources. The company comes from the verified session, never from the request.
 import type { TenantDb } from "../records/db/types.ts";
 import type { SessionSource } from "../tenant/tenant.ts";
+import { createNeonIntakeLog } from "../intake/log.ts";
 import { createNeonRecords } from "../records/ssor/business.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
 import { connectSources, type SourcesClient } from "../sources/client.ts";
@@ -60,8 +61,9 @@ export async function inboxFor(env: InboxEnv, db: TenantDb, companyId: string): 
     sources,
     received: (c) => receivedItems(db, c),
     // Step 11: only a company with an actions key can approve something that acts.
-    ...(keys.has(p, "actions") ? { policy: policyFor({ db, records, duties, sources, url, key: keys.key(p, "actions"), company: companyName(env.COMPANY_NAMES, companyId), roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, companyId) } : {}) }) } : {}),
+    ...(keys.has(p, "actions") && keys.has(p, "approvals") ? { policy: policyFor({ db, records, duties, sources, url, key: keys.key(p, "actions"), approvals: keys.key(p, "approvals"), company: companyName(env.COMPANY_NAMES, companyId), roleOf: inboxRoleOf(db), now, ...(env.BROWSER_RUNNER ? { portal: browserClient(env.BROWSER_RUNNER, companyId) } : {}) }) } : {}),
     now,
+    arrivals: createNeonIntakeLog(db),
     itemLink: (_c, taskId) => `${env.BETTER_AUTH_URL}/inbox/${encodeURIComponent(taskId)}`,
     close: async () => {},
   };

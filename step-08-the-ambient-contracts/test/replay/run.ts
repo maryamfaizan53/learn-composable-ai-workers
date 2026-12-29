@@ -3,6 +3,8 @@
 // database, as after a crash. The worker is never told: nothing in an event, a prompt or a record says "replay".
 import { dutyRun, neonGate } from "../../src/role/gate.ts";
 import type { Tracer } from "../../src/observability/tracer.ts";
+import { ownerPolicy } from "../../src/inbox/contacts.ts";
+import { createNeonIntakeLog } from "../../src/intake/log.ts";
 import { createNeonResults } from "../../src/results/store.ts";
 import { onTick } from "../../src/wake/tick.ts";
 import { runBrief, type AskBrief } from "../../src/wake/brief.ts";
@@ -50,14 +52,14 @@ export function bootWorker(db: TenantDb, model: DayModel, clock: { t: number }, 
   const gate = neonGate({ db, duties, now, ...(trace ? { note: trace.decided } : {}) });
   const bills: BillsDeps = {
     run: dutyRun(gate, { orgId: tenant, dutyId: DUTY }),
-    orgId: tenant, records, duties, sources, putAside: putAsideFor(db, records, tenant, sources, () => {}), allowance: allowanceGate(createAllowance(db), records, tenant), propose: model.propose, rule: DISAGREEMENT_RULE,
+    orgId: tenant, policyOf: ownerPolicy(db), records, duties, sources, putAside: putAsideFor(db, records, tenant, sources, () => {}), allowance: allowanceGate(createAllowance(db), records, tenant), propose: model.propose, rule: DISAGREEMENT_RULE,
     corrections: correctionsFor(createNeonCorrectionStore(db), duties, tenant, DUTY),
     interrupt: { rule: INTERRUPT_RULES.duties[DUTY], classify: interruptClassifier(model.classify) },
     privateWords: tenant === DAY.tenant ? ["Dr. Haroon", "Haroon"] : [], clock: () => new Date(clock.t).toISOString(),
     notify: (n) => told.push({ taskId: n.taskId, revision: n.revision }),
   };
   const runs = createNeonScheduleStore(db);
-  const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, results: createNeonResults(db), ...(trace ? { trace } : {}), log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await runBrief({ records, result: r.result, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r).then((x) => trace?.note({ "bricks.outcome": x.written ? "brief" : "stopped" })); } });
+  const tick = (t: number) => onTick({ tenants: [TenantClock.parse({ tenant, timeZone: "Asia/Karachi" })], duties, runs, now: t, results: createNeonResults(db), arrivals: createNeonIntakeLog(db), ...(trace ? { trace } : {}), log: () => {}, run: async (r) => { if (r.duty === "morning-brief") await runBrief({ records, result: r.result, ask: model.ask, safety: safetyLines(db, tenant), allowance: { take: briefGate(createAllowance(db), records, tenant), deferred: () => deferredLine(records, tenant) } }, r).then((x) => trace?.note({ "bricks.outcome": x.written ? "brief" : "stopped" })); } });
   return { records, duties, bills, tick };
 }
 
@@ -90,7 +92,7 @@ export async function runDay(db: TenantDb, model: DayModel, o: { sources?: () =>
   else await publish(queue, tenant, new Date(from).toISOString(), new Date(to + QUARTER).toISOString());
   let restart: DayRun["restart"] = null;
   for (let t = from; t <= to; t += QUARTER) {
-    await queue.drain({ signingKey: KEY, isTenant: (x) => x === tenant, billsFor: () => w.bills, principalOf: (x) => principalOf(db, x), stops: (x, at) => activeStops(db, x, at), results: createNeonResults(db), clock, ...(o.trace ? { trace: o.trace } : {}) }, t);
+    await queue.drain({ signingKey: KEY, isTenant: (x) => x === tenant, billsFor: () => w.bills, principalOf: (x) => principalOf(db, x), stops: (x, at) => activeStops(db, x, at), results: createNeonResults(db), arrivals: createNeonIntakeLog(db), clock, ...(o.trace ? { trace: o.trace } : {}) }, t);
     clock.t = Math.max(clock.t, t);
     if (o.restart !== false && t === Date.parse(o.restartAt ?? DAY.restartAt)) {
       const before = { calls: modelCalls, told: told.length };

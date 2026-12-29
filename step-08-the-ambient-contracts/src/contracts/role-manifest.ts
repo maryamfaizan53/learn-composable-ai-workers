@@ -1,9 +1,10 @@
-// The role manifest, schema version 2 (step 4; step 5 added `output`): how one version of the worker is put together. It can only narrow the Role
+// The role manifest, schema version 3 (step 4; step 5 added `output`, step 8 moved the duties to a registry): how one version of the worker is put together. It can only narrow the Role
 // Contract it names: checkManifest refuses one that asks for more.
 import { z } from "zod";
+import type { DutyRegistry } from "./duty.ts";
 import { Name, Version, type RoleContract } from "./role-contract.ts";
 
-export const ROLE_MANIFEST_SCHEMA = 2;
+export const ROLE_MANIFEST_SCHEMA = 3;
 const Budget = z.strictObject({ turns: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(3600), usd: z.number().min(0).max(5), runs_per_day: z.number().int().min(1).max(10_000) });
 
 export const RoleManifest = z.strictObject({
@@ -13,8 +14,8 @@ export const RoleManifest = z.strictObject({
   contract: z.strictObject({ id: Name, version: Version }),
   /** Step 5: the schema of what every run ends in, by name and version. */
   output: z.strictObject({ schema: Name, version: z.number().int().positive() }),
-  /** Part II's duties, listed for now. Step 8 makes them a registry. */
-  duties: z.array(z.strictObject({ id: Name, may: z.array(Name), processes: z.array(Name), budget: Budget.partial().optional() })).min(1),
+  /** Step 8: which registry says what this version's duties may do at most (duties/, contracts/duty.ts). */
+  duties: z.strictObject({ registry: Name, version: Version }),
   skills: z.array(z.strictObject({ name: Name, version: z.string().min(1), served: z.boolean() })),
   servers: z.array(z.strictObject({ name: Name, tools: z.array(Name).min(1) })),
   /** Step 10. */
@@ -28,16 +29,17 @@ export const RoleManifest = z.strictObject({
 export type RoleManifest = z.infer<typeof RoleManifest>;
 
 /** Everything wrong between a manifest and its contract, in words. Empty means the worker may start. */
-export function checkManifest(m: RoleManifest, contracts: RoleContract[]): string[] {
+export function checkManifest(m: RoleManifest, contracts: RoleContract[], registry: DutyRegistry): string[] {
   const c = contracts.find((x) => x.id === m.contract.id && x.version === m.contract.version);
   if (!c) return [`no contract is called ${m.contract.id}@${m.contract.version}`];
   const wrong: string[] = [], may = new Map(c.may.map((x) => [x.name, x])), processes = new Map(c.processes.map((x) => [x.name, x]));
-  if (new Set(m.duties.map((d) => d.id)).size !== m.duties.length) wrong.push("the same duty twice");
-  for (const d of m.duties) {
+  if (registry.id !== m.duties.registry || registry.version !== m.duties.version) wrong.push(`the manifest names the duties ${m.duties.registry}@${m.duties.version}, not ${registry.id}@${registry.version}`);
+  if (new Set(registry.duties.map((d) => d.id)).size !== registry.duties.length) wrong.push("the same duty twice");
+  for (const d of registry.duties) {
     for (const n of d.may) if (!may.get(n)?.asked_by.includes("duty")) wrong.push(`the duty ${d.id} asks for ${n}, which the contract doesn't give a duty`);
     for (const p of d.processes) if (!processes.get(p)?.started_by.includes("duty")) wrong.push(`the duty ${d.id} starts ${p}, which the contract doesn't let a duty start`);
   }
   for (const s of m.servers) for (const t of s.tools) if (!may.has(t)) wrong.push(`the server ${s.name} gives ${t}, which isn't in the contract`);
   return wrong;
 }
-export const budgetOf = (m: RoleManifest, duty: string) => ({ ...m.budget, ...m.duties.find((d) => d.id === duty)?.budget });
+export const budgetOf = (m: RoleManifest, r: DutyRegistry, duty: string) => ({ ...m.budget, ...r.duties.find((d) => d.id === duty)?.budget });

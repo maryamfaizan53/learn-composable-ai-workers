@@ -1,14 +1,17 @@
 // A gate without a database: the worker is on and its duty active, unless a test says otherwise. Every row it writes is kept.
 import { createRun, dutyRun, type DecisionRow, type Facts, type GateDeps, type Run } from "../../src/role/gate.ts";
+import { mostFor } from "../../src/duties/registry.ts";
 import { personEnvelope } from "../../src/contracts/tenant-envelope.ts";
 import type { Door } from "../../src/records/dsor/book-door.ts";
 import type { TenantContext } from "../../src/records/dsor/types.ts";
 import { buildMcpServer as build, type McpDeps } from "../../src/mcp/server.ts";
 import { ConfirmInput, ProposeInput } from "../../src/tools/book.ts";
 
+/** A company's duty that is as wide as the registry lets it be. */
+export const ownOf = (duty: string | null | undefined): Facts["own"] => (duty ? { may: mostFor(duty), runs_per_day: 500 } : null);
 export function memoryGate(facts: Partial<Facts> = {}, now = () => "2027-03-03T08:00:00+05:00"): GateDeps & { rows: DecisionRow[] } {
   const rows: DecisionRow[] = [];
-  return { rows, now, facts: async () => ({ worker: "on", duty: "active", role: null, runs_today: 0, ...facts }), record: async (_e, r) => void rows.push(r) };
+  return { rows, now, facts: async (e) => ({ worker: "on", duty: "active", own: ownOf(e.dutyId), role: null, runs_today: 0, ...facts }), record: async (_e, r) => void rows.push(r) };
 }
 export const memoryRun = (orgId = "sunrise-bakery", dutyId = "watch-bills", gate: GateDeps = memoryGate()): Run => dutyRun(gate, { orgId, dutyId });
 

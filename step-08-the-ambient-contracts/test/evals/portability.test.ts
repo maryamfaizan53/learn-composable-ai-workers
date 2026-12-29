@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import { createNeonDutyStore } from "../../src/duties/store.ts";
 import { passK, scoreDay, type DayKey } from "../../src/evals/day.ts";
 import { setLimits } from "../../src/identity/limits.ts";
+import { contactFiles } from "../../scripts/contact-files.ts";
+import { saveContacts } from "../../src/inbox/contacts.ts";
 import { samplePrincipals, savePrincipal, setWorkerStatus } from "../../src/identity/principals.ts";
 import { approve, show } from "../../src/records/dsor/policy/approve.ts";
 import { carryOn } from "../../src/records/dsor/policy/carry-on.ts";
@@ -46,7 +48,11 @@ async function account2(only: string[] = [SB]) {
   return db;
 }
 const into = (db: Db, f: unknown, o: Partial<Parameters<typeof restoreCompany>[2]> = {}) => db.raw.transaction((tx) => restoreCompany(((t: string, v?: unknown[]) => tx.query(t, v as any[])) as never, f, { at: AT, people: HERE, signingKey: KEY2, ...o }));
-async function goLive(db: Db, mode: RunMode = "independent") {
+async function goLive(db: Db, mode: RunMode = "independent", nadia = "u-nadia") {
+  // Step 8 of Part III: the new account says itself who may be reached and who approves what; until then nothing can be approved.
+  const c = structuredClone(contactFiles().find((x) => x.org === SB)!);
+  c.people.find((x) => x.user_id === "u-nadia")!.user_id = nadia;
+  await saveContacts(sql(db) as never, { ...c, ladder: [nadia] }, AT);
   for (const s of sampleProviders(mode).filter((x) => x.orgId === SB)) await saveProviders(sql(db) as never, s, AT);
   await setWorkerStatus(sql(db) as never, SB, "on");
 }
@@ -278,7 +284,7 @@ describe("portability", () => {
     await off(w.db);
     const db = await account2();
     await into(db, await out(w.db), { people: { "u-nadia": "user-77", "u-imran": "user-78" } });
-    await goLive(db);
+    await goLive(db, "independent", "user-77");
     expect((await db.raw.query<{ o: string }>(`SELECT DISTINCT owner_id AS o FROM duties WHERE org_id = $1 AND owner_id IS NOT NULL`, [SB])).rows).toEqual([{ o: "user-77" }]);
     w.roles[`${SB}/user-77`] = "owner";
     delete w.roles[`${SB}/u-nadia`];

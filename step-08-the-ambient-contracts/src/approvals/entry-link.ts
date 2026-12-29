@@ -4,6 +4,8 @@
 // Checks on every open and every answer, in order: signature -> expiry -> action is confirm_udhaar -> signed-in
 // person is the link's person -> that person's role in the link's company allows confirm_udhaar NOW -> the entry is
 // still waiting (and, to answer, the link is used once). The company comes from the signed link, never from input.
+import { takeApproval } from "../intake/approval.ts";
+import type { IntakeLog } from "../intake/log.ts";
 import { may } from "../auth/roles.ts";
 import type { Authority } from "../records/dsor/authority.ts";
 import type { SessionSource } from "../tenant/tenant.ts";
@@ -21,6 +23,7 @@ export type EntryLinkDeps = {
   useOnce(companyId: string, nonce: string): Promise<boolean>;
   audit(ctx: Ctx, detail: Record<string, string>): Promise<void>;
   now?: () => number;
+  arrivals?: IntakeLog;
 };
 
 export type EntryView =
@@ -62,8 +65,13 @@ export async function answerEntryLink(deps: EntryLinkDeps, req: Request, token: 
   if (answer !== "yes" && answer !== "no") return { kind: "refused", status: 400, reason: "answer must be Haan or Nahi" };
   const c = await check(deps, req, token);
   if (!c.ok) return c.view;
-  if (!(await deps.useOnce(c.claims.companyId, c.claims.nonce))) return { kind: "refused", status: 409, reason: "this link was already used" };
-  const r = await deps.confirm(c.ctx, c.claims.ref, answer);
+  const { claims, ctx } = c;
+  const r = await takeApproval(deps.arrivals, { orgId: claims.companyId, userId: ctx.userId, dutyId: "confirm_udhaar", id: claims.nonce, type: "answer", at: new Date().toISOString() }, {
+    claim: () => deps.useOnce(claims.companyId, claims.nonce),
+    run: () => deps.confirm(ctx, claims.ref, answer),
+    ok: () => true,
+  });
+  if (!r) return { kind: "refused", status: 409, reason: "this link was already used" };
   await deps.audit(c.ctx, { action: "confirm_udhaar", via: "entry_link", ref: c.claims.ref, answer, result: r.status });
   return { kind: "done", posted: r.status === "posted" };
 }

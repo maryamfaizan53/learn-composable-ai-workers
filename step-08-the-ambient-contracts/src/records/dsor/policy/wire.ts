@@ -9,6 +9,7 @@ import type { InboxRole } from "../../../inbox/views.ts";
 import type { Records } from "../../ssor/business.ts";
 import type { SourcesClient } from "../../../sources/client.ts";
 import type { PolicyDeps } from "./authorize.ts";
+import { signer } from "../../../inbox/evidence.ts";
 import { ADVICE } from "../../../browser/advice.ts";
 import { connectActions, type ActionsClient, type Receipt } from "./sandbox.ts";
 
@@ -24,7 +25,7 @@ export const actionsBy = (sandbox: ActionsClient, portal: PortalActions | undefi
   close: () => sandbox.close(),
 });
 
-export function policyFor(o: { db: TenantDb; records: Records; duties: DutyStore; sources: SourcesClient; url: string; key: Key; company: string; roleOf(companyId: string, userId: string): Promise<InboxRole | undefined>; now(): string; portal?: PortalActions }): PolicyDeps {
+export function policyFor(o: { db: TenantDb; records: Records; duties: DutyStore; sources: SourcesClient; url: string; key: Key; /** Signs the proof of an approval. */ approvals: Key; company: string; roleOf(companyId: string, userId: string): Promise<InboxRole | undefined>; now(): string; portal?: PortalActions }): PolicyDeps {
   const once = async <T>(f: (c: ActionsClient) => Promise<T>): Promise<T> => {
     const c = await connectActions({ url: o.url, token: o.key });
     try { return await f(c); } finally { await c.close().catch(() => {}); }
@@ -32,6 +33,7 @@ export function policyFor(o: { db: TenantDb; records: Records; duties: DutyStore
   return {
     gate: neonGate({ db: o.db, duties: o.duties, now: o.now, roleOf: o.roleOf }),
     db: o.db, records: o.records, duties: o.duties, sources: o.sources, now: o.now, introduction: INTRODUCTION, company: o.company, roleOf: o.roleOf,
+    signer: signer(o.approvals.reveal()),
     actions: actionsBy({ perform: (action, a) => once((c) => c.perform(action, a)), receipt: (k) => once((c) => c.receipt(k)), close: async () => {} }, o.portal),
   };
 }

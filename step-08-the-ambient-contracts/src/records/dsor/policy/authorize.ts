@@ -20,6 +20,9 @@ import { principalOf } from "../../../identity/principals.ts";
 import type { InboxRole } from "../../../inbox/views.ts";
 import type { Records } from "../../ssor/business.ts";
 import { canonical, changedSince, isAction, Params, prepare, revisionHash, type ActionName, type PrepareDeps, type Prepared, type SourceVersions } from "./actions.ts";
+import { enough, proofFor } from "../../../contracts/contact.ts";
+import { contactsOf } from "../../../inbox/contacts.ts";
+import { evidenceTx, whyNoProof, type Signer } from "../../../inbox/evidence.ts";
 import { mayApprove, ROLE_MATRIX, type Matrix } from "./matrix.ts";
 import type { ActionsClient, Receipt } from "./sandbox.ts";
 import { activeStops, lostSince, whyStopped } from "../../../stops/stops.ts";
@@ -34,6 +37,8 @@ export type PolicyDeps = PrepareDeps & {
   roleOf(companyId: string, userId: string): Promise<InboxRole | undefined>;
   /** Step 4 of Part III: the contract, asked first. Its yes is never enough here: an approval still has to fit. */
   gate: GateDeps;
+  /** Step 8 of Part III: makes and checks the proof of an approval. Without it nothing is approved. */
+  signer: Signer;
   matrix?: Matrix;
   standing?: StandingRule;
   /** Tests only: crash at a point, to prove the retry. */
@@ -123,6 +128,13 @@ async function decide(d: PolicyDeps, r: Request, run: Run, go: Go): Promise<{ ou
   if (usable) {
     const still = mayApprove(matrix, r.duty, r.action, await d.roleOf(r.tenant, usable.approvedBy));
     if (!still.ok) return deny(`the approval no longer counts: ${still.reason}`);
+    // Step 8 of Part III: the row says that somebody approved; the signed proof says who, how, and exactly what.
+    const proof = await d.db.withTenant(r.tenant, (q) => evidenceTx(q, usable.id));
+    const why = await whyNoProof(d.signer, proof, { orgId: r.tenant, approvalId: usable.id, person: usable.approvedBy, taskId: r.task, revision: r.revision, option: r.option, action: r.action, actionHash: hash }, d.now());
+    if (why) return deny(`${why}, so I need your approval again`, true);
+    const needs = proofFor(await contactsOf(d.db, r.tenant), usable.approvedBy, now.prepared.amountPkr);
+    if (!needs.ok) return deny(needs.reason);
+    if (!enough(proof!.claims.proof, needs.proof)) return deny("this amount needs your passkey on the approval page", true);
     by = { approval: usable };
   } else {
     const g = await grantFor(d, r, now.prepared.amountPkr);

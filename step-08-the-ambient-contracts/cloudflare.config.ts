@@ -45,6 +45,7 @@ const shared = (name: string) => ({
     UDHAAR_CLOSE: bindings.workflow({ name: `${name}-udhaar-close`, worker: name, exportName: "UdhaarClose" }),
     MORNING_REMINDER: bindings.workflow({ name: `${name}-morning-reminder`, worker: name, exportName: "MorningReminder" }),
     DREAM: bindings.workflow({ name: `${name}-dream`, worker: name, exportName: "Dream" }),
+    APPROVAL_LADDER: bindings.workflow({ name: `${name}-approval-ladder`, worker: name, exportName: "ApprovalLadder" }), // step 8 of Part III
     // The deployed version's id, shown on /status.
     CF_VERSION_METADATA: bindings.versionMetadata(),
     TRACE_SERVICE: bindings.text(name),

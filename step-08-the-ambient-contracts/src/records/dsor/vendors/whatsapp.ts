@@ -3,13 +3,16 @@
 /** Read from the environment by the Worker's own wiring, like every other secret. */
 export type WhatsApp = { version: string; phoneNumberId: string; token: string };
 
+/** Meta said no (a closed 24-hour window, a bad number): nothing was sent. A 5xx or silence may have been. */
+export class WhatsAppRefused extends Error {}
 async function post(w: WhatsApp, body: Record<string, unknown>, what: string) {
   const r = await fetch(`https://graph.facebook.com/${w.version}/${w.phoneNumberId}/messages`, {
     method: "POST",
     headers: { authorization: `Bearer ${w.token}`, "content-type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", ...body }),
   });
-  if (!r.ok) throw new Error(`whatsapp ${what} failed: ${r.status}`); // the status only; never log the message text
+  if (!r.ok) throw r.status < 500 ? new WhatsAppRefused(`whatsapp ${what} failed: ${r.status}`) : new Error(`whatsapp ${what} failed: ${r.status}`); // the status only; never log the message text
+  return ((await r.json().catch(() => ({}))) as { messages?: { id?: string }[] }).messages?.[0]?.id ?? "accepted";
 }
 export const sendWhatsApp = (w: WhatsApp, to: string, text: string) => post(w, { to, type: "text", text: { body: text } }, "send");
 /** Step 41: outreach goes out only as a Meta-approved template (outside the 24-hour window free text is refused). */

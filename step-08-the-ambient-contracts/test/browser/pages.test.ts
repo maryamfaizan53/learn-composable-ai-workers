@@ -1,5 +1,6 @@
 // Step 13: the take-over page, the company files, the session's options, the schedule and the email that starts a visit.
 import { readFileSync } from "node:fs";
+import { mostFor } from "../../src/duties/registry.ts";
 import { describe, expect, it } from "vitest";
 import { browserFileOf, CompanyBrowser } from "../../src/browser/company-file.ts";
 import { BROWSER_RULES } from "../../src/browser/rules.ts";
@@ -66,7 +67,7 @@ describe("when a visit starts", () => {
     const f = STATEMENT_DUTY.change.fields;
     const at = ticks(f.schedule!, { tenant: "sunrise-bakery", timeZone: "Asia/Karachi", workingDays: ["Mon"] }, Date.parse("2027-03-01T00:00:00+05:00"), Date.parse("2027-03-15T00:00:00+05:00"));
     expect(at.map((t) => new Date(t).toISOString())).toEqual(["2027-03-04T03:00:00.000Z", "2027-03-11T03:00:00.000Z"]);
-    const spec = DutySpec.parse({ ...DEFAULTS, ...f, id: "fetch-supplier-statement", owner: "u-nadia" });
+    const spec = DutySpec.parse({ ...DEFAULTS, ...f, id: "fetch-supplier-statement", owner: "u-nadia", may: mostFor("fetch-supplier-statement") });
     expect(readBack(spec)).toContain("I run every Thursday at 08:00.");
   });
   it("on the supplier's own email about a statement, and no other", () => {

@@ -33,6 +33,8 @@ export type WhatsAppDeps = {
   send(waId: string, text: string): Promise<void>;
   /** F6 (founder's "fix"): counts this number's message or invitation for today; false once over the cap. */
   allow?(waId: string, kind: "message" | "invite"): Promise<boolean>;
+  /** Step 8 of Part III: a reply to something the worker asked, or "stop". A sentence to answer with, "" for a copy, or undefined when it is the person's own message. */
+  replied?(ctx: TenantContext, text: string, messageId: string): Promise<string | undefined>;
   /** Staff (founder's choice b): a read-only balances text, built in code with no model call. */
   balancesText?(ctx: TenantContext): Promise<string>;
 };
@@ -40,7 +42,7 @@ export type WhatsAppDeps = {
 export const DAILY_MESSAGES = 100; // founder's "9 fix" (13 Dec 2026): per linked number, per day
 export const DAILY_INVITES = 1; // per unlinked number, per day
 
-export type Outcome = "rate_limited" | "invited" | "linked" | "bad_code" | "not_member" | "not_allowed" | "balances_shown" | "handled" | "duplicate" | "unsupported";
+export type Outcome = "rate_limited" | "invited" | "linked" | "bad_code" | "not_member" | "not_allowed" | "balances_shown" | "handled" | "duplicate" | "unsupported" | "answered";
 
 const LINK = /^\s*link\s+(\d{6})\s*$/i;
 
@@ -65,6 +67,10 @@ export async function handleInbound(deps: WhatsAppDeps, m: Inbound): Promise<Out
   const ctx: TenantContext = { companyId: member.companyId, userId: member.userId };
   const role = await deps.authority.roleOf(ctx.companyId, ctx.userId); // fresh, every message
   if (!role) { await deps.send(m.from, TEXTS.notMember); return "not_member"; }
+  if (m.kind === "text" && deps.replied) {
+    const said = await deps.replied(ctx, m.text ?? "", m.messageId);
+    if (said !== undefined) { if (said) await deps.send(m.from, said); return said ? "answered" : "duplicate"; }
+  }
   if (!may(role, "propose_udhaar")) {
     // Staff may only see balances (founder's choice b): any message gets the balances, read in code.
     if (may(role, "udhaar_balances") && deps.balancesText) {

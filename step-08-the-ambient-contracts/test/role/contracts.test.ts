@@ -8,7 +8,7 @@ import { checkManifest, RoleManifest } from "../../src/contracts/role-manifest.t
 import { RoleContract } from "../../src/contracts/role-contract.ts";
 import { personEnvelope, TenantEnvelope, workerEnvelope } from "../../src/contracts/tenant-envelope.ts";
 import { JOB, loadJob } from "../../src/role/job.ts";
-import { CONTRACT_DATA, MANIFEST_DATA } from "../../src/role/role.generated.ts";
+import { CONTRACT_DATA, DUTIES_DATA, MANIFEST_DATA } from "../../src/role/role.generated.ts";
 
 const yaml = (f: string) => parse(readFileSync(new URL(`../../manifests/${f}`, import.meta.url), "utf8"));
 const edit = <T>(x: T, f: (y: any) => void): T => { const y = structuredClone(x); f(y); return y; };
@@ -17,14 +17,15 @@ test("the three schemas, as JSON Schema: a change here is a new version", () => 
   expect({ envelope: z.toJSONSchema(TenantEnvelope), contract: z.toJSONSchema(RoleContract), manifest: z.toJSONSchema(RoleManifest) }).toMatchSnapshot();
 });
 test("the generated file is what the signed files say", () => {
-  expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.1.0.yaml"));
-  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.2.0.yaml"));
+  expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.2.0.yaml"));
+  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.4.0.yaml"));
+  expect(DUTIES_DATA).toEqual(yaml("../duties/ledger-desk-duties@1.0.0.yaml"));
 });
 test("a manifest that asks for more than its contract stops the worker at startup", () => {
-  expect(checkManifest(JOB.manifest, [JOB.contract])).toEqual([]);
-  expect(() => loadJob(CONTRACT_DATA, edit(MANIFEST_DATA, (m) => m.duties[0].may.push("pay")))).toThrow(/morning-brief asks for pay/);
-  expect(() => loadJob(CONTRACT_DATA, edit(MANIFEST_DATA, (m) => m.duties[0].processes.push("udhaar-close")))).toThrow(/doesn't let a duty start/);
-  expect(() => loadJob(CONTRACT_DATA, edit(MANIFEST_DATA, (m) => { m.contract.version = "9.0.0"; }))).toThrow(/no contract/);
+  expect(checkManifest(JOB.manifest, [JOB.contract], DUTIES_DATA as never)).toEqual([]);
+  expect(() => loadJob(CONTRACT_DATA, MANIFEST_DATA, edit(DUTIES_DATA, (m) => m.duties[0].may.push("pay")))).toThrow(/morning-brief asks for pay/);
+  expect(() => loadJob(CONTRACT_DATA, MANIFEST_DATA, edit(DUTIES_DATA, (m) => m.duties[0].processes.push("udhaar-close")))).toThrow(/doesn't let a duty start/);
+  expect(() => loadJob(CONTRACT_DATA, edit(MANIFEST_DATA, (m) => { m.contract.version = "9.0.0"; }), DUTIES_DATA)).toThrow(/no contract/);
 });
 test("a contract can't let an outside action pass without a person, or a process have more than the worker", () => {
   const wrong = (f: (c: any) => void) => RoleContract.safeParse(edit(CONTRACT_DATA, f)).error?.issues.map((i) => i.message).join("; ") ?? "accepted";

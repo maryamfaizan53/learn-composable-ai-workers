@@ -9,6 +9,7 @@ import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef, workerModels } from "../models/index.ts";
 import type { Wake } from "@earendil-works/pi-durable";
 import { openDurableObjectSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/cloudflare";
+import type { EmailBinding } from "../records/dsor/email-out.ts";
 import { neonTenantDb } from "../records/db/neon.ts";
 import { sendOutreachTemplate, sendWhatsApp } from "../records/dsor/vendors/whatsapp.ts";
 import { createDoor } from "../records/dsor/book-door.ts";
@@ -62,7 +63,7 @@ import { ENTRY_LINK_TTL_SECONDS, answerEntryLink, entryLinkPage, isEntryLink, sh
 import type { TenantDb } from "../records/db/types.ts";
 import { createMcpHandler } from "agents/mcp/server";
 import { buildMcpServer } from "../mcp/server.ts";
-import { inboxFor, inboxRoleOf, webViewer, todayFor } from "../inbox/wire.ts";
+import { companyName, inboxFor, inboxRoleOf, webViewer, todayFor } from "../inbox/wire.ts";
 import { handleSources } from "../stops/web.ts";
 import { browserClient, type RunnerNamespace } from "../browser/client.ts";
 import { handleTakeOver } from "../browser/takeover.ts";
@@ -82,6 +83,10 @@ import { pastFrom } from "../memory/past.ts";
 import { correctionsFor, endedFor } from "../memory/corrections.ts";
 import { createNeonCorrectionStore } from "../memory/store.ts";
 import { handleMemory } from "../memory/web.ts";
+import { createNeonIntakeLog } from "../intake/log.ts";
+import { handleApproval, handlePasskeys } from "../inbox/approval-page.ts";
+import { ladderFor, repliedFor, type PeopleWire } from "../inbox/people-wire.ts";
+import { runLadder, type LadderParams } from "../process/ladder.ts";
 import { handleInbox } from "../inbox/web.ts";
 import { createPrivacy, PrivacyUnavailable } from "../privacy/privacy.ts";
 import { resolveTenant, tenantFromAccessToken, type Tenant } from "../tenant/tenant.ts";
@@ -152,6 +157,9 @@ export interface Env {
   JUDGE_MODEL_ID?: string;
   MODEL_ID: string; // e.g. openai/gpt-oss-120b
   UDHAAR_CLOSE: Workflow<CloseParams>;
+  APPROVAL_LADDER?: Workflow<LadderParams>; // step 8 of Part III
+  WORKER_EMAIL?: EmailBinding;
+  COMPANY_NAMES?: string;
   MORNING_REMINDER: Workflow<{ companyId: string; day: string }>;
   COORDINATOR: DurableObjectNamespace<WorkerCoordinator>;
   WALLET_WEBHOOK_SECRET: string; // a secret, never in a file
@@ -350,6 +358,19 @@ export class UdhaarClose extends WorkflowEntrypoint<Env, CloseParams> {
     } finally {
       await db.end(); // D1
     }
+  }
+}
+
+/** Step 8 of Part III: people, as the worker reaches them and as they answer. */
+const peopleWire = (env: Env, db: TenantDb): PeopleWire => ({
+  db, baseUrl: env.BETTER_AUTH_URL, company: (org) => companyName(env.COMPANY_NAMES, org), now: () => new Date().toISOString(),
+  ...(env.WORKER_EMAIL ? { email: env.WORKER_EMAIL } : {}), ...(env.WHATSAPP_TOKEN ? { whatsapp: async (to: string, text: string) => ({ id: await sendWhatsApp(whatsApp(env), to, text) }) } : {}),
+});
+/** Asks for one decision, reminds once, asks the next person, and stops when nobody answers (src/process/ladder.ts). */
+export class ApprovalLadder extends WorkflowEntrypoint<Env, LadderParams> {
+  async run(event: Readonly<WorkflowEvent<LadderParams>>, step: WorkflowStep) {
+    const db = neonTenantDb(this.env.DATABASE_URL);
+    try { return await runLadder(step as never, ladderFor(peopleWire(this.env, db), event.payload), event.payload); } finally { await db.end(); }
   }
 }
 
@@ -709,6 +730,19 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
       if (!inbox) return new Response("The inbox isn't connected for this company yet.", { status: 404 });
       try { return await handleInbox(req, inbox, async () => who); } finally { await inbox.close(); }
     }
+    // Step 8 of Part III: the page a message's link opens, and the passkeys larger approvals need. The person signs in themselves.
+    if (url.pathname.startsWith("/approval/") || url.pathname === "/passkeys") {
+      const db = pools.track(neonTenantDb(env.DATABASE_URL)), now = () => new Date().toISOString();
+      const who = await webViewer(betterAuthSessions(requestAuth(env, db.pool as any)), db, req);
+      const site = { origin: new URL(env.BETTER_AUTH_URL).origin, name: "Ledger Desk" };
+      const told = async (w: { companyId: string }, text: string, key: string) => { await createNeonRecords(db).addInboxEntry(w.companyId, { actionKey: key, taskId: null, revision: null, kind: "warning", text, deliverAt: now() }); };
+      if (url.pathname === "/passkeys") return handlePasskeys(req, { db, site, now, told }, who);
+      const inbox = who ? await inboxFor(env, db, who.companyId) : undefined;
+      try {
+        if (who && !inbox?.policy) return new Response("I can't act for this company yet. Nothing was done.", { status: 404 });
+        return await handleApproval(req, { db, policy: inbox?.policy as never, site, now, told, arrivals: createNeonIntakeLog(db) }, who);
+      } finally { await inbox?.close(); }
+    }
     // Step 10 (ambient): "What did you do today?", from the activity records, for the owner and the accountant.
     if (url.pathname === "/activity" && req.method === "GET") {
       const db = pools.track(neonTenantDb(env.DATABASE_URL));
@@ -865,7 +899,8 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
         acceptOnce: createNeonAcceptOnce(db),
         converse: (t: TenantContext, text: string, messageId: string) =>
           env.CONVERSATION.get(env.CONVERSATION.idFromName(memberConversation(t))).message(t, text, messageId),
-        send: (to: string, text: string) => sendWhatsApp(whatsApp(env), to, text),
+        send: async (to: string, text: string) => { await sendWhatsApp(whatsApp(env), to, text); },
+        replied: repliedFor(db, () => new Date().toISOString()),
         allow: (waId: string, kind: "message" | "invite") => createNeonRateLimit(db, { message: DAILY_MESSAGES, invite: DAILY_INVITES })(waId, kind),
         balancesText: async (t: TenantContext) => {
           const port = udhaarPortFor(env, db);
@@ -894,6 +929,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
           secret: env.APPROVAL_LINK_SECRET,
           sessions: betterAuthSessions(pools.track(requestAuth(env))),
           authority,
+          arrivals: createNeonIntakeLog(db),
           pending: (c) => door.pending(c),
           confirm: (c, proposalId, answer) => door.confirmUdhaar(c, { proposalId, answer }),
           useOnce: async (companyId, nonce) => (await createNeonAcceptOnce(db).handle({ companyId, userId: "system:approval" }, "entry-link", nonce, async () => {})) === "handled",
@@ -916,6 +952,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
           secret: env.APPROVAL_LINK_SECRET,
           sessions: betterAuthSessions(pools.track(requestAuth(env))),
           authority: authorityFor(db),
+          arrivals: createNeonIntakeLog(db),
           useOnce: async (companyId, nonce) => (await createNeonAcceptOnce(db).handle({ companyId, userId: "system:approval" }, "approval-link", nonce, async () => {})) === "handled",
           approve: async (c) => {
             await (await env.UDHAAR_CLOSE.get(c.ref)).sendEvent({ type: "owner-check", payload: { answer: "haan", userId: c.userId } });
@@ -1002,7 +1039,7 @@ export default {
     // name configured, nothing is sent (and staging has no Cron at all).
     if (controller.cron === "0 3 * * *" && env.WHATSAPP_OUTREACH_TEMPLATE) {
       const template = env.WHATSAPP_OUTREACH_TEMPLATE;
-      const r = await withOwnerQuery(env, (q) => createOutreachStore(q).sendApproved((to) => sendOutreachTemplate(whatsApp(env), to, template)));
+      const r = await withOwnerQuery(env, (q) => createOutreachStore(q).sendApproved(async (to) => { await sendOutreachTemplate(whatsApp(env), to, template); }));
       console.log(JSON.stringify({ at: "outreach", ...r }));
     }
     for (const shop of await allShops(env)) {

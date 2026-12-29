@@ -9,6 +9,7 @@ import { neonGate } from "../../src/role/gate.ts";
 import type { Tenant } from "../../src/contracts/fixtures.ts";
 import { confirm, requestChange } from "../../src/duties/duties.ts";
 import { NADIA_DUTIES } from "../../src/duties/nadia.ts";
+import { signer } from "../../src/inbox/evidence.ts";
 import type { InboxRole } from "../../src/inbox/views.ts";
 import { approve, show } from "../../src/records/dsor/policy/approve.ts";
 import { authorize, type PolicyDeps, type Request } from "../../src/records/dsor/policy/authorize.ts";
@@ -19,6 +20,7 @@ import { TEST_INTRODUCTION } from "../identity/harness.ts";
 import { CS, SB, world } from "../triggers/world.ts";
 
 export { CS, SB };
+export const TEST_EVIDENCE_KEY = "test-only-evidence-key-not-a-secret-0001";
 export const T = (hm: string, day = "2027-03-03") => `${day}T${hm}:00+05:00`;
 export const ASK = "ask-pay-monday-8-march";
 export const NADIA = { companyId: SB, userId: "u-nadia", role: "owner" as const };
@@ -88,7 +90,7 @@ export async function policyWorld(o: { until?: string } = {}) {
     const now = () => new Date(w.clock.t).toISOString(), roleOf = async (org: string, u: string) => roles[`${org}/${u}`];
     // Step 4 of Part III: the deployed worker's own gate, on this database.
     const gate = neonGate({ db, duties: w.duties, now, roleOf });
-    return { gate, db, records: w.records, duties: w.duties, sources, actions, now: () => new Date(w.clock.t).toISOString(), introduction: TEST_INTRODUCTION, company: tenant === SB ? "Sunrise Bakery" : "Crescent Sweets", privateWords: ["Dr. Haroon", "Haroon"], roleOf: async (org, u) => roles[`${org}/${u}`] };
+    return { gate, db, records: w.records, duties: w.duties, sources, actions, now: () => new Date(w.clock.t).toISOString(), introduction: TEST_INTRODUCTION, signer: signer(TEST_EVIDENCE_KEY), company: tenant === SB ? "Sunrise Bakery" : "Crescent Sweets", privateWords: ["Dr. Haroon", "Haroon"], roleOf: async (org, u) => roles[`${org}/${u}`] };
   };
   const d = await depsFor(SB);
   const task = (await w.records.openTasks(SB))[0];

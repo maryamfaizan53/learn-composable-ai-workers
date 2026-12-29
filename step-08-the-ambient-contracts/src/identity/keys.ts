@@ -4,7 +4,8 @@
 // Anything that prints, logs or serializes a Key gets its name.
 // Step 13: "portal-..." is the company's own sign-in at a supplier's portal: {"user":"...","password":"..."}.
 // Step 11: "actions" is the key to the two sandbox actions; "sources" can only read.
-export type Service = "sources" | "actions" | "workers-ai" | "ai-gateway" | `portal-${string}`;
+// Step 8 of Part III: "approvals" signs the proof of an approval. It calls nobody.
+export type Service = "sources" | "actions" | "approvals" | "workers-ai" | "ai-gateway" | `portal-${string}`;
 
 export const keyName = (orgId: string, service: Service) => `KEY_${orgId}__${service}`.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
 

@@ -84,7 +84,7 @@ describe("a valid result is only a proposal", () => {
 });
 
 describe("the manifest's output", () => {
-  const t = (version: number) => ({ envelope: workerEnvelope({ orgId: "sunrise-bakery", dutyId: "watch-bills" }), job: { ...JOB, manifest: { ...JOB.manifest, output: { schema: "bookkeeping-result", version } } }, worker: "on" as const, duty: "active", role: null, runs_today: 0 });
+  const t = (version: number) => ({ envelope: workerEnvelope({ orgId: "sunrise-bakery", dutyId: "watch-bills" }), job: { ...JOB, manifest: { ...JOB.manifest, output: { schema: "bookkeeping-result", version } } }, worker: "on" as const, duty: "active", own: { may: [], runs_per_day: 500 }, role: null, runs_today: 0 });
   it("starts a run only when the registry knows its schema", () => {
     expect(authorize({ name: START }, t(1))).toEqual({ decision: "allow" });
     expect(authorize({ name: START }, t(9))).toMatchObject({ decision: "deny", rule: "output-registered" });

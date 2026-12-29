@@ -20,7 +20,7 @@ export async function today(db: TenantDb, meter: Meter, orgId: string, now: numb
 
 const WORDS: Record<Action, string> = {
   "open-task": "Opened a task", "revise-task": "Changed a task's options", "close-task": "Closed a task", draft: "Wrote a draft (not sent)", alert: "Alerted you",
-  brief: "Wrote your brief", "keep-for-brief": "Kept for your brief", stop: "Stopped and asked", "send-email": "Emailed you from my own address",
+  brief: "Wrote your brief", "keep-for-brief": "Kept for your brief", stop: "Stopped and asked", "send-email": "Emailed you from my own address", "contact-person": "Wrote to a person about it",
   quarantine: "Put a suspicious item aside", "send-supplier-reply": "With your approval, sent a reply (sandbox)", "change-payment-run": "With your approval, changed the payment run (sandbox)",
   "submit-remittance-advice": "With your approval, sent a payment advice on a supplier's portal (simulation)",
 };

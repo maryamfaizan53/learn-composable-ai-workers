@@ -459,63 +459,22 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "type": "object",
       },
       "duties": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "budget": {
-              "additionalProperties": false,
-              "properties": {
-                "runs_per_day": {
-                  "maximum": 10000,
-                  "minimum": 1,
-                  "type": "integer",
-                },
-                "seconds": {
-                  "maximum": 3600,
-                  "minimum": 1,
-                  "type": "integer",
-                },
-                "turns": {
-                  "maximum": 50,
-                  "minimum": 1,
-                  "type": "integer",
-                },
-                "usd": {
-                  "maximum": 5,
-                  "minimum": 0,
-                  "type": "number",
-                },
-              },
-              "type": "object",
-            },
-            "id": {
-              "pattern": "^[a-z][a-z0-9_-]{2,63}$",
-              "type": "string",
-            },
-            "may": {
-              "items": {
-                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
-                "type": "string",
-              },
-              "type": "array",
-            },
-            "processes": {
-              "items": {
-                "pattern": "^[a-z][a-z0-9_-]{2,63}$",
-                "type": "string",
-              },
-              "type": "array",
-            },
+        "additionalProperties": false,
+        "properties": {
+          "registry": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
           },
-          "required": [
-            "id",
-            "may",
-            "processes",
-          ],
-          "type": "object",
+          "version": {
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "type": "string",
+          },
         },
-        "minItems": 1,
-        "type": "array",
+        "required": [
+          "registry",
+          "version",
+        ],
+        "type": "object",
       },
       "memory": {
         "additionalProperties": false,
@@ -571,7 +530,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "type": "object",
       },
       "schema": {
-        "const": 2,
+        "const": 3,
         "type": "number",
       },
       "servers": {

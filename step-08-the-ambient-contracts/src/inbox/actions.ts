@@ -8,6 +8,7 @@ import type { Identity } from "../contracts/duty.ts";
 import { SOURCES } from "../contracts/duty.ts";
 import { approve, takeBack } from "../records/dsor/policy/approve.ts";
 import { actionsOf } from "../records/dsor/policy/carry-on.ts";
+import { takeApproval } from "../intake/approval.ts";
 import { ITEM_VIEW } from "./views.ts";
 import type { InboxDeps, Viewer } from "./inbox.ts";
 
@@ -92,7 +93,13 @@ export async function decide(d: InboxDeps, who: Viewer, taskId: string, revision
 export async function approveItem(d: InboxDeps, who: Viewer, taskId: string, revision: number, choice: string, hashes: string[]): Promise<ActionResult> {
   if (!allowed(d, who, "decide")) return refused("only the owner approves");
   if (!d.policy) return { ok: false, say: "I can't act for this company yet: it has no key for actions. Nothing was done." };
-  const r = await approve(d.policy, who, { taskId, revision, option: choice, hashes });
+  const policy = d.policy, t = await d.records.task(who.companyId, taskId);
+  if (!t) return refused("there is no such item");
+  // No claim of its own: a second Approve gives back the first one's receipt (policy/approve.ts), and she may try again after a no.
+  const r = (await takeApproval(d.arrivals, { orgId: who.companyId, userId: who.userId, dutyId: t.duty, id: `${taskId}:${revision}:${choice}`, type: "approve", at: d.now() }, {
+    run: () => approve(policy, who, { taskId, revision, option: choice, hashes }),
+    ok: (x) => x.ok,
+  }))!;
   if (!r.ok) return { ok: false, say: `Not approved: ${r.reason}. Nothing was done.` };
   await d.records.decideReview(who.companyId, who.userId, taskId, revision, choice, d.now());
   const name = (a: string) => (a === "send-supplier-reply" ? "Send the reply" : a === "change-payment-run" ? "Change the payment run" : "Send the payment advice");

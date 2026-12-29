@@ -7,9 +7,9 @@ import type { ActionName } from "./actions.ts";
 
 export type Matrix = Record<string, Partial<Record<ActionName, InboxRole[]>>>;
 
-// Step 4 of Part III: read from the Role Contract (who approves) and the manifest (which duty), so it is written once.
+// Step 4 of Part III: read from the Role Contract (who approves) and the duty registry (which duty), so it is written once.
 export const ROLE_MATRIX: Matrix = Object.fromEntries(
-  JOB.manifest.duties
+  JOB.duties
     .map((d) => [d.id, Object.fromEntries(d.may.map((n) => mayOf(n)!).filter((m) => m.kind === "act").map((m) => [m.name, m.approved_by]))] as const)
     .filter(([, actions]) => Object.keys(actions).length),
 );

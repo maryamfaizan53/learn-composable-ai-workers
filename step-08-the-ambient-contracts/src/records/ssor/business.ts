@@ -21,7 +21,7 @@ export type Revision = {
 export type Task = { id: string; duty: string; dutyVersion: number | null; title: string; status: "open" | "decided" | "closed"; currentRevision: number; latest: Revision };
 export type Draft = { id: string; taskId: string; revision: number; recipient: string; body: string; status: "draft" | "withdrawn" };
 export type NewRevision = Omit<Revision, "revision" | "notifiedAt">;
-export type InboxEntry = { actionKey: string; taskId: string | null; revision: number | null; kind: "notification" | "brief" | "follow-up" | "stopped" | "warning"; text: string; deliverAt: string };
+export type InboxEntry = { actionKey: string; taskId: string | null; revision: number | null; kind: "notification" | "brief" | "follow-up" | "stopped" | "warning"; text: string; deliverAt: string; /** Step 8 of Part III: why it did or didn't interrupt. Written, and read by interruptionsOf(). */ why?: string };
 /** What one revision puts in front of the owner: its drafts and its inbox entry, each with an action key. */
 export type Outputs = { taskId: string; revision: number; drafts: { actionKey: string; id: string; recipient: string; body: string }[]; entry: InboxEntry | null };
 
@@ -275,12 +275,12 @@ export function createNeonRecords(db: TenantDb, hooks: RecordHooks = {}, opts: {
     hooks.betweenDraftsAndEntry?.();
     if (!out.entry) return false;
     const e = out.entry;
-    const added = (await q(`INSERT INTO inbox_entries (org_id, action_key, task_id, revision, kind, text, deliver_at) VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING RETURNING action_key`, [e.actionKey, e.taskId, e.revision, e.kind, e.text, e.deliverAt])).rows.length === 1;
+    const added = (await q(`INSERT INTO inbox_entries (org_id, action_key, task_id, revision, kind, text, deliver_at, why) VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING RETURNING action_key`, [e.actionKey, e.taskId, e.revision, e.kind, e.text, e.deliverAt, e.why ?? null])).rows.length === 1;
     if (added) await actTx(q, { actionKey: `entry:${e.actionKey}`, action: e.kind === "stopped" ? "stop" : "alert", duty, taskId: e.taskId, revision: e.revision, spendKey: null, detail: e.kind === "notification" ? `an alert to the owner, due ${e.deliverAt}` : e.text }, at());
     if (added && e.taskId && e.kind === "notification") await q(`UPDATE task_revisions SET notified_at = clock_timestamp() WHERE task_id = $1 AND revision = $2 AND notified_at IS NULL`, [e.taskId, e.revision]);
     return added;
   };
-  const insertEntry = async (q: any, e: InboxEntry): Promise<boolean> => (await q(`INSERT INTO inbox_entries (org_id, action_key, task_id, revision, kind, text, deliver_at) VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING RETURNING action_key`, [e.actionKey, e.taskId, e.revision, e.kind, e.text, e.deliverAt])).rows.length === 1;
+  const insertEntry = async (q: any, e: InboxEntry): Promise<boolean> => (await q(`INSERT INTO inbox_entries (org_id, action_key, task_id, revision, kind, text, deliver_at, why) VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING RETURNING action_key`, [e.actionKey, e.taskId, e.revision, e.kind, e.text, e.deliverAt, e.why ?? null])).rows.length === 1;
   const insertRevision = (q: any, taskId: string, n: number, r: NewRevision) =>
     q(`INSERT INTO task_revisions (org_id, task_id, revision, reason, options, rejected, flags, notify) VALUES (current_setting('app.company_id', true), $1, $2, $3, $4, $5, $6, $7)`, [taskId, n, r.reason, JSON.stringify(r.options), JSON.stringify(r.rejected), JSON.stringify(r.flags), r.notify]);
   const loadTask = async (q: any, id: string): Promise<Task | undefined> => {

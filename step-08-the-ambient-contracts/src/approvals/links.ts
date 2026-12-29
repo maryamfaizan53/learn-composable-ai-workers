@@ -4,6 +4,8 @@
 // signature -> expiry -> signed-in person is the named person -> session's company is the link's company
 // -> that person's role allows the action NOW -> used once.
 import { may, type Action } from "../auth/roles.ts";
+import { takeApproval } from "../intake/approval.ts";
+import type { IntakeLog } from "../intake/log.ts";
 import type { Authority } from "../records/dsor/authority.ts";
 import type { SessionSource } from "../tenant/tenant.ts";
 
@@ -50,6 +52,7 @@ export type UseLinkDeps = {
   /** Carries out the approval (e.g. sends the owner-check event to the waiting Workflow). */
   approve(claims: LinkClaims): Promise<void>;
   now?: () => number;
+  arrivals?: IntakeLog;
 };
 
 export async function useApprovalLink(deps: UseLinkDeps, req: Request, token: string): Promise<{ status: number; reason: string }> {
@@ -62,7 +65,11 @@ export async function useApprovalLink(deps: UseLinkDeps, req: Request, token: st
   if (s.activeCompanyId !== claims.companyId) return { status: 403, reason: "this link is for another company" };
   const role = await deps.authority.roleOf(claims.companyId, s.userId); // authority at the moment of use
   if (!may(role, claims.action)) return { status: 403, reason: "not allowed now" };
-  if (!(await deps.useOnce(claims.companyId, claims.nonce))) return { status: 409, reason: "already used" };
-  await deps.approve(claims);
+  const done = await takeApproval(deps.arrivals, { orgId: claims.companyId, userId: s.userId, dutyId: claims.action, id: claims.nonce, type: "approve", at: new Date(deps.now?.() ?? Date.now()).toISOString() }, {
+    claim: () => deps.useOnce(claims.companyId, claims.nonce),
+    run: async () => { await deps.approve(claims); return true; },
+    ok: () => true,
+  });
+  if (!done) return { status: 409, reason: "already used" };
   return { status: 200, reason: "approved" };
 }

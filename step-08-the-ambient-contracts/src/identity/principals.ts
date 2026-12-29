@@ -1,24 +1,12 @@
 // Step 10: the worker's principal at a company: who it is there, who answers for it, its address, the names of its keys
 // and its limits. Read under the company's row-level security; the app role can't write one.
-import { z } from "zod";
+import { Principal } from "../contracts/principal.ts";
 import type { Query, TenantDb } from "../records/db/types.ts";
 import { browserFileOf } from "../browser/company-file.ts";
 import { STARTING_LIMITS } from "./introduction.ts";
 import { keyName, type Service } from "./keys.ts";
 
-const usd = z.number().min(0).max(1000);
-export const Principal = z.strictObject({
-  orgId: z.string().regex(/^[a-z0-9-]{3,64}$/),
-  id: z.string().regex(/^worker:[a-z0-9-]{3,64}$/),
-  name: z.string().min(3).max(80),
-  accountable: z.strictObject({ userId: z.string(), name: z.string(), email: z.email() }),
-  address: z.email().toLowerCase().nullable(),
-  recipients: z.array(z.email().toLowerCase()),
-  keyRefs: z.record(z.string(), z.string().regex(/^KEY_[A-Z0-9_]+$/)),
-  limits: z.strictObject({ task_usd: usd, duty_day_usd: usd, company_month_usd: usd }),
-  status: z.enum(["on", "off"]),
-});
-export type Principal = z.infer<typeof Principal>;
+export { Principal };
 
 const row = (r: any): Principal => Principal.parse({ orgId: r.org_id, id: r.id, name: r.name, accountable: r.accountable, address: r.address, recipients: r.recipients, keyRefs: r.key_refs, limits: r.own_limits ?? r.limits, status: r.status });
 
@@ -58,7 +46,7 @@ export async function switchEveryoneOff(q: Query): Promise<{ shops: string[]; ch
   return { shops: now.map((x) => x.org_id), changed };
 }
 
-const SERVICES: Service[] = ["sources", "actions", "workers-ai", "ai-gateway"];
+const SERVICES: Service[] = ["sources", "actions", "approvals", "workers-ai", "ai-gateway"];
 const refs = (orgId: string) => Object.fromEntries([...SERVICES, ...browserFileOf(orgId).portals.map((p) => p.signIn as Service)].map((s) => [s, keyName(orgId, s)]));
 
 /** Both sandbox bakeries' principals (synthetic people). One address per company (my design call); the domain comes from the seed command. */

@@ -6,11 +6,11 @@ import { ActionRefused, createRun, decisionsOf, dutyRun, gatedSources, neonGate,
 import { JOB } from "../../src/role/job.ts";
 import type { SourcesClient, SourceTool } from "../../src/sources/client.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
-import { memoryGate, memoryRun } from "./harness.ts";
+import { memoryGate, memoryRun, ownOf } from "./harness.ts";
 
 const SB = "sunrise-bakery", CS = "crescent-sweets";
-const duty = (dutyId = "watch-bills", more: object = {}): TrustedContext => ({ envelope: workerEnvelope({ orgId: SB, dutyId, ...more }), job: JOB, worker: "on", duty: "active", role: null, runs_today: 0 });
-const person = (role: string | null): TrustedContext => ({ envelope: personEnvelope({ orgId: SB, userId: "u-1" }), job: JOB, worker: "on", duty: null, role, runs_today: 0 });
+const duty = (dutyId = "watch-bills", more: object = {}): TrustedContext => ({ envelope: workerEnvelope({ orgId: SB, dutyId, ...more }), job: JOB, worker: "on", duty: "active", own: ownOf(dutyId), role: null, runs_today: 0 });
+const person = (role: string | null): TrustedContext => ({ envelope: personEnvelope({ orgId: SB, userId: "u-1" }), job: JOB, worker: "on", duty: null, own: null, role, runs_today: 0 });
 const says = (a: Action, t: TrustedContext) => { const d = authorize(a, t); return d.decision === "allow" ? "allow" : `${d.decision} ${d.rule}`; };
 const option = (payday_balance: number, amount_pkr = 84_000): Action => ({ name: "offer-payment-option", amount_pkr, figures: { payday_balance, lowest_balance: payday_balance, payroll: 120_000 } });
 
@@ -68,7 +68,7 @@ test("people: my own table, and nobody without a role", () => {
 
 test("each refusal leaves one row, in this company only, and nobody can change it", async () => {
   const db = await pgliteTenantDb();
-  const facts = async () => ({ worker: "on" as const, duty: "active", role: null, runs_today: 0 });
+  const facts = async () => ({ worker: "on" as const, duty: "active", own: ownOf("watch-bills"), role: null, runs_today: 0 });
   const gate = { ...neonGate({ db, duties: { get: async () => undefined } as never, now: () => "2027-03-03T03:00:00.000Z" }), facts };
   const run = dutyRun(gate, { orgId: SB, dutyId: "watch-bills", eventId: "sb-msg-1" });
   await run.check({ name: "mail_search" });
@@ -86,7 +86,7 @@ test("each refusal leaves one row, in this company only, and nobody can change i
 });
 test("facts are read again before an action, and a refusal that can't be written stops the work", async () => {
   let worker: "on" | "off" = "on", asked = 0;
-  const gate = { ...memoryGate(), facts: async () => (asked++, { worker, duty: "active", role: null, runs_today: 0 }) };
+  const gate = { ...memoryGate(), facts: async () => (asked++, { worker, duty: "active", own: ownOf("watch-bills"), role: null, runs_today: 0 }) };
   const run = memoryRun(SB, "watch-bills", gate);
   await run.must({ name: "mail_search" });
   await run.must({ name: "bank_transactions" });
