@@ -5,12 +5,12 @@ import { personRun } from "../test/role/harness.ts";
 import { randomUUID } from "node:crypto";
 import { modelRef, workerModels } from "../src/models/index.ts";
 import { MemoryStorage } from "@earendil-works/pi-durable";
-import { neonTenantDb } from "../src/db/neon.ts";
-import { createMemoryAuthority } from "../src/dsor/authority.ts";
-import { createDoor } from "../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
-import { createNativeNeonUdhaarPort } from "../src/dsor/native-neon.ts";
-import { createNeonDoorStore } from "../src/dsor/store-neon.ts";
+import { neonTenantDb } from "../src/records/db/neon.ts";
+import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
+import { createDoor } from "../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../src/records/dsor/fake.ts";
+import { createNativeNeonUdhaarPort } from "../src/records/dsor/native-neon.ts";
+import { createNeonDoorStore } from "../src/records/dsor/store-neon.ts";
 import { openUdhaarWorker } from "../src/pi/udhaar-worker.ts";
 
 const modelId = process.argv[2] ?? "openai/gpt-oss-120b";

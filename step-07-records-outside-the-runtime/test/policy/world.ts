@@ -10,10 +10,10 @@ import type { Tenant } from "../../src/contracts/fixtures.ts";
 import { confirm, requestChange } from "../../src/duties/duties.ts";
 import { NADIA_DUTIES } from "../../src/duties/nadia.ts";
 import type { InboxRole } from "../../src/inbox/views.ts";
-import { approve, show } from "../../src/policy/approve.ts";
-import { authorize, type PolicyDeps, type Request } from "../../src/policy/authorize.ts";
-import { actionsClient, type ActionsClient } from "../../src/policy/sandbox.ts";
-import type { StandingRule } from "../../src/policy/standing.ts";
+import { approve, show } from "../../src/records/dsor/policy/approve.ts";
+import { authorize, type PolicyDeps, type Request } from "../../src/records/dsor/policy/authorize.ts";
+import { actionsClient, type ActionsClient } from "../../src/records/dsor/policy/sandbox.ts";
+import type { StandingRule } from "../../src/records/dsor/policy/standing.ts";
 import { sourcesClient, type SourceItem, type SourcesClient } from "../../src/sources/client.ts";
 import { TEST_INTRODUCTION } from "../identity/harness.ts";
 import { CS, SB, world } from "../triggers/world.ts";
@@ -26,7 +26,7 @@ export const IMRAN = { companyId: SB, userId: "u-imran", role: "accountant" as c
 export const VIEWER = { companyId: SB, userId: "u-bilal", role: "viewer" as const };
 export const SANA = { companyId: CS, userId: "u-sana", role: "owner" as const };
 
-/** For the cases that test how a grant works. The founder's own rule (src/policy/standing.ts) allows no grant at all. */
+/** For the cases that test how a grant works. The founder's own rule (src/records/dsor/policy/standing.ts) allows no grant at all. */
 export const TEST_STANDING: StandingRule = { status: "decided", allowed: { "send-supplier-reply": { max_amount_pkr: 100_000, max_per_day: 1, max_days: 30 } } };
 
 async function connected(server: McpServer) {

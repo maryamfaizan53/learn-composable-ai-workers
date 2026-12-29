@@ -1,17 +1,17 @@
 // Step 13: one visit to one supplier's portal, from sign-in to close. Fixed code (my design call, rules.ts): the model is
 // asked one thing, to copy the statement's figures, and holds no session. Every finished step is a row, so a visit whose
 // session or worker died goes on from the last one, and nothing with an effect is repeated on a guess.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { principalOf } from "../identity/principals.ts";
 import { describeStop, SpendingStop, type Meter } from "../identity/spending.ts";
 import type { DutyStore } from "../duties/store.ts";
 import type { Books } from "../money/ledger.ts";
 import { dutyRun, type GateDeps } from "../role/gate.ts";
-import type { Receipt } from "../policy/sandbox.ts";
-import { sha256 } from "../policy/hash.ts";
+import type { Receipt } from "../records/dsor/policy/sandbox.ts";
+import { sha256 } from "../records/dsor/policy/hash.ts";
 import { isPdf, pdfText } from "../quarantine/pdf.ts";
 import { signsOf, type Known } from "../quarantine/signs.ts";
-import type { InboxEntry, Records } from "../records/index.ts";
+import type { InboxEntry, Records } from "../records/ssor/business.ts";
 import { activeStops, whyStopped } from "../stops/stops.ts";
 import { ADVICE, AdviceParams, asParams, FORM, listedOn } from "./advice.ts";
 import type { CompanyBrowser, Portal } from "./company-file.ts";
@@ -228,7 +228,7 @@ export function browserEngine(d: EngineDeps) {
       await store.step(r.id, { step: "closed", actor, ...nowhere, detail: {} });
       const ours = await store.end(r.id, status, x);
       log({ run: r.id, ended: status });
-      // An advice's outcome is told with its approval (src/policy/carry-on.ts); a statement's stop is told here, once.
+      // An advice's outcome is told with its approval (src/records/dsor/policy/carry-on.ts); a statement's stop is told here, once.
       if (ours && status === "stopped" && r.kind === "statement") await tell(r, `${r.id}:stopped`, "stopped", `I didn't finish fetching ${p?.supplier ?? r.portal}'s statement: ${x.reason}.`);
       return (await store.get(r.id))!;
     };
@@ -339,7 +339,7 @@ export function browserEngine(d: EngineDeps) {
     /** The next moment a wait ends, for the alarm. */
     nextWait: async (): Promise<number | undefined> => (await store.all()).filter((r) => r.status === "waiting").map((r) => Date.parse(r.waitUntil!)).sort((a, b) => a - b)[0],
     /**
-     * The approved advice, once. Only src/policy/ calls this, after authorize.ts let it through. A refusal means nothing was
+     * The approved advice, once. Only src/records/dsor/policy/ calls this, after authorize.ts let it through. A refusal means nothing was
      * sent; anything thrown means it isn't known yet.
      */
     async submitAdvice(a: { action_key: string; params: Record<string, unknown> }): Promise<{ receipt: Receipt } | { refused: string }> {

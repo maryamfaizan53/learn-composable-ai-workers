@@ -1,8 +1,8 @@
 // A gate without a database: the worker is on and its duty active, unless a test says otherwise. Every row it writes is kept.
 import { createRun, dutyRun, type DecisionRow, type Facts, type GateDeps, type Run } from "../../src/role/gate.ts";
 import { personEnvelope } from "../../src/contracts/tenant-envelope.ts";
-import type { Door } from "../../src/dsor/door.ts";
-import type { TenantContext } from "../../src/dsor/types.ts";
+import type { Door } from "../../src/records/dsor/book-door.ts";
+import type { TenantContext } from "../../src/records/dsor/types.ts";
 import { buildMcpServer as build, type McpDeps } from "../../src/mcp/server.ts";
 import { ConfirmInput, ProposeInput } from "../../src/tools/book.ts";
 

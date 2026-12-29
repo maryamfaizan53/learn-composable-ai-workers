@@ -1,7 +1,7 @@
 // Step 12: every source row passes here before the worker sees it, whichever part of the worker asked. A hostile document
 // or message is left out, so no book, prompt or draft is built on it; a hostile bank line keeps its amounts (the money did
 // move) and loses its words. A source that was disconnected gives nothing. Nothing here calls a model.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { booksFrom, type SourceRow } from "../money/ledger.ts";
 import type { SourceItem, SourcesClient, SourceTool } from "../sources/client.ts";
 import { activeStops, revokedSources, SOURCE_TOOL } from "../stops/stops.ts";

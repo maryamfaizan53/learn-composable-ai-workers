@@ -1,7 +1,7 @@
 // Step 28, sprint 1 (founder's "41a", 14 Dec 2026): D1 and D2, each with a test written first.
 import { describe, expect, it } from "vitest";
 import { Coordinator, memoryKv } from "../../src/coordinator/coordinator.ts";
-import { withDb } from "../../src/db/with-db.ts";
+import { withDb } from "../../src/records/db/with-db.ts";
 
 describe("D2: one shop can't use up the day's model budget for every shop", () => {
   it("a shop over its own cap is refused while another shop still gets answers", async () => {
@@ -35,7 +35,7 @@ describe("D1: a request's database pool is always closed", () => {
   });
 });
 
-import { poolTracker } from "../../src/db/with-db.ts";
+import { poolTracker } from "../../src/records/db/with-db.ts";
 describe("D1: the Worker's fetch ends every pool a request opened", () => {
   it("ends all tracked pools once, even if one end fails", async () => {
     const t = poolTracker();
@@ -51,7 +51,7 @@ describe("D1: the Worker's fetch ends every pool a request opened", () => {
 
 describe("pools end after a streamed body, not before (OAuth connector fix)", () => {
   it("resolves only when the stream has been read to the end, and passes it through unchanged", async () => {
-    const { whenBodyDone } = await import("../../src/db/with-db.ts");
+    const { whenBodyDone } = await import("../../src/records/db/with-db.ts");
     let push!: (s: string) => void; let close!: () => void;
     const body = new ReadableStream<Uint8Array>({ start(c) { push = (s) => c.enqueue(new TextEncoder().encode(s)); close = () => c.close(); } });
     const { response, finished } = whenBodyDone(new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } }));
@@ -65,7 +65,7 @@ describe("pools end after a streamed body, not before (OAuth connector fix)", ()
     expect(response.headers.get("content-type")).toBe("text/event-stream");
   });
   it("resolves when the client cancels, and at once for a response with no body", async () => {
-    const { whenBodyDone } = await import("../../src/db/with-db.ts");
+    const { whenBodyDone } = await import("../../src/records/db/with-db.ts");
     const { response, finished } = whenBodyDone(new Response(new ReadableStream({ pull() {} })));
     await response.body!.cancel();
     await finished;

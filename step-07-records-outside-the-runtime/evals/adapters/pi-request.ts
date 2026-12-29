@@ -7,9 +7,9 @@ import { fauxAssistantMessage, fauxProvider, fauxText, fauxToolCall } from "@ear
 import { createRegistry, defineExtension, Harness } from "@earendil-works/pi-durable";
 import type { GoldenCase } from "../../src/contracts/golden-case.ts";
 import { SEMCONV, Trace, type Span } from "../../src/contracts/trace.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { createExporter } from "../../src/observability/export.ts";
 import { POLICY } from "../../src/observability/policy.ts";
 import { memoryTraceStore } from "../../src/observability/store.ts";

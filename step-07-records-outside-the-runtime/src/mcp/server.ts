@@ -12,7 +12,7 @@ import { INBOX_HTML } from "../screens/inbox.generated.ts";
 import { attachSkills, createLedgerSkillSource } from "../skills/source.ts";
 import { personEnvelope } from "../contracts/tenant-envelope.ts";
 import { createRun, type GateDeps } from "../role/gate.ts";
-import type { Door } from "../dsor/door.ts";
+import type { Door } from "../records/dsor/book-door.ts";
 import type { Tenant } from "../tenant/tenant.ts";
 import { DASHBOARD_URI, REVIEW_URI, type BookEnv } from "../tools/book.ts";
 import type { CloseEnv } from "../tools/close.ts";

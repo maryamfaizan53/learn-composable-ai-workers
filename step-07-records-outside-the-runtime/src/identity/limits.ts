@@ -2,7 +2,7 @@
 // reads the newest one. Only the person who answers for the worker can add one: checked here from the verified sign-in,
 // and again by the database. No tool, email or model has a path to this file; only the /limits page calls setLimits.
 import { z } from "zod";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { esc } from "../inbox/web.ts";
 import { liftTx } from "../stops/stops.ts";
 import { local } from "../triggers/schedule.ts";

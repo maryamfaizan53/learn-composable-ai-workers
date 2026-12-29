@@ -1,6 +1,6 @@
 // The five tools a model sees for the worker's own computer, when someone asks for something the computer does. No shell, no
 // host, no path outside the folder, and no way to give it code (my design call, Part II). The code is src/computer/surface.ts,
-// which also asks this company's own file (src/policy/computer.ts) after the contract.
+// which also asks this company's own file (src/records/dsor/policy/computer.ts) after the contract.
 import { z } from "zod";
 import { computerSurface, type SurfaceDeps } from "../computer/surface.ts";
 import { tool, type Answer } from "./define.ts";

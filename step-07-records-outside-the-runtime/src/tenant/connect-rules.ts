@@ -2,7 +2,7 @@
 // The default, with no row, is the owner only. Checked on every /mcp request, right after the tenant module
 // resolves the person, so a role the owner hasn't allowed never reaches a tool, a skill or a screen.
 import { z } from "zod";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { Role } from "../auth/roles.ts";
 
 export const ConnectRoles = z.array(z.enum(["owner", "staff"])).min(1).max(2)

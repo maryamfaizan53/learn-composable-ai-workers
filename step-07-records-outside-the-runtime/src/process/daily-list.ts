@@ -3,8 +3,8 @@
 // shop's list for the day that just ended and queues it in owner_messages, once per shop and day (the key).
 // Nothing is sent from here: until the Meta app exists (debt D4) the founder sends queued messages by hand
 // (`npm run summaries`), to the owner and staff she chooses. Running it twice queues one message.
-import type { Door } from "../dsor/door.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { Door } from "../records/dsor/book-door.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { formatDailyList } from "../udhaar/daily-list.ts";
 import { z } from "zod";
 import { sameSecret } from "../deletion/forget-route.ts";

@@ -2,8 +2,8 @@
 // verified tenant only. The description must not carry personal details: a phone number, an email or a long
 // digit run is refused (the founder writes "Grocer A's customer", never a name).
 import { z } from "zod";
-import type { TenantDb } from "../db/types.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 
 export const FeedbackInput = z.strictObject({
   kind: z.enum(["bug", "request", "praise", "confusion"]),

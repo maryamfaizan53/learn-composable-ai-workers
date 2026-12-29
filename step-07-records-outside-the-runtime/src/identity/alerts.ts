@@ -1,8 +1,8 @@
 // Step 10: alerts by email, from the worker's own address. An alert says a decision is waiting and links to the item
 // (step 8's text and guard), never a figure, a supplier or a draft. Only what is due now, only for a task's newest revision, and each one once.
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { alertText, assertSafeAlert } from "../inbox/whatsapp.ts";
-import { sendAsWorker, type SendDeps, type SendResult } from "./email-out.ts";
+import { sendAsWorker, type SendDeps, type SendResult } from "../records/dsor/email-out.ts";
 import { principalOf } from "./principals.ts";
 
 const DAY = 86_400_000;

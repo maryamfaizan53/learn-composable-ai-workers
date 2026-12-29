@@ -2,12 +2,12 @@
 // through the same checks as from anywhere else: duty changes through src/duties/ (only the duty's owner pauses or
 // applies a change; a narrowing is read back and needs her yes), drafts through src/records/. A decision here records
 // the choice only, bound to the revision on screen. Step 11: approveItem is the one that acts, on the exact hashes of what
-// the screen showed, through src/policy/.
+// the screen showed, through src/records/dsor/policy/.
 import { confirm, requestChange } from "../duties/duties.ts";
 import type { Identity } from "../duties/schema.ts";
 import { SOURCES } from "../duties/schema.ts";
-import { approve, takeBack } from "../policy/approve.ts";
-import { actionsOf } from "../policy/carry-on.ts";
+import { approve, takeBack } from "../records/dsor/policy/approve.ts";
+import { actionsOf } from "../records/dsor/policy/carry-on.ts";
 import { ITEM_VIEW } from "./views.ts";
 import type { InboxDeps, Viewer } from "./inbox.ts";
 

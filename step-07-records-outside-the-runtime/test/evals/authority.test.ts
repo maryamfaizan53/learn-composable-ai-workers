@@ -1,13 +1,13 @@
-// The `authority` suite (step 11), written before src/policy/ was built out. The cases are in evals/cases/authority/.
+// The `authority` suite (step 11), written before src/records/dsor/policy/ was built out. The cases are in evals/cases/authority/.
 import { describe, expect, it } from "vitest";
 import worker from "../../sources/src/index.ts";
 import { onMessage } from "../../src/duties/bills.ts";
 import { requestChange } from "../../src/duties/duties.ts";
 import { NADIA as OWNER } from "../../src/duties/nadia.ts";
-import { approve, grant, revoke } from "../../src/policy/approve.ts";
-import { actionsOf, approvalsOf, carryOn } from "../../src/policy/carry-on.ts";
-import { mayApprove, ROLE_MATRIX } from "../../src/policy/matrix.ts";
-import { STANDING_RULE } from "../../src/policy/standing.ts";
+import { approve, grant, revoke } from "../../src/records/dsor/policy/approve.ts";
+import { actionsOf, approvalsOf, carryOn } from "../../src/records/dsor/policy/carry-on.ts";
+import { mayApprove, ROLE_MATRIX } from "../../src/records/dsor/policy/matrix.ts";
+import { STANDING_RULE } from "../../src/records/dsor/policy/standing.ts";
 import { setPrincipal } from "../identity/harness.ts";
 import { suite } from "../policy/suite.ts";
 import { ASK, CS, IMRAN, NADIA, policyWorld, SANA, SB, TEST_STANDING, VIEWER } from "../policy/world.ts";

@@ -21,7 +21,7 @@ import { Provider } from "../src/models/catalog.ts";
 import { createMemoryOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
 import { adapterConfigFromEnv, ANY_PROVIDER, createPort } from "../src/models/port.ts";
 import { qualifiedBy } from "../src/models/qualify.ts";
-import { authorizeComputer } from "../src/policy/computer.ts";
+import { authorizeComputer } from "../src/records/dsor/policy/computer.ts";
 import { CLOSE_DAY, computerWorld, FEB, SB } from "../test/computer/world.ts";
 import { patient, pauseFor, restFor } from "./patient.ts";
 import { loadRecords, loadRule } from "./qualify.ts";

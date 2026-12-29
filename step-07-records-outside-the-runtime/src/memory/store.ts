@@ -1,7 +1,7 @@
 // Step 9: the corrections record. Only src/memory/ writes `corrections` (migration 031). The company and the person come
 // from the verified sign-in; both are set per transaction, and row-level security checks both, so one person's
 // corrections are never read as another's, in the same company or in another.
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import type { Correction, Replay, Scope } from "./schema.ts";
 
 export type Person = { orgId: string; userId: string };

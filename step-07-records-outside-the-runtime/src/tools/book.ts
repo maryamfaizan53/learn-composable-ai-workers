@@ -2,8 +2,8 @@
 // door only, never the database. No input carries a company: it comes from the sign-in.
 import { z } from "zod";
 import { AMOUNT_PATTERN } from "../money.ts";
-import type { Door } from "../dsor/door.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { Door } from "../records/dsor/book-door.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import type { Role } from "../auth/roles.ts";
 import { buildDashboard, Dashboard, dashboardText, Layout } from "../dashboard/parts.ts";
 import { no, shape, tool, type Answer, type Person } from "./define.ts";

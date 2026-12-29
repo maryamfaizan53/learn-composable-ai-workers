@@ -10,7 +10,7 @@ import { FIELD_RULES } from "../../src/duties/field-rules.ts";
 import { IMRAN, NADIA, NADIA_DUTIES } from "../../src/duties/nadia.ts";
 import { readBack, type DutyChange } from "../../src/duties/schema.ts";
 import { createNeonDutyStore, type DutyStore } from "../../src/duties/store.ts";
-import { createNeonRecords, type Records } from "../../src/records/index.ts";
+import { createNeonRecords, type Records } from "../../src/records/ssor/business.ts";
 import type { SourceItem, SourcesClient, SourceTool } from "../../src/sources/client.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { AT_0800, deps, recordedModel, TERMS } from "../duties/harness.ts";

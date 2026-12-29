@@ -2,7 +2,7 @@
 // decision: a second claim of the same tick (a retried Cron, two isolates) is refused, so a tick runs once.
 // Step 12: a claim is a lease, not a promise. A worker killed in the middle of a run never says it ended, so a later wake
 // takes that run up again, three attempts at most; what a run writes has its own key, so it is written once.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { LEASE_MS } from "./dedupe.ts";
 
 export const MAX_RUNS = 3;

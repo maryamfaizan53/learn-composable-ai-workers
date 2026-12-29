@@ -1,7 +1,7 @@
 // Steps 43 and 44: one weekly learning run for one shop, in order:
 //   stop rules (budget, three empty runs) -> Dream and the gate -> a new name-rules candidate if the rules changed
 //   -> the canary check (automatic rollback when worse) -> the run and its cost recorded.
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { weeklyLearning, type Complete, type LearningStore } from "./learning.ts";
 import { mayDream, type ReleaseStore } from "./release.ts";
 

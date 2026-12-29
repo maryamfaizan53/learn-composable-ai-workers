@@ -5,7 +5,7 @@
 //    before anything is saved or shown.
 // Accepted limit, written down: a NEW customer's name (or a misspelling) is not in the list, so the first
 // mention reaches the model as it is. This module fails closed: if the list can't be read, nothing is sent.
-import type { Customer } from "../dsor/types.ts";
+import type { Customer } from "../records/dsor/types.ts";
 
 export class PrivacyUnavailable extends Error {}
 

@@ -1,8 +1,8 @@
 // Two made-up companies for the cross-tenant suite. Sessions are fakes keyed by a bearer token, standing in
 // for Better Auth; the tenant module, role contract, door and tools under test are the real ones.
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import type { SessionSource, VerifiedSession } from "../../src/tenant/tenant.ts";
 
 export const A = { companyId: "shop-a", userId: "owner-a" };

@@ -1,8 +1,8 @@
 // Step 32, money questions: a sure answer from the books or "not recorded", never a nearest guess.
 import { describe, expect, it } from "vitest";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { udhaarTools } from "../role/harness.ts";
 import { customerBalance } from "../../src/search/customer-balance.ts";
 

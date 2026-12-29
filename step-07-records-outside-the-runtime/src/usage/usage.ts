@@ -1,6 +1,6 @@
 // Usage rows (step 25). One row per job and kind, idempotent, company from the verified tenant only.
-import type { TenantDb } from "../db/types.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 
 export type UsageRow = {
   jobId: string; correlationId: string; kind: "entry" | "answer" | "question" | "close" | "other";

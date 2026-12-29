@@ -1,6 +1,6 @@
 // Step 15: the two sandbox bakeries' provider settings (made up). Sunrise uses Ledger Desk's own Groq key; Crescent
 // Sweets brought its own, which only Crescent's requests may use. Loaded by the database owner, never by the app.
-import type { Query } from "../db/types.ts";
+import type { Query } from "../records/db/types.ts";
 import { samplePrincipals } from "../identity/principals.ts";
 import type { Provider } from "../models/catalog.ts";
 import { rotateKey, type KeyOwner } from "./key-refs.ts";

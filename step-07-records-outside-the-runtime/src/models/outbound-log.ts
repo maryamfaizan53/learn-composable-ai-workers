@@ -1,7 +1,7 @@
 // The outbound request log (step 3), written by the model port alone. A row is inserted before a request leaves and
 // completed when it returns, so a request that crashes the run still leaves a 'sent' row. It records where data
 // went (tenant, duty, provider, model, tokens, cost, time), never the prompt or the answer.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 
 export type OutboundStatus = "sent" | "ok" | "error" | "timeout" | "refused";
 export type OutboundStart = { id: string; companyId: string; duty: string; provider: string; modelId: string };

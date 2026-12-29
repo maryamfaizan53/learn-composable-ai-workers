@@ -1,7 +1,7 @@
 // Step 13: the browser's record in Neon. The only writer of browser_runs, browser_steps and browser_documents. Hosts
 // and paths only: no caller can hand it a query string, and it is never given a password, a cookie or a Live View link.
-import type { Query, TenantDb } from "../db/types.ts";
-import { sha256 } from "../policy/hash.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
+import { sha256 } from "../records/dsor/policy/hash.ts";
 import type { Statement, Difference } from "./statement.ts";
 
 export type RunStatus = "running" | "waiting" | "done" | "stopped";

@@ -2,7 +2,7 @@
 // database transaction: from that moment every call it makes fails, nothing is acknowledged, and what comes next is a new
 // worker built from the database alone. The queue delivers again what was never acknowledged. `killAt` 0 never kills.
 import { PGlite } from "@electric-sql/pglite";
-import type { TenantDb } from "../../src/db/types.ts";
+import type { TenantDb } from "../../src/records/db/types.ts";
 import type { SourcesClient } from "../../src/sources/client.ts";
 import { principalOf } from "../../src/identity/principals.ts";
 import { activeStops } from "../../src/stops/stops.ts";

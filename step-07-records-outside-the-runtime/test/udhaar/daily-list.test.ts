@@ -1,8 +1,8 @@
 // The end-of-day list (founder's decision, 15 Dec 2026: "list bana lete hain"; 4 of 5 shops asked for it in step 14).
 import { describe, expect, it } from "vitest";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createDoor, Refused } from "../../src/dsor/door.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createDoor, Refused } from "../../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { formatDailyList } from "../../src/udhaar/daily-list.ts";
 import { dailyListKey, dailyListRoute, listDayFor, runDailyList } from "../../src/process/daily-list.ts";
 

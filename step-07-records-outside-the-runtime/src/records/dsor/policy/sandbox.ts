@@ -2,8 +2,8 @@
 // `perform` (scripts/check-architecture.sh). A refusal means nothing happened; anything thrown means we don't know.
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { z } from "zod";
-import type { Key } from "../identity/keys.ts";
-import { toSecond } from "../sources/client.ts";
+import type { Key } from "../../../identity/keys.ts";
+import { toSecond } from "../../../sources/client.ts";
 import type { ActionName } from "./actions.ts";
 
 export const Receipt = z.object({ receipt_id: z.string().min(1), tenant: z.string(), action_key: z.string(), action: z.string(), params: z.record(z.string(), z.unknown()), done_at: z.string() });

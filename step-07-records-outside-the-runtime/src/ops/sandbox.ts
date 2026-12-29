@@ -1,8 +1,8 @@
 // Step 47: a sandbox shop a prospect can try on their own, with made-up data, reset every night. Only a company whose
 // slug starts with "sandbox-" can be reset; the reset empties its books and posts the same made-up entries again
 // through the door (proposal, then the owner's yes), so the sandbox shows exactly what a real shop sees.
-import type { Door } from "../dsor/door.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { Door } from "../records/dsor/book-door.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { resetSandboxBooks, type Query } from "../deletion/delete-company.ts";
 
 /** Made-up customers and entries (never a real person). */

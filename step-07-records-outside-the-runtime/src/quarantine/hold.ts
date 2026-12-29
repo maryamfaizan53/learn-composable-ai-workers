@@ -2,11 +2,11 @@
 // about it (the owner's own figures) is checked separately, and she is told at once, in plain words, that no payment was
 // made. A hundred items from one source or of one kind are one warning and a hundred records. One thing breaks a group:
 // an item that names a bill no warning of that group has named yet gets its own, so a flood can't hide the one that matters.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { actTx } from "../identity/activity.ts";
 import { pakistanDate, show } from "../money/index.ts";
 import type { Books } from "../money/ledger.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
 import type { Guarded } from "./guard.ts";
 import type { Sign, Suspect } from "./signs.ts";

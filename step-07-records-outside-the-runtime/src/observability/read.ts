@@ -3,7 +3,7 @@
 // question's parameters. Nobody reads past the policy's retention, even while the store still has the line.
 import type { Policy, TraceLine } from "../contracts/observability.ts";
 import type { AuditLog } from "../audit/audit.ts";
-import type { Authority } from "../dsor/authority.ts";
+import type { Authority } from "../records/dsor/authority.ts";
 import type { TraceQuery, TraceStore } from "./store.ts";
 
 export type Reader =

@@ -3,16 +3,16 @@
 // The hash covers the company, duty, task, revision, option, action, every parameter and the version of every source
 // behind it, so any change to any of them is a different hash.
 import { z } from "zod";
-import { checkDraft } from "../duties/bills.ts";
-import { signatureFor, type Introduction } from "../identity/introduction.ts";
-import { signsAsPerson } from "../identity/email-out.ts";
-import type { Principal } from "../identity/principals.ts";
-import { booksFrom, type Books, type SourceRow } from "../money/ledger.ts";
-import { pakistanDate, show, verifyOption, weekday, type Option } from "../money/index.ts";
-import type { Draft, Task } from "../records/index.ts";
-import type { SourcesClient, SourceTool } from "../sources/client.ts";
-import { ADVICE, adviceFor, AdviceParams } from "../browser/advice.ts";
-import { browserFileOf } from "../browser/company-file.ts";
+import { checkDraft } from "../../../duties/bills.ts";
+import { signatureFor, type Introduction } from "../../../identity/introduction.ts";
+import { signsAsPerson } from "../email-out.ts";
+import type { Principal } from "../../../identity/principals.ts";
+import { booksFrom, type Books, type SourceRow } from "../../../money/ledger.ts";
+import { pakistanDate, show, verifyOption, weekday, type Option } from "../../../money/index.ts";
+import type { Draft, Task } from "../../ssor/business.ts";
+import type { SourcesClient, SourceTool } from "../../../sources/client.ts";
+import { ADVICE, adviceFor, AdviceParams } from "../../../browser/advice.ts";
+import { browserFileOf } from "../../../browser/company-file.ts";
 import { canonical, sha256 } from "./hash.ts";
 
 export { canonical, sha256 };

@@ -2,7 +2,7 @@
 // (Groq) or in the Worker's secrets (Workers AI). A rotation is a new version of the name, so the next request uses the
 // new key; a revocation leaves the company with no key there, and the port refuses. An older key is never used instead,
 // and Ledger Desk's key never stands in for a customer's own.
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import { isKeyName, type Key, type NoKey } from "../identity/keys.ts";
 import type { Provider } from "../models/catalog.ts";
 

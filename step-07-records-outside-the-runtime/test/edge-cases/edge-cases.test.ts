@@ -6,9 +6,9 @@ import { readFileSync } from "node:fs";
 import { matchName } from "../../src/udhaar/names.ts";
 import { matchWithRules } from "../../src/udhaar/name-tool.ts";
 import { fromPaisa, toPaisa } from "../../src/money.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 
 type Case = { id: string; area: string; why: string; expect: string; written?: string; customers?: string[]; aliases?: [string, string][]; different?: [string, string][]; amount?: string; scenario?: string };
 const cases: Case[] = readFileSync(new URL("./cases.jsonl", import.meta.url), "utf8").trim().split("\n").map((l) => JSON.parse(l));

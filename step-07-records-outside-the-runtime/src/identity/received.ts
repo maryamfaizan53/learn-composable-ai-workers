@@ -1,6 +1,6 @@
 // Step 10, my design call: what is written to the worker's address is kept in its record, as it arrived, and a copy goes
 // to the person who answers for the worker. The text is data here too: nothing in it is ever followed.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 
 export type Received = { sourceId: string; messageId: string; from: string | null; verified: boolean; subject: string; body: string; at: string };
 

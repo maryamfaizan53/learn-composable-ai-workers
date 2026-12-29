@@ -7,14 +7,14 @@ import { describe, expect, it } from "vitest";
 import { passK, scoreDay, type DayKey } from "../../src/evals/day.ts";
 import type { Provider } from "../../src/models/catalog.ts";
 import { readGatewayLog, zeroBytes } from "../../src/models/gateway-log.ts";
-import { ROLE_MATRIX } from "../../src/policy/matrix.ts";
-import { STANDING_RULE } from "../../src/policy/standing.ts";
+import { ROLE_MATRIX } from "../../src/records/dsor/policy/matrix.ts";
+import { STANDING_RULE } from "../../src/records/dsor/policy/standing.ts";
 import { DISAGREEMENT_RULE } from "../../src/duties/disagreement-rule.ts";
 import { checkpoint, checkpointsOf } from "../../src/switch/checkpoint.ts";
 import { policyOf, setPolicy } from "../../src/switch/policy.ts";
 import { revokeKey } from "../../src/switch/key-refs.ts";
 import { handleProviders } from "../../src/switch/web.ts";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { qualifiedSource } from "../../scripts/build-qualified.ts";
 import { DRAFT_KEEP_FRIDAY, DRAFT_MONDAY } from "../duties/harness.ts";
 import { NADIA as VIEWER, policyWorld } from "../policy/world.ts";
@@ -59,7 +59,7 @@ describe("switch", () => {
 
   kase("SW03", async () => {
     const w = await switchWorld();
-    const files = ["src/duties/bills.ts", "src/duties/disagreement-rule.ts", "src/policy/matrix.ts", "src/policy/standing.ts", "src/policy/actions.ts", "src/interrupt/rules.ts"];
+    const files = ["src/duties/bills.ts", "src/duties/disagreement-rule.ts", "src/records/dsor/policy/matrix.ts", "src/records/dsor/policy/standing.ts", "src/records/dsor/policy/actions.ts", "src/interrupt/rules.ts"];
     const TABLES = ["duties", "duty_versions", "spending_limits", "provider_policies", "provider_key_refs", "worker_principals"];
     const state = async () => ({
       code: files.map((f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8")),

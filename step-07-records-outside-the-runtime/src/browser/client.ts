@@ -1,6 +1,6 @@
 // Step 13: how the rest of the worker reaches a company's browser. The company is the caller's, verified; it picks the
 // object, and the object checks it again.
-import type { PortalActions } from "../policy/wire.ts";
+import type { PortalActions } from "../records/dsor/policy/wire.ts";
 import type { BrowserRun } from "./store.ts";
 import type { TakeOver } from "./takeover.ts";
 

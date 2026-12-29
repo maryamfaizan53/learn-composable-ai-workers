@@ -1,6 +1,6 @@
 // A consumer that accepts each event once, however often the queue delivers it.
 // The handler runs, and the event is marked done only when the handler succeeds; a failure is redelivered.
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 
 export interface AcceptOnce {
   handle(ctx: TenantContext, consumer: string, eventId: string, handler: () => Promise<void>): Promise<"handled" | "already_done">;

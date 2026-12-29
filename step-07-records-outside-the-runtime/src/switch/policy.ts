@@ -2,7 +2,7 @@
 // row means no provider. Only the person who answers for the worker can change it, from the /providers page: checked here
 // from her verified sign-in and again by the database. No email, tool or model has a path to setPolicy.
 import { z } from "zod";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { principalOf } from "../identity/principals.ts";
 import { Provider, PROVIDERS } from "../models/catalog.ts";
 

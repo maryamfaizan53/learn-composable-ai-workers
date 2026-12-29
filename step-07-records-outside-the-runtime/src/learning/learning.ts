@@ -7,8 +7,8 @@
 // Every query runs inside withTenant(companyId), so forced row-level security keeps each shop's lessons its own.
 import { parseResult } from "../results/parse.ts";
 import { z } from "zod";
-import type { TenantDb } from "../db/types.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import type { Embedder } from "../search/search.ts";
 
 /** The pass bar, fixed before any candidate is scored (founder's "16a", 16 Dec 2026). */

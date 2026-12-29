@@ -5,9 +5,9 @@ import { deriveNameRules, matchWithRules, NO_RULES } from "../../src/udhaar/name
 import { BUDGET, CANARY, createReleaseStore, inCanary, mayDream } from "../../src/learning/release.ts";
 import { createLearningStore, type Experience } from "../../src/learning/learning.ts";
 import { learningRun } from "../../src/learning/run.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 
 const A = { companyId: "shop-a", userId: "owner-a" };

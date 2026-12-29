@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, createNeonBilling, paidCheck } from "../../src/billing/billing.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
-import { createDoor, Refused } from "../../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor, Refused } from "../../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 
 const A = { companyId: "shop-a", userId: "owner-a" };
 const B = { companyId: "shop-b", userId: "owner-b" };

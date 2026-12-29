@@ -1,9 +1,9 @@
 // Step 43: experience -> Dream (proposes only) -> gate (code, 5 of 5 held-out, a different judge) -> a person approves
 // -> memory, always inside one company. Model answers are recorded (no key in any test).
 import { describe, it, expect } from "vitest";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { codeChecks, createLearningStore, dream, GATE, outcomeOf, runGate, weeklyLearning, type Complete, type Experience } from "../../src/learning/learning.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 

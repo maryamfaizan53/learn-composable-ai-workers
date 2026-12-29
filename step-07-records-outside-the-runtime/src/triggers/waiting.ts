@@ -4,7 +4,7 @@
 import type { Meter } from "../identity/spending.ts";
 import { spendKeyOf } from "../identity/spending.ts";
 import { DUTY as BILLS } from "../duties/bills.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { NEEDED_SOURCES, BROKEN } from "../sources/broken.ts";
 import type { Kind } from "../allowance/plan.ts";
 import { open } from "./envelope.ts";

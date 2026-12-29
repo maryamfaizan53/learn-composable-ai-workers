@@ -2,9 +2,9 @@
 //   GET  /connect/quickbooks            -> Intuit's consent screen (state: a signed, 10-minute token for this owner and shop)
 //   GET  /connect/quickbooks/callback   -> exchanges the code, saves the sealed tokens (adapter still OFF)
 //   POST /connect/quickbooks/activate   {"itemId":"..."} switches the adapter on; {"itemId":null} switches it off
-import { mintApprovalToken, readApprovalToken } from "../approvals/links.ts";
-import { may } from "../auth/roles.ts";
-import type { Tenant } from "../tenant/tenant.ts";
+import { mintApprovalToken, readApprovalToken } from "../../approvals/links.ts";
+import { may } from "../../auth/roles.ts";
+import type { Tenant } from "../../tenant/tenant.ts";
 
 export type QboConnectDeps = {
   tenant: (req: Request) => Promise<{ ok: true; tenant: Tenant } | { ok: false; status: number; reason: string }>;

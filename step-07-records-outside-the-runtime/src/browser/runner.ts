@@ -2,8 +2,8 @@
 // person. It holds no cookie and no page; those live in the session, and end with it.
 import { DurableObject } from "cloudflare:workers";
 import type { BrowserBinding } from "agents/browser";
-import { neonTenantDb } from "../db/neon.ts";
-import type { Receipt } from "../policy/sandbox.ts";
+import { neonTenantDb } from "../records/db/neon.ts";
+import type { Receipt } from "../records/dsor/policy/sandbox.ts";
 import { browserFileOf } from "./company-file.ts";
 import type { BrowserEngine } from "./engine.ts";
 import { browserSessions } from "./session.ts";

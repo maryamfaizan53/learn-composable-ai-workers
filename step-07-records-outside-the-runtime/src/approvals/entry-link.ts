@@ -5,7 +5,7 @@
 // person is the link's person -> that person's role in the link's company allows confirm_udhaar NOW -> the entry is
 // still waiting (and, to answer, the link is used once). The company comes from the signed link, never from input.
 import { may } from "../auth/roles.ts";
-import type { Authority } from "../dsor/authority.ts";
+import type { Authority } from "../records/dsor/authority.ts";
 import type { SessionSource } from "../tenant/tenant.ts";
 import { readApprovalToken, type LinkClaims } from "./links.ts";
 

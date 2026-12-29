@@ -3,12 +3,12 @@
 // fresh state -> controls -> decision recorded (refusals too) -> intent before any side effect -> port.
 // It follows the DSoR specification's section 21 ideas; it is not a conformance claim.
 // Proposals, decisions and replies live in a DoorStore (Neon in production), so a restart loses nothing.
-import { matchWithRules, type NameRules } from "../udhaar/name-tool.ts";
-import { fromPaisa, rupees, toPaisa } from "../money.ts";
-import { matchName } from "../udhaar/names.ts";
-import { batchIdOf, parseOpeningBalances } from "../import/opening-balances.ts";
+import { matchWithRules, type NameRules } from "../../udhaar/name-tool.ts";
+import { fromPaisa, rupees, toPaisa } from "../../money.ts";
+import { matchName } from "../../udhaar/names.ts";
+import { batchIdOf, parseOpeningBalances } from "../../import/opening-balances.ts";
 import type { Authority } from "./authority.ts";
-import { may } from "../auth/roles.ts";
+import { may } from "../../auth/roles.ts";
 import { createMemoryDoorStore, type Decision, type DoorStore, type StoredProposal } from "./store.ts";
 import type { MovementKind, TenantContext, UdhaarPort } from "./types.ts";
 

@@ -4,9 +4,9 @@
 // contract and the company from the sign-in apply to each part), computes in code, and returns the same
 // facts as text. A part the person's role may not see comes back as "not allowed", never as made-up data.
 import { z } from "zod";
-import { Refused, karachiDate, type Door } from "../dsor/door.ts";
+import { Refused, karachiDate, type Door } from "../records/dsor/book-door.ts";
 import { fromPaisa, toPaisa } from "../money.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { may, type Role } from "../auth/roles.ts";
 
 export const PART_NAMES = ["today_total", "who_owes", "waiting", "trend_7d"] as const;

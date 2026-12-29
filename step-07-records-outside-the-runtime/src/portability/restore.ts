@@ -1,7 +1,7 @@
 // Step 19: an export into another account's database. It writes only for a company that has a worker there, switched off,
 // and no work yet. Whatever the file says, no approval comes in able to be used: every action asks again.
-import type { Query } from "../db/types.ts";
-import { endEveryApproval } from "../policy/moved.ts";
+import type { Query } from "../records/db/types.ts";
+import { endEveryApproval } from "../records/dsor/policy/moved.ts";
 import { sign, type Unsigned } from "../triggers/envelope.ts";
 import { digest, ExportFile } from "./export.ts";
 import { CARRIED } from "./tables.ts";

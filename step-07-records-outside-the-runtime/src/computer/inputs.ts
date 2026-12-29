@@ -4,7 +4,7 @@
 import { suspiciousLines } from "../browser/engine.ts";
 import type { StatementDetail } from "../browser/store.ts";
 import type { Books } from "../money/ledger.ts";
-import { canonical, sha256 } from "../policy/hash.ts";
+import { canonical, sha256 } from "../records/dsor/policy/hash.ts";
 import { isPdf, pdfText } from "../quarantine/pdf.ts";
 import type { Known } from "../quarantine/signs.ts";
 import type { CloseFile } from "../sources/client.ts";

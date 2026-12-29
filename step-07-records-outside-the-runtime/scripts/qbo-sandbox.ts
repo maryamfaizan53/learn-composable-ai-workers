@@ -2,8 +2,8 @@
 // against Intuit's rate limits, so never on every push). Made-up sandbox company only.
 // .env (never committed): QBO_SANDBOX_REALM, QBO_SANDBOX_TOKEN (a sandbox access token from Intuit's OAuth playground),
 // QBO_SANDBOX_ITEM (an item id in that sandbox company).  Run: npm run qbo-sandbox (checks the .env shape first, then one read)
-import { createQuickBooksUdhaarPort, createMemoryEvents, docNumberFor } from "../src/dsor/quickbooks.ts";
-import { INTUIT, qboFetchHttp } from "../src/dsor/qbo-http.ts";
+import { createQuickBooksUdhaarPort, createMemoryEvents, docNumberFor } from "../src/records/dsor/quickbooks.ts";
+import { INTUIT, qboFetchHttp } from "../src/records/dsor/qbo-http.ts";
 import { checkQboEnv } from "./qbo-env-check.ts";
 
 const realm = process.env.QBO_SANDBOX_REALM, token = process.env.QBO_SANDBOX_TOKEN, item = process.env.QBO_SANDBOX_ITEM;

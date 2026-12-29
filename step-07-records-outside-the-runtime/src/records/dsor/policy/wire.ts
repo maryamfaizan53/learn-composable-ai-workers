@@ -1,15 +1,15 @@
 // Step 11: the policy with its real connections, for one company. The actions key opens one short connection per call and is
 // given to nothing else. A company with no such key has no policy: the worker then prepares and never acts.
-import { neonGate } from "../role/gate.ts";
-import type { TenantDb } from "../db/types.ts";
-import type { DutyStore } from "../duties/store.ts";
-import { INTRODUCTION } from "../identity/introduction.ts";
-import type { Key } from "../identity/keys.ts";
-import type { InboxRole } from "../inbox/views.ts";
-import type { Records } from "../records/index.ts";
-import type { SourcesClient } from "../sources/client.ts";
+import { neonGate } from "../../../role/gate.ts";
+import type { TenantDb } from "../../db/types.ts";
+import type { DutyStore } from "../../../duties/store.ts";
+import { INTRODUCTION } from "../../../identity/introduction.ts";
+import type { Key } from "../../../identity/keys.ts";
+import type { InboxRole } from "../../../inbox/views.ts";
+import type { Records } from "../../ssor/business.ts";
+import type { SourcesClient } from "../../../sources/client.ts";
 import type { PolicyDeps } from "./authorize.ts";
-import { ADVICE } from "../browser/advice.ts";
+import { ADVICE } from "../../../browser/advice.ts";
 import { connectActions, type ActionsClient, type Receipt } from "./sandbox.ts";
 
 /** Step 13: the company's browser, as the policy sees it: one action, and what the portal shows for it. */

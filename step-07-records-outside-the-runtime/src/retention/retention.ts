@@ -5,7 +5,7 @@
 //   queued messages (list, reminders): 30 days after they were sent.
 //   audit log: 1 year.   feedback: 1 year.
 // The Postgres deletions are one database function with the periods fixed in it (migrations/015).
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { AuditLog } from "../audit/audit.ts";
 
 export const CONVERSATION_IDLE_DAYS = 90;

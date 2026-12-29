@@ -10,13 +10,13 @@
 // Synthetic tenants only. Nothing is paid or sent.
 import { memoryRun } from "../test/role/harness.ts";
 import { fileURLToPath } from "node:url";
-import { neonTenantDb } from "../src/db/neon.ts";
+import { neonTenantDb } from "../src/records/db/neon.ts";
 import { adapterConfigFromEnv, ANY_PROVIDER, createPort } from "../src/models/port.ts";
 import { createNeonOutboundLog } from "../src/models/outbound-log.ts";
 import { qualifiedBy } from "../src/models/qualify.ts";
 import { onBankRow, onMessage, portProposer, resume, type Event } from "../src/duties/bills.ts";
 import { DISAGREEMENT_RULE } from "../src/duties/disagreement-rule.ts";
-import { createNeonRecords } from "../src/records/index.ts";
+import { createNeonRecords } from "../src/records/ssor/business.ts";
 import { loadRecords, loadRoutes, loadRule } from "./qualify.ts";
 import { sunriseSources } from "./reference-day-level0.ts";
 

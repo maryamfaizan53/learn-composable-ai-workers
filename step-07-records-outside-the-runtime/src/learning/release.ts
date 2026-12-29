@@ -1,8 +1,8 @@
 // Step 44: immutable releases of a shop's name rules, a canary on about one assignment in ten, an automatic rollback
 // when the canary does worse, a one-command manual rollback, and a learning budget with stop rules.
 // All per company, inside withTenant (forced row-level security).
-import type { TenantDb } from "../db/types.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { deriveNameRules, NAME_TOOL_VERSION, NO_RULES, type NameRules } from "../udhaar/name-tool.ts";
 import type { Experience } from "./learning.ts";
 

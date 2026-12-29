@@ -2,16 +2,16 @@
 // (the founder's laptop, .env, dev branch only). Each run uses fresh made-up company ids.
 import { randomUUID } from "node:crypto";
 import { describe } from "vitest";
-import { neonTenantDb } from "../../src/db/neon.ts";
-import { createNativeNeonUdhaarPort } from "../../src/dsor/native-neon.ts";
-import type { TenantContext, UdhaarPort } from "../../src/dsor/types.ts";
+import { neonTenantDb } from "../../src/records/db/neon.ts";
+import { createNativeNeonUdhaarPort } from "../../src/records/dsor/native-neon.ts";
+import type { TenantContext, UdhaarPort } from "../../src/records/dsor/types.ts";
 import { runUdhaarPortContract } from "./udhaar-port.contract.ts";
 import { runDoorStoreContract } from "./door-store.contract.ts";
-import { createNeonDoorStore } from "../../src/dsor/store-neon.ts";
-import type { DoorStore } from "../../src/dsor/store.ts";
+import { createNeonDoorStore } from "../../src/records/dsor/store-neon.ts";
+import type { DoorStore } from "../../src/records/dsor/store.ts";
 import { runCaseFileContract } from "./case-file.contract.ts";
-import { createNeonCaseFile } from "../../src/ssor/case-file-neon.ts";
-import type { CaseFile } from "../../src/ssor/case-file.ts";
+import { createNeonCaseFile } from "../../src/records/ssor/case-file-neon.ts";
+import type { CaseFile } from "../../src/records/ssor/case-file.ts";
 
 const url = process.env.DATABASE_URL;
 

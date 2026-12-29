@@ -1,7 +1,7 @@
 // Step 32, the founder's rule for amounts (15 Dec 2026): a money question gets only a sure answer,
 // computed from the books, or a plain "not recorded". Never a nearest guess.
-import type { Door } from "../dsor/door.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { Door } from "../records/dsor/book-door.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { rupees } from "../money.ts";
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();

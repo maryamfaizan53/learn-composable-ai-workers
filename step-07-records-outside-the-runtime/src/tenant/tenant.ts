@@ -3,10 +3,10 @@
 //   active organization). Never from a URL, a header, a body, a document or the model.
 // - Membership and role are re-checked in the database on every request, so a removed member is refused
 //   on their next request even with a valid session.
-// - Every database call then runs with the company set by set_config (src/db/neon.ts).
+// - Every database call then runs with the company set by set_config (src/records/db/neon.ts).
 import type { Role } from "../auth/roles.ts";
-import type { Authority } from "../dsor/authority.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { Authority } from "../records/dsor/authority.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 
 export type VerifiedSession = { userId: string; activeCompanyId: string | null };
 

@@ -1,13 +1,13 @@
 // Step 15: the deployed worker's model port, the same for every entry: policy, key references and routes from each
 // company's record, qualification from the records built into this release, and a checkpoint when a model changes. With no
 // route row, a company's work has no model: it stops, waits and asks.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { NoKey, providerSecret, vault } from "../identity/keys.ts";
 import type { Principal } from "../identity/principals.ts";
 import type { Meter } from "../identity/spending.ts";
 import { createNeonOutboundLog } from "../models/outbound-log.ts";
 import { createPort, type ModelRef } from "../models/port.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { checkpoint } from "./checkpoint.ts";
 import { createNeonResults } from "../results/store.ts";
 import { providerKeys } from "./key-refs.ts";

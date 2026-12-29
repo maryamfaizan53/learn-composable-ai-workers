@@ -4,11 +4,11 @@
 import { TraceLine } from "../../src/contracts/observability.ts";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TenantDb } from "../../src/db/types.ts";
+import type { TenantDb } from "../../src/records/db/types.ts";
 import type { Envelope } from "../../src/triggers/envelope.ts";
 
 let db: TenantDb;
-vi.mock("../../src/db/neon.ts", () => ({ neonTenantDb: () => ({ withTenant: db.withTenant, end: async () => {}, pool: undefined }) }));
+vi.mock("../../src/records/db/neon.ts", () => ({ neonTenantDb: () => ({ withTenant: db.withTenant, end: async () => {}, pool: undefined }) }));
 
 import sources from "../../sources/src/index.ts";
 import { derive, modeConfig, PROVIDER_COMMANDS, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
@@ -17,7 +17,7 @@ import { switchEveryoneOff } from "../../src/identity/principals.ts";
 import { correctionsFor, endedFor } from "../../src/memory/corrections.ts";
 import { createNeonCorrectionStore } from "../../src/memory/store.ts";
 import { createNeonOutboundLog } from "../../src/models/outbound-log.ts";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { setRoute } from "../../src/switch/routes.ts";
 import { sampleProviders, saveProviders } from "../../src/switch/seed.ts";
 import { clockOf } from "../../src/triggers/made-up-day.ts";

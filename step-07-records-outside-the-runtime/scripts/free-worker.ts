@@ -11,15 +11,15 @@ import { createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
-import { neonTenantDb } from "../src/db/neon.ts";
-import type { Query } from "../src/db/types.ts";
+import { neonTenantDb } from "../src/records/db/neon.ts";
+import type { Query } from "../src/records/db/types.ts";
 import { confirm, requestChange } from "../src/duties/duties.ts";
 import { NADIA, NADIA_DUTIES } from "../src/duties/nadia.ts";
 import { createNeonDutyStore, type DutyStore } from "../src/duties/store.ts";
 import { keyName } from "../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, switchEveryoneOff } from "../src/identity/principals.ts";
 import { createNeonOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
-import { createNeonRecords } from "../src/records/index.ts";
+import { createNeonRecords } from "../src/records/ssor/business.ts";
 
 const ROOT = new URL("..", import.meta.url), CWD = fileURLToPath(ROOT);
 const SHOP = "sunrise-bakery", DATABASE = "step19_free", WORKER = "bricks-step-07-free", SOURCES = "bricks-step-07-sources";

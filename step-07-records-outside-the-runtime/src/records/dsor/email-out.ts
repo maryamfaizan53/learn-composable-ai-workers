@@ -3,10 +3,10 @@
 // from a person's address and never signs as one. The row is written, with its activity record, before the send; a
 // send whose outcome is unknown is never repeated.
 import type { TenantDb } from "../db/types.ts";
-import { actTx } from "./activity.ts";
-import { signatureFor, workerFor, type Introduction } from "./introduction.ts";
-import { principalTx, type Principal } from "./principals.ts";
-import { SpendingStop, type Meter } from "./spending.ts";
+import { actTx } from "../../identity/activity.ts";
+import { signatureFor, workerFor, type Introduction } from "../../identity/introduction.ts";
+import { principalTx, type Principal } from "../../identity/principals.ts";
+import { SpendingStop, type Meter } from "../../identity/spending.ts";
 
 /** The Email Sending binding, as far as it is used. */
 export type EmailBinding = { send(m: { from: { email: string; name: string }; to: string; subject: string; text: string; replyTo?: string; headers?: Record<string, string> }): Promise<{ messageId: string }> };

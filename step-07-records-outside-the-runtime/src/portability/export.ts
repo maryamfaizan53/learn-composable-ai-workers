@@ -2,7 +2,7 @@
 // approval that still counts. Read by the database owner (scripts/export-company.ts), never by the worker: nothing in the
 // deployed worker imports this folder.
 import { z } from "zod";
-import type { Query } from "../db/types.ts";
+import type { Query } from "../records/db/types.ts";
 import { CARRIED, LEFT_BEHIND } from "./tables.ts";
 
 export const FORMAT = "ledger-desk-worker-export";

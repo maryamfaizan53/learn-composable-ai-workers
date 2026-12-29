@@ -2,11 +2,11 @@
 // before the request leaves. If this work last ran on another model, a checkpoint is written first: each open task's
 // status, its options that code checked (what, which bill, which day) and the IDs of the sources behind them. Nothing the
 // old model wrote crosses: no draft, no option name, no reason. Unused approvals end. She is told once per change.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { pakistanDate, weekday } from "../money/index.ts";
 import type { ModelRef } from "../models/port.ts";
-import { endPermissionsTx } from "../policy/end-for-switch.ts";
-import type { Records } from "../records/index.ts";
+import { endPermissionsTx } from "../records/dsor/policy/end-for-switch.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
 
 export type CarriedOption = { kind: string; invoice: string; date: string; submitBy?: string };

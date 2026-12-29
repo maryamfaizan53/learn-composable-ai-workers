@@ -6,7 +6,7 @@ import { builtinModules, createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { TenantDb } from "../../src/db/types.ts";
+import type { TenantDb } from "../../src/records/db/types.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 type Handlers = {

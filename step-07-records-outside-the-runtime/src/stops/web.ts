@@ -1,6 +1,6 @@
 // Step 12: /sources. The owner sees what the worker may read, disconnects a source at once, and connects it again. Only a
 // signed-in owner's click gets here: no email, tool or model can lift a stop.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { esc } from "../inbox/web.ts";
 import { activeStops, setConnector, SOURCE_TOOL } from "./stops.ts";
 

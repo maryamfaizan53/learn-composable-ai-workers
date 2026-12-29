@@ -1,6 +1,6 @@
 // Accept-once in Neon: the "done" row and the handler's own writes can share one transaction when the
 // handler uses the given query; a handler with outside effects must still be idempotent by the event id.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { AcceptOnce } from "./accept-once.ts";
 
 export function createNeonAcceptOnce(db: TenantDb): AcceptOnce {

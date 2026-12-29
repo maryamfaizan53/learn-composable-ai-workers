@@ -3,7 +3,7 @@
 // caused it, and read from the database before a run claims an event and before any action, never kept in memory.
 // The worker can write a stop and can't lift one: a spending stop ends with its day or month, or when the owner sets new
 // limits; a source comes back when a person connects it again; an approver's stop never ends.
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import type { LimitStop } from "../identity/spending.ts";
 import type { SourceTool } from "../sources/client.ts";
 

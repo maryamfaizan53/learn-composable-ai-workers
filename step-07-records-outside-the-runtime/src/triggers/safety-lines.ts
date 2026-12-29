@@ -1,4 +1,4 @@
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { heldLine } from "../quarantine/hold.ts";
 import { stoppedLine } from "../stops/stops.ts";
 

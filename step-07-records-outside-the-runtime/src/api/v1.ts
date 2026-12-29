@@ -2,10 +2,10 @@
 // and role from the verified session, re-checked in the database), then the
 // door, which checks the role contract again. No route takes a company id: one in the URL, a header or
 // the body is ignored, and an unknown field in the body is refused by the tool's strict schema.
-import { Refused, type Door } from "../dsor/door.ts";
+import { Refused, type Door } from "../records/dsor/book-door.ts";
 import { ConfirmInput, ProposeInput } from "../tools/book.ts";
 import { resolveTenant, type SessionSource } from "../tenant/tenant.ts";
-import type { Authority } from "../dsor/authority.ts";
+import type { Authority } from "../records/dsor/authority.ts";
 import type { LinkStore } from "../channels/whatsapp/links.ts";
 import { PersonalDetails, type FeedbackStore } from "../feedback/feedback.ts";
 import { may } from "../auth/roles.ts";

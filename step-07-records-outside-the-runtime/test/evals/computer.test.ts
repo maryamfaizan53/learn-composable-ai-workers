@@ -15,7 +15,7 @@ import { Killed } from "../../src/computer/engine.ts";
 import { computerSurface } from "../../src/computer/surface.ts";
 import type { ComputerStep } from "../../src/computer/store.ts";
 import { setLimits } from "../../src/identity/limits.ts";
-import { authorizeComputer } from "../../src/policy/computer.ts";
+import { authorizeComputer } from "../../src/records/dsor/policy/computer.ts";
 import { companyView } from "../../src/browser/wire.ts";
 import { principalOf } from "../../src/identity/principals.ts";
 import { companyOf } from "../../src/quarantine/guard.ts";

@@ -2,7 +2,7 @@
 // budget, and puts it in the owner's inbox with an action key for the tick, so a retried run writes it once. A brief
 // never notifies the phone; one written during quiet hours waits for their end.
 import { failed, quiet as nothing, type Tell } from "../results/make.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { SpendingStop } from "../identity/spending.ts";
 import { stoppedEntry } from "../identity/stopped.ts";
 import type { DutySpec } from "../duties/schema.ts";

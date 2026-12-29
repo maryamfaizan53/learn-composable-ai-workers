@@ -16,7 +16,7 @@ import { billMarkdown, tokenBill } from "../src/evals/day.ts";
 import { portReader } from "../src/browser/reader.ts";
 import type { Reader } from "../src/browser/statement.ts";
 import type { BrowserStep } from "../src/browser/store.ts";
-import { carryOn } from "../src/policy/carry-on.ts";
+import { carryOn } from "../src/records/dsor/policy/carry-on.ts";
 import { browserWorld, DUTY, SB } from "../test/browser/world.ts";
 import { NADIA } from "../test/policy/world.ts";
 import { patient, pauseFor, restFor } from "./patient.ts";

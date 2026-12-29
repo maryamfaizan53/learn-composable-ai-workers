@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createNativeNeonUdhaarPort } from "../../src/dsor/native-neon.ts";
+import { createNativeNeonUdhaarPort } from "../../src/records/dsor/native-neon.ts";
 import { pgliteTenantDb } from "./pglite-db.ts";
 import { runUdhaarPortContract } from "./udhaar-port.contract.ts";
 

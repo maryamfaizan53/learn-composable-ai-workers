@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { isUrgent } from "../../src/interrupt/classes.ts";
 import { classify, interruptClassifier, postRules } from "../../src/interrupt/classify.ts";
 import { INTERRUPT_RULES } from "../../src/interrupt/rules.ts";
-import { createMemoryRecords } from "../../src/records/index.ts";
+import { createMemoryRecords } from "../../src/records/ssor/business.ts";
 import { runBrief } from "../../src/triggers/brief.ts";
 import { inQuietHours } from "../../src/triggers/quiet-hours.ts";
 import { fixtureDays, hiddenDays, isQuietDay, loadTemplates, syntheticDays, type Day } from "../alerts/days.ts";

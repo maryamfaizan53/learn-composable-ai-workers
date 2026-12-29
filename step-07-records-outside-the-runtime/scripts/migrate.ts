@@ -4,7 +4,7 @@
 // Uses DATABASE_URL from .env. Run it on the dev branch first, then production with the founder's yes.
 import { readFileSync, readdirSync } from "node:fs";
 import { Pool } from "@neondatabase/serverless";
-import { migrate } from "../src/db/migrate.ts";
+import { migrate } from "../src/records/db/migrate.ts";
 
 if (!process.env.DATABASE_URL) console.log("DATABASE_URL is missing from .env");
 else {

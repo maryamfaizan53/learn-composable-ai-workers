@@ -1,8 +1,8 @@
 // Step 11: who may approve what, per duty, as data. Anything not listed is denied: an unknown duty, action or role has
 // no entry, so it has no permission. From the reference day: Nadia approves every payment and every message sent in the
 // bakery's name; the accountant approves entries and the close, not these.
-import { JOB, mayOf } from "../role/job.ts";
-import type { InboxRole } from "../inbox/views.ts";
+import { JOB, mayOf } from "../../../role/job.ts";
+import type { InboxRole } from "../../../inbox/views.ts";
 import type { ActionName } from "./actions.ts";
 
 export type Matrix = Record<string, Partial<Record<ActionName, InboxRole[]>>>;

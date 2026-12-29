@@ -7,8 +7,8 @@ import { itemText, itemView, workList, type InboxDeps } from "../../src/inbox/in
 import { APPROVE_META } from "../../src/tools/inbox.ts";
 import { handleInbox } from "../../src/inbox/web.ts";
 import { buildMcpServer } from "../role/harness.ts";
-import { approvalEffort, approve, show } from "../../src/policy/approve.ts";
-import { actionsOf, approvalsOf, carryOn } from "../../src/policy/carry-on.ts";
+import { approvalEffort, approve, show } from "../../src/records/dsor/policy/approve.ts";
+import { actionsOf, approvalsOf, carryOn } from "../../src/records/dsor/policy/carry-on.ts";
 import { suite } from "../policy/suite.ts";
 import { ASK, NADIA, policyWorld, SB, T, VIEWER } from "../policy/world.ts";
 

@@ -1,6 +1,6 @@
 // Step 14: the computer's record in Neon, and its only writer.
-import type { Query, TenantDb } from "../db/types.ts";
-import { sha256 } from "../policy/hash.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
+import { sha256 } from "../records/dsor/policy/hash.ts";
 import type { InputFile } from "./inputs.ts";
 
 export type ComputerRun = { id: string; key: string; duty: string; month: string; inputs: string; status: "running" | "waiting" | "done" | "stopped"; reason: string | null; costUsd: number; machineMs: number; startedAt: string; endedAt: string | null };

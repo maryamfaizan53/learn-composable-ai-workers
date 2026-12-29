@@ -1,7 +1,7 @@
 // The contract every DoorStore must pass: where the door keeps waiting proposals, its decision log
 // and its replies, so a restarted Durable Object loses nothing.
 import { describe, expect, it } from "vitest";
-import type { DoorStore, StoredProposal } from "../../src/dsor/store.ts";
+import type { DoorStore, StoredProposal } from "../../src/records/dsor/store.ts";
 
 const a = { companyId: "shop-a", userId: "owner-a" };
 const b = { companyId: "shop-b", userId: "owner-b" };

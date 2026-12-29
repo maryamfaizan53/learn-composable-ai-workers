@@ -1,6 +1,6 @@
 // Step 15: /providers. The owner sees which model providers her company's data may go to, what does each kind of work now,
 // and the last changes; she can allow or stop a provider. Reading back comes before any change, as at /limits.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { esc } from "../inbox/web.ts";
 import { PROVIDERS, type Provider } from "../models/catalog.ts";
 import { checkpointsOf } from "./checkpoint.ts";

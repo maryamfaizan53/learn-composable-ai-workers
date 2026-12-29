@@ -4,7 +4,7 @@ import { DurableObject } from "cloudflare:workers";
 import { handleBatch, type QueueMessage } from "../../src/triggers/intake.ts";
 import { resume } from "../../src/duties/bills.ts";
 import { dayLog } from "../../src/evals/day.ts";
-import type { TenantDb } from "../../src/db/types.ts";
+import type { TenantDb } from "../../src/records/db/types.ts";
 import { bootWorker, DAY, setUpDuties } from "../replay/run.ts";
 import { standIn } from "../replay/stand-in.ts";
 import { KEY } from "../triggers/queue-harness.ts";

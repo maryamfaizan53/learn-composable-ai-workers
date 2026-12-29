@@ -1,6 +1,6 @@
 // The morning reminder (founder's choice 3-d, 13 Dec 2026): a Cron at 8 AM Karachi starts this Workflow
 // for each shop, with a stable id per shop and day, so a second start finds the first.
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 
 export type ReminderStep = { do<T>(name: string, fn: () => Promise<T>): Promise<T> };
 export type ReminderDeps = { notify(ctx: TenantContext, key: string, text: string): Promise<void> };

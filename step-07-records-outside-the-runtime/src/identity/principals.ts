@@ -1,7 +1,7 @@
 // Step 10: the worker's principal at a company: who it is there, who answers for it, its address, the names of its keys
 // and its limits. Read under the company's row-level security; the app role can't write one.
 import { z } from "zod";
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import { browserFileOf } from "../browser/company-file.ts";
 import { STARTING_LIMITS } from "./introduction.ts";
 import { keyName, type Service } from "./keys.ts";

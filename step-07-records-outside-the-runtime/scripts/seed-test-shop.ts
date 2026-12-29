@@ -1,12 +1,12 @@
 // Puts a few MADE-UP udhaar entries into the made-up shop "test-shop-1" on Neon dev, through the door
 // (propose, then the owner's yes), so the month-end close on the dev Worker has something to close.
 // Run: `npm run seed` (DATABASE_URL in .env, dev branch). Safe to run twice: message ids are fixed.
-import { neonTenantDb } from "../src/db/neon.ts";
+import { neonTenantDb } from "../src/records/db/neon.ts";
 import { Pool } from "@neondatabase/serverless";
-import { createMemoryAuthority } from "../src/dsor/authority.ts";
-import { createDoor } from "../src/dsor/door.ts";
-import { createNativeNeonUdhaarPort } from "../src/dsor/native-neon.ts";
-import { createNeonDoorStore } from "../src/dsor/store-neon.ts";
+import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
+import { createDoor } from "../src/records/dsor/book-door.ts";
+import { createNativeNeonUdhaarPort } from "../src/records/dsor/native-neon.ts";
+import { createNeonDoorStore } from "../src/records/dsor/store-neon.ts";
 
 const ctx = { companyId: "test-shop-1", userId: "test-owner-1" };
 // Step 20: the made-up shop and owner also exist in Better Auth's tables (migrations/007), so the Worker's

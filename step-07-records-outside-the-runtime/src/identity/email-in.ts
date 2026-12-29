@@ -4,7 +4,7 @@
 // worker's record, and a verified sender's message is also forwarded to the person who answers for the worker.
 import PostalMime from "postal-mime";
 import { sign, type Envelope } from "../triggers/envelope.ts";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { Introduction } from "./introduction.ts";
 import type { Principal } from "./principals.ts";
 import { keepReceived, markCopied } from "./received.ts";

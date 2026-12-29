@@ -2,7 +2,7 @@
 // she is asked. It never falls back to a provider she didn't allow, and no task is written on a guess.
 import type { Refusal } from "../models/port.ts";
 import { pakistanDate } from "../money/index.ts";
-import type { InboxEntry } from "../records/index.ts";
+import type { InboxEntry } from "../records/ssor/business.ts";
 import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
 
 const KINDS: Refusal["kind"][] = ["policy", "no-key", "unqualified", "not-in-catalog", "not-configured"];

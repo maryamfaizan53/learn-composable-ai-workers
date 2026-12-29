@@ -1,5 +1,5 @@
 // In-memory adapter for tests. Same contract as native-neon (test/contract/).
-import { fromPaisa, toPaisa } from "../money.ts";
+import { fromPaisa, toPaisa } from "../../money.ts";
 import { randomUUID } from "node:crypto";
 import type { Customer, Movement, OutboxEvent, TenantContext, UdhaarPort } from "./types.ts";
 import { inRange } from "./types.ts";

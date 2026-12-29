@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
-import { migrate, type MigrationFile } from "../../src/db/migrate.ts";
+import { migrate, type MigrationFile } from "../../src/records/db/migrate.ts";
 
 const dir = new URL("../../migrations/", import.meta.url);
 const files = (): MigrationFile[] => readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().map((name) => ({ name, sql: readFileSync(new URL(name, dir), "utf8") }));

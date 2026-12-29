@@ -1,9 +1,9 @@
 // Step 14: the five tools a model sees for the worker's computer, when someone asks it for something the computer does. No
 // shell, no host, no path outside the folder, and no way to give it code (my design call). Each call goes through
-// src/policy/computer.ts first. What a file says comes back as data, without the lines that give orders.
+// src/records/dsor/policy/computer.ts first. What a file says comes back as data, without the lines that give orders.
 import { suspiciousLines } from "../browser/engine.ts";
 import { readXlsx } from "../../computer/jobs/xlsx.ts";
-import type { authorizeComputer, ComputerTool } from "../policy/computer.ts";
+import type { authorizeComputer, ComputerTool } from "../records/dsor/policy/computer.ts";
 import { dataBlock } from "../quarantine/data-block.ts";
 import { isPdf, pdfText } from "../quarantine/pdf.ts";
 import type { Known } from "../quarantine/signs.ts";

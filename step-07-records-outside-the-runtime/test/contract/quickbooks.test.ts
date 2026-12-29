@@ -2,11 +2,11 @@
 // behaves like the sandbox in the ways that matter here (one store per realm, `requestid` idempotency, queries by
 // DocNumber and PaymentRefNum). The real sandbox runs by hand or nightly (`npm run qbo-sandbox`), never on every push.
 import { describe, it, expect } from "vitest";
-import { createQuickBooksUdhaarPort, createMemoryEvents, docNumberFor, OutcomeUnknown, QUICKBOOKS_CONNECTOR, type QboHttp } from "../../src/dsor/quickbooks.ts";
-import { createQboConnections, createRoutedUdhaarPort, sealTokens, unsealTokens } from "../../src/dsor/qbo-connections.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createQuickBooksUdhaarPort, createMemoryEvents, docNumberFor, OutcomeUnknown, QUICKBOOKS_CONNECTOR, type QboHttp } from "../../src/records/dsor/quickbooks.ts";
+import { createQboConnections, createRoutedUdhaarPort, sealTokens, unsealTokens } from "../../src/records/dsor/qbo-connections.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { runUdhaarPortContract } from "./udhaar-port.contract.ts";
 import { pgliteTenantDb } from "./pglite-db.ts";
 

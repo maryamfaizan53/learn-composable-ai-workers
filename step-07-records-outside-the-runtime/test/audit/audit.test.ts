@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { createAuditLog, AuditRefused } from "../../src/audit/audit.ts";
 import { accessReviewKey, formatAccessReview, runAccessReview } from "../../src/audit/access-review.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 
 const authority = createMemoryAuthority({
   "shop-a": { "owner-a": "owner", "staff-a": "staff" },

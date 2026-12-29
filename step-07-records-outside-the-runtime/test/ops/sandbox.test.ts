@@ -1,10 +1,10 @@
 // Step 47: the nightly sandbox reset, only for a made-up "sandbox-" company.
 import { describe, it, expect } from "vitest";
 import { resetSandbox } from "../../src/ops/sandbox.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createNativeNeonUdhaarPort } from "../../src/dsor/native-neon.ts";
-import { createNeonDoorStore } from "../../src/dsor/store-neon.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createNativeNeonUdhaarPort } from "../../src/records/dsor/native-neon.ts";
+import { createNeonDoorStore } from "../../src/records/dsor/store-neon.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 
 async function setup(slug: string) {

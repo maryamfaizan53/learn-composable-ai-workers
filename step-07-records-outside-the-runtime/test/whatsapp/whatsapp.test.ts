@@ -5,9 +5,9 @@ import { handleInbound, TEXTS, type WhatsAppDeps } from "../../src/channels/what
 import { createMemoryLinkStore, createNeonLinkStore } from "../../src/channels/whatsapp/links.ts";
 import { parseInbound } from "../../src/channels/whatsapp/parse.ts";
 import { metaSignature, verifyMetaSignature } from "../../src/channels/whatsapp/verify.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { createMemoryAcceptOnce } from "../../src/events/accept-once.ts";
-import type { TenantContext } from "../../src/dsor/types.ts";
+import type { TenantContext } from "../../src/records/dsor/types.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 
 const PHONE_A = "920000000001"; // made-up

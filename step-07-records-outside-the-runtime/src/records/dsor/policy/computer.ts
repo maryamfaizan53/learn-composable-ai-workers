@@ -1,13 +1,13 @@
 // Step 14: the gate before anything happens on a company's computer. It denies unless all of it holds now: the worker is
 // on, the duty is active and not stopped, the tool is one of the five, the job is one this company's file gives this duty,
 // and the file is in the working folder. What isn't listed is denied. Nothing here can approve or pay.
-import { computerFileOf, type CompanyComputer, type Job } from "../computer/company-file.ts";
-import { isFile } from "../computer/folder.ts";
-import { dutyRun, neonGate } from "../role/gate.ts";
-import type { TenantDb } from "../db/types.ts";
-import type { DutyStore } from "../duties/store.ts";
-import { principalOf } from "../identity/principals.ts";
-import { activeStops, whyStopped } from "../stops/stops.ts";
+import { computerFileOf, type CompanyComputer, type Job } from "../../../computer/company-file.ts";
+import { isFile } from "../../../computer/folder.ts";
+import { dutyRun, neonGate } from "../../../role/gate.ts";
+import type { TenantDb } from "../../db/types.ts";
+import type { DutyStore } from "../../../duties/store.ts";
+import { principalOf } from "../../../identity/principals.ts";
+import { activeStops, whyStopped } from "../../../stops/stops.ts";
 
 export const COMPUTER_TOOLS = ["start_computer", "run_job", "read_file", "save_folder", "stop_computer"] as const;
 /** Its name in the Role Contract. */

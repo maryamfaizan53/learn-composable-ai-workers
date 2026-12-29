@@ -1,7 +1,7 @@
 // Step 19, drill 1: the sources server is updated and its answers change shape. Before the repair the worker read a changed
 // answer as "nothing there": it told Nadia "Balance now: 0", or nothing at all about Metro Flour (docs/drills/1-connector.md).
 import { describe, expect, it } from "vitest";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { lazySources, SourceBroken, SourceDown, sourcesClient, type SourceTool } from "../../src/sources/client.ts";
 import { principalOf } from "../../src/identity/principals.ts";
 import { CALENDAR_UNREAD, interruptClassifier } from "../../src/interrupt/classify.ts";

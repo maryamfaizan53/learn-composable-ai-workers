@@ -8,7 +8,7 @@ import { portClassifier, interruptClassifier } from "../../src/interrupt/classif
 import { INTERRUPT_RULES } from "../../src/interrupt/rules.ts";
 import { setLimits } from "../../src/identity/limits.ts";
 import { createNeonMeter } from "../../src/identity/spending.ts";
-import { approve } from "../../src/policy/approve.ts";
+import { approve } from "../../src/records/dsor/policy/approve.ts";
 import { heldItems } from "../../src/quarantine/hold.ts";
 import { activeStops, setConnector, stopTx } from "../../src/stops/stops.ts";
 import { sign, type Envelope } from "../../src/triggers/envelope.ts";

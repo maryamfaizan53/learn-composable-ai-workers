@@ -4,7 +4,7 @@
 // signature -> expiry -> signed-in person is the named person -> session's company is the link's company
 // -> that person's role allows the action NOW -> used once.
 import { may, type Action } from "../auth/roles.ts";
-import type { Authority } from "../dsor/authority.ts";
+import type { Authority } from "../records/dsor/authority.ts";
 import type { SessionSource } from "../tenant/tenant.ts";
 
 const enc = new TextEncoder();

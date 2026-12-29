@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createMemoryCaseFile } from "../../src/ssor/case-file.ts";
-import { createNeonCaseFile } from "../../src/ssor/case-file-neon.ts";
+import { createMemoryCaseFile } from "../../src/records/ssor/case-file.ts";
+import { createNeonCaseFile } from "../../src/records/ssor/case-file-neon.ts";
 import { runCaseFileContract } from "./case-file.contract.ts";
 import { pgliteTenantDb } from "./pglite-db.ts";
 

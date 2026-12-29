@@ -9,7 +9,7 @@ import { NADIA as OWNER, NADIA_DUTIES } from "../../src/duties/nadia.ts";
 import { setLimits } from "../../src/identity/limits.ts";
 import { principalOf } from "../../src/identity/principals.ts";
 import { createNeonMeter } from "../../src/identity/spending.ts";
-import { actionsOf, carryOn } from "../../src/policy/carry-on.ts";
+import { actionsOf, carryOn } from "../../src/records/dsor/policy/carry-on.ts";
 import { activeStops, setConnector, stopTx } from "../../src/stops/stops.ts";
 import { sign } from "../../src/triggers/envelope.ts";
 import { resumeWaiting } from "../../src/triggers/waiting.ts";

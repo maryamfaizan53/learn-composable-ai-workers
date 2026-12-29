@@ -1,7 +1,7 @@
 // The monthly access review (step 33): each company's owner gets the list of who has which role, to confirm.
 // Queued once per company and month in owner_messages (sent by the founder by hand until the Meta app, D4),
 // and recorded in the audit log. Member ids only: the owner knows their own people.
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import type { AuditLog } from "./audit.ts";
 
 export type Member = { userId: string; role: string };

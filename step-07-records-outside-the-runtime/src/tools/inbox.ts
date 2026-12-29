@@ -1,7 +1,7 @@
 // The person's inbox in Claude and ChatGPT (step 8 of Part II, as an MCP App). The role is read again from the database on
 // every call, and no tool takes a company, a person or a role. The screen's clicks call inbox_act, checked like any other call.
 import { z } from "zod";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { SOURCES } from "../duties/schema.ts";
 import { tell, type Today } from "../identity/today.ts";
 import { approveItem, confirmChange, decide, disconnectSource, editDraft, narrowDuty, pauseDuty, type ActionResult } from "../inbox/actions.ts";

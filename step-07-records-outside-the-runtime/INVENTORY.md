@@ -7,7 +7,7 @@
 1. `src/models/` as clean: the port's public type is Pi's own `Models`.
 2. `src/worker/index.ts` as one row: it is over 900 lines and holds channels, Workflows, crons and the Pi host together.
 3. `src/triggers/approval-wait.ts`: a real leak in the code, but the deployed worker doesn't use it.
-4. `src/dsor/` and `src/policy/` as two doors: the bootcamp wants one door (step 7).
+4. `src/records/dsor/` and `src/records/dsor/policy/` as two doors: the bootcamp wants one door (step 7).
 5. `src/browser/` as clean, with `agents/browser` inside it.
 
 ## The table
@@ -40,10 +40,10 @@
 | `src/identity/` | identity | clean | Principal, keys, email in and out, activity, spending | - |
 | `src/browser/` | browser | clean | `agents/browser` in `session.ts` and `runner.ts` is Cloudflare's browser library, not the agent loop. `runner.ts` is a Durable Object with its own alarm | - |
 | `src/computer/` | computer | clean | `runner.ts` is a Durable Object with its own alarm | - |
-| `src/policy/` | role contract / DSoR door | clean | `authorize.ts` is the only gate before a consequential action | - |
-| `src/dsor/` | DSoR door | clean | The door to the udhaar books and its adapters. A second door beside `src/policy/` | - |
+| `src/records/dsor/policy/` | role contract / DSoR door | clean | `authorize.ts` is the only gate before a consequential action | - |
+| `src/records/dsor/` | DSoR door | clean | The door to the udhaar books and its adapters. A second door beside `src/records/dsor/policy/` | - |
 | `src/records/` | SSoR and the business record | clean | Tasks, revisions, drafts, inbox entries | - |
-| `src/ssor/` | SSoR and the business record | clean | Case file | - |
+| `src/records/ssor/` | SSoR and the business record | clean | Case file | - |
 | `src/memory/` | memory | clean | Confirmed corrections, in Neon | - |
 | `src/learning/` | memory | clean | Lessons and releases, in Neon; prices of models are written in `run.ts` | - |
 | `src/auth/` | tenant envelope / role contract | clean | Sign-in, companies, the roles table | - |
@@ -68,7 +68,7 @@
 | `src/process/` | process engine | clean | Workflow bodies | - |
 | `src/coordinator/` | process engine | clean | Daily token cap, locks and a stop, in a Durable Object | - |
 | `src/events/` | event intake | clean | The older accept-once consumer. Two dedupe mechanisms exist: this one and `src/triggers/dedupe.ts` | - |
-| `src/db/` | SSoR and the business record | clean | Neon access under row-level security | - |
+| `src/records/db/` | SSoR and the business record | clean | Neon access under row-level security | - |
 | `src/usage/` | observability | clean | Usage rows | - |
 | `src/ops/` | observability | clean | Service levels, status, reports | - |
 | `src/audit/` | observability | clean | - | - |

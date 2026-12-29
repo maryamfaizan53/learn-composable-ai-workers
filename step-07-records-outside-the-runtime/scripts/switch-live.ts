@@ -16,7 +16,7 @@ import { Provider } from "../src/models/catalog.ts";
 import { createNeonOutboundLog } from "../src/models/outbound-log.ts";
 import { adapterConfigFromEnv, createPort, type ModelRef } from "../src/models/port.ts";
 import { qualifiedBy } from "../src/models/qualify.ts";
-import { createNeonRecords } from "../src/records/index.ts";
+import { createNeonRecords } from "../src/records/ssor/business.ts";
 import { checkpoint, checkpointsOf } from "../src/switch/checkpoint.ts";
 import { policyOf, setPolicy } from "../src/switch/policy.ts";
 import { routesOf, setRoute } from "../src/switch/routes.ts";

@@ -6,7 +6,7 @@
 // - Each (batch, contact) is sent at most once: claimed as "sending" before the WhatsApp call; a failure with an
 //   unknown result is "outcome_unknown" and is never retried automatically (the founder checks it).
 // The phone numbers live only in Neon. Templates are fixed text the founder approved; the model writes none of it.
-import type { Query } from "../db/types.ts";
+import type { Query } from "../records/db/types.ts";
 
 export type Template = "first_follow_up" | "second_follow_up";
 export const TEMPLATES: Record<Template, { waitDays: number; text: (label: string) => string }> = {

@@ -7,9 +7,9 @@ import { join } from "node:path";
 import { createModels, fauxAssistantMessage, fauxProvider, fauxText, fauxToolCall } from "@earendil-works/pi-ai";
 import { MemoryStorage } from "@earendil-works/pi-durable";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
-import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
-import { createDoor } from "../src/dsor/door.ts";
-import { createMemoryAuthority } from "../src/dsor/authority.ts";
+import { createFakeUdhaarPort } from "../src/records/dsor/fake.ts";
+import { createDoor } from "../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
 import { openUdhaarWorker, MODEL_TOOLS } from "../src/pi/udhaar-worker.ts";
 
 const owner = { companyId: "shop-a", userId: "owner-a" };

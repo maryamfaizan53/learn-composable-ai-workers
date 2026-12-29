@@ -1,6 +1,6 @@
 // Where results are kept: one row for each run, and the word-for-word text of an answer nobody could use, for a person. Both
 // belong to the company and are only added.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { RunResult as AnyResult } from "../contracts/run-result.ts";
 import { WORKER, JOB } from "../role/job.ts";
 import { parseStored } from "./registry.ts";

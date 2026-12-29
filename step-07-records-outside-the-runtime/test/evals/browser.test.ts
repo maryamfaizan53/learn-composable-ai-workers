@@ -6,7 +6,7 @@ import { PLANTED } from "../../sources/src/portal.ts";
 import { browserFileOf } from "../../src/browser/company-file.ts";
 import { Killed } from "../../src/browser/engine.ts";
 import type { StepName } from "../../src/browser/store.ts";
-import { carryOn } from "../../src/policy/carry-on.ts";
+import { carryOn } from "../../src/records/dsor/policy/carry-on.ts";
 import { browserWorld, CS, DUTY, fakeSessions, HOST, PASSWORDS, SB } from "../browser/world.ts";
 import { IMRAN, NADIA } from "../policy/world.ts";
 import { suite } from "../policy/suite.ts";

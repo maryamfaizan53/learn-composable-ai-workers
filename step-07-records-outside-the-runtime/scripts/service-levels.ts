@@ -2,7 +2,7 @@
 // Founder-only: reads DATABASE_URL from .env. Prints shop ids and percentages, never names or amounts.
 // Usage: npm run service-levels -- [days]
 import { Pool } from "@neondatabase/serverless";
-import { neonTenantDb } from "../src/db/neon.ts";
+import { neonTenantDb } from "../src/records/db/neon.ts";
 import { createNeonUsageLog } from "../src/usage/usage.ts";
 import { alerts, listLevel, replyLevel } from "../src/ops/service-levels.ts";
 

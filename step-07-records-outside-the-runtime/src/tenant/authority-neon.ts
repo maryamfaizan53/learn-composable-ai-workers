@@ -1,8 +1,8 @@
 // Authority from Better Auth's member table in Neon (step 20). Read as ledger_app, which may see only
 // the organizationId, userId and role columns (migrations/007). Roles other than owner and staff are
 // treated as no role at all (denied by default).
-import type { TenantDb } from "../db/types.ts";
-import type { Authority, Role } from "../dsor/authority.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { Authority, Role } from "../records/dsor/authority.ts";
 
 const KNOWN: ReadonlySet<string> = new Set(["owner", "staff"]);
 

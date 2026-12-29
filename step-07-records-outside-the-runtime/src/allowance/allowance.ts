@@ -3,9 +3,9 @@
 // an item that is tried again is not counted again. At 80 percent the owner is told once. At 100 percent an item that isn't
 // urgent waits, and she is told once; an urgent one goes on, and its row says why.
 import { paidCheck, type Account } from "../billing/billing.ts";
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import { pakistanDate } from "../money/index.ts";
-import type { InboxEntry } from "../records/index.ts";
+import type { InboxEntry } from "../records/ssor/business.ts";
 import { answersForTheWorker, type Who } from "../switch/policy.ts";
 import { deliverAfterQuietHours } from "../triggers/quiet-hours.ts";
 import { KIND_WORDS, LIMIT_MESSAGE, MONITORING, warnMessage, type Kind } from "./plan.ts";

@@ -1,9 +1,9 @@
 // Slice 2 failure cases from docs/spec-slice-2.md (founder's pick: all five), plus door tests
 // named after the DSoR requirements they check (no claim of full conformance).
 import { describe, expect, it } from "vitest";
-import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
-import { createDoor, type Door } from "../src/dsor/door.ts";
-import { createMemoryAuthority } from "../src/dsor/authority.ts";
+import { createFakeUdhaarPort } from "../src/records/dsor/fake.ts";
+import { createDoor, type Door } from "../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
 import { personRun, udhaarTools } from "./role/harness.ts";
 import { inProcess } from "../src/tools/in-process.ts";
 
@@ -169,7 +169,7 @@ describe("door (named after DSoR requirements; not a conformance claim)", () => 
 
 describe("a restart loses nothing (founder's yes, 13 Dec 2026)", () => {
   it("a proposal made before a restart can be confirmed after it, once", async () => {
-    const { createMemoryDoorStore } = await import("../src/dsor/store.ts");
+    const { createMemoryDoorStore } = await import("../src/records/dsor/store.ts");
     const port = createFakeUdhaarPort();
     const store = createMemoryDoorStore(); // stands in for the object's storage / Neon, which outlive the process
     const authority = createMemoryAuthority({ "shop-a": { "owner-a": "owner" } });

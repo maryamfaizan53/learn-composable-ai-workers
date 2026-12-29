@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { onBankRow, onMessage } from "../../src/duties/bills.ts";
 import { verifyOption, type Option } from "../../src/money/index.ts";
 import { booksFrom, type SourceRow } from "../../src/money/ledger.ts";
-import { createMemoryRecords } from "../../src/records/index.ts";
+import { createMemoryRecords } from "../../src/records/ssor/business.ts";
 import { AT_0800, AT_0830, deps, fakeSources, OVEN, recordedModel, TERMS } from "../duties/harness.ts";
 
 const ORG = "sunrise-bakery";

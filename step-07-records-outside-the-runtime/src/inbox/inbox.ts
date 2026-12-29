@@ -1,14 +1,14 @@
 // Step 8: the inbox. A view of tasks and revisions from Neon, per person and role; it holds no state of its own. The
 // person, company and role come from the verified sign-in (the tenant module), never from a tool's input. Every text
 // from a source is data: the view returns it as plain strings, and every screen sets it with textContent.
-import type { Records, Task } from "../records/index.ts";
+import type { Records, Task } from "../records/ssor/business.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { booksFrom, type SourceRow } from "../money/ledger.ts";
 import { CALENDAR_UNREAD } from "../interrupt/classify.ts";
 import { SourceBroken, type SourceItem, type SourcesClient, type SourceTool } from "../sources/client.ts";
-import { show } from "../policy/approve.ts";
-import type { ActionRow, PolicyDeps } from "../policy/authorize.ts";
-import { actionsOf, approvalsOf } from "../policy/carry-on.ts";
+import { show } from "../records/dsor/policy/approve.ts";
+import type { ActionRow, PolicyDeps } from "../records/dsor/policy/authorize.ts";
+import { actionsOf, approvalsOf } from "../records/dsor/policy/carry-on.ts";
 import { ITEM_VIEW, sectionsFor, type InboxRole, type ItemViewRules, type Section } from "./views.ts";
 
 export type Viewer = { companyId: string; userId: string; role: InboxRole };

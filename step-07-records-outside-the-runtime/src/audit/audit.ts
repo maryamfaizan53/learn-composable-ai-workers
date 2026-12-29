@@ -3,9 +3,9 @@
 // (door_decisions); this log never copies them. Reading is for the company's owner only (read_audit),
 // re-checked on every call. `detail` must not carry personal details: it is refused, not cleaned.
 import { z } from "zod";
-import type { TenantDb } from "../db/types.ts";
-import type { Authority } from "../dsor/authority.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { Authority } from "../records/dsor/authority.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { may } from "../auth/roles.ts";
 import { PERSONAL } from "../feedback/feedback.ts";
 

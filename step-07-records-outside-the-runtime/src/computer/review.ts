@@ -1,7 +1,7 @@
 // Step 14: where the accountant opens the workbook and says whether it is right. After their own sign-in, on the worker's
 // own domain. Their answer is a record: it posts nothing and closes no books.
 import { esc } from "../inbox/web.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import { DUTY, monthName, taskOf } from "./engine.ts";
 import type { ComputerStore } from "./store.ts";
 

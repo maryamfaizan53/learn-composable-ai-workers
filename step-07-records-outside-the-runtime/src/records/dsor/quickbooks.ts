@@ -13,7 +13,7 @@
 // ACCOUNTING DRAFT: udhaar -> an Invoice with one line on the shop's chosen item; repayment -> a Payment. This mapping
 // is the co-founder's draft and must be checked and signed by a qualified accountant before a real shop relies on it.
 import { createHash } from "node:crypto";
-import { fromPaisa, toPaisa } from "../money.ts";
+import { fromPaisa, toPaisa } from "../../money.ts";
 import type { Customer, Movement, OutboxEvent, TenantContext, UdhaarPort } from "./types.ts";
 import { inRange } from "./types.ts";
 

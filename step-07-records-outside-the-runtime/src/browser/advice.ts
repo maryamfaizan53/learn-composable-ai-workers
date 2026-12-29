@@ -2,7 +2,7 @@
 // back. The reference is made from the task and its revision, so the worker can find its own advice again on the portal
 // after a crash, and never mistakes another person's for it.
 import { z } from "zod";
-import { canonical, sha256 } from "../policy/hash.ts";
+import { canonical, sha256 } from "../records/dsor/policy/hash.ts";
 import type { View } from "./driver.ts";
 
 export const ADVICE = "submit-remittance-advice";

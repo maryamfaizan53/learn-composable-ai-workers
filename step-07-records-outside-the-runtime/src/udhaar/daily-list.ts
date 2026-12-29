@@ -1,7 +1,7 @@
 // Formats the end-of-day list for the owner's WhatsApp, in Roman Urdu. Pure: no database, no sending.
 // Wording is a draft; the founder checks it with the shops.
 import { rupees } from "../money.ts";
-import type { Door } from "../dsor/door.ts";
+import type { Door } from "../records/dsor/book-door.ts";
 
 export type DailyList = Awaited<ReturnType<Door["dailyList"]>>;
 

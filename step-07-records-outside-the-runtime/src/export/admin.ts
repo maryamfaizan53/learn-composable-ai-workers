@@ -4,7 +4,7 @@
 // Founder's promise (16 Dec 2026): the file within 7 days of the request.
 import { z } from "zod";
 import { sameSecret } from "../deletion/forget-route.ts";
-import { Refused } from "../dsor/door.ts";
+import { Refused } from "../records/dsor/book-door.ts";
 import { looksPersonal } from "../feedback/feedback.ts";
 import { exportFileName, toCsv, type ExportRow } from "./csv.ts";
 

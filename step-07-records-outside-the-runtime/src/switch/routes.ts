@@ -1,7 +1,7 @@
 // Step 15: which model each kind of a company's work runs on, as data. Moving a duty to another provider is a new row
 // here and nothing else: no duty, role or approval rule changes.
 import { z } from "zod";
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import { Provider } from "../models/catalog.ts";
 import type { Routes } from "../models/port.ts";
 

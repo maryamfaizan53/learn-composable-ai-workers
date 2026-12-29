@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
-import type { TenantDb } from "../../src/db/types.ts";
+import type { TenantDb } from "../../src/records/db/types.ts";
 import { samplePrincipals, savePrincipal } from "../../src/identity/principals.ts";
 import { sampleProviders, saveProviders, type RunMode } from "../../src/switch/seed.ts";
 

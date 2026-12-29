@@ -12,9 +12,9 @@ Ledger Desk's worker, copied from the Academy, with the parts this step adds. On
 | Answer keys | `fixtures/answer-key/<scenario>@v<N>.yaml` | What a right answer is, frozen before any run. A change is a new version. |
 | Worker entry | `src/worker/index.ts` | The Worker's `fetch`, the Durable Object per conversation, Workflows, crons and webhooks. |
 | Harness | `src/pi/` | The Pi Durable workers (`worker.ts`, `udhaar-worker.ts`): instructions and tools. They receive models from the port; they never create one. |
-| Customer door | `src/dsor/` | The governed door to the books: the port, its adapters (`native-neon`, `fake`, QuickBooks) and the door store. |
+| Customer door | `src/records/dsor/` | The governed door to the books: the port, its adapters (`native-neon`, `fake`, QuickBooks) and the door store. |
 | Identity and tenancy | `src/auth/`, `src/tenant/` | Sign-in, the company from the sign-in, authority checked in code. |
-| Records | `src/ssor/`, `src/audit/`, `src/usage/`, `src/db/` | The case file, the audit trail, usage, and Neon access under row-level security. |
+| Records | `src/records/ssor/`, `src/audit/`, `src/usage/`, `src/records/db/` | The case file, the audit trail, usage, and Neon access under row-level security. |
 | MCP | `src/mcp/` | The connector customers reach from Claude and ChatGPT. |
 | Learning | `src/learning/` | The weekly learning run. It calls models only through the `Complete` function the port gives it. |
 | Scripts | `scripts/` | Founder-run tools (evals, golden cases, live checks). They reach models only through the port. |
@@ -145,7 +145,7 @@ Rules (enforced by the architecture check): **only `src/identity/` writes princi
 
 ## Approval bound to a revision (step 11)
 
-- **What she approves is what happens.** `src/policy/actions.ts` prepares an option's actions from the records and the sources. The hash covers the action, every parameter (for a reply: the sender, the address, the subject and the whole text) and the version of every source behind it. The inbox shows that text in full before the Approve button.
+- **What she approves is what happens.** `src/records/dsor/policy/actions.ts` prepares an option's actions from the records and the sources. The hash covers the action, every parameter (for a reply: the sender, the address, the subject and the whole text) and the version of every source behind it. The inbox shows that text in full before the Approve button.
 - **Two actions only**: send the supplier's reply, and take one invoice out of the payment run. Both go to the sandbox in the sources Worker. There is no payment action.
 - **Who may approve** is data (`matrix.ts`), per duty and action. Anything not listed is denied, with a reason she can read. Today only the owner can approve these two.
 - **An approval** (`approve.ts`, migration 034) is a row with the revision, the option, the hash, the person and an end time. It is given only on the signed-in inbox. An email, a WhatsApp message or a model's text approves nothing. The hashes reach the screen beside the data (`_meta`), so a model reading the item has nothing to approve with.
@@ -164,7 +164,7 @@ Known limits:
 - In a host that doesn't pass `_meta` to the screen, the app says to approve on the inbox page.
 - Nothing is deployed, and the live run on both providers is still to come.
 
-Rules (enforced by the architecture check): **only `src/policy/` writes approvals, grants and actions**, only `authorize.ts` performs an action, only `src/policy/wire.ts` opens the actions connection, only the inbox can reach `approve.ts`, and the code that reads outside text imports nothing from `src/policy/`.
+Rules (enforced by the architecture check): **only `src/records/dsor/policy/` writes approvals, grants and actions**, only `authorize.ts` performs an action, only `src/records/dsor/policy/wire.ts` opens the actions connection, only the inbox can reach `approve.ts`, and the code that reads outside text imports nothing from `src/records/dsor/policy/`.
 
 ## Hostile text, interruptions and the tenant wall (step 12)
 
@@ -215,7 +215,7 @@ Known limits:
 - During a take-over the person drives. The session still refuses other hosts, and the worker submits nothing without its own approval, but what the person does on the portal is theirs.
 - The live link is a key to an open session until the session closes.
 
-Rules (enforced by the architecture check): only `src/browser/session.ts` opens a browser, only `src/browser/store.ts` writes the browser's record, a submit is reached only through `src/policy/`, and the live link is asked for only by the take-over.
+Rules (enforced by the architecture check): only `src/browser/session.ts` opens a browser, only `src/browser/store.ts` writes the browser's record, a submit is reached only through `src/records/dsor/policy/`, and the live link is asked for only by the take-over.
 
 ## The worker's own computer (step 14)
 
@@ -280,7 +280,7 @@ The founder's call: only checked work crosses from one model to the next, no per
 | Key references | `src/switch/key-refs.ts` | The name of the key at each provider, with a version. The value is in AI Gateway (Groq) or the Worker's secrets (Workers AI). The newest version counts; revoked means refused. A customer's own key carries the customer's name. |
 | Routes | `src/switch/routes.ts` | The models for each kind of work, in order, a row in Neon. A switch is a new row here and nothing else. |
 | Port | `src/models/port.ts` | For each request: policy, then qualification and key, then cost. Policy and key are read again as the request leaves. A refusal is logged as `refused`. |
-| Checkpoint | `src/switch/checkpoint.ts`, `src/policy/end-for-switch.ts` | Written before the first request to another model: each open task's revision, status, checked options and source IDs. Unused approvals and standing permissions of the duty end. One notice goes to Nadia. |
+| Checkpoint | `src/switch/checkpoint.ts`, `src/records/dsor/policy/end-for-switch.ts` | Written before the first request to another model: each open task's revision, status, checked options and source IDs. Unused approvals and standing permissions of the duty end. One notice goes to Nadia. |
 | Stop | `src/switch/stop.ts` | No model may do the work: the event waits, one inbox item a day, taken up again when a model may. |
 | Zero-bytes check | `src/models/gateway-log.ts`, `scripts/zero-bytes.ts` | Compares our outbound log with AI Gateway's. Either one can fail it, and so does a gateway log that misses our requests. |
 | Qualified models | `src/switch/qualified.generated.ts` | Built from step 3's records by `npm run build:qualified`; a test fails when it is stale. |

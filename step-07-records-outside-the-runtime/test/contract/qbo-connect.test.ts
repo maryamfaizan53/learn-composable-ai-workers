@@ -1,6 +1,6 @@
 // Step 45: the owner connects their own QuickBooks; the callback can only attach it to the shop that started it.
 import { describe, it, expect } from "vitest";
-import { qboConnectRoute, type QboConnectDeps } from "../../src/dsor/qbo-connect-route.ts";
+import { qboConnectRoute, type QboConnectDeps } from "../../src/records/dsor/qbo-connect-route.ts";
 import { mintApprovalToken } from "../../src/approvals/links.ts";
 
 const SECRET = "s".repeat(40);

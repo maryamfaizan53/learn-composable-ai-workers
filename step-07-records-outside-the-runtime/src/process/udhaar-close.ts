@@ -1,10 +1,10 @@
 // The month-end udhaar close (founder's choice 2-d, 13 Dec 2026: a Cron starts a Workflow).
 // Each step is saved by Workflows; a rerun after a crash skips finished steps. The case file records what
 // was read and the decision BEFORE the summary goes out; the owner's check waits with no code running.
-import type { Authority } from "../dsor/authority.ts";
-import type { Door } from "../dsor/door.ts";
-import type { TenantContext } from "../dsor/types.ts";
-import type { CaseFile } from "../ssor/case-file.ts";
+import type { Authority } from "../records/dsor/authority.ts";
+import type { Door } from "../records/dsor/book-door.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
+import type { CaseFile } from "../records/ssor/case-file.ts";
 
 /** The part of Cloudflare's WorkflowStep this process uses (so it can be tested without workerd). */
 export interface Step {

@@ -3,9 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { apiV1 } from "../../src/api/v1.ts";
 import { createAuditLog } from "../../src/audit/audit.ts";
-import { createDoor, Refused } from "../../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createDoor, Refused } from "../../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { csvCell, toCsv } from "../../src/export/csv.ts";
 import { EXPORT_IDENTITY, exportRoute } from "../../src/export/admin.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";

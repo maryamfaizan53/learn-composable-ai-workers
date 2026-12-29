@@ -1,7 +1,7 @@
 // The duty record: `duties` and its append-only `duty_versions` (migrations 026, 027). Only src/duties/ writes them.
 // The tenant always comes from the verified identity, set per transaction for row-level security.
 import { liftTx, stopTx } from "../stops/stops.ts";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { DutySpec, type DutyStatus } from "./schema.ts";
 
 export type DutyRow = { id: string; owner: string; status: DutyStatus; currentVersion: number; proposedBy: "owner" | "accountant" | "worker"; evidence: string[]; raiseAgainAfter: string | null; spec: DutySpec; /** When the owner said yes to the current version; null while it waits. */ confirmedAt: string | null };

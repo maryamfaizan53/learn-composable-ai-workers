@@ -1,7 +1,7 @@
 // The contract every UdhaarPort adapter must pass (fake now, native-neon next, any later one too).
 // Written once; each adapter file calls runUdhaarPortContract with its own factory.
 import { describe, expect, it } from "vitest";
-import type { TenantContext, UdhaarPort } from "../../src/dsor/types.ts";
+import type { TenantContext, UdhaarPort } from "../../src/records/dsor/types.ts";
 
 const shopA: TenantContext = { companyId: "shop-a", userId: "owner-a" };
 const shopB: TenantContext = { companyId: "shop-b", userId: "owner-b" };

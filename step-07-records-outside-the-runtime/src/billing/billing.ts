@@ -1,8 +1,8 @@
 // Step 37: the paid check, payments and disputes. Company always from the verified tenant; money exact.
 // Founder's choices (16 Dec 2026): one plan, Rs 500 a month ("7.a"); JazzCash or Easypaisa ("6"); 7 days'
 // grace, then read-only ("8.b"). A shop with no billing account is a pilot shop: allowed, never charged.
-import type { TenantDb } from "../db/types.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { MONITORING } from "../allowance/plan.ts";
 import { fromPaisa, toPaisa } from "../money.ts";
 

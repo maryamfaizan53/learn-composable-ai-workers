@@ -13,7 +13,7 @@ import { createNeonDutyStore } from "../../src/duties/store.ts";
 import { createNeonScheduleStore } from "../../src/triggers/schedule-store.ts";
 import { TenantClock } from "../../src/triggers/schedule.ts";
 import type { SourcesClient } from "../../src/sources/client.ts";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { dayLog } from "../../src/evals/day.ts";
 import { pgliteTenantDb } from "../../test/contract/pglite-db.ts";
 import { fakeSources } from "../../test/duties/harness.ts";

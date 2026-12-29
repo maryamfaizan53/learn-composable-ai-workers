@@ -8,7 +8,7 @@ import type { InboxEnv } from "./inbox.ts";
 import type { RulesEnv } from "./shop-rules.ts";
 import type { SourcesEnv } from "./sources.ts";
 import type { Run } from "../role/gate.ts";
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import type { SkillsEnv } from "./skills.ts";
 import type { EntriesEnv } from "./entries.ts";
 

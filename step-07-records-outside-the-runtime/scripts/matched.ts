@@ -25,7 +25,7 @@ import { figuresOf } from "../src/evals/reference-day.ts";
 import { Provider } from "../src/models/catalog.ts";
 import { createMemoryOutboundLog } from "../src/models/outbound-log.ts";
 import { adapterConfigFromEnv, ANY_PROVIDER, createPort } from "../src/models/port.ts";
-import { createNeonRecords } from "../src/records/index.ts";
+import { createNeonRecords } from "../src/records/ssor/business.ts";
 import { pgliteTenantDb } from "../test/contract/pglite-db.ts";
 import { fakeSources } from "../test/duties/harness.ts";
 import { batches, NOT_CARRIED } from "../test/matched-days.ts";

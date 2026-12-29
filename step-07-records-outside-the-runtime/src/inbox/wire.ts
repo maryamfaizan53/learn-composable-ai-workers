@@ -1,8 +1,8 @@
 // Step 8: what the deployed Worker needs to serve the inbox: the person's inbox role, read from the database on every
 // request, and the company's own sources. The company comes from the verified session, never from the request.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { SessionSource } from "../tenant/tenant.ts";
-import { createNeonRecords } from "../records/index.ts";
+import { createNeonRecords } from "../records/ssor/business.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
 import { connectSources, type SourcesClient } from "../sources/client.ts";
 import { companyOf, guardSources, revokedFor } from "../quarantine/guard.ts";
@@ -11,7 +11,7 @@ import { principalOf } from "../identity/principals.ts";
 import { receivedItems } from "../identity/received.ts";
 import { createNeonMeter } from "../identity/spending.ts";
 import { today } from "../identity/today.ts";
-import { policyFor } from "../policy/wire.ts";
+import { policyFor } from "../records/dsor/policy/wire.ts";
 import { browserClient, type RunnerNamespace } from "../browser/client.ts";
 import type { InboxDeps, Viewer } from "./inbox.ts";
 import type { InboxRole } from "./views.ts";

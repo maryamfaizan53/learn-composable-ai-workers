@@ -1,6 +1,6 @@
 // Long work as jobs (step 23). A job is a Workflow run; its id is the task handle the chat sees.
 // Every method takes the verified tenant, and a job id that is not this company's is "not found".
-import type { TenantContext } from "../dsor/types.ts";
+import type { TenantContext } from "../records/dsor/types.ts";
 import { closeId } from "./udhaar-close.ts";
 
 export type JobStatus = "queued" | "running" | "waiting" | "complete" | "errored" | "terminated" | "unknown";

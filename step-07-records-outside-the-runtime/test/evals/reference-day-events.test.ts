@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { checkDraft, onBankRow, onMessage, resume, SYSTEM } from "../../src/duties/bills.ts";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { AT_0800, AT_0830, deps, fakeSources, OVEN, recordedModel, TERMS } from "../duties/harness.ts";
 

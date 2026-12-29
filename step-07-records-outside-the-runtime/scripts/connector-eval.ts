@@ -10,9 +10,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { buildMcpServer } from "../test/role/harness.ts";
-import { createDoor } from "../src/dsor/door.ts";
-import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
-import { createMemoryAuthority } from "../src/dsor/authority.ts";
+import { createDoor } from "../src/records/dsor/book-door.ts";
+import { createFakeUdhaarPort } from "../src/records/dsor/fake.ts";
+import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
 import { scoreCase, type Answer, type ConnectorCase } from "../src/evals/connector-score.ts";
 
 const MODEL = process.env.MODEL_ID ?? "openai/gpt-oss-120b";

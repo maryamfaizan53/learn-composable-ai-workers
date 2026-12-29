@@ -5,7 +5,7 @@ import { createAssistantMessageEventStream } from "@earendil-works/pi-ai/utils/e
 import { z } from "zod";
 import { portProposer } from "../../src/duties/bills.ts";
 import { INTRODUCTION, type Introduction } from "../../src/identity/introduction.ts";
-import type { EmailBinding } from "../../src/identity/email-out.ts";
+import type { EmailBinding } from "../../src/records/dsor/email-out.ts";
 import { providerSecret, vault } from "../../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, type Principal } from "../../src/identity/principals.ts";
 import { createNeonMeter, SpendingStop } from "../../src/identity/spending.ts";
@@ -13,7 +13,7 @@ import { portClassifier } from "../../src/interrupt/classify.ts";
 import { createNeonOutboundLog } from "../../src/models/outbound-log.ts";
 import { createPort, type ModelRef, type PortOptions } from "../../src/models/port.ts";
 import type { Provider } from "../../src/models/catalog.ts";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { checkpoint } from "../../src/switch/checkpoint.ts";
 import { providerKeys } from "../../src/switch/key-refs.ts";
 import { policyOf } from "../../src/switch/policy.ts";

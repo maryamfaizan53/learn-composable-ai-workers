@@ -1,9 +1,9 @@
 // Step 11: finishing what the owner already approved, after a crash or a lost answer. It can't approve anything: it reads
 // approvals and asks authorize.ts, so the scheduled tick may use it.
-import type { TenantDb } from "../db/types.ts";
-import { principalOf } from "../identity/principals.ts";
-import type { InboxRole } from "../inbox/views.ts";
-import { activeStops, lostSince } from "../stops/stops.ts";
+import type { TenantDb } from "../../db/types.ts";
+import { principalOf } from "../../../identity/principals.ts";
+import type { InboxRole } from "../../../inbox/views.ts";
+import { activeStops, lostSince } from "../../../stops/stops.ts";
 import { mayApprove, ROLE_MATRIX } from "./matrix.ts";
 import { actionRow, approvalRow, authorize, resolve, type ActionRow, type ApprovalRow, type Outcome, type PolicyDeps } from "./authorize.ts";
 

@@ -24,7 +24,7 @@ Read the installed docs first: `node_modules/@earendil-works/pi-durable/README.m
 - **Slice:** slice 2, udhaar entries and balances (`docs/spec-slice-2.md`, `../docs/scope.md`). Nothing outside scope.md gets built without its evidence rule: 3 pilot shopkeepers asking unprompted.
 - **One core, two faces:** each tool is defined once in `src/tools/`. The Pi worker (WhatsApp, main face) and the MCP server (Claude, backup face) both list the same definitions. A rule never lives in only one face.
 - **Roles (founder's choice "b", 13 Dec 2026, replacing "a"):** one table in `src/auth/roles.ts` decides who may do what, and every door reads it. Staff may only SEE balances; everything else, including answering waiting entries, the close and imports, is owner only. Never change this table without the founder's yes.
-- **Every write goes through the DSoR door** (`src/dsor/`, adapters `native-neon` and `fake`). A tool never queries Neon directly.
+- **Every write goes through the DSoR door** (`src/records/dsor/`, adapters `native-neon` and `fake`). A tool never queries Neon directly.
 - **Per-entry yes:** an udhaar entry is posted only after the owner answers "sahi hai?" with yes. The door then posts it once, keyed by the message id.
 - **Money** is an exact decimal with its currency (PKR), never a float.
 - **Rules** come from the partner's approved KSoR documents. A draft rule never reaches the worker.

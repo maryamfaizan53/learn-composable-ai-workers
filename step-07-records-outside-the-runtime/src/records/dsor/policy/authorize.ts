@@ -6,19 +6,19 @@
 // Using an approval is one transaction: the approval is marked used and the action it authorised is recorded together.
 // Only then is the sandbox called. An answer that doesn't come back is "unknown", never success: the receipt is read
 // before anything is tried again, and the sandbox acts once per action key whatever happens.
-import { personEnvelope, workerEnvelope } from "../contracts/tenant-envelope.ts";
-import { createRun, type GateDeps, type Run } from "../role/gate.ts";
-import { mayOf } from "../role/job.ts";
-import type { Query, TenantDb } from "../db/types.ts";
-import type { DutyStore } from "../duties/store.ts";
-import { actTx } from "../identity/activity.ts";
-import { principalOf } from "../identity/principals.ts";
-import type { InboxRole } from "../inbox/views.ts";
-import type { Records } from "../records/index.ts";
+import { personEnvelope, workerEnvelope } from "../../../contracts/tenant-envelope.ts";
+import { createRun, type GateDeps, type Run } from "../../../role/gate.ts";
+import { mayOf } from "../../../role/job.ts";
+import type { Query, TenantDb } from "../../db/types.ts";
+import type { DutyStore } from "../../../duties/store.ts";
+import { actTx } from "../../../identity/activity.ts";
+import { principalOf } from "../../../identity/principals.ts";
+import type { InboxRole } from "../../../inbox/views.ts";
+import type { Records } from "../../ssor/business.ts";
 import { canonical, changedSince, isAction, Params, prepare, revisionHash, type ActionName, type PrepareDeps, type Prepared, type SourceVersions } from "./actions.ts";
 import { mayApprove, ROLE_MATRIX, type Matrix } from "./matrix.ts";
 import type { ActionsClient, Receipt } from "./sandbox.ts";
-import { activeStops, lostSince, whyStopped } from "../stops/stops.ts";
+import { activeStops, lostSince, whyStopped } from "../../../stops/stops.ts";
 import { STANDING_RULE, type StandingRule } from "./standing.ts";
 
 export type PolicyDeps = PrepareDeps & {

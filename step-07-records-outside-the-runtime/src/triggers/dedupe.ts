@@ -4,7 +4,7 @@
 // the handler stops. A claim whose lease ran out (the worker crashed mid-event) may be taken again, and the retry
 // finishes it once. `done` is written in the transaction that opens or updates the task (src/records/), or here when
 // the event needs no task.
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 
 export type Claim = { kind: "claimed"; attempt: number } | { kind: "duplicate"; status: "done" | "processing"; taskId: string | null };
 export type KeyState = { status: "processing" | "done"; leaseUntil: number | null; attempts: number; taskId: string | null };

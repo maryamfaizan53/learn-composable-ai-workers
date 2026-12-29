@@ -2,7 +2,7 @@
 // The facts are read once for a run's reading, and again before each action that changes something.
 import { authorize, type Action, type Decision, type TrustedContext } from "../contracts/authorize.ts";
 import { TenantEnvelope, workerEnvelope } from "../contracts/tenant-envelope.ts";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { principalOf } from "../identity/principals.ts";
 import type { SourcesClient } from "../sources/client.ts";

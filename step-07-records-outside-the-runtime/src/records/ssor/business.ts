@@ -2,9 +2,9 @@
 // drafts. Only this module writes those tables (ARCHITECTURE.md). The tenant always comes from the caller's verified
 // identity, set per transaction for row-level security; never from a document, an event or the model.
 import type { TenantDb } from "../db/types.ts";
-import { actTx } from "../identity/activity.ts";
-import { spentOnTx, spendKeyOf } from "../identity/spending.ts";
-import { createMemoryEventKeys, createNeonEventKeys, markDoneMemory, markDoneTx, type EventKeys } from "../triggers/dedupe.ts";
+import { actTx } from "../../identity/activity.ts";
+import { spentOnTx, spendKeyOf } from "../../identity/spending.ts";
+import { createMemoryEventKeys, createNeonEventKeys, markDoneMemory, markDoneTx, type EventKeys } from "../../triggers/dedupe.ts";
 
 export type Revision = {
   revision: number;

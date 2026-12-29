@@ -1,10 +1,10 @@
 // Step 13: once the approved run's day has come, ask the owner whether to tell the supplier so on its portal. It opens a
 // task with one option; it sends nothing. Only her approval of that exact advice, in her inbox, can.
 import type { DutyStore } from "../duties/store.ts";
-import type { AdviceOption } from "../policy/actions.ts";
+import type { AdviceOption } from "../records/dsor/policy/actions.ts";
 import type { Books } from "../money/ledger.ts";
 import { addDays, pakistanDate } from "../money/index.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import type { CompanyBrowser } from "./company-file.ts";
 import { DUTY } from "./engine.ts";
 

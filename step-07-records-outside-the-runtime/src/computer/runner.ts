@@ -1,6 +1,6 @@
 // Step 14: one Durable Object per company holds its computer: the container itself, and the alarm that stops an idle one.
 import { DurableObject } from "cloudflare:workers";
-import { neonTenantDb } from "../db/neon.ts";
+import { neonTenantDb } from "../records/db/neon.ts";
 import type { ComputerEngine } from "./engine.ts";
 import type { Box } from "./machine-options.ts";
 import type { ComputerRun } from "./store.ts";

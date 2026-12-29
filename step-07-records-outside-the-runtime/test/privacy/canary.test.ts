@@ -4,9 +4,9 @@ import { personRun } from "../role/harness.ts";
 import { describe, expect, it } from "vitest";
 import { createModels, fauxAssistantMessage, fauxProvider, fauxText, fauxToolCall } from "@earendil-works/pi-ai";
 import { MemoryStorage } from "@earendil-works/pi-durable";
-import { createFakeUdhaarPort } from "../../src/dsor/fake.ts";
-import { createDoor } from "../../src/dsor/door.ts";
-import { createMemoryAuthority } from "../../src/dsor/authority.ts";
+import { createFakeUdhaarPort } from "../../src/records/dsor/fake.ts";
+import { createDoor } from "../../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../../src/records/dsor/authority.ts";
 import { openUdhaarWorker } from "../../src/pi/udhaar-worker.ts";
 import { createPrivacy } from "../../src/privacy/privacy.ts";
 

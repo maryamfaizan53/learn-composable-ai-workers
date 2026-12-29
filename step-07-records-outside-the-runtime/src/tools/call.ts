@@ -1,7 +1,7 @@
 // The one way a tool runs, on both exposures (step 6): the arguments are checked, authorize() is asked, then the handler. A
 // handler can't be reached any other way (scripts/check-architecture.sh), so none can forget to ask.
 import { ActionRefused, orgsIn, refusalText } from "../role/gate.ts";
-import { Refused } from "../dsor/door.ts";
+import { Refused } from "../records/dsor/book-door.ts";
 import { NOBODY, type Answer, type Env, type Person, type Tool } from "./define.ts";
 
 export type Outcome = "ok" | "refused" | "error";

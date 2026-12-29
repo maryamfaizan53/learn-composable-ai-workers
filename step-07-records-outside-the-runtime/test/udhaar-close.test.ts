@@ -2,10 +2,10 @@
 // with a fake step runner that behaves like Workflows: each named step's result is saved, and a rerun after a
 // crash returns saved results instead of running the step again.
 import { describe, expect, it } from "vitest";
-import { createFakeUdhaarPort } from "../src/dsor/fake.ts";
-import { createDoor } from "../src/dsor/door.ts";
-import { createMemoryAuthority } from "../src/dsor/authority.ts";
-import { createMemoryCaseFile } from "../src/ssor/case-file.ts";
+import { createFakeUdhaarPort } from "../src/records/dsor/fake.ts";
+import { createDoor } from "../src/records/dsor/book-door.ts";
+import { createMemoryAuthority } from "../src/records/dsor/authority.ts";
+import { createMemoryCaseFile } from "../src/records/ssor/case-file.ts";
 import { closeId, isLastDayInKarachi, runUdhaarClose, type CloseDeps, type Step } from "../src/process/udhaar-close.ts";
 
 const owner = { companyId: "shop-a", userId: "owner-a" };

@@ -1,8 +1,8 @@
 // Step 11: how a person approves. The only ways in are the inbox's screens, as the signed-in person: nothing that reads an
 // email, a document or a model's answer can reach this file (scripts/check-architecture.sh), so "Approved" in a message
 // approves nothing. She approves the hashes of what she was shown; code prepares it again and compares before storing.
-import type { Viewer } from "../inbox/inbox.ts";
-import { principalOf } from "../identity/principals.ts";
+import type { Viewer } from "../../../inbox/inbox.ts";
+import { principalOf } from "../../../identity/principals.ts";
 import { isAction, prepare, type Preparation } from "./actions.ts";
 import { authorize, resolve, type ActionRow, type Outcome, type PolicyDeps } from "./authorize.ts";
 import { actionsOf, approvalsOf } from "./carry-on.ts";

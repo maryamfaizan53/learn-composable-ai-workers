@@ -1,13 +1,13 @@
 // Step 14: one month's close workbook, from the inputs to the reviewer's inbox. Fixed code from end to end: it reads the
 // inputs, starts the computer, runs the approved script, checks the result with other code, stops the computer and only
 // then says anything. Each finished step is a row, so a run whose machine or worker died goes on from the saved folder.
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { SpendingStop, describeStop } from "../identity/spending.ts";
 import { addDays, isBankDay, pakistanDate, pakistanTime } from "../money/index.ts";
 import { dutyRun, neonGate } from "../role/gate.ts";
-import { PROCESS, authorizeComputer, type ComputerTool } from "../policy/computer.ts";
-import type { InboxEntry, Records } from "../records/index.ts";
+import { PROCESS, authorizeComputer, type ComputerTool } from "../records/dsor/policy/computer.ts";
+import type { InboxEntry, Records } from "../records/ssor/business.ts";
 import type { CompanyComputer } from "./company-file.ts";
 import { checkWorkbook, type Totals } from "./check.ts";
 import type { Folder } from "./folder.ts";

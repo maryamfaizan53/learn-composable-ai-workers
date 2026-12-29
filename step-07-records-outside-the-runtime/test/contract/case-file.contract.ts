@@ -2,7 +2,7 @@
 // append-only; corrections supersede; origin assigned by the server from the source, never by the writer;
 // two times on every record; decisions name the KSoR versions they relied on; DSoR evidence by ID only.
 import { describe, expect, it } from "vitest";
-import type { CaseFile } from "../../src/ssor/case-file.ts";
+import type { CaseFile } from "../../src/records/ssor/case-file.ts";
 
 const a = { companyId: "shop-a", userId: "owner-a" };
 const b = { companyId: "shop-b", userId: "owner-b" };

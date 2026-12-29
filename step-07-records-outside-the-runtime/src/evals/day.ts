@@ -2,7 +2,7 @@
 // not, its class and who decided it, notified or not, the options offered and refused, and the evidence. The token bill
 // is counted from the outbound request log. Nothing here asks a model, and nothing here reads what a model said it did.
 import type { EventLogRow } from "../triggers/dedupe.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import type { OutboundRow } from "../models/outbound-log.ts";
 
 type Figure = { value: { minor: number }; sources: string[]; how: string };

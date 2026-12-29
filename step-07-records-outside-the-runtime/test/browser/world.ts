@@ -16,9 +16,9 @@ import { companyView } from "../../src/browser/wire.ts";
 import { confirm, requestChange } from "../../src/duties/duties.ts";
 import { STATEMENT_DUTY } from "../../src/duties/nadia.ts";
 import { principalOf } from "../../src/identity/principals.ts";
-import { approve, show } from "../../src/policy/approve.ts";
-import { stillApproved } from "../../src/policy/carry-on.ts";
-import { actionsBy } from "../../src/policy/wire.ts";
+import { approve, show } from "../../src/records/dsor/policy/approve.ts";
+import { stillApproved } from "../../src/records/dsor/policy/carry-on.ts";
+import { actionsBy } from "../../src/records/dsor/policy/wire.ts";
 import { companyOf, guardSources, revokedFor } from "../../src/quarantine/guard.ts";
 import { CS, policyWorld, SB } from "../policy/world.ts";
 

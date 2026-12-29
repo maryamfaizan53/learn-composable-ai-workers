@@ -2,7 +2,7 @@
 // record), with the bills they were about, read again from this company's own sources.
 import { booksFrom, type SourceRow } from "../money/ledger.ts";
 import type { Option } from "../money/index.ts";
-import type { Records } from "../records/index.ts";
+import type { Records } from "../records/ssor/business.ts";
 import type { SourcesClient, SourceTool } from "../sources/client.ts";
 import type { MemoryDeps } from "./corrections.ts";
 

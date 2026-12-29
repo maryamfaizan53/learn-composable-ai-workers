@@ -9,7 +9,7 @@ import { scoreDay, type DayKey } from "../../src/evals/day.ts";
 import { activityOf } from "../../src/identity/activity.ts";
 import { sendDueAlerts } from "../../src/identity/alerts.ts";
 import { receiveEmail, type InboundMessage } from "../../src/identity/email-in.ts";
-import { sendAsWorker, signsAsPerson } from "../../src/identity/email-out.ts";
+import { sendAsWorker, signsAsPerson } from "../../src/records/dsor/email-out.ts";
 import { INTRODUCTION, signatureFor } from "../../src/identity/introduction.ts";
 import { handleLimits, setLimits } from "../../src/identity/limits.ts";
 import { receivedItems } from "../../src/identity/received.ts";

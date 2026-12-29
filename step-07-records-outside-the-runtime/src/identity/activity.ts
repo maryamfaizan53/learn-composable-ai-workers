@@ -1,7 +1,7 @@
 // Step 10: what the worker did, one row per consequential action, written in the transaction of the action's effect and
 // never changed. The actor is read from the company's principal inside that transaction, so no caller, event or model
 // can name another; with no principal, or one that is switched off, the action itself is rolled back.
-import type { Query, TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../records/db/types.ts";
 import { principalTx } from "./principals.ts";
 import { spentOnTx } from "./spending.ts";
 

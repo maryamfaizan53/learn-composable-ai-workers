@@ -4,7 +4,7 @@ import { memoryRun } from "../role/harness.ts";
 import bundle from "../../sources/src/bundle.generated.json" with { type: "json" };
 import { DISAGREEMENT_RULE } from "../../src/duties/disagreement-rule.ts";
 import type { BillsDeps, DisagreementRule, Event, Proposal } from "../../src/duties/bills.ts";
-import type { Records } from "../../src/records/index.ts";
+import type { Records } from "../../src/records/ssor/business.ts";
 import type { SourcesClient, SourceItem, SourceTool } from "../../src/sources/client.ts";
 
 const KIND: Record<SourceTool, string> = { mail_search: "message", bank_transactions: "bank_row", calendar_list: "calendar_change", documents_read: "document_change" };

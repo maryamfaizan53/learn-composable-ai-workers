@@ -17,9 +17,9 @@ import { interruptClassifier, type Proposer } from "../../src/interrupt/classify
 import { INTERRUPT_RULES } from "../../src/interrupt/rules.ts";
 import { correctionsFor } from "../../src/memory/corrections.ts";
 import { createNeonCorrectionStore } from "../../src/memory/store.ts";
-import { createNeonRecords } from "../../src/records/index.ts";
+import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import type { SourcesClient } from "../../src/sources/client.ts";
-import type { TenantDb } from "../../src/db/types.ts";
+import type { TenantDb } from "../../src/records/db/types.ts";
 import { companyOf, guardSources, revokedFor } from "../../src/quarantine/guard.ts";
 import { putAsideFor } from "../../src/quarantine/hold.ts";
 import { principalOf, samplePrincipals } from "../../src/identity/principals.ts";

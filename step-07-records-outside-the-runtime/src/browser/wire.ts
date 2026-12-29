@@ -2,7 +2,7 @@
 // here, at the moment it is typed, and goes nowhere else.
 import { z } from "zod";
 import { dutyRun, gatedSources, neonGate } from "../role/gate.ts";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
 import { NoKey, vault, type Service } from "../identity/keys.ts";
 import { principalOf } from "../identity/principals.ts";
@@ -10,9 +10,9 @@ import { createNeonMeter } from "../identity/spending.ts";
 import { inboxRoleOf } from "../inbox/wire.ts";
 import { companyPort } from "../switch/wire.ts";
 import { booksFrom, type SourceRow } from "../money/ledger.ts";
-import { stillApproved } from "../policy/carry-on.ts";
+import { stillApproved } from "../records/dsor/policy/carry-on.ts";
 import { companyOf, guardSources, knownFrom, revokedFor } from "../quarantine/guard.ts";
-import { createNeonRecords } from "../records/index.ts";
+import { createNeonRecords } from "../records/ssor/business.ts";
 import { connectSources, type SourcesClient } from "../sources/client.ts";
 import { browserFileOf } from "./company-file.ts";
 import { browserEngine, DUTY, PROCESS, type BrowserEngine } from "./engine.ts";

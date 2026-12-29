@@ -5,7 +5,7 @@ import { confirm, requestChange } from "../../src/duties/duties.ts";
 import { NADIA, NADIA_DUTIES } from "../../src/duties/nadia.ts";
 import { createNeonDutyStore, createMemoryDutyStore, type DutyStore } from "../../src/duties/store.ts";
 import type { BillsDeps, Proposal } from "../../src/duties/bills.ts";
-import { createMemoryRecords, createNeonRecords, type RecordHooks, type Records } from "../../src/records/index.ts";
+import { createMemoryRecords, createNeonRecords, type RecordHooks, type Records } from "../../src/records/ssor/business.ts";
 import { correctionsFor, type MemoryDeps } from "../../src/memory/corrections.ts";
 import { pastFrom } from "../../src/memory/past.ts";
 import type { MemoryRules } from "../../src/memory/rules.ts";

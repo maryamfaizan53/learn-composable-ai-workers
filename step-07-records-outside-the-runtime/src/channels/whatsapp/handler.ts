@@ -6,8 +6,8 @@
 // 5. hand the text to that member's own worker conversation, which uses the shared tools and the door.
 // A chat reply can never approve anything: approvals (the month-end close) go by signed link only.
 import { may } from "../../auth/roles.ts";
-import type { Authority } from "../../dsor/authority.ts";
-import type { TenantContext } from "../../dsor/types.ts";
+import type { Authority } from "../../records/dsor/authority.ts";
+import type { TenantContext } from "../../records/dsor/types.ts";
 import type { AcceptOnce } from "../../events/accept-once.ts";
 import type { LinkStore } from "./links.ts";
 import type { Inbound } from "./parse.ts";

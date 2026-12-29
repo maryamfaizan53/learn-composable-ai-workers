@@ -1,7 +1,7 @@
 // Step 18: /allowance. The owner sees what the month has used, and approves more, with the price in front of her. Only a
 // signed-in owner's click gets here: no email, tool or model can raise a limit.
 import { createNeonBilling, monthlyPrice } from "../billing/billing.ts";
-import type { TenantDb } from "../db/types.ts";
+import type { TenantDb } from "../records/db/types.ts";
 import { esc } from "../inbox/web.ts";
 import { answersForTheWorker, type Who } from "../switch/policy.ts";
 import { createAllowance } from "./allowance.ts";

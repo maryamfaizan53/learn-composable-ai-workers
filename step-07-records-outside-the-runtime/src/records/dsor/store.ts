@@ -1,6 +1,6 @@
 // Where the door keeps what must outlive a process: waiting proposals, the decision log, and the reply
 // given to each message (so a redelivered "haan" never posts twice). Memory for tests; Neon in production.
-import type { NameMatch } from "../udhaar/names.ts";
+import type { NameMatch } from "../../udhaar/names.ts";
 import type { MovementKind, TenantContext } from "./types.ts";
 
 export type ProposalState = "pending" | "posted" | "discarded" | "unknown";
