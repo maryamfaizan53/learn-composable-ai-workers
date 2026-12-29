@@ -89,6 +89,7 @@
     "autonomy:prove": "node --experimental-strip-types scripts/prove-autonomy.ts",
     "reconcile": "node --env-file=.env --experimental-strip-types scripts/reconcile.ts",
     "weekly": "node --env-file=.env --experimental-strip-types scripts/weekly-report.ts",
+    "field:build": "node --experimental-strip-types scripts/build-pilots.ts",
     "field:report": "node --env-file-if-exists=.env --experimental-strip-types scripts/outcome-report.ts",
     "field:rehearse": "FIELD_REPORT=1 vitest run test/field/pilot.test.ts",
     "evals:field": "SUITE_REPORT=1 vitest run test/evals/field.test.ts && ADAPTER=claude-managed-agents SUITE_REPORT=1 vitest run test/evals/field.test.ts",

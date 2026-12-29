@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { committedAt, writeReport } from "../../scripts/outcome-report.ts";
+import { pilotsSource } from "../../scripts/build-pilots.ts";
+import { handlePilot } from "../../src/field/web.ts";
 import { contractHash, keptActions, OutcomeContract } from "../../src/field/outcome-contract.ts";
 import { endPilot, go, pilotFacts, pilotMoves, toShadow, type Bar } from "../../src/field/pilot.ts";
 import { measures, readFacts, reportText, shadowBar, verdict, whyNoReport, type Facts } from "../../src/field/report.ts";
@@ -56,6 +58,23 @@ describe("the go", () => {
     await db.raw.query(`ALTER TABLE pilot_moves RENAME TO pilot_moves_gone`);
     expect(await pilotFacts(db, ORG)).toEqual({ state: "shadow", kept: [] });
   });
+});
+
+describe("the page of the pilot", () => {
+  const O = "https://ledgerdesk.example", page = async () => {
+    const db = await pgliteTenantDb(), d = { db, now: () => AT }, me = (userId: string, orgId = ORG) => ({ orgId, userId, role: userId === OWNER ? "owner" : "accountant" });
+    return { db, get: (u: string, org?: string) => handlePilot(new Request(`${O}/pilot`), d, me(u, org)), post: async (u: string, to: string, origin = O) => { const r = await handlePilot(new Request(`${O}/pilot`, { method: "POST", headers: { origin }, body: new URLSearchParams({ to, reason: "a <b>test" }) }), d, me(u)); return [r.status, await r.text()] as const; } };
+  };
+  it("lets the named person begin, refuses a go below the bar, and lets a clerk go back to shadow", async () => {
+    const p = await page(), clerk = CLERKS[0]!;
+    expect((await p.get("u-nobody")).status).toBe(403); expect((await p.get("u-nadia", "sunrise-bakery")).status).toBe(404); expect((await p.post(OWNER, "begin", "https://evil.example"))[0]).toBe(403);
+    expect((await p.post(clerk, "begin"))[0]).toBe(403); expect((await p.post(OWNER, "begin"))[1]).toContain("in shadow"); expect((await p.post(OWNER, "begin"))[1]).toContain("already");
+    expect((await p.post(clerk, "go"))[0]).toBe(403); expect((await p.post(OWNER, "go"))[1]).toContain("the shadow bar isn&#39;t met"); expect((await pilotFacts(p.db, ORG))!.state).toBe("shadow");
+    const now = (await pilotMoves(p.db, ORG)).at(-1)!; await go(p.db, ORG, { by: OWNER, owner: OWNER, bar: { contract: now.contract, met: true, why: [] }, reason: "a test", at: AT });
+    const [, text] = await p.post(clerk, "back"); expect(text).toContain("Back in shadow"); expect(text).not.toContain("<b>test"); expect((await pilotFacts(p.db, ORG))!.state).toBe("shadow");
+    expect((await p.post(clerk, "end"))[0]).toBe(403); await p.post(OWNER, "end"); expect((await pilotFacts(p.db, ORG))!.state).toBe("ended");
+  });
+  it("carries the contracts as they are in field/", () => expect(readFileSync(new URL("../../src/field/contracts.generated.ts", import.meta.url), "utf8")).toBe(pilotsSource()));
 });
 
 describe("what stays with people", () => {

@@ -1,5 +1,6 @@
 // The pilot's report (step 21), from records only: the business record, its spending, and an eval report for idle cost. It reads no
 // chat and nobody's memory of what happened. A number nobody recorded is "not measured", never a zero.
+import { correctionsSince } from "../memory/count.ts";
 import type { TenantDb } from "../records/db/types.ts";
 import { pilotMoves, type Bar, type PilotMove } from "./pilot.ts";
 import type { Measure, OutcomeContract } from "./outcome-contract.ts";
@@ -28,7 +29,7 @@ export async function readFacts(db: TenantDb, org: string): Promise<Facts> {
       signedIn: (await rows(`SELECT DISTINCT actor FROM audit_log WHERE action = 'sign_in' AND company_id = $1 AND at >= $2 ORDER BY 1`, [org, began])).map((r) => r.actor),
       reviews: (await rows(`SELECT user_id, task_id, choice FROM inbox_reviews WHERE opened_at >= $1 ORDER BY opened_at`, [began])).map((r) => ({ userId: r.user_id, taskId: r.task_id, choice: r.choice })),
       drafts: (await rows(`SELECT d.edited_at FROM drafts d JOIN tasks t ON t.org_id = d.org_id AND t.id = d.task_id WHERE NOT t.shadow`)).map((r) => ({ edited: r.edited_at !== null })),
-      corrections: Number((await one(`SELECT count(*) AS n FROM corrections WHERE said_at >= $1`, [began])).n),
+      corrections: await correctionsSince(q, began),
       alerts: (await rows(`SELECT e.action_key, e.task_id, e.shadow, e.deliver_at, m.worth_it, EXISTS (SELECT 1 FROM inbox_reviews r WHERE r.task_id = e.task_id AND r.revision = e.revision) AS read
                            FROM inbox_entries e LEFT JOIN pilot_alert_marks m ON m.org_id = e.org_id AND m.action_key = e.action_key WHERE e.kind = 'notification' ORDER BY e.deliver_at, e.action_key`))
         .map((r) => ({ key: r.action_key, taskId: r.task_id, shadow: r.shadow, at: iso(r.deliver_at), worth: r.worth_it, read: r.read })),
@@ -77,7 +78,7 @@ export function measures(c: OutcomeContract, f: Facts, idleUsdPerMonth: number |
     { measure: "alerts_read", value: share(mine.filter((a) => a.read).length, mine.length), of: `${mine.filter((a) => a.read).length} of ${mine.length} alerts were opened`, source: "inbox_entries, inbox_reviews" },
     { measure: "wrong_where_it_costs_money", value: n ? wrong.length : null, of: n ? `${wrong.length} of ${n} cases${wrong.length ? `: ${wrong.map((s) => s.caseId).join(", ")}` : ""}` : "no case was marked", source: "pilot_scores" },
     { measure: "minutes_per_case", value: mean(worker.map((s) => s.minutes)), of: `a person's minutes on each of ${n} cases, corrections included`, source: "pilot_scores" },
-    { measure: "cost_usd_per_case", value: n && idle !== null ? (f.modelUsd.acting + idle) / n : null, of: idle === null ? "the idle cost isn't known" : `model $${f.modelUsd.acting.toFixed(4)} and idle $${idle.toFixed(4)} for ${days} days, over ${n} cases`, source: "spend_entries, handover/price.yaml (idle week of step 14)" },
+    { measure: "cost_usd_per_case", value: n && idle !== null ? (f.modelUsd.acting + idle) / n : null, of: idle === null ? "the idle cost isn't known" : `${f.modelUsd.acting ? `model $${f.modelUsd.acting.toFixed(4)}` : "no model spend is recorded,"} and idle $${idle.toFixed(4)} for ${days} days, over ${n} cases`, source: "spend_entries, handover/price.yaml (idle week of step 14)" },
   ];
 }
 

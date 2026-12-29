@@ -2,7 +2,7 @@
 // in the company's own records. authorize() asks for them before each action, and the database marks what is written in shadow, so
 // it holds for every worker, on every runtime. A company without a pilot has no row. A pilot that can't be read is in shadow.
 import type { Query, TenantDb } from "../records/db/types.ts";
-import type { InboxEntry, Records, Task } from "../records/ssor/business.ts";
+import { closeShadowTasks, type InboxEntry, type Records, type Task } from "../records/ssor/business.ts";
 
 export type PilotState = "shadow" | "acting" | "ended";
 export type PilotMove = { to: PilotState; contract: string; kept: string[]; by: string; reason: string; at: string };
@@ -40,7 +40,7 @@ export const go = (db: TenantDb, org: string, x: Said & { owner: string; bar: Ba
     if (!x.bar.met) return no(`the shadow bar isn't met: ${x.bar.why.join("; ")}`);
     await move(q, { to: "acting", contract: now.contract, kept: now.kept, by: x.by, reason: x.reason, at: x.at });
     // What it prepared in shadow is old and nobody saw it. Nothing of it is waiting for a yes now.
-    await q(`UPDATE tasks SET status = 'closed' WHERE shadow AND status = 'open'`);
+    await closeShadowTasks(q);
     return { ok: true as const };
   });
 /** The pilot is over: the worker does nothing more until there is a new agreement. What stays with people still does. */

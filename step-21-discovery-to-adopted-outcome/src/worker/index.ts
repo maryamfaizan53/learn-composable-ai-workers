@@ -71,6 +71,7 @@ import { buildMcpServer } from "../mcp/server.ts";
 import { handleAutonomy } from "../autonomy/web.ts";
 import { autonomyFor, companyName, inboxFor, inboxRoleOf, webViewer, todayFor } from "../inbox/wire.ts";
 import { handleStop } from "../stop/web.ts";
+import { handlePilot } from "../field/web.ts";
 import { handleSources } from "../stops/web.ts";
 import { browserClient, type RunnerNamespace } from "../browser/client.ts";
 import { handleTakeOver } from "../browser/takeover.ts";
@@ -842,6 +843,13 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
       if (!who) return new Response("Sign in first.", { status: 401 });
       const ns = (env as { BROWSER_RUNNER?: RunnerNamespace }).BROWSER_RUNNER;
       return handleStop(req, { db, records: createNeonRecords(db), now: () => new Date().toISOString(), ...(ns ? { closeBrowser: (org: string) => browserClient(ns, org).wake() } : {}) }, { orgId: who.companyId, userId: who.userId, role: who.role });
+    }
+    // Step 21 of Part III: the pilot's shadow, its go and its end.
+    if (url.pathname === "/pilot") {
+      const db = pools.track(neonTenantDb(env.DATABASE_URL));
+      const who = await webViewer(betterAuthSessions(requestAuth(env, db.pool as any)), db, req);
+      if (!who) return new Response("Sign in first.", { status: 401 });
+      return handlePilot(req, { db, now: () => new Date().toISOString() }, { orgId: who.companyId, userId: who.userId, role: who.role });
     }
     // Step 19 of Part III: the pay switch, the payments and who is paid. Test mode.
     if (url.pathname === "/money") {

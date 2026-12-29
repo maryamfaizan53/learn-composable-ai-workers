@@ -19,10 +19,10 @@ import { device } from "./authenticator.ts";
 import { peopleWorld, SITE } from "./world.ts";
 
 describe("the contact contract", () => {
-  const [cs, sb] = contactFiles() as [ContactContract, ContactContract];
-  it("both bakeries' files hold, and name no number or address", () => {
+  const [cs, sb] = [CS, SB].map((o) => contactFiles().find((c) => c.org === o)!) as [ContactContract, ContactContract];
+  it("every company's file holds, and names no number or address", () => {
     expect([cs.org, sb.org]).toEqual([CS, SB]);
-    expect(JSON.stringify([cs, sb])).not.toMatch(/@|\+?\d{10,}/);
+    expect(JSON.stringify(contactFiles())).not.toMatch(/@|\+?\d{10,}/);
   });
   it.each<[string, (c: any) => void]>([
     ["no company", (c) => { delete c.org; }], ["no consent", (c) => { delete c.people[0].consent; }], ["no consent date", (c) => { delete c.people[0].consent.at; }],

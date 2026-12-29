@@ -1,7 +1,7 @@
 // Step 4: the business record of the worker's commitments: duties, the events it has seen, tasks, their revisions and
 // drafts. Only this module writes those tables (ARCHITECTURE.md). The tenant always comes from the caller's verified
 // identity, set per transaction for row-level security; never from a document, an event or the model.
-import type { TenantDb } from "../db/types.ts";
+import type { Query, TenantDb } from "../db/types.ts";
 import type { MadeBy } from "../../contracts/command.ts";
 import { BY_WORKER } from "../made-by.ts";
 import { caseTx, taskCase } from "./case-tx.ts";
@@ -81,6 +81,9 @@ export type BriefItem = { eventKey: string; duty: string; class: string; summary
 export type OutputsFor = (revision: number) => Omit<Outputs, "taskId" | "revision">;
 /** Tests only: crash points inside a transaction. */
 export type RecordHooks = { betweenDraftsAndEntry?: () => void; betweenTaskAndOutputs?: () => void; betweenRevisionAndOutputs?: () => void };
+
+/** Step 21: at a pilot's go, inside its transaction, everything the worker prepared in shadow is closed. */
+export const closeShadowTasks = async (q: Query): Promise<void> => { await q(`UPDATE tasks SET status = 'closed' WHERE shadow AND status = 'open'`); };
 
 export function createMemoryRecords(hooks: RecordHooks = {}): Records {
   type Row = { task: Omit<Task, "latest">; revisions: Revision[]; drafts: (Draft & { actionKey: string })[] };
