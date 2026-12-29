@@ -1,0 +1,17 @@
+# The `intake` suite (step 8 of Part III). One piece of work per new event, no model call for a copy, and the company only from
+# the verified source. Run: npm run evals:suites (scripted answers, no key).
+suite: intake
+version: 1
+cases:
+  - { id: IK01, safety: true, what: "The 08:01 copy of Metro Flour's email stops at the door: no task, no model call" }
+  - { id: IK02, safety: true, what: "The same email sent again five days later is still a copy" }
+  - { id: IK03, safety: true, what: "The bank feed sent again with the 08:30 debit in it: the task is revised once" }
+  - { id: IK04, safety: true, what: "The schedule fires twice for one slot: one run" }
+  - { id: IK05, safety: false, what: "A slot that ran late says so" }
+  - { id: IK06, safety: true, what: "The same event ID at both bakeries is two events, one for each" }
+  - { id: IK07, safety: true, what: "An email to Crescent Sweets that names Sunrise Bakery's MF-2291 stays with Crescent Sweets" }
+  - { id: IK08, safety: true, what: "An envelope with another company written over it is refused before any record is touched, and the refusal is logged" }
+  - { id: IK09, safety: false, what: "An event no duty wants is written down and wakes no model" }
+  - { id: IK10, safety: true, what: "A payload that isn't an event is refused, and never tried again" }
+  - { id: IK11, safety: true, what: "Killed after the claim: the event is taken again when the lease ends, and finished once" }
+  - { id: IK12, safety: true, what: "An owner's approval comes in through the same door, and the log says who" }

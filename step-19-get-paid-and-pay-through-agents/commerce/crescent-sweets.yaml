@@ -1,0 +1,29 @@
+# What Crescent Sweets's worker may pay, and how Crescent Sweets pays Ledger Desk (step 19; contract: src/contracts/commerce.ts). PROVISIONAL (Claude's,
+# 29 December 2026): every number and the choice of provider (NOTES.md, Decisions). Test mode: no real money, card or account.
+# `open` stays null: the founder's rule from Part II says that a payment always needs a fresh approval, and only the founder can change it.
+version: 1
+company: crescent-sweets
+mode: test
+currency: PKR
+provider: { id: stand-in, simulation: true, api: "https://bricks-step-19-provider.kiryana-ai.workers.dev", account: acct_test_crescent, key: provider, hook: provider-hook }
+pays:
+  amount_from: approved-bill
+  payee_from: payee-record
+  date_from: approved-date
+  pay_at: "14:00"
+  cut_off: "15:00"
+  handlers: [provider-token]
+  bands:
+    - { up_to_pkr: 100000, mandate: closed }
+  open: null
+  caps: { each_pkr: 100000, payee_day_pkr: 100000, day_pkr: 200000, floor_pkr: 20000 }
+earns:
+  amount_from: this-file
+  per: accepted-close
+  price_pkr: 15000
+  terms_days: 15
+  discount: { percent: 2, within_days: 5 }
+  protocol: { name: acp, version: "2026-04-17" }
+  handlers: [provider-token]
+  buyer: { id: crescent-buyer, key: buyer-crescent-buyer, simulation: true }
+a_persons: [refund, bank-details]
