@@ -20,8 +20,9 @@ LOG_WRITES='INSERT[[:space:]]+INTO[[:space:]]+outbound_requests|UPDATE[[:space:]
 
 scan() { grep -rnE --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' "$1" src scripts sources 2>/dev/null | grep -v '^src/models/' | grep -v '^sources/node_modules/' || true; }
 
+# Step 13: the same for Anthropic's SDK, whose sessions are a runtime (Claude Managed Agents). Its Messages API is a model call, and stays out.
 # Part III, step 12: the OpenAI Agents SDK is a runtime as well as a client, so its adapter may import it. Its models come from the port.
-hits=$(scan "$CLIENTS|$PROVIDERS|$KEYS|$LOG_WRITES" | grep -vE "^src/runtime/openai-agents/[a-z-]+\.ts:[0-9]+:.*[\"']@openai/agents[\"']" || true)
+hits=$(scan "$CLIENTS|$PROVIDERS|$KEYS|$LOG_WRITES" | grep -vE "^src/runtime/openai-agents/[a-z-]+\.ts:[0-9]+:.*[\"']@openai/agents[\"']|^src/runtime/claude-managed-agents/[a-z-]+\.ts:[0-9]+:import Anthropic from [\"']@anthropic-ai/sdk[\"'];$" || true)
 config=$(grep -nE "bindings\.ai\(|$KEYS" cloudflare.config.ts wrangler.config.ts || true)
 [ -f cloudflare.config.ts ] || config="$config cloudflare.config.ts is missing"
 
@@ -161,7 +162,7 @@ runtime_all=$(code "$IMPORT(@anthropic-ai/claude-agent-sdk[^\"'\`]*|@earendil-wo
 library=$(echo "$runtime_all" | grep -E "[\"'\`]agents/(mcp|browser)" || true)
 runtime=$(echo "$runtime_all" | grep -vE "[\"'\`]agents/(mcp|browser)" | grep . || true)
 helpers=$(code "$IMPORT@earendil-works/(chord|pi-schema)[^\"'\`]*$END" | grep -v '^src/runtime/' || true)
-modelcalls=$(code "$IMPORT(openai|@anthropic-ai/sdk[^\"'\`]*|@ai-sdk/[^\"'\`]+|ai|@google/genai|groq-sdk|workers-ai-provider)$END|\bAI\.run[[:space:]]*\(|https://(api\.openai\.com|api\.anthropic\.com|gateway\.ai\.cloudflare\.com|generativelanguage\.googleapis\.com|api\.groq\.com|api\.cloudflare\.com/client/v4/accounts/[^\"'\`]*/ai/)" | grep -v '^src/models/' || true)
+modelcalls=$(code "$IMPORT(openai|@anthropic-ai/sdk[^\"'\`]*|@ai-sdk/[^\"'\`]+|ai|@google/genai|groq-sdk|workers-ai-provider)$END|\bAI\.run[[:space:]]*\(|https://(api\.openai\.com|api\.anthropic\.com|gateway\.ai\.cloudflare\.com|generativelanguage\.googleapis\.com|api\.groq\.com|api\.cloudflare\.com/client/v4/accounts/[^\"'\`]*/ai/)|\.messages\.(create|stream|parse|toolRunner|batches)\b" | grep -v '^src/models/' | grep -vE "^src/runtime/claude-managed-agents/[a-z-]+\.ts:[0-9]+:import Anthropic from [\"']@anthropic-ai/sdk[\"'];$" || true)
 count() { [ -z "$1" ] && echo 0 || echo "$1" | grep -c .; }
 show() { [ -z "$1" ] || echo "$1" | cut -c1-200 | sed 's/^/  /'; }
 echo "The two rails (a line fails the check), then what is only reported"

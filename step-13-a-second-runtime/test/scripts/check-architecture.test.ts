@@ -41,6 +41,8 @@ describe("scripts/check-architecture.sh", () => {
     ["an OpenAI subpath import", 'import { x } from "openai/resources";'],
     ["a harness outside its adapter", 'import { Harness } from "@earendil-works/pi-durable";'],
     ["a harness loaded another way", "const h = await import('@anthropic-ai/claude-agent-sdk');"],
+    ["a plain call to Claude", 'const r = await client.messages.create({ model });'],
+    ["Anthropic's SDK outside its adapter", 'import Anthropic from "@anthropic-ai/sdk";'],
     ["the platform's agent loop", 'const { Agent } = require("agents");'],
     ["a harness's helper package", "import { on } from '@earendil-works/chord';"],
     ["a write to the outbound log", 'await q("INSERT INTO outbound_requests (id) VALUES ($1)", [id]);'],
@@ -169,7 +171,7 @@ describe("scripts/check-architecture.sh", () => {
     }
   });
 
-  it.each(["tools", "runtime/pi-durable", "runtime/openai-agents"].flatMap((dir) => [
+  it.each(["tools", "runtime/pi-durable", "runtime/openai-agents", "runtime/claude-managed-agents"].flatMap((dir) => [
     [dir, "a table it writes", "await q(`UPDATE company_settings SET plan = 'free'`);"],
     [dir, "a database it opens", "await db.withTenant(org, work);"],
     [dir, "a network call", 'const r = await fetch("https://metroflour.example.com/pay");'],
