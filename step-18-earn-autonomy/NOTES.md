@@ -9,7 +9,7 @@ Every row marked **Claude, provisional** is waiting for me: I asked to go on wit
 | Decision | Options | Chosen | Why | Who |
 | --- | --- | --- | --- | --- |
 | How fine the action types are | (a) one rung for each duty; (b) one for each kind of action in a duty; (c) one for each kind and amount | (b), eight types for the bookkeeping worker | A worker can be good at filing a bank line and poor at writing to a supplier. Amounts are already in the approval bands | Claude, provisional |
-| What may ever run alone | filing a bank line; also replies and payments | Filing a bank line can reach `execute`. Everything that leaves the bakery in its name, or touches a payment, stops at `execute with approval` | My own Part II rule: an email, a payment and a change to money always need a fresh yes. A category can be put right in the books | Claude, provisional |
+| What may ever run alone | filing a bank line; also replies and payments | Filing a bank line can reach `execute`. Everything that leaves the bakery in its name, or touches a payment, stops at `execute with approval` | "bank line ko category mein file karna financial action hai, lekin har category change paisa transfer nahi karti. Worker 20 sahi lines aur Nadia ki approval ke baad sirf approved scope mein categorization khud kar sakta hai. Payment, transfer ya balance change ke liye nayi approval zaroori hogi." | Me, 30 December 2026 |
 | What earns the next rung | a number of cases only; cases and a rate; cases, rate, evals and quiet days | To file alone: 20 lines, 95 percent right without a correction, evals right in every run, three quiet days kept quiet, all since the last change of rung. Lower rungs need less | A few good weeks can be luck, and a rate without a count says nothing | Claude, provisional |
 | Who grants | anyone who approves; the person named for that kind of work | The person named in the roster. Nadia, for every type at the bakery | She answers for the books. Imran's corrections take a rung away, and he grants none | Claude, provisional |
 | What takes it away | a person decides; a rule decides | A rule, at once: one rung for a correction, a needless alert, or a change of model, runtime, skill, duty or manifest. To `observe` for a safety failure | Nobody has to notice it first | Claude, provisional |
@@ -104,7 +104,7 @@ Her signed yes left one row in the ledger: `bank.categorise`, from "act after yo
 1. I confirm or change the starting rungs and the ten rows above, and sign contract 1.6.0.
 2. Imran confirms the list of categories.
 3. Nadia confirms the two new duties, `categorise-bank-lines` and `review-own-record`.
-4. I say whether filing a bank line alone fits my own Part II rule about "any change to money". Until then no company starts at `execute` for it.
+4. Done on 30 December 2026: I said that filing a bank line alone is allowed, after 20 right lines and Nadia's yes. No company starts at `execute`; each one earns it.
 
 ## Reflection
 
