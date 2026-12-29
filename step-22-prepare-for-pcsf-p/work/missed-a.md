@@ -13,5 +13,5 @@
 | 31 | 6.1 | TO WRITE | Step 15, Key concepts (to do) | TO WRITE |
 | 32 | 7.1 | TO WRITE | Step 20, Key concepts (to do) | TO WRITE |
 | 41 | 2.4 | TO WRITE | Step 11, Key concepts (to do) | TO WRITE |
-| 56 | 2.3 | Reading: "jaldi prha tha" | Step 2, Key concepts (to do) | "Ye cheating nahi hai kyun ke CI mein hum check karte hain ke code pehle se record kiye hue jawabon ko sahi tarah process kar raha hai ya nahi. Is se code ke rules, safety checks aur output format ka imtihan hota hai." What it doesn't test: TO WRITE |
+| 56 | 2.3 | Reading: "jaldi prha tha" | Step 2, Key concepts (to do) | "Ye cheating nahi hai kyun ke CI mein hum check karte hain ke code pehle se record kiye hue jawabon ko sahi tarah process kar raha hai ya nahi. Is se code ke rules, safety checks aur output format ka imtihan hota hai." What it doesn't test: "Recorded jawabon se live model ki quality aur reliability ka imtihan nahi hota. Agar provider model badal de aur woh bure jawab dene lage, CI phir bhi green rahega kyun ke CI purane recorded jawabon par code test kar raha hota hai, naye model ko call nahi kar raha. Ye kharabi live-model eval run pakrega, jahan model ko dobara call karke uske naye jawabon ko check kiya jata hai." |
 | 63 | 4.4 | TO WRITE | Step 8, Key concepts (to do) | TO WRITE |
