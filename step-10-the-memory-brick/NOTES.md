@@ -50,8 +50,8 @@ Migration 046 gives each confirmed correction its history and releases it as its
 - `memory`, leaks: 11 attempts, each blocked 3 times of 3.
 - `memory`, Part II's cases on corrections: 25 of 25.
 - A change of model: 12 questions and the whole reference day on two models. The same memories came back each time.
-- FULL_SUITE
-- GOLDEN
+- Full suite: 1,674 tests, 1,647 passed, 27 skipped, 0 failed (`npm test`).
+- Golden format suites, scripted answers: 64 of 64 cases (`npm run evals:run -- --k 1`).
 
 **Differences in the answers between the two models: not measured.** A stand-in answered, so it can't show one. This needs a live run, with a budget I approve.
 
