@@ -10,7 +10,7 @@ const Tokens = z.strictObject({ in: z.number().positive(), out: z.number().posit
 const Runtime = z.strictObject({ name: z.string(), usd_in: z.number().positive(), usd_out: z.number().positive(), idle_week_usd: z.number().positive(), from: z.string() });
 export const PriceInput = z.strictObject({
   version: z.literal(1), usd_to_pkr: Known, client: z.strictObject({ name: z.string(), branches: z.number().int().positive(), simulation: z.literal(true) }),
-  price: z.strictObject({ month_per_branch_pkr: Known, accepted_close_pkr: Known, early_discount_percent: Known }), acceptance_percent: Known,
+  price: z.strictObject({ month_per_branch_pkr: Known.extend({ value: z.number().nonnegative() }), accepted_close_pkr: Known, early_discount_percent: Known }), acceptance_percent: Known,
   month: z.strictObject({ briefs: Known, sorted: Known, drafts: Known, repeats: Known, runtime_pkr: Known, computer_pkr: Known }),
   tokens: z.strictObject({ brief: Tokens, sorted: Tokens, drafts: Tokens }),
   runtimes: z.strictObject({ "pi-durable": Runtime, "claude-managed-agents": Runtime }),
@@ -35,6 +35,7 @@ const rs = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 0 }
 
 export function page(i: PriceInput): string {
   const pi = branchMonth(i, "pi-durable"), cl = branchMonth(i, "claude-managed-agents"), low = i.acceptance_percent.value / 100 - 0.05;
+  const none = branchMonth(i, "pi-durable", { accepted: 0 });
   const [pl, cll] = [branchMonth(i, "pi-durable", { accepted: low }), branchMonth(i, "claude-managed-agents", { accepted: low })];
   const row = (what: string, f: (b: typeof pi) => string) => `| ${what} | ${f(pi)} | ${f(cl)} |`;
   const known = [["The rate for a dollar", i.usd_to_pkr], ["Fee for each branch, a month", i.price.month_per_branch_pkr], ["Price of an accepted close", i.price.accepted_close_pkr], ["Discount for paying early, percent", i.price.early_discount_percent], ["Closes accepted, percent", i.acceptance_percent],
@@ -42,13 +43,13 @@ export function page(i: PriceInput): string {
     ["An hour of a person, Rs", i.people.rate_pkr_hour], ["Support for each branch, hours", i.people.support_hours_per_branch], ["A refused close done again, hours", i.people.rework_hours_per_refused_close]] as const;
   return `# The price of a worker that is handed over
 
-Written by \`npm run price\` from [price.yaml](price.yaml). Don't edit it by hand. The price is **provisional**: Claude proposed it, and I decide.
+Written by \`npm run price\` from [price.yaml](price.yaml). Don't edit it by hand. I chose the price on 30 December 2026. The estimates under it are Claude's, and mine to correct.
 
 **Read this first.** No client has paid, no real close has been accepted, and nobody has timed the support. So every total here is an **estimate**. ${i.client.name} is made up.
 
 ## What the client pays
 
-- Rs ${rs(i.price.month_per_branch_pkr.value)} a month for each branch, whether a close is accepted or not.
+${i.price.month_per_branch_pkr.value === 0 ? "- No monthly fee." : `- Rs ${rs(i.price.month_per_branch_pkr.value)} a month for each branch, whether a close is accepted or not.`}
 - Rs ${rs(i.price.accepted_close_pkr.value)} for each month-end close that the client's accountant accepts. A close that is sent back costs nothing until it is accepted.
 - ${i.price.early_discount_percent.value} percent less on a close that is paid within five days.
 
@@ -79,6 +80,8 @@ Each made-up company runs on Pi Durable today ([CHOICE.md](../CHOICE.md)), so th
 | --- | --- | --- | --- |
 | Pi Durable | ${rs(pi.left)} (${pct(pi.margin)}) | ${rs(pl.left)} (${pct(pl.margin)}) | −${rs(pi.left - pl.left)} |
 | Claude Managed Agents | ${rs(cl.left)} (${pct(cl.margin)}) | ${rs(cll.left)} (${pct(cll.margin)}) | −${rs(cl.left - cll.left)} |
+
+**A month in which no close is accepted:** a branch pays Rs ${rs(none.income)}, and it still costs me about Rs ${rs(none.cost)} on Pi Durable, most of it hours to do the close again.
 
 Each close that is refused loses its price and takes hours to do again. The model is a small part of that.
 
