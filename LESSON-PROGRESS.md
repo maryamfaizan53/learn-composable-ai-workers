@@ -1,16 +1,16 @@
 # Where I am
 
-I asked for every step to be built without stopping. Claude marks its own choices "Provisional" in each `NOTES.md`, and I make mine there when I am free.
-Built: steps 03 to 09. Next: step 10, the memory brick. Still open in step 02: my holdout days, then a live run with a budget I choose.
+Every step is built, 03 to 22, because I asked Claude to go on without stopping. Its choices are marked "Provisional" in each `NOTES.md`, and what is mine is marked **TO WRITE**. Nothing from step 01 on is deployed yet. I began Mock A on 29 December 2026. Next: paste its result into `step-22-prepare-for-pcsf-p/work/sittings.md`.
+Then, in this order: my design calls from step 04 on, step 02's holdout and a live run with a budget, the two talks of step 21, Mock B.
 
 ## Tags, all at the end of the project
 
-I make every tag when the project is complete. Each one goes on the commit named here, not on the newest one.
+Each tag goes on the last commit that changed its step, once my parts of it are in. None is closed yet.
 
-| Tag | Commit | Still open before it closes |
-| --- | --- | --- |
-| `step-00-done` | not closed | Gaps and plan in its `NOTES.md`: when the live day runs, its budget, any other gap |
-| `step-01-done` | `c747c57` so far | One reason in Decisions: what would change how the test sources stay out of production |
-| `step-02-done` | not closed | Holdout, live baseline, three weakest cases, hours, reflection |
-| `step-03-done` | not closed | Reasons, days, alert limits, three timed explanations, hours, reflection |
-| `step-04-done` to `step-09-done` | not closed | In each: the design call, my brief, hours, reflection. Step 05 and 06 also need a live run, step 07 my answer to Imran, step 08 classmates for the chat sandbox and a domain |
+| Steps | Still open, besides my brief, hours and reflection in each |
+| --- | --- |
+| 00 to 03 | 00: when the live day runs, and its budget. 01: one reason. 02: holdout, live run, three weakest cases. 03: who is told, how long to wait for a trace, three timed explanations |
+| 04 to 10 | The design call in each. 05, 06, 10: live runs. 08: classmates and a domain. 09: defence 1 |
+| 11 to 14 | The design calls. 11: my labels first. 13: a key and a budget. 14: my own words in `CHOICE.md`, defence 2 |
+| 15 to 21 | The design calls. 15, 17, 20: a second person. 19: test keys, defence 3. 21: two conversations, the readout and an ask |
+| 22 | Mock A's result, revision without AI, Mock B two days later |
