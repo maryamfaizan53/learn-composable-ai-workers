@@ -1,5 +1,6 @@
 // The first worker on Pi Durable (step 16, foundation A). Read-only: one tool, count_entries_today.
 // The company comes from the signed-in session the host passes in, never from the question or the model.
+import { textOf } from "../results/parse.ts";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { AssistantEntry, createRegistry, defineExtension, defineTool, Harness } from "@earendil-works/pi-durable";
 import { obj } from "@earendil-works/pi-schema";
@@ -63,6 +64,6 @@ export async function openWorker(opts: {
     if (settled.status !== "done" || settled.type !== "input") return `UNANSWERED: ${settled.reason ?? settled.status}`;
     const entry = await root.commit((tx: any) => tx.entry(AssistantEntry, settled.answer), context);
     const message = (entry?.model ?? [])[0] as { content?: { type: string; text?: string }[] } | undefined;
-    return (message?.content ?? []).filter((p) => p.type === "text").map((p) => p.text ?? "").join("").trim();
+    return textOf(message?.content);
   }
 }

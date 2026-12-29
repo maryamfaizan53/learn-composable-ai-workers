@@ -2,6 +2,8 @@
 // the port; src/money/ checks every one and drops those that fail, with the reason kept on the task revision. Tasks,
 // revisions and drafts live in Neon (src/records/), so a restart reloads the open task before any model call and
 // never notifies twice. Nothing is paid or sent: the worker prepares, the owner decides.
+import { fromRefusal, review, RULES, sealed, type RoleResult, type Tell, type Unusable } from "../results/make.ts";
+import { checkResult } from "../results/check.ts";
 import { gatedSources, type Run } from "../role/gate.ts";
 import { z } from "zod";
 import { booksFrom, type Books, type Problem, type SourceRow } from "../money/ledger.ts";
@@ -57,7 +59,9 @@ export type BillsDeps = {
   records: Records;
   sources: SourcesClient;
   /** Asks the model for a proposal through the port; returns undefined when the port refused. */
-  propose: (system: string, user: string, about?: { spendKey: string; check?: string }) => Promise<{ ok: true; value: Proposal } | { ok: false; refusal: { kind: string; detail: string } }>;
+  propose: (system: string, user: string, about?: { spendKey: string; check?: string }) => Promise<{ ok: true; value: Proposal } | { ok: false; refusal: { kind: string; detail: string; code?: string } }>;
+  /** Step 5 of Part III: told what this run ends in, once for each task it changed. */
+  result?: Tell;
   rule: DisagreementRule;
   /** Called once per notification the record claimed. */
   notify?: (n: { taskId: string; revision: number; text: string; deliverAt?: string }) => void;
@@ -183,7 +187,16 @@ export function checkDraft(body: string, o: Option, b: Books, privateWords: stri
   return f;
 }
 
-type Checked = { offered: (Verdict & { ok: true; draft?: string })[]; rejected: { option: Option; reasons: string[]; sources: string[] }[]; flags: string[]; problems: Problem[]; refused?: string };
+type Checked = { offered: (Verdict & { ok: true; draft?: string })[]; rejected: { option: Option; reasons: string[]; sources: string[] }[]; flags: string[]; problems: Problem[]; refused?: string; /** The answer nobody could use. */ unusable?: Unusable; /** What a figure of the result said that the record doesn't. */ mismatch?: string };
+
+/** The run's result, with every figure worked out by code. */
+const resultOf = (c: Checked, b: Books, task: string, revision: number, now: string, interrupt = false): RoleResult => {
+  if (c.mismatch) return review("mismatch", c.mismatch);
+  if (c.unusable) return fromRefusal(c.unusable);
+  if (!c.offered.length) return c.problems.length ? review("unsure", c.refused ?? c.problems.map((p) => p.detail).join("; ")) : review("no-option", c.refused ?? "none of the options that were proposed passed the checks");
+  const options = c.offered.map((o) => ({ id: o.option.id, kind: o.option.kind, invoice: o.option.invoice, date: o.option.date, amount_pkr: (b.bills.find((x) => x.invoice === o.option.invoice)?.amount.minor ?? 0) / 100, payday_balance: { pkr: (o.figures.payday_balance?.value.minor ?? 0) / 100, by: "code" }, sources: behind(c, o.sources), rules: RULES }));
+  return checkResult(sealed({ version: 1, status: "completed", payload: { kind: "options", task, revision, options, interrupt } }), b, now);
+};
 
 /** What Nadia is asked when a figure can't be trusted (step 4, my design call). */
 const QUESTION: Partial<Record<Problem["kind"], string>> = {
@@ -248,6 +261,14 @@ function onTheLastDay(o: Proposal["options"][number], b: Books, now: string, eve
 
 /** The model proposes; code decides what may be offered. */
 async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string, event: Event, spendKey: string, sorted?: Classified, keep: StoredOption[] = []): Promise<Checked> {
+  const c = await propose(d, b, now, why, event, spendKey, sorted, keep);
+  if (!c.offered.length) return c;
+  // Step 5 of Part III: the result is compared with the record before a task, a draft or an alert is made from it.
+  const r = resultOf({ ...c, unusable: undefined }, b, spendKey, 1, now);
+  if (r.status === "completed") return c;
+  return { ...c, offered: [], mismatch: r.reason, refused: `I held the options back: ${r.reason}` };
+}
+async function propose(d: BillsDeps, b: Books, now: string, why: string, event: Event, spendKey: string, sorted?: Classified, keep: StoredOption[] = []): Promise<Checked> {
   const flags: string[] = [];
   const blocking = b.problems.filter((p) => d.rule.status !== "decided" || (d.rule.actions[p.kind] ?? "refuse") !== "offer-unchecked");
   if (blocking.length) {
@@ -292,7 +313,7 @@ async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string,
   await check(keep.map((o) => ({ id: o.id, kind: o.kind, invoice: o.invoice, date: o.date, ...(o.draft ? { draft: o.draft } : {}) })), true);
   rejected.length = 0; // the caller says why an earlier option was withdrawn
   const p = await d.propose(SYSTEM, prompt, { spendKey, check: event.key });
-  if (!p.ok && !offered.length) return { offered: [], rejected: [], flags: [`the model gave no usable proposal (${p.refusal.kind})`], problems: b.problems, refused: p.refusal.detail };
+  if (!p.ok && !offered.length) return { offered: [], rejected: [], flags: [`the model gave no usable proposal (${p.refusal.kind})`], problems: b.problems, refused: p.refusal.detail, unusable: p.refusal };
   if (p.ok) await check(p.value.options);
   else flags.push(`the model gave no usable proposal (${p.refusal.kind})`);
   // The model can't see what the code will refuse. When nothing it proposed may be offered, it hears why and answers once more.
@@ -324,7 +345,7 @@ async function proposeAndCheck(d: BillsDeps, b: Books, now: string, why: string,
   if (!run.ok) for (const inv of new Set(b.ledger.movements.filter((m) => m.kind === "payment").map((m) => m.invoice))) flags.push(`${inv} can no longer stay in ${weekday(b.payroll.date)}'s run without breaking the payroll rule (payday balance ${show(run.payday.value)}, payroll ${show(b.payroll.amount)})`);
   // Nothing left because of her own correction: say so, and never loosen the payroll rule to make room.
   const refused = !offered.length && ruledOut.size ? [...ruledOut].join("; ") : undefined;
-  return { offered, rejected, flags, problems: b.problems, ...(refused ? { refused } : {}) };
+  return { offered, rejected, flags, problems: b.problems, ...(refused ? { refused } : {}), ...(p.ok ? {} : { unusable: p.refusal }) };
 }
 
 /** Each figure with its sum written out, once: two figures with the same sum are one line. */
@@ -570,6 +591,7 @@ async function writtenAgain(d: BillsDeps, event: Event, now: string, books: Book
   await d.records.events.decide(d.orgId, event.key, noted(event, now, { class: k?.class ?? null, by: k?.by ?? "duty", action: "revise", reasons: [...(k?.reasons ?? []), `the same invoice as task ${t.id}`] }));
   const n = await d.records.reviseTask(d.orgId, t.id, event.key, rev, out);
   if (n === undefined) return { taskId: t.id, created: false };
+  d.result?.(resultOf(c, books, t.id, n, now, out(n).entry?.kind === "notification"));
   tell(d, out(n), text);
   return { taskId: t.id, created: false, revised: true, ...(k ? { class: k.class } : {}) };
 }
@@ -587,6 +609,8 @@ async function openFor(d: BillsDeps, event: Event, now: string, books: Books, ro
   const ruled = k ? actionFor(d.interrupt!.rule, k.class) : "notify-now";
   const action = newAccount && ruled === "never" ? "brief" : ruled; // she is always asked, in the brief unless it is urgent for another reason
   await d.records.events.decide(d.orgId, event.key, noted(event, now, k ? { class: k.class, by: k.by, ...(k.proposed ? { proposed: k.proposed } : {}), action, reasons: k.reasons } : { class: null, by: "duty", action, reasons: ["inside the duty's scope"] }));
+  // Nobody could say what it is: it goes in the brief, and the run says that a person must look.
+  if (k?.refusal) d.result?.(fromRefusal(k.refusal));
   if (action === "never") {
     await d.records.events.done(d.orgId, event.key);
     return { taskId: id, created: false, skipped: `never mentioned (${k!.class})`, class: k!.class };
@@ -612,6 +636,7 @@ async function openFor(d: BillsDeps, event: Event, now: string, books: Books, ro
   // The task, its first revision, its drafts and its alert: one transaction, so a crash leaves all or none.
   const r = await d.records.startTask(d.orgId, event.key, title, rev, out);
   if (!r.created) return { taskId: r.taskId, created: false };
+  d.result?.(resultOf(c, books, id, 1, now, out(1).entry?.kind === "notification"));
   at(d, "after-task-written");
   if (r.newEntry) tell(d, out(1), text);
   at(d, "after-notified");
@@ -674,6 +699,7 @@ export async function onBankRow(d: BillsDeps, arrived: Event, now: string): Prom
     const n = await d.records.reviseTask(d.orgId, t.id, `${event.key}#${t.id}`, rev, out);
     if (n === undefined) continue; // this bank row was already applied to this task
     at(d, "after-revision-written");
+    d.result?.(resultOf(c, books, t.id, n, now, out(n).entry?.kind === "notification"));
     tell(d, out(n), text);
     revised.push(t.id);
   }
@@ -690,11 +716,11 @@ export async function onBankRow(d: BillsDeps, arrived: Event, now: string): Prom
 export const pakistanDay = pakistanDate;
 
 /** The live proposer: the bills duty's structured call through the model port (route `watch-bills`). */
-export function portProposer(port: { structured: <T>(tag: { companyId: string; duty: string; spendKey?: string | null }, schema: z.ZodType<T>, system: string, user: string) => Promise<{ ok: true; value: T } | { ok: false; refusal: { kind: string; detail: string; stop?: LimitStop } }> }, companyId: string): BillsDeps["propose"] {
+export function portProposer(port: { structured: <T>(tag: { companyId: string; duty: string; spendKey?: string | null }, schema: z.ZodType<T>, system: string, user: string) => Promise<{ ok: true; value: T } | { ok: false; refusal: { kind: string; detail: string; code?: string; stop?: LimitStop } }> }, companyId: string): BillsDeps["propose"] {
   return async (system, user, about) => {
     const r = await port.structured({ companyId, duty: DUTY, ...(about ?? {}) }, Proposal, system, user);
     if (!r.ok && r.refusal.stop) throw new SpendingStop(r.refusal.stop); // stop here: no revision is written on a guess
     if (!r.ok && leavesNoModel(r.refusal.kind)) throw new NoModelStop(DUTY, r.refusal); // step 15: no model may do this now, so it waits and she is asked
-    return r.ok ? { ok: true, value: r.value } : { ok: false, refusal: { kind: r.refusal.kind, detail: r.refusal.detail } };
+    return r.ok ? { ok: true, value: r.value } : { ok: false, refusal: { kind: r.refusal.kind, detail: r.refusal.detail, ...(r.refusal.code ? { code: r.refusal.code } : {}) } };
   };
 }

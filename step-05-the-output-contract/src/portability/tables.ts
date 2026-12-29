@@ -28,6 +28,8 @@ export const CARRIED: Carried[] = [
   { table: "waiting_work", order: "since, event_key" },
   { table: "quarantined_items", order: "held_at, event_key" },
   { table: "action_decisions", people: ["actor"], order: "seq" },
+  { table: "run_results", order: "seq" },
+  { table: "raw_outputs", order: "seq" },
   { table: "stop_records", people: ["set_by", "lifted_by"], order: "at, id" },
   { table: "received_emails", order: "at, message_id" },
   { table: "worker_emails", order: "at, action_key", busy: { where: "status IN ('sending', 'unknown')", say: "an email's result isn't known yet" } },

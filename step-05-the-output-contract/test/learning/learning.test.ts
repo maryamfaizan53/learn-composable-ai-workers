@@ -16,12 +16,13 @@ const exp = (id: string, written: string, guessed: string, same: boolean): Exper
   ({ id, kind: "udhaar_proposal", input: { name: written, kind: "udhaar", amount: "100.00", match: { kind: "similar", name: guessed } }, outcome: same ? "accepted" : "corrected", correction: same ? null : { sameCustomer: false } });
 
 /** Recorded answers: the worker gets "Bilal"/"Bilal Sweets" cases right only when the shop's lesson is present. */
+const means = (x: string) => JSON.stringify({ means: x });
 const recorded = (proposal: string, judge = `{"pass": true, "reason": "about this shop's names, supported"}`): Complete => async (model, system, user) => {
   if (model === MODELS.proposer) return proposal;
   if (model === MODELS.judge) return judge;
   const hasLesson = system.includes("Bilal Sweets is a supplier");
-  if (user.includes("Existing customer: Bilal Sweets")) return hasLesson ? "DIFFERENT" : "SAME";
-  return user.includes("Written: Ali\n") ? "SAME" : "DIFFERENT";
+  if (user.includes("Existing customer: Bilal Sweets")) return means(hasLesson ? "DIFFERENT" : "SAME");
+  return means(user.includes("Written: Ali\n") ? "SAME" : "DIFFERENT");
 };
 
 async function seeded() {

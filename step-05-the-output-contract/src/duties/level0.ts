@@ -1,5 +1,6 @@
 // Level 0 (step 1, work item 7): the worker answers questions about the business from the sandbox sources alone,
 // citing a source ID for every number, on the simulated clock, inside a budget. It reads; it never acts.
+import { textOf } from "../results/parse.ts";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { AssistantEntry, createRegistry, defineExtension, defineTool, Harness } from "@earendil-works/pi-durable";
 import { ActionRefused, refusalText } from "../role/gate.ts";
@@ -159,7 +160,7 @@ export async function askLevel0(opts: {
     else {
       const entry = await root.commit((tx: any) => tx.entry(AssistantEntry, settled.answer), context);
       const message = (entry?.model ?? [])[0] as { content?: { type: string; text?: string }[] } | undefined;
-      answer = (message?.content ?? []).filter((p) => p.type === "text").map((p) => p.text ?? "").join("").trim();
+      answer = textOf(message?.content);
     }
   } catch (e) {
     stoppedBy = "error";

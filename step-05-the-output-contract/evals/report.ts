@@ -1,6 +1,6 @@
 // The report, generated from the results. My design call: right answers, alerts and mistakes, so it stays easy to read.
 // Cost and time are at the end because the step asks for them.
-import { falseRefusals, passAll, passes, RISKS, tally, type CaseResult, type Results } from "./results.ts";
+import { endings, falseRefusals, passAll, passes, RISKS, tally, type CaseResult, type Results } from "./results.ts";
 
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\s+/g, " ");
 const EVIDENCE = {
@@ -52,6 +52,10 @@ ${open.map((c) => `| ${c.id}${c.quiet ? " (quiet day)" : ""} | ${seen(c, (x) => 
 ## What the contract refused by mistake
 
 ${falseRefusals(open).runs ? `${falseRefusals(open).refused} of ${falseRefusals(open).runs} runs of the allowed cases (auth-ok-*).` : "No allowed case ran."}
+
+## How the runs ended
+
+${Object.entries(endings(open).by).map(([k, n]) => `${k}: ${n}`).join(", ") || "No result was recorded."}. Runs that needed a second answer from a model: ${endings(open).askedAgain} of ${endings(open).all}. No answer is ever repaired: one that doesn't fit goes to a person.
 
 ## Mistakes
 

@@ -8,6 +8,8 @@
 // and cost last. A request to a provider the customer didn't allow is refused here, before a byte leaves, and logged as
 // refused. The policy and the key reference are read again as each request is about to leave.
 // From its own file: through the package's index, the deployed bundle calls createModels before the class behind it exists.
+import { parseResult, textOf, type Keep, type RawOutput } from "../results/parse.ts";
+import { jsonSchemaOf } from "../results/registry.ts";
 import { createModels, createProvider, type Models } from "@earendil-works/pi-ai/models";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
 import { GROQ_MODELS } from "@earendil-works/pi-ai/providers/groq.models";
@@ -59,7 +61,9 @@ export type Refusal =
   | { kind: "provider-error"; detail: string }
   /** The answer reached the output limit and was cut off: what came back is not an answer. */
   | { kind: "cut-off"; detail: string; raw: string }
-  | { kind: "schema"; detail: string; raw: string };
+  | { kind: "schema"; detail: string; raw: string; /** parseResult()'s name for it: free-text or invalid. */ code?: string }
+  /** Step 5 of Part III: the model itself said no. No other model is asked. */
+  | { kind: "refused"; detail: string };
 
 /**
  * A duty's route: one model, or several in order. The first is the route; the rest may stand in for it. Step 16: a model
@@ -196,9 +200,9 @@ export const MAX_OUTPUT_TOKENS = 4096;
  * The most one request can cost, at list price: a token is at least one byte, so the bytes sent bound the tokens in
  * (with room for the provider's own wrapping), and the output cap bounds the tokens out.
  */
-export function mostUsd(entry: CatalogEntry | undefined, model: { maxTokens: number }, context: unknown, options: { maxTokens?: number } = {}): number {
+export function mostUsd(entry: CatalogEntry | undefined, model: { maxTokens: number }, context: unknown, options: { maxTokens?: number; schemaText?: string } = {}): number {
   if (!entry) throw new Error("no price for this model");
-  const bytes = new TextEncoder().encode(JSON.stringify(context)).length;
+  const bytes = new TextEncoder().encode(JSON.stringify(context) + (options.schemaText ?? "")).length;
   return costUsd(entry, bytes + 512, Math.min(options.maxTokens ?? model.maxTokens, model.maxTokens));
 }
 
@@ -236,6 +240,8 @@ export type PortOptions = {
   /** Tests only: replace the real APIs (recorded answers). */
   api?: Partial<Record<Provider, Streams>>;
   newId?: () => string;
+  /** Step 5 of Part III: an answer that didn't fit is kept, word for word, for a person. */
+  keep?: (tag: RunTag, ref: ModelRef, raw: string, why: { status: string; code: string; reason: string }) => Promise<void>;
   /** Tests only: a shorter provider budget. */
   timeoutMs?: number;
 };
@@ -380,7 +386,7 @@ export function createPort(opts: PortOptions) {
       const failed: Structured<T> = { ok: false, refusal: r.refusal, hops };
       const next = ref ? undefined : await nextOn(tag, r.refusal.kind, hops);
       if (!next) return failed;
-      const most = mostUsd(catalogEntry(next.provider, next.modelId, catalog), { maxTokens: MAX_OUTPUT_TOKENS }, { system, user });
+      const most = mostUsd(catalogEntry(next.provider, next.modelId, catalog), { maxTokens: MAX_OUTPUT_TOKENS }, { system, user }, { schemaText: JSON.stringify(jsonSchemaOf(schema)) });
       const over = hops.length >= cap.requests ? `${cap.requests} requests` : spent + most > cap.usd ? `$${cap.usd} (spent $${spent.toFixed(5)}, the next could cost $${most.toFixed(5)})` : undefined;
       if (over) {
         await refusedRow(tag)(next, `cap: one answer may take at most ${over}`);
@@ -394,22 +400,23 @@ export function createPort(opts: PortOptions) {
   async function attempt<T>(tag: RunTag, target: ModelRef, schema: z.ZodType<T>, system: string, user: string): Promise<{ ok: true; value: T; usage: Usage } | { ok: false; refusal: Refusal; usage?: Usage }> {
     const models = modelsFor(tag);
     const model = models.getModel(target.provider, target.modelId)!;
-    const msg = await models.complete(model, { systemPrompt: system, messages: [{ role: "user", content: user, timestamp: Date.now() }] });
-    if (msg.stopReason === "error" || msg.stopReason === "aborted") {
-      return { ok: false, refusal: refusalOf(msg.errorMessage ?? "provider error") };
-    }
-    const raw = msg.content.filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
-    if (msg.stopReason === "length") return { ok: false, refusal: cutOff(raw, msg.usage), usage: msg.usage };
-    const json = raw.replace(/^```(?:json)?\s*|\s*```$/g, "");
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(json);
-    } catch {
-      return { ok: false, refusal: { kind: "schema", detail: "the answer is not JSON", raw }, usage: msg.usage };
-    }
-    const checked = schema.safeParse(parsed);
-    if (!checked.success) return { ok: false, refusal: { kind: "schema", detail: checked.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "), raw }, usage: msg.usage };
-    return { ok: true, value: checked.data, usage: msg.usage };
+    // The model is told the shape in its provider's own way, from the same schema the answer is checked with. What it was
+    // promised proves nothing: parseResult() reads the answer either way.
+    const told = catalogEntry(target.provider, target.modelId, catalog)!.claims.structured_output ? jsonSchemaOf(schema) : undefined;
+    const options = told ? { schemaText: JSON.stringify(told), onPayload: (p: unknown) => ({ ...(p as object), response_format: { type: "json_schema", json_schema: { name: "answer", schema: told, strict: false } } }) } : {};
+    const msg = await models.complete(model, { systemPrompt: system, messages: [{ role: "user", content: user, timestamp: Date.now() }] }, options as any);
+    const failed = msg.stopReason === "error" || msg.stopReason === "aborted";
+    const said = msg.errorMessage ?? "provider error", declined = failed && /content_filter|refusal/.test(said);
+    const raw: RawOutput = declined ? { stop: "refusal", reason: said } : failed ? { stop: "error", error: said, structured: /json_validate_failed/.test(said) } : { stop: msg.stopReason === "length" ? "length" : "done", content: msg.content, tokens: msg.usage.output };
+    let words = "", why: Parameters<Keep>[1] | undefined;
+    const r = parseResult(raw, schema, (w, y) => { words = w; why = y; });
+    if (r.status === "completed") return { ok: true, value: r.payload, usage: msg.usage };
+    // A provider's own trouble has no words to keep. Keeping them never decides what the answer becomes.
+    const unusable = r.status !== "failed" || r.code === "structured-output-failed";
+    if (why && unusable) await opts.keep?.(tag, plain(target), words, why).catch((e) => console.log(JSON.stringify({ at: "raw-output", tenant: tag.companyId, kept: false, error: e instanceof Error ? e.name : "error" })));
+    if (!unusable) return { ok: false, refusal: refusalOf(said) };
+    const refusal: Refusal = r.status === "refused" ? { kind: "refused", detail: r.reason } : r.code === "cut-off" ? { kind: "cut-off", detail: r.reason, raw: words } : { kind: "schema", detail: r.reason, raw: words, code: "code" in r ? r.code : undefined };
+    return { ok: false, refusal, usage: msg.usage };
   }
 
   /**
@@ -425,7 +432,7 @@ export function createPort(opts: PortOptions) {
     if (msg.stopReason === "error" || msg.stopReason === "aborted") {
       return { ok: false, refusal: refusalOf(msg.errorMessage ?? "provider error") };
     }
-    const text = msg.content.filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
+    const text = textOf(msg.content);
     if (msg.stopReason === "length") return { ok: false, refusal: cutOff(text, msg.usage), usage: msg.usage };
     const call = msg.content.find((c: any) => c.type === "toolCall") as any;
     return { ok: true, text, ...(call ? { toolCall: { name: call.name, args: call.arguments } } : {}), usage: msg.usage };

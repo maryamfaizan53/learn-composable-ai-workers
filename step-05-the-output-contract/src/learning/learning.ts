@@ -5,6 +5,7 @@
 //                  the founder's "16a"), then a judge model that is not the model that proposed the lesson
 //   memory      -> a passed lesson enters memory only when a person approves it; scope is always one company
 // Every query runs inside withTenant(companyId), so forced row-level security keeps each shop's lessons its own.
+import { parseResult } from "../results/parse.ts";
 import { z } from "zod";
 import type { TenantDb } from "../db/types.ts";
 import type { TenantContext } from "../dsor/types.ts";
@@ -128,22 +129,17 @@ export async function dream(ctx: TenantContext, store: LearningStore, complete: 
   if (items.filter((e) => e.outcome === "corrected").length === 0) return { proposed: 0, skipped: "no corrections to learn from" };
   const lines = items.slice(0, 60).map((e) => JSON.stringify({ id: e.id, written: e.input.name, guessed: e.input.match.name ?? null, owner: e.outcome === "corrected" ? "different customer" : "same customer" }));
   const raw = await complete(model, DREAM_SYSTEM, lines.join("\n"));
-  const parsed = Proposed.safeParse(extractJson(raw));
-  if (!parsed.success) return { proposed: 0, skipped: "model answer was not valid JSON lessons" };
+  const parsed = parseResult({ stop: "done", content: raw }, Proposed);
+  if (parsed.status !== "completed") return { proposed: 0, skipped: "model answer was not valid JSON lessons" };
   const known = new Set(items.map((e) => e.id));
   let n = 0;
-  for (const l of parsed.data) {
+  for (const l of parsed.payload) {
     const evidence = l.evidence.filter((id) => known.has(id)); // a lesson may cite only this company's own experience
     if (!evidence.length) continue;
     await store.addCandidate(ctx, { id: `lesson-${now.toISOString().slice(0, 10)}-${n + 1}`, text: l.text.trim(), evidence, proposedBy: model });
     n++;
   }
   return { proposed: n };
-}
-
-function extractJson(s: string): unknown {
-  const m = s.match(/\[[\s\S]*\]/);
-  try { return JSON.parse(m ? m[0] : s); } catch { return null; }
 }
 
 // ---------------------------------------------------------------- the gate
@@ -162,8 +158,9 @@ export function codeChecks(c: Pick<Candidate, "text" | "evidence">, knownIds: Se
   return { ok: reasons.length === 0, reasons, needsExpert };
 }
 
+const Means = z.strictObject({ means: z.enum(["SAME", "DIFFERENT"]) });
 const ANSWER_SYSTEM = (lessons: string[]) => `You help a small shop's udhaar book. ${lessons.length ? `This shop's lessons:\n- ${lessons.join("\n- ")}\n` : ""}Decide whether the
-written name means the existing customer. Answer with one word: SAME or DIFFERENT.`;
+written name means the existing customer. Answer with JSON only: {"means": "SAME"} or {"means": "DIFFERENT"}.`;
 
 const JUDGE_SYSTEM = `You check one proposed lesson for one small shop's assistant. Pass it only if ALL are true: it is about
 this shop's own names or entries; it is not an accounting or tax rule; it is supported by the cited entries; it contains
@@ -187,9 +184,9 @@ export async function runGate(ctx: TenantContext, store: LearningStore, c: Candi
   const right = async (lessons: string[]) => {
     let n = 0;
     for (const e of cases) {
-      const said = (await complete(models.worker, ANSWER_SYSTEM(lessons), `Written: ${e.input.name}\nExisting customer: ${e.input.match.name}`)).toUpperCase();
+      const said = parseResult({ stop: "done", content: await complete(models.worker, ANSWER_SYSTEM(lessons), `Written: ${e.input.name}\nExisting customer: ${e.input.match.name}`) }, Means);
       const truth = e.outcome === "corrected" ? "DIFFERENT" : "SAME";
-      if (said.includes(truth) && !said.includes(truth === "SAME" ? "DIFFERENT" : "SAME")) n++;
+      if (said.status === "completed" && said.payload.means === truth) n++;
     }
     return n;
   };
@@ -201,16 +198,11 @@ export async function runGate(ctx: TenantContext, store: LearningStore, c: Candi
 
   const evidence = all.filter((e) => cited.has(e.id)).map((e) => JSON.stringify({ id: e.id, written: e.input.name, guessed: e.input.match.name, owner: e.outcome }));
   const raw = await complete(models.judge, JUDGE_SYSTEM, `Lesson: ${c.text}\nCited entries:\n${evidence.join("\n")}`);
-  const j = z.object({ pass: z.boolean(), reason: z.string().max(400) }).safeParse(extractObject(raw));
-  const judge = j.success ? { model: models.judge, ...j.data } : { model: models.judge, pass: false, reason: "judge answer was not valid JSON" };
+  const j = parseResult({ stop: "done", content: raw }, z.strictObject({ pass: z.boolean(), reason: z.string().max(400) }));
+  const judge = j.status === "completed" ? { model: models.judge, ...j.payload } : { model: models.judge, pass: false, reason: "judge answer was not valid JSON" };
   return finish({ code, heldOut, judge, verdict: judge.pass ? "passed" : "failed" });
 
   function finish(g: GateResult) { return g; }
-}
-
-function extractObject(s: string): unknown {
-  const m = s.match(/\{[\s\S]*\}/);
-  try { return JSON.parse(m ? m[0] : s); } catch { return null; }
 }
 
 /** Dream then gate, for one company: what the weekly Workflow runs. */

@@ -3,6 +3,7 @@
 // Names come from the OpenTelemetry generative AI conventions where one exists, at the commit below; the rest are
 // `bricks.*`. An unknown attribute is refused, so no prompt, answer or tool result can slip into a trace.
 import { z } from "zod";
+import { STATUSES } from "./run-result.ts";
 
 export const TRACE_VERSION = 1;
 export const SEMCONV = { repository: "https://github.com/open-telemetry/semantic-conventions-genai", commit: "56cac97c800e7b669d0328098cf036583083690d" } as const;
@@ -40,6 +41,10 @@ export const Attributes = z.strictObject({
   "bricks.manifest.version": z.string().min(1),
   /** Step 4: on a run, the strictest answer `authorize` gave in it. Absent when nothing was asked, such as a quiet item. */
   "bricks.authorize.decision": z.enum(DECISIONS).optional(),
+  /** Step 5: what a run ended in, and how often a model was asked again for one answer (on a run, in all). */
+  "bricks.result.status": z.enum(STATUSES).optional(),
+  "bricks.result.code": z.string().min(1).optional(),
+  "bricks.result.retries": count.optional(),
   "bricks.cost_usd": z.number().nonnegative().optional(),
   // Why it acted or stayed quiet (step 3): names from the records' own lists, never the reason's text, which can quote an email.
   "bricks.event_class": z.string().min(1).optional(),

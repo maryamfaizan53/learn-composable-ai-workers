@@ -2,6 +2,7 @@
 // The model may only PREPARE an entry (propose_udhaar) or READ balances. It is given no tool that posts:
 // the owner's plain "haan" / "nahi" is matched in code and sent to the door here, never by the model.
 // The shop (ctx) comes from the verified sign-in or linked number, passed in by the host.
+import { textOf } from "../results/parse.ts";
 import { randomUUID } from "node:crypto";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { AssistantEntry, createRegistry, defineExtension, defineTool, Harness } from "@earendil-works/pi-durable";
@@ -132,7 +133,7 @@ export async function openUdhaarWorker(opts: {
     if (settled.status !== "done" || settled.type !== "input") return `UNANSWERED: ${settled.reason ?? settled.status}`;
     const entry = await root.commit((tx: any) => tx.entry(AssistantEntry, settled.answer), context);
     const message = (entry?.model ?? [])[0] as { content?: { type: string; text?: string }[] } | undefined;
-    return (message?.content ?? []).filter((p) => p.type === "text").map((p) => p.text ?? "").join("").trim();
+    return textOf(message?.content);
   }
 }
 

@@ -1,6 +1,7 @@
 // Step 6: the morning brief as a scheduled run. It asks the level-0 answer (step 2) as of the tick, inside the duty's
 // budget, and puts it in the owner's inbox with an action key for the tick, so a retried run writes it once. A brief
 // never notifies the phone; one written during quiet hours waits for their end.
+import { failed, quiet as nothing, type Tell } from "../results/make.ts";
 import type { Records } from "../records/index.ts";
 import { SpendingStop } from "../identity/spending.ts";
 import { stoppedEntry } from "../identity/stopped.ts";
@@ -10,7 +11,7 @@ import { deliverAfterQuietHours } from "./quiet-hours.ts";
 
 export type AskBrief = (asOf: string, budget: DutySpec["budget"], about?: { spendKey: string; check?: string }) => Promise<{ text: string }>;
 
-export async function runBrief(d: { records: Records; ask: AskBrief; ended?: (now: string) => Promise<string | undefined>; /** Step 18: the brief's own check, and what waits because the month's are used up. */ allowance?: { take: (key: string, now: string) => Promise<AllowanceStop | undefined>; deferred: () => Promise<string | undefined> }; /** Step 12: what was put aside since the last brief, and what I can no longer read. */ safety?: (since: string | undefined, now: string) => Promise<string | undefined> }, r: { tenant: string; duty: string; spec: DutySpec; tick: number; missed: number; budget: DutySpec["budget"]; now: number }): Promise<{ written: boolean }> {
+export async function runBrief(d: { records: Records; /** Step 5 of Part III. */ result?: Tell; ask: AskBrief; ended?: (now: string) => Promise<string | undefined>; /** Step 18: the brief's own check, and what waits because the month's are used up. */ allowance?: { take: (key: string, now: string) => Promise<AllowanceStop | undefined>; deferred: () => Promise<string | undefined> }; /** Step 12: what was put aside since the last brief, and what I can no longer read. */ safety?: (since: string | undefined, now: string) => Promise<string | undefined> }, r: { tenant: string; duty: string; spec: DutySpec; tick: number; missed: number; budget: DutySpec["budget"]; now: number }): Promise<{ written: boolean }> {
   const asOf = new Date(r.now).toISOString(); // a catch-up brief is as of now, and says it is late
   const by = { duty: r.duty, spendKey: `${r.duty}@${new Date(r.tick).toISOString()}` };
   let text: string;
@@ -23,6 +24,7 @@ export async function runBrief(d: { records: Records; ask: AskBrief; ended?: (no
     if (!(e instanceof SpendingStop)) throw e;
     // Step 10: no brief on a guess. What was kept for it stays kept, and the next brief has it.
     await d.records.stopWork(r.tenant, { duty: r.duty, spendKey: by.spendKey, at: asOf, why: e.message, entry: stoppedEntry(e.stop, "your morning brief", asOf) });
+    d.result?.(failed("waiting", e.message));
     return { written: false };
   }
   const late = r.now - r.tick > 15 * 60_000 ? ` (late: due ${new Date(r.tick).toISOString()}${r.missed ? `, standing in for ${r.missed} missed` : ""})` : "";
@@ -41,5 +43,7 @@ export async function runBrief(d: { records: Records; ask: AskBrief; ended?: (no
   const written = await d.records.addInboxEntry(r.tenant, { actionKey: `${r.duty}:${new Date(r.tick).toISOString()}`, taskId: null, revision: null, kind: "brief", text: text + kept + toDecide + (deferred ? `\n${deferred}` : "") + (safety ? `\n${safety}` : "") + (again ? `\n${again}` : "") + late, deliverAt: deliverAfterQuietHours(asOf, r.spec.quiet_hours, false) }, by);
   // A crash between the two repeats these items in the next brief: once too often, never lost.
   if (written && waiting.length) await d.records.markBriefed(r.tenant, waiting.map((b) => b.eventKey), asOf);
+  // The brief's words are for a person: no code reads them. What the run says is that it came, and from what.
+  d.result?.(written ? { version: 1, status: "completed", payload: { kind: "brief", sources: [...new Set(waiting.map((b) => b.sourceId))], interrupt: false } } : nothing("this brief was already written"));
   return { written };
 }

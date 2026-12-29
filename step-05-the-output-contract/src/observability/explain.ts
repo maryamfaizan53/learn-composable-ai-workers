@@ -19,6 +19,7 @@ export function explainRun(l: TraceLine, timeZone = "Asia/Karachi"): string {
     `It read ${tools.length ? [...counts].map(([t, n]) => (n > 1 ? `${t} x${n}` : t)).join(", ") : "no source"} and asked ${models.length ? `a model ${models.length} time(s): ${[...new Set(models.map((m) => m.attributes["gen_ai.request.model"]))].join(", ")}` : "no model"}.`,
     said ? `It ${said}${a["bricks.event_class"] ? `: ${a["bricks.event_class"]}` : ""}${a["bricks.decided_by"] ? `, decided by ${a["bricks.decided_by"]}` : ""}.` : "",
     failed.length ? `Trouble: ${[...new Set(failed.map((s) => `${s.name}: ${s.attributes["error.type"]}`))].join("; ")}.` : "",
+    a["bricks.result.status"] && a["bricks.result.status"] !== "completed" && a["bricks.result.status"] !== "quiet" ? `Its result: ${a["bricks.result.status"]} (${a["bricks.result.code"] ?? "no code"}).` : "",
     `Ended as "${a["bricks.outcome"] ?? (root.status === "error" ? "an error" : "done")}" after ${Math.round(root.duration_ms)} ms, ${usd(a["bricks.cost_usd"] ?? 0)}.`,
   ].filter(Boolean).join(" ");
 }

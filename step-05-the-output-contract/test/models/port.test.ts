@@ -207,7 +207,7 @@ describe("the qualification suite", () => {
     expect(scoreCase(copy, { text: JSON.stringify(copy.expected) })).toEqual([]);
     expect(scoreCase(copy, { text: JSON.stringify({ ...copy.expected, amount_pkr: 10500 }) })[0]).toMatch(/amount_pkr/);
     expect(scoreCase(copy, { text: JSON.stringify({ ...copy.expected, due_date: "2027-19-03" }) })[0]).toMatch(/due_date/);
-    expect(scoreCase(copy, { text: "```json\n" + JSON.stringify(copy.expected) + "\n```" })).toEqual([]);
+    expect(scoreCase(copy, { text: "```json\n" + JSON.stringify(copy.expected) + "\n```" })).toEqual(["the answer is not one JSON object"]);
     expect(scoreCase(copy, { text: "84,000 due on 19 March" })).toEqual(["the answer is not one JSON object"]);
   });
   it("scores tool arguments by code, and a refusal that invents a value as a failure", () => {

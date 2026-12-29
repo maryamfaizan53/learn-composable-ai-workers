@@ -9,6 +9,7 @@ import { createNeonOutboundLog } from "../models/outbound-log.ts";
 import { createPort, type ModelRef } from "../models/port.ts";
 import type { Records } from "../records/index.ts";
 import { checkpoint } from "./checkpoint.ts";
+import { createNeonResults } from "../results/store.ts";
 import { providerKeys } from "./key-refs.ts";
 import { policyOf } from "./policy.ts";
 import { QUALIFIED } from "./qualified.generated.ts";
@@ -37,5 +38,6 @@ export function companyPort(env: Record<string, unknown> & { CLOUDFLARE_ACCOUNT_
     routes: (orgId) => routesOf(d.db, orgId),
     isQualified: qualifiedNow,
     beforeModel: (tag, ref) => checkpoint(d, tag, ref),
+    keep: (tag, ref, raw, why) => createNeonResults(d.db).keep(tag.companyId, { duty: tag.duty, caseId: tag.spendKey ?? null, eventId: tag.check ?? null, model: `${ref.provider}:${ref.modelId}`, ...why, raw }, d.now()),
   });
 }

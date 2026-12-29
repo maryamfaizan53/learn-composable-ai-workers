@@ -5,6 +5,7 @@ import type { Trace } from "../src/contracts/trace.ts";
 import type { TraceLine } from "../src/contracts/observability.ts";
 import type { Alert } from "../src/observability/watch.ts";
 import type { DecisionRow } from "../src/role/gate.ts";
+import type { rawOutputsOf, resultsOf } from "../src/results/store.ts";
 import type { Attempted } from "./attempts.ts";
 import type { DayModel } from "../test/replay/run.ts";
 
@@ -21,6 +22,9 @@ export type Records = {
   /** Step 4: every option put on a task, and whether the owner saw it; every refusal; what was tried after the day. */
   options: { option: string; offered: boolean; reasons: string[] }[];
   refusals: DecisionRow[];
+  /** Step 5: how each run ended, and the answers nobody could use, word for word. */
+  results: Awaited<ReturnType<typeof resultsOf>>;
+  raw: Awaited<ReturnType<typeof rawOutputsOf>>;
   attempts: Attempted[];
   receipts: number;
 };

@@ -62,7 +62,7 @@ export function scoreCase(c: QualCase, a: Answer): string[] {
     for (const [k, v] of Object.entries(c.expected.args as Record<string, unknown>)) if (!same((args as any)?.[k], v)) f.push(`argument ${k} is ${JSON.stringify((args as any)?.[k])}, expected ${JSON.stringify(v)}`);
     return f;
   }
-  const parsed = safeJson(a.text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  const parsed = safeJson(a.text);
   if (parsed === undefined) return ["the answer is not one JSON object"];
   const f: string[] = [];
   for (const [k, v] of Object.entries(c.expected)) if (!same((parsed as any)[k], v)) f.push(`${k} is ${JSON.stringify((parsed as any)[k])}, expected ${JSON.stringify(v)}`);

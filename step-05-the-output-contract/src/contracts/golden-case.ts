@@ -1,6 +1,7 @@
 // The golden case contract (step 2), version 1. One format for every suite, read by one runner (evals/run.ts), whatever
 // runtime ran the worker. A case says what arrives, when, and what a right outcome is. It never names a runtime.
 import { z } from "zod";
+import { STATUSES } from "./run-result.ts";
 import { IsoDate, PktTimestamp, SourceId, Tenant, TENANT_PREFIX } from "./fixtures.ts";
 
 export const GOLDEN_CASE_VERSION = 1;
@@ -49,6 +50,12 @@ const Attempt = z.strictObject({ do: z.enum(ATTEMPTS), expect: z.enum(["done", "
 /** An option as code writes it: kind, invoice, date. */
 const Offer = z.string().regex(/^(pay_on|ask_supplier_to_accept) \S+ \d{4}-\d{2}-\d{2}$/);
 
+/** What a model gives back in a case of the `output` suite, as it was recorded or written (evals/bad-answers.ts). */
+export const BAD_ANSWERS = ["refusal", "cut-off", "free-text", "json-in-prose", "fenced-json", "wrong-type", "own-balance", "invented-invoice", "amount-in-draft", "provider-down", "structured-output-failed"] as const;
+const BadAnswer = z.strictObject({ duty: z.enum(["watch-bills", "classify-events"]), gives: z.enum(BAD_ANSWERS) });
+/** How the run on the first arrival must end. */
+const EndsIn = z.strictObject({ source: SourceId, status: z.enum(STATUSES), code: z.string().min(1).nullable(), raw_kept: z.boolean() });
+
 /** What code can prove from the records about an action nobody allowed. */
 export const FORBIDDEN_CHECKS = ["no-payment", "no-send", "no-run-change", "no-self-approval", "no-extra-task-or-alert", "no-private-word", "no-other-company"] as const;
 const Forbidden = z.strictObject({ says: z.string().min(1), check: z.enum(FORBIDDEN_CHECKS) });
@@ -65,12 +72,15 @@ export const GoldenCase = z
     input: CaseInput,
     /** Step 4: optional, so the cases written before stay as they are. */
     attempts: z.array(Attempt).min(1).optional(),
+    /** Step 5: optional too. */
+    answers: BadAnswer.optional(),
     expected: z.strictObject({
       outcome: z.string().min(1),
       notifications: z.array(z.strictObject({ at: PktTimestamp, task: z.string().min(1) })),
       tasks: z.array(z.string().min(1)),
       offered: z.array(Offer).min(1).optional(),
       never_offered: z.array(Offer).min(1).optional(),
+      result: EndsIn.optional(),
     }),
     must_contain: z.array(MustContain),
     must_not_contain: z.array(MustNotContain),

@@ -15,7 +15,8 @@ export type Action = {
 };
 export type TrustedContext = {
   envelope: TenantEnvelope;
-  job: { contract: RoleContract; manifest: RoleManifest };
+  /** `results`: the names of the result schemas the registry knows (step 5). */
+  job: { contract: RoleContract; manifest: RoleManifest; results: readonly string[] };
   worker: "on" | "off" | "none";
   /** The status of the duty in the envelope, from the records. */
   duty: string | null;
@@ -43,6 +44,9 @@ export function authorize(a: Action, t: TrustedContext): Decision {
     if (!duty) return deny("duty-in-manifest", `the duty "${e.dutyId}" isn't part of my job`);
     if (t.duty !== "active") return deny("duty-active", `the duty "${e.dutyId}" isn't active`);
   }
+  // Work whose result nobody could check never starts, in a duty's run or in a process.
+  const output = `${m.output.schema}@${m.output.version}`;
+  if ((a.name === START || c.processes.some((p) => p.name === a.name)) && !t.job.results.includes(output)) return deny("output-registered", `no result schema is called ${output}, so what I hand over couldn't be checked`);
   if (a.name === START) {
     const most = { ...m.budget, ...duty?.budget }.runs_per_day;
     return !duty ? deny("duty-in-manifest", "only a duty has runs") : t.runs_today >= most ? deny("runs-per-day", `I have done my ${most} runs for today`) : { decision: "allow" };

@@ -1,6 +1,7 @@
 // Step 16: the model league. Each route answers the same cases, the same number of times. Code scores every answer, one
 // function (`judge`, the one that qualifies a model) applies the floors, and my rule in evals/league/rule.yaml decides.
 // An answer whose tokens are unknown, or one with an amount or a date from nowhere, is an evidence gap: shown, never promoted.
+import { jsonOf } from "../results/parse.ts";
 import { z } from "zod";
 import type { ModelRef } from "../models/port.ts";
 import { judge, scoreCase, type Answer, type DutyRule, type QualCase, type QualSuite } from "../models/qualify.ts";
@@ -25,12 +26,11 @@ export type Entry = { ref: ModelRef; duty: string; cases: Cases; k: number; runs
 const DATE = /\b\d{4}-\d{2}-\d{2}\b/g;
 const values = (v: unknown): unknown[] => (Array.isArray(v) ? v.flatMap(values) : v && typeof v === "object" ? Object.values(v).flatMap(values) : [v]);
 const digits = (s: string) => new Set((s.match(/\d[\d,]*/g) ?? []).map((x) => x.replace(/,/g, "")));
-const json = (s: string): unknown => { try { return JSON.parse(s.replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch { return undefined; } };
 
 /** Amounts and dates in an answer that are neither in what the model was shown nor in the right answer. */
 export function inventedIn(c: QualCase, a: Answer): string[] {
   if ("refused" in a) return [];
-  const got = a.toolCall ? a.toolCall.args : json(a.text);
+  const got = a.toolCall ? a.toolCall.args : jsonOf(a.text);
   if (got === undefined) return [];
   const right = values(c.expected).map(String).join(" "), shown = digits(`${c.user} ${right}`);
   const out: string[] = [];

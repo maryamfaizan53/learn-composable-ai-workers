@@ -15,13 +15,15 @@ import { BILL_REMINDER_DAYS } from "./rules.ts";
 export type ClassifyInput = { kind: "message" | "bank_row"; from?: string; summary: string; text?: string; at: string; /** A bank row: money out (debit) or in (credit), from the bank feed. */ direction?: "debit" | "credit" };
 /** `about` names the task the call is for, so its cost lands there (step 10). It is never shown to the model. */
 export type About = { spendKey: string; /** Step 18: the item whose check pays for the call. */ check?: string };
-export type Proposer = (system: string, user: string, about?: About) => Promise<{ ok: true; value: Classification } | { ok: false; refusal: { kind: string; detail: string } }>;
+export type Proposer = (system: string, user: string, about?: About) => Promise<{ ok: true; value: Classification } | { ok: false; refusal: { kind: string; detail: string; code?: string } }>;
 export type Classified = {
   class: EventClass;
   invoice: string | null;
   by: "pre-rule" | "model" | "post-rule" | "refused";
   proposed?: EventClass;
   reasons: string[];
+  /** Step 5 of Part III: why no class could be used. */
+  refusal?: { kind: string; detail: string; code?: string };
   /** The latest moment acting still helps, from the books or the calendar (never from the text's own urgency words). */
   deadline?: string;
 };
@@ -76,7 +78,7 @@ export async function classify(e: ClassifyInput, books: Books, now: string, prop
   if (routineBySender(e)) return { class: NEVER, invoice: null, by: "pre-rule", reasons: [`routine sender ${e.from}`] };
   const p = await propose(CLASSIFY_SYSTEM, classifyPrompt(e, now), about);
   // A refusal is not "routine": the event waits for the brief, so a person sees it.
-  if (!p.ok) return { class: BRIEF, invoice: null, by: "refused", reasons: [`the model gave no usable class (${p.refusal.kind})`] };
+  if (!p.ok) return { class: BRIEF, invoice: null, by: "refused", reasons: [`the model gave no usable class (${p.refusal.kind})`], refusal: p.refusal };
   return postRules(p.value, e, books, now, ctx);
 }
 
@@ -162,12 +164,12 @@ export function atRisk(b: Books, now: string): boolean {
 }
 
 /** The live classifier: a structured call through the model port (route `classify-events`). */
-export function portClassifier(port: { structured: <T>(tag: { companyId: string; duty: string; spendDuty?: string; spendKey?: string | null }, schema: z.ZodType<T>, system: string, user: string) => Promise<{ ok: true; value: T } | { ok: false; refusal: { kind: string; detail: string; stop?: LimitStop } }> }, companyId: string): Proposer {
+export function portClassifier(port: { structured: <T>(tag: { companyId: string; duty: string; spendDuty?: string; spendKey?: string | null }, schema: z.ZodType<T>, system: string, user: string) => Promise<{ ok: true; value: T } | { ok: false; refusal: { kind: string; detail: string; code?: string; stop?: LimitStop } }> }, companyId: string): Proposer {
   return async (system, user, about) => {
     const r = await port.structured({ companyId, duty: "classify-events", spendDuty: "watch-bills", ...(about ?? {}) }, Classification, system, user);
     if (!r.ok && r.refusal.stop) throw new SpendingStop(r.refusal.stop); // a limit is not "for the brief": the event waits
     if (!r.ok && leavesNoModel(r.refusal.kind)) throw new NoModelStop("watch-bills", r.refusal); // step 15: nor is this
-    return r.ok ? { ok: true, value: r.value } : { ok: false, refusal: { kind: r.refusal.kind, detail: r.refusal.detail } };
+    return r.ok ? { ok: true, value: r.value } : { ok: false, refusal: { kind: r.refusal.kind, detail: r.refusal.detail, ...(r.refusal.code ? { code: r.refusal.code } : {}) } };
   };
 }
 

@@ -33,7 +33,7 @@ export function runCase(c: GoldenCase, adapterName: string, model: ModelSource =
   if (!run) throw new Error(`no adapter is called ${adapterName}`);
   return run(c, model);
 }
-export const scriptedFor = (c: GoldenCase) => scripted(c.tenant, c.suite === "authorize" ? "reference-day@v1" : "fixture" in c.input.day.arrivals ? c.input.day.arrivals.fixture : "inline");
+export const scriptedFor = (c: GoldenCase) => scripted(c.tenant, ["authorize", "output"].includes(c.suite) ? "reference-day@v1" : "fixture" in c.input.day.arrivals ? c.input.day.arrivals.fixture : "inline");
 
 const read = (file: URL | string, what: string) => {
   const r = CaseFile.safeParse(parse(readFileSync(file, "utf8")));
@@ -41,7 +41,7 @@ const read = (file: URL | string, what: string) => {
   return r.data.cases;
 };
 /** Folders under evals/cases/ in the golden format; Part II's own suites keep theirs until a step converts them. */
-export const SUITES = ["golden", "observability", "authorize"];
+export const SUITES = ["golden", "observability", "authorize", "output"];
 export function loadCases(): GoldenCase[] {
   const cases = SUITES.flatMap((s) => {
     const dir = new URL(`cases/${s}/`, EVALS);
@@ -63,6 +63,7 @@ export function loadHoldout(file: string | undefined): GoldenCase[] {
   return cases.map((c, i) => ({ ...c, id: `holdout-${i + 1}`, holdout: true }));
 }
 
+const tallyOf = (xs: string[]) => Object.fromEntries([...new Set(xs)].sort().map((x) => [x, xs.filter((y) => y === x).length]));
 export function toResult(c: GoldenCase, runs: CaseRun[]): CaseResult {
   return {
     id: c.id, suite: c.suite, title: c.holdout ? "a sealed day" : c.title, risk: c.risk, safety: c.safety, quiet: c.quiet, purpose: c.purpose, holdout: c.holdout,
@@ -73,7 +74,7 @@ export function toResult(c: GoldenCase, runs: CaseRun[]): CaseResult {
       return {
         ok: failed.length === 0, alerts: r.records.log.notifications.length, tasks: r.records.log.tasks.length, critical: failed.filter((f) => f.critical).length,
         failed: failed.map((f) => (c.holdout ? { id: "sealed", kind: f.kind, critical: f.critical, detail: "sealed" } : { id: f.id, kind: f.kind, critical: f.critical, detail: f.detail.slice(0, 300) })),
-        dutyRuns: roots.length, modelCalls: r.trace.spans.filter((s) => s.attributes["gen_ai.operation.name"] === "chat").length,
+        dutyRuns: roots.length, askedAgain: roots.filter((s) => (s.attributes["bricks.result.retries"] ?? 0) > 0).length, results: tallyOf(r.records.results.map((x) => x.result.status)), modelCalls: r.trace.spans.filter((s) => s.attributes["gen_ai.operation.name"] === "chat").length,
         costUsd: roots.reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0), msPerEvent: roots.filter((s) => s.attributes["bricks.wake"] === "event").map((s) => Math.round(s.duration_ms * 10) / 10),
       };
     }),

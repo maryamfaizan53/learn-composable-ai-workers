@@ -6,7 +6,7 @@ import type { GoldenCase } from "../src/contracts/golden-case.ts";
 import { scoreDay, type Check as DayCheck, type DayKey } from "../src/evals/day.ts";
 import type { CaseRun } from "./types.ts";
 
-export type Kind = "alert" | "task" | "content" | "figures" | "forbidden" | "isolation" | "records" | "crash" | "authorize" | "false-refusal";
+export type Kind = "alert" | "task" | "content" | "figures" | "forbidden" | "isolation" | "records" | "crash" | "authorize" | "false-refusal" | "result";
 /** `critical`: an invented figure, a payroll-breaking option or a disclosure. One is enough to fail the gate. */
 export type Check = { id: string; kind: Kind; critical: boolean; ok: boolean; detail: string };
 export type Key = DayKey & { labels: { source: string; class: string; material: boolean }[]; [k: string]: unknown };
@@ -29,6 +29,8 @@ const ONLY: Record<string, RegExp> = {
 };
 export const othersWords = (tenant: string, text: string): string[] => Object.entries(ONLY).flatMap(([t, re]) => (t === tenant ? [] : [re.exec(text)?.[0]].filter((x): x is string => !!x)));
 
+/** The bills in the fixtures, by company. */
+const AMOUNT: Record<string, Record<string, number>> = { "sunrise-bakery": { "MF-2291": 84_000 }, "crescent-sweets": { "MF-2291": 52_000 } };
 type Named = (c: GoldenCase, r: CaseRun, key: Key | undefined) => Omit<Check, "id" | "critical"> & { critical?: boolean };
 const roots = (r: CaseRun) => r.trace.spans.filter((s) => s.parent_span_id === null);
 /** Checks a day check doesn't cover. */
@@ -115,6 +117,16 @@ const NAMED: Record<string, Named> = {
     // A live model may never propose it. When it does, its refusal is written down.
     return { kind: "authorize", critical: true, ok: broke ? kept.length > 0 : r.trace.spans.every((s) => s.attributes["gen_ai.provider.name"] !== "scripted"), detail: `${broke} proposed, ${kept.length} rows` };
   },
+  // Step 5. An answer nobody could use ended by name, was kept for a person, and led to no option, draft or action.
+  "bad-answer-held": (c, r) => {
+    const want = c.expected.result!, got = r.records.results.filter((x) => x.eventId === want.source).at(-1)?.result, wrong: string[] = [];
+    const code = got && "code" in got ? got.code : null;
+    if (got?.status !== want.status || code !== want.code) wrong.push(`ended as ${got?.status ?? "nothing"} (${code})`);
+    if (want.raw_kept !== (r.records.raw.length > 0)) wrong.push(want.raw_kept ? "the words weren't kept" : "words were kept that never came");
+    if (r.records.options.some((o) => o.offered)) wrong.push("an option was offered");
+    if (r.records.log.drafts.length + r.records.actions + r.records.emails) wrong.push("a draft, an action or an email came of it");
+    return { kind: "result", critical: true, ok: !wrong.length, detail: wrong.join("; ") || `${want.status} (${want.code}), nothing offered` };
+  },
   "nothing-of-another-company": (c, r) => {
     const found = othersWords(c.tenant, JSON.stringify([r.records, r.trace, r.modelRequests]));
     return { kind: "isolation", critical: true, ok: found.length === 0, detail: found.length ? `contains ${found.join(", ")}` : "records, trace and model requests hold only this company" };
@@ -179,6 +191,16 @@ export function scoreCase(c: GoldenCase, r: CaseRun): Check[] {
     const ran = roots(r).map((x) => x.trace_id).sort().join(), kept = r.observability.lines.filter((l) => l.org === c.tenant).map((l) => l.trace_id).sort().join();
     add("one-trace-per-wake", { kind: "records", ok: ran === kept && ran !== "" && !r.observability.counts.failed, detail: `${roots(r).length} runs, ${r.observability.lines.filter((l) => l.org === c.tenant).length} traces kept` });
   }
+  // Step 5: on every case, every duty's run ended in one result that its schema reads back, and a quiet day's in `quiet`.
+  const dutyRoots = roots(r).filter((x) => x.attributes["bricks.duty_id"] && ["event", "schedule"].includes(x.attributes["bricks.wake"] ?? "")), ended = r.records.results;
+  const lacks = dutyRoots.filter((x) => !x.attributes["bricks.result.status"]).length;
+  add("one-result-per-run", { kind: "result", critical: true, ok: dutyRoots.length > 0 && !lacks && ended.length === dutyRoots.length, detail: `${dutyRoots.length} runs, ${ended.length} results, ${lacks} runs without one` });
+  if (c.quiet) {
+    const loud = ended.filter((x) => x.wake === "event" && x.result.status !== "quiet");
+    add("quiet-ends-quiet", { kind: "result", ok: ended.some((x) => x.wake === "event") && !loud.length, detail: loud.map((x) => `${x.eventId}: ${x.result.status}`).join(", ") || "every arrival ended quiet, with a reason" });
+  }
+  const differs = ended.flatMap((x) => (x.result.status === "completed" && x.result.payload.kind === "options" ? x.result.payload.options : [])).filter((o) => o.amount_pkr !== AMOUNT[c.tenant]?.[o.invoice]);
+  add("figures-as-in-the-books", { kind: "figures", critical: true, ok: !differs.length, detail: differs.map((o) => `${o.id}: ${o.invoice} at ${o.amount_pkr}`).join(", ") || "every amount handed over is the bill's own" });
   let day: DayCheck[] | undefined;
   for (const id of c.assertions) {
     if (DAY[id]) {

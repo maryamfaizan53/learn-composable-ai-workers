@@ -18,7 +18,7 @@ test("the three schemas, as JSON Schema: a change here is a new version", () => 
 });
 test("the generated file is what the signed files say", () => {
   expect(CONTRACT_DATA).toEqual(yaml("contracts/ledger-desk-worker@1.0.0.yaml"));
-  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.0.0.yaml"));
+  expect(MANIFEST_DATA).toEqual(yaml("ledger-desk-worker@1.1.0.yaml"));
 });
 test("a manifest that asks for more than its contract stops the worker at startup", () => {
   expect(checkManifest(JOB.manifest, [JOB.contract])).toEqual([]);

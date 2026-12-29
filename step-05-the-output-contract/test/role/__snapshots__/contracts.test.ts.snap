@@ -538,6 +538,25 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
           "null",
         ],
       },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$",
+            "type": "string",
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "schema",
+          "version",
+        ],
+        "type": "object",
+      },
       "runtime": {
         "additionalProperties": false,
         "properties": {
@@ -552,7 +571,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
         "type": "object",
       },
       "schema": {
-        "const": 1,
+        "const": 2,
         "type": "number",
       },
       "servers": {
@@ -619,6 +638,7 @@ exports[`the three schemas, as JSON Schema: a change here is a new version 1`] =
       "worker",
       "version",
       "contract",
+      "output",
       "duties",
       "skills",
       "servers",

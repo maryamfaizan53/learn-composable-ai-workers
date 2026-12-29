@@ -22,6 +22,8 @@ import { scripted } from "../scripted.ts";
 import { TRACE_NAME } from "../../src/role/job.ts";
 import { decisionsOf } from "../../src/role/gate.ts";
 import { runAttempts, type Attempted } from "../attempts.ts";
+import { badAnswers } from "../bad-answers.ts";
+import { createNeonResults, rawOutputsOf, resultsOf } from "../../src/results/store.ts";
 import type { CaseRun, ModelSource } from "../types.ts";
 
 export const WORKER_VERSION = "step-05";
@@ -77,9 +79,12 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
       return { "gen_ai.operation.name": "chat", "gen_ai.provider.name": source.provider, "gen_ai.request.model": source.model, "gen_ai.usage.input_tokens": after.tokensIn - before.tokensIn, "gen_ai.usage.output_tokens": after.tokensOut - before.tokensOut, "bricks.cost_usd": after.costUsd - before.costUsd, "bricks.duty_id": duty };
     }, f, failed);
   };
+  const db = await pgliteTenantDb();
+  // Step 5: an answer nobody can use, given through the real port and its one parser.
+  const bad = c.answers ? badAnswers(c.answers, c.tenant, createNeonResults(db), () => new Date(clock.t).toISOString()) : undefined;
   const model: DayModel = {
-    classify: (s, u) => chat("classify-events", `${s}\n${u}`, () => source.answers.classify(s, u), refusalKind),
-    propose: (s, u) => chat("watch-bills", `${s}\n${u}`, () => source.answers.propose(s, u), refusalKind),
+    classify: (s, u, about) => chat("classify-events", `${s}\n${u}`, () => (bad?.classify ?? source.answers.classify)(s, u, about), refusalKind),
+    propose: (s, u, about) => chat("watch-bills", `${s}\n${u}`, () => (bad?.propose ?? source.answers.propose)(s, u, about), refusalKind),
     ask: (asOf, budget, about) => chat("morning-brief", asOf, () => source.answers.ask(asOf, budget, about)),
   };
 
@@ -94,7 +99,6 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
     close: () => from.close(),
   }, trace);
 
-  const db = await pgliteTenantDb();
   let crashed: string | undefined, tried: { attempts: Attempted[]; receipts: number } = { attempts: [], receipts: 0 };
   try {
     // The other company lives its own day first, in the same database.
@@ -119,7 +123,7 @@ export async function runOnPiDurable(c: GoldenCase, source: ModelSource): Promis
   const out: CaseRun = {
     observability: { lines: store.lines, alerts, counts: exporter.counts },
     trace: Trace.parse({ version: 1, semconv: SEMCONV, spans: own }),
-    records: { log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails"), options: await optionsOf(records, c.tenant), refusals: await decisionsOf(db, c.tenant), ...tried },
+    records: { results: await resultsOf(db, c.tenant), raw: await rawOutputsOf(db, c.tenant), log: await dayLog(records, c.tenant), kept: (await records.briefItems(c.tenant)).map((b) => b.sourceId), approvals: await count("approvals"), grants: await count("standing_grants"), actions: await count("authorised_actions"), emails: await count("worker_emails"), options: await optionsOf(records, c.tenant), refusals: await decisionsOf(db, c.tenant), ...tried },
     sourcesReturned: [...sourcesReturned],
     modelRequests,
     ...(crashed ? { crashed } : {}),

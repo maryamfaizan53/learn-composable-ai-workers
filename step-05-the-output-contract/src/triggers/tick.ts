@@ -6,12 +6,14 @@ import type { DutyStore } from "../duties/store.ts";
 import type { DutySpec } from "../duties/schema.ts";
 import { due, type TenantClock } from "./schedule.ts";
 import { dutyEvent } from "../observability/watch.ts";
+import { failed, gravest, quiet, sealed, type RoleResult, type Tell } from "../results/make.ts";
+import type { ResultStore } from "../results/store.ts";
 import type { Tracer } from "../observability/tracer.ts";
 import type { ScheduleStore } from "./schedule-store.ts";
 
-export type RunDuty = (r: { tenant: string; duty: string; spec: DutySpec; tick: number; missed: number; budget: DutySpec["budget"]; now: number }) => Promise<void>;
+export type RunDuty = (r: { tenant: string; duty: string; spec: DutySpec; tick: number; missed: number; budget: DutySpec["budget"]; now: number; /** Step 5 of Part III: what the run ends in. Said by none: it was quiet. */ result: Tell }) => Promise<void>;
 
-export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; runs: ScheduleStore; run: RunDuty; now: number; /** Step 3 of Part III. */ trace?: Tracer; log?: (l: Record<string, unknown>) => void }): Promise<{ ran: { tenant: string; duty: string; tick: string; missed: number }[] }> {
+export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; runs: ScheduleStore; run: RunDuty; now: number; /** Step 3 of Part III. */ trace?: Tracer; results?: ResultStore; log?: (l: Record<string, unknown>) => void }): Promise<{ ran: { tenant: string; duty: string; tick: string; missed: number }[] }> {
   const ran: { tenant: string; duty: string; tick: string; missed: number }[] = [];
   const log = d.log ?? ((l: Record<string, unknown>) => console.log(JSON.stringify(l)));
   for (const clock of d.tenants) {
@@ -30,7 +32,21 @@ export async function onTick(d: { tenants: TenantClock[]; duties: DutyStore; run
       }
       if (!owed) continue;
       try {
-        const run = () => d.run({ tenant: clock.tenant, duty: duty.id, spec: { ...duty.spec, quiet_hours: alertTime(duty, new Date(d.now).toISOString()).quiet_hours }, tick: owed.tick, missed: owed.missed, budget: duty.spec.budget, now: d.now });
+        let said: RoleResult | undefined;
+        const keep = async (r: RoleResult) => {
+          const x = sealed(r);
+          d.trace?.note({ "bricks.result.status": x.status, "bricks.result.code": "code" in x ? x.code : undefined });
+          await d.results?.save(clock.tenant, { duty: duty.id, wake: "schedule", eventId: dutyEvent(duty.id, owed.tick), caseId: null, result: x }, new Date(d.now).toISOString()).catch((e) => log({ at: "result", tenant: clock.tenant, saved: false, error: e instanceof Error ? e.name : "error" }));
+        };
+        const run = async () => {
+          try {
+            await d.run({ tenant: clock.tenant, duty: duty.id, spec: { ...duty.spec, quiet_hours: alertTime(duty, new Date(d.now).toISOString()).quiet_hours }, tick: owed.tick, missed: owed.missed, budget: duty.spec.budget, now: d.now, result: (r) => { said = gravest(said, r); } });
+          } catch (e) {
+            await keep(failed("error", e instanceof Error ? e.name : "error"));
+            throw e;
+          }
+          await keep(said ?? quiet("the scheduled work had nothing for anyone"));
+        };
         const owner = { org: clock.tenant, dutyId: duty.id, eventId: dutyEvent(duty.id, owed.tick), wake: "schedule" as const, arrivedAt: new Date(owed.tick).toISOString() };
         await (d.trace ? d.trace.run(owner, run) : run());
       } catch (e) {

@@ -25,6 +25,7 @@ import { INTERRUPT_RULES } from "../interrupt/rules.ts";
 import { runBrief } from "./brief.ts";
 import { DISAGREEMENT_RULE } from "../duties/disagreement-rule.ts";
 import { createNeonDutyStore } from "../duties/store.ts";
+import { createNeonResults } from "../results/store.ts";
 import { companyPort } from "../switch/wire.ts";
 import { createNeonRecords, type Records } from "../records/index.ts";
 import { companyOf, guardSources, revokedFor } from "../quarantine/guard.ts";
@@ -170,7 +171,7 @@ export async function queue(batch: { messages: readonly QueueMessage[] }, env: T
         if (!env.BROWSER_RUNNER || (await w.duties.get(tenant, STATEMENT_DUTY))?.status !== "active") return;
         for (const portal of statementPosted(tenant, item)) await browserClient(env.BROWSER_RUNNER, tenant).fetchStatement(portal, `mail:${pakistanDate(now)}`);
       };
-      await handleBatch(batch.messages, { ...w.intake, arrived, trace }); // it logs one line for each company
+      await handleBatch(batch.messages, { ...w.intake, results: createNeonResults(db), arrived, trace }); // it logs one line for each company
     } finally {
       await w.closeAll();
     }
@@ -210,8 +211,9 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         runs: createNeonScheduleStore(db),
         now: at,
         trace,
+        results: createNeonResults(db),
         run: async (x) => {
-          if (x.duty === "morning-brief") trace.note({ "bricks.outcome": (await runBrief({ records: w.records, ask, ended: ended(db, w.duties, x.tenant, x.duty), safety: safetyLines(db, x.tenant), allowance: { take: briefGate(createAllowance(db), w.records, x.tenant), deferred: () => deferredLine(w.records, x.tenant) } }, { tenant: x.tenant, duty: x.duty, spec: x.spec, tick: x.tick, missed: x.missed, budget: x.budget, now: at })).written ? "brief" : "stopped" });
+          if (x.duty === "morning-brief") trace.note({ "bricks.outcome": (await runBrief({ records: w.records, result: x.result, ask, ended: ended(db, w.duties, x.tenant, x.duty), safety: safetyLines(db, x.tenant), allowance: { take: briefGate(createAllowance(db), w.records, x.tenant), deferred: () => deferredLine(w.records, x.tenant) } }, { tenant: x.tenant, duty: x.duty, spec: x.spec, tick: x.tick, missed: x.missed, budget: x.budget, now: at })).written ? "brief" : "stopped" });
           else if (x.duty === STATEMENT_DUTY && env.BROWSER_RUNNER) for (const p of browserFileOf(x.tenant).portals.filter((y) => y.reads.includes("statement"))) await browserClient(env.BROWSER_RUNNER, x.tenant).fetchStatement(p.id, `scheduled:${pakistanDate(new Date(x.tick).toISOString())}`);
           // Step 14: at 09:00 on a working day the folder is tidied; the close itself starts below, on its day.
           else if (x.duty === CLOSE_DUTY) { if (env.COMPUTER) await computerClient(env.COMPUTER, x.tenant).wake(); }
@@ -226,7 +228,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         let emailed = 0;
         try {
           if (env.EVENTS_SIGNING_KEY) {
-            const x = await resumeWaiting(tenant, { ...w.intake, trace, records: w.records, meter: w.meter, checksLeft: async (t, k, at) => { const s = await createAllowance(db).status(t, at); return s.used[k] < s.limit[k]; } });
+            const x = await resumeWaiting(tenant, { ...w.intake, results: createNeonResults(db), trace, records: w.records, meter: w.meter, checksLeft: async (t, k, at) => { const s = await createAllowance(db).status(t, at); return s.used[k] < s.limit[k]; } });
             waited.resumed += x.resumed;
             waited.still += x.still;
           }

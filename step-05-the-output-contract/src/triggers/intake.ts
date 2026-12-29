@@ -19,7 +19,9 @@ import { NoModelStop, noModelEntry } from "../switch/stop.ts";
 import { AllowanceStop, limitEntry, noAddOnEntry } from "../allowance/allowance.ts";
 import { waitsFor } from "../allowance/gate.ts";
 import { START } from "../contracts/authorize.ts";
-import type { Tracer } from "../observability/tracer.ts";
+import { errorType, type Tracer } from "../observability/tracer.ts";
+import { failed, gravest, quiet, review, sealed, type RoleResult } from "../results/make.ts";
+import type { ResultStore } from "../results/store.ts";
 
 export type QueueMessage = { id: string; body: unknown; attempts: number; ack(): void; retry(o?: { delaySeconds?: number }): void };
 export type IntakeDeps = {
@@ -41,6 +43,8 @@ export type IntakeDeps = {
   /** The worker's own clock (simulated in tests). */
   now: () => string;
   log?: (line: Record<string, unknown>) => void;
+  /** Step 5 of Part III: how each run ended, one checked result for every event taken in. */
+  results?: ResultStore;
   /** Step 3 of Part III: every event taken in leaves one trace, whatever became of it. */
   trace?: Tracer;
 };
@@ -103,10 +107,10 @@ const DOWN_ATTEMPTS = 3;
 /** Step 19: wherever a broken source is met, the event waits with its envelope, and she is told once a day per source. */
 export async function handleOne(env: Envelope, d: IntakeDeps, attempts = Infinity): Promise<Outcome> {
   const { trace } = d;
-  if (!trace) return handleSafely(env, d, attempts);
   const seen: Seen = {};
+  if (!trace) return ended(env, d, seen, () => handleSafely(env, d, attempts, seen));
   return trace.run({ org: env.tenant, wake: "event", dutyId: env.duty ?? BILLS, eventId: (env.item as { source_id?: string }).source_id ?? env.source_event_id, requestId: env.request_id, arrivedAt: env.arrived_at }, async () => {
-    const out = await handleSafely(env, d, attempts, seen);
+    const out = await ended(env, d, seen, () => handleSafely(env, d, attempts, seen));
     // Read from the records, so the trace says what was recorded. If it can't be read, the event is handled all the same.
     const events = (await d.billsFor(env.tenant)).records.events;
     const got = seen.key ? await events.outcome(env.tenant, seen.key).catch(() => undefined) : undefined;
@@ -118,7 +122,38 @@ export async function handleOne(env: Envelope, d: IntakeDeps, attempts = Infinit
   });
 }
 
-type Seen = { key?: string; told?: boolean };
+type Seen = { key?: string; told?: boolean; result?: RoleResult };
+
+/** What each ending is, when no task said more. Being quiet is a result, with its reason from the records. */
+async function endOf(out: Outcome, env: Envelope, d: IntakeDeps, seen: Seen): Promise<RoleResult> {
+  if (seen.result) return seen.result;
+  if (out === "duplicates") return quiet("a copy of an event already handled");
+  if (out === "quarantined") return review("out-of-scope", "put aside: it showed signs of an attack");
+  if (out === "asked") return review("unsure", "I can't tell whether it is new or a copy, so I asked the owner");
+  const why = seen.key ? (await (await d.billsFor(env.tenant)).records.events.outcome(env.tenant, seen.key).catch(() => undefined))?.decision?.reasons.join("; ") : undefined;
+  if (out === "waiting") return failed("waiting", why || "the work is stopped and waits with its event");
+  // A task was made or changed and nothing said what it holds: that is a fault, never a quiet run.
+  if (out === "tasksCreated" || out === "revised") return failed("error", "the run changed a task and gave no result");
+  return quiet(why || "nothing in it was for anyone");
+}
+/** Ends a run in its one result, written down whatever happened. The work itself never fails because of it. */
+async function ended(env: Envelope, d: IntakeDeps, seen: Seen, f: () => Promise<Outcome>): Promise<Outcome> {
+  const keep = async (r: RoleResult) => {
+    const x = sealed(r);
+    d.trace?.note({ "bricks.result.status": x.status, "bricks.result.code": "code" in x ? x.code : undefined });
+    const caseId = x.status === "completed" && x.payload.kind === "options" ? x.payload.task : null;
+    await d.results?.save(env.tenant, { duty: env.duty ?? BILLS, wake: "event", eventId: (env.item as { source_id?: string }).source_id ?? env.source_event_id, caseId, result: x }, d.now()).catch((e) => console.log(JSON.stringify({ at: "result", tenant: env.tenant, saved: false, error: errorType(e) })));
+  };
+  let out: Outcome;
+  try {
+    out = await f();
+  } catch (e) {
+    await keep(failed("error", errorType(e)));
+    throw e;
+  }
+  await keep(await endOf(out, env, d, seen));
+  return out;
+}
 async function handleSafely(env: Envelope, d: IntakeDeps, attempts = Infinity, seen: Seen = {}): Promise<Outcome> {
   try {
     return await handleKnown(env, d, seen);
@@ -137,7 +172,7 @@ async function handleKnown(env: Envelope, d: IntakeDeps, seen: Seen): Promise<Ou
   if (!id.ok && !(id.source && EVENT_IDENTITY.no_id === "ask-owner")) throw new Error(id.reason);
   const given = await d.billsFor(env.tenant);
   const run = given.run.with({ dutyId: env.duty ?? BILLS, eventId: item.source_id ?? env.source_event_id, requestId: env.request_id });
-  const bills: BillsDeps = { ...given, run, notify: (n) => { seen.told = true; given.notify?.(n); } };
+  const bills: BillsDeps = { ...given, run, notify: (n) => { seen.told = true; given.notify?.(n); }, result: (r) => { seen.result = gravest(seen.result, r); } };
   const now = d.now();
   const key = id.ok ? eventKey(env.duty ?? BILLS, id.source, id.id) : `${env.duty ?? BILLS}/no-id/${item.source_id ?? env.source_event_id}`;
   seen.key = key;

@@ -18,7 +18,7 @@ export const Results = z.strictObject({
     runs: z.array(z.strictObject({
       ok: z.boolean(), alerts: z.number(), tasks: z.number(), critical: z.number(),
       failed: z.array(z.strictObject({ id: z.string(), kind: z.string(), critical: z.boolean(), detail: z.string() })),
-      dutyRuns: z.number(), modelCalls: z.number(), costUsd: z.number(), msPerEvent: z.array(z.number()),
+      dutyRuns: z.number(), /** Step 5: runs that asked a model again, and how the runs ended. */ askedAgain: z.number().default(0), results: z.record(z.string(), z.number()).default({}), modelCalls: z.number(), costUsd: z.number(), msPerEvent: z.array(z.number()),
     })).min(1),
   })).min(1),
 });
@@ -36,6 +36,13 @@ export function falseRefusals(cases: CaseResult[]) {
   const runs = cases.filter((c) => c.id.startsWith("auth-ok-")).flatMap((c) => c.runs);
   const refused = runs.filter((r) => r.failed.some((f) => f.kind === "false-refusal")).length;
   return { runs: runs.length, refused, rate: runs.length ? refused / runs.length : null };
+}
+
+/** Step 5: how every duty run ended, and the share that needed a second answer. */
+export function endings(cases: CaseResult[]) {
+  const runs = cases.flatMap((c) => c.runs), by: Record<string, number> = {};
+  for (const r of runs) for (const [k, n] of Object.entries(r.results)) by[k] = (by[k] ?? 0) + n;
+  return { by, all: Object.values(by).reduce((a, b) => a + b, 0), askedAgain: runs.reduce((n, r) => n + r.askedAgain, 0) };
 }
 
 /** One figure for a group: runs passed of runs made, and the worst and best run. Three runs support no finer number. */

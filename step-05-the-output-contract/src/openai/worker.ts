@@ -1,5 +1,6 @@
 // The first worker on the OpenAI Agents SDK (step 16, foundation B). Same tool, same rules as the Pi version.
 // The SDK keeps the run in memory: there is no store to resume from after a crash (see the kill test).
+import { textOf } from "../results/parse.ts";
 import { Agent, Runner, setTracingDisabled, tool, type Model } from "../models/openai-agents.ts";
 import { countEntriesToday, type Entry } from "../count-entries-today.ts";
 import { INSTRUCTIONS } from "../pi/worker.ts";
@@ -31,7 +32,7 @@ export function openAgentsWorker(opts: {
       const result = await runner.run(agent, question, { maxTurns: 3, signal });
       const u = result.state.usage;
       last = { requests: u.requests, input: u.inputTokens, output: u.outputTokens, total: u.totalTokens };
-      return String(result.finalOutput ?? "").trim();
+      return textOf(result.finalOutput);
     },
   };
 }

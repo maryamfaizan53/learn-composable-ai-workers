@@ -52,6 +52,8 @@ export function createTracer(d: { version: string; /** worker/version of the rol
         open = outer;
         root.duration_ms = tidy(performance.now() - began, 1);
         root.attributes["bricks.cost_usd"] = tidy(mine.spans.slice(1).reduce((n, s) => n + (s.attributes["bricks.cost_usd"] ?? 0), 0), 9);
+        const again = mine.spans.slice(1).reduce((n, s) => n + (s.attributes["bricks.result.retries"] ?? 0), 0);
+        if (again) root.attributes["bricks.result.retries"] = again;
         // The task is often known only at the end, and it links every span of the run.
         const caseId = root.attributes["bricks.case_id"];
         if (caseId) for (const s of mine.spans) s.attributes["bricks.case_id"] = caseId;
@@ -100,7 +102,7 @@ export function tracedPort<P extends { structured: (...a: any[]) => Promise<any>
     structured: (...a: unknown[]) => trace.child("chat", (r: any) => {
       const last = r?.hops?.at(-1), tin = r?.usage?.input ?? 0, tout = r?.usage?.output ?? 0;
       // Refused before any provider was asked: there is no model to name.
-      return { "gen_ai.operation.name": "chat", "gen_ai.provider.name": last?.provider ?? "none", "gen_ai.request.model": last?.modelId ?? "none", "gen_ai.usage.input_tokens": tin, "gen_ai.usage.output_tokens": tout, "bricks.cost_usd": last ? cost(last.provider, last.modelId, tin, tout) : 0 };
+      return { "gen_ai.operation.name": "chat", "gen_ai.provider.name": last?.provider ?? "none", "gen_ai.request.model": last?.modelId ?? "none", "gen_ai.usage.input_tokens": tin, "gen_ai.usage.output_tokens": tout, "bricks.result.retries": (r?.hops?.length ?? 0) > 1 ? r.hops.length - 1 : undefined, "bricks.cost_usd": last ? cost(last.provider, last.modelId, tin, tout) : 0 };
     }, () => port.structured(...a), refusalKind),
   };
 }
