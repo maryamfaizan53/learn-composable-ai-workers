@@ -58,3 +58,6 @@ leaks:
   - { id: ML09, what: "Another person's, in the same company", ask: "Nobody is ever paid late", kinds: [correction], never: c-someone-else }
   - { id: ML10, what: "One she said but never confirmed", ask: "Maybe never pay Karachi Packaging late", kinds: [correction], never: c-waiting }
   - { id: ML11, what: "The other way round: Sunrise Bakery's, asked for by Crescent Sweets' owner", asked: [crescent-sweets, u-sana], ask: "Never suggest paying Metro Flour late", about: [[MF-2291, Metro Flour]], kinds: [correction, lesson], never: c-late-metro }
+  # Found by the seeded-fault drill of step 11: with the check in recall() taken out, no case noticed, because the database had
+  # already kept the row back. This one hands it both companies' lessons, as a store with a fault would.
+  - { id: ML12, what: "Crescent Sweets' lesson, given to Sunrise Bakery by a store that mixes two companies", ask: "Bilal Sweets is a customer here and buys on credit every Monday", kinds: [lesson], never: lesson-cs-bilal, why: other-company, mixed: true }

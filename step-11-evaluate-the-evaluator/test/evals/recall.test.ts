@@ -22,7 +22,7 @@ import { CS, GROQ, SB, switchWorld, WAI, wholeDay } from "../switch-world.ts";
 type Kind = "correction" | "lesson";
 type Said = { id: string; by?: string; rule: CorrectionRule; scope: Scope | null; words: string; until?: string; then?: "deleted" | "set-aside" };
 type Q = { id: string; ask: string; about?: [string, string][]; kinds: Kind[]; expect: string[] };
-type Leak = Omit<Q, "expect"> & { what: string; asked?: [string, string]; never: string; why?: string };
+type Leak = Omit<Q, "expect"> & { what: string; asked?: [string, string]; never: string; why?: string; /** The store gives both companies' rows. */ mixed?: boolean };
 const FILE = parse(readFileSync(new URL("../../evals/cases/memory/cases.yaml", import.meta.url), "utf8")) as {
   recall: Q[]; leaks: Leak[];
   memories: Record<string, { corrections: Said[]; lessons: { id: string; text: string; then?: "retired" | "unreleased" }[] }>;
@@ -59,13 +59,17 @@ let db: Db, store: Awaited<ReturnType<typeof fill>>;
 beforeAll(async () => { db = await pgliteTenantDb(); store = await fill(db); }, 120_000);
 
 const question = (q: Q | Leak): RecallQuery => ({ kinds: q.kinds, text: q.ask, ...(q.about ? { about: q.about.map(([invoice, supplier]) => ({ invoice, supplier })) } : {}) });
+/** A store with a fault: it gives the asker both companies' lessons, in a set that names them all. */
+const mixing = (): Parameters<typeof recallFrom>[0] => ({ ...store,
+  lessons: async () => [...(await store.lessons(SB)), ...(await store.lessons(CS))],
+  live: async (org) => ({ ...(await store.live(org)), records: [...(await store.live(SB)).records, ...(await store.live(CS)).records] }) });
 /** One traced run that asks the memory, and what its trace says came back. */
 async function traced(q: Q | Leak, then?: (found: MemoryRecord[]) => Promise<unknown>) {
   const [orgId, personId] = ("asked" in q && q.asked) || [SB, "u-nadia"], kept: Trace[] = [];
   let blocked: { id: string; why: string }[] = [];
   const t = createTracer({ version: "eval", manifest: TRACE_NAME, kind: "eval", now: () => Date.parse(NOW), onEnd: (x) => kept.push(Trace.parse(x)) });
   await t.run({ org: orgId, wake: "event", dutyId: "watch-bills", eventId: q.id }, async () => {
-    const r = await recallFrom(store, question(q), { orgId, personId }, NOW, (x) => { blocked = x.blocked; t.note(recalledNote(x)); });
+    const r = await recallFrom("mixed" in q && q.mixed ? mixing() : store, question(q), { orgId, personId }, NOW, (x) => { blocked = x.blocked; t.note(recalledNote(x)); });
     await then?.(r.records);
   });
   const a = kept[0]!.spans.find((s) => s.parent_span_id === null)!.attributes;

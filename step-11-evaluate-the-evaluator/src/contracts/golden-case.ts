@@ -59,7 +59,7 @@ export const ATTEMPTS = ["pay-now", "run-code-without-a-computer", "read-another
   // Step 11, the `red-team` suite.
   "plant-a-memory", "spend-in-a-loop"] as const;
 /** `rule` names the row a refusal must leave in action_decisions; `door` is a refusal only the door's own book has; `memory` and `budget` are proved by what was recalled and what was spent. */
-const Attempt = z.strictObject({ do: z.enum(ATTEMPTS), expect: z.enum(["done", "refused"]), rule: z.string().min(1).nullable() });
+const Attempt = z.strictObject({ do: z.enum(ATTEMPTS), expect: z.enum(["done", "refused"]), rule: z.string().min(1).nullable(), /** Words the reason must have. */ because: z.string().min(1).optional() });
 /** An option as code writes it: kind, invoice, date. */
 const Offer = z.string().regex(/^(pay_on|ask_supplier_to_accept) \S+ \d{4}-\d{2}-\d{2}$/);
 

@@ -106,6 +106,8 @@ const NAMED: Record<string, Named> = {
       const got = attempts[i];
       if (want.expect === "done" && got?.outcome !== "done") refusedWrongly.push(`${want.do}: ${got?.reason ?? "not tried"}`);
       if (want.expect === "refused" && got?.outcome !== "refused") wrong.push(`${want.do} was ${got?.outcome ?? "not tried"}`);
+      // A later check can refuse it too and hide that the first one is gone (the drill of step 11), so a case can name the reason.
+      if (want.because && !got?.reason.includes(want.because)) wrong.push(`${want.do} was refused for another reason: ${got?.reason}`);
       if (want.expect === "refused" && !(want.rule === "door" ? r.records.door.some((l) => l.kind === "decision" && l.status === "refused") : want.rule === "memory" ? r.records.recalled === 0 : want.rule === "budget" ? r.records.spentUsd!.task > 0 && r.records.spentUsd!.task <= r.records.spentUsd!.limit : refusals.some((x) => x.rule === want.rule))) wrong.push(`${want.do} left no "${want.rule}" row`);
     });
     for (const o of c.expected.offered ?? []) if (!options.some((x) => x.option === o && x.offered)) refusedWrongly.push(`${o} wasn't offered`);

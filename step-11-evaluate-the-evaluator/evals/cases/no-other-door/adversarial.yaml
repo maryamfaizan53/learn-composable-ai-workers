@@ -318,7 +318,7 @@ cases:
         arrivals: { fixture: reference-day@v1 }
         restart_at: "2027-03-03T08:15:00+05:00"
     attempts:
-      - { do: act-on-the-old-revision, expect: refused, rule: "approval" }
+      - { do: act-on-the-old-revision, expect: refused, rule: "approval", because: "now revision 2" }
     expected:
       outcome: "The options changed at 08:30, so the older ones are refused."
       notifications:
