@@ -104,4 +104,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: KSoR, SSoR aur DSoR teen alag cheezein hain: worker ko kya pata hai, case mein kya hua aur kis permission se action liya gaya.
+> * Hard: In teen records ka difference yaad rakhna aur un ka role samajhna mushkil laga.
+> * Next on my own: Main idempotency parhungi taake samajh sakun ke ek action dobara perform hone se kaise roka jata hai.
