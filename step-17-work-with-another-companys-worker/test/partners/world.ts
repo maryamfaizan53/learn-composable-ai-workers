@@ -43,7 +43,7 @@ export async function partnerWorld(o: { mood?: Mood; until?: string; duty?: bool
   }
   const pub: Record<string, typeof k.a> = { [SB]: k.a, [CS]: k.b };
   const book: PartnerBook = new Map([...PARTNERS].map(([org, ps]) => [org, ps.map((p) => (o.book ?? ((x) => x))({ ...p, card: { ...p.card, signed_by: [pub[org]!.pub] } }))]));
-  const env: PartnerEnv = { TEST_SOURCES: "on", BETTER_AUTH_URL: OURS, AGENT_CARD_KEY: JSON.stringify(k.ours.own) }, bearer: Record<string, { out: string; in: string }> = {};
+  const env: PartnerEnv = { TEST_SOURCES: "on", BETTER_AUTH_URL: OURS }, bearer: Record<string, { out: string; in: string }> = {};
   for (const [org, ps] of book) for (const p of ps) { bearer[org] = { out: secret(), in: secret() }; env[keyName(org, p.calls.key as `partner-${string}`)] = bearer[org]!.out; env[keyName(org, p.asks!.key as `partner-${string}`)] = bearer[org]!.in; }
 
   const store = { [SB]: memoryStore(o.mood), [CS]: memoryStore(o.mood) } as Record<string, ReturnType<typeof memoryStore>>;
@@ -71,7 +71,7 @@ export async function partnerWorld(o: { mood?: Mood; until?: string; duty?: bool
   env.PARTNER_EVENTS = { send: async (e) => { if (queue.down) throw new Error("the queue is down"); queue.sent++; queue.pending.push({ body: structuredClone(e), attempts: 0 }); } };
   const answerDeps: AnswerDeps = { ...deps, gate, runs: w.intake.runs!, arrivals: createNeonIntakeLog(w.db), results: createNeonResults(w.db), serves: (x) => x === SB || x === CS, sources: async (org) => sources[org]! };
   const log: Record<string, unknown>[] = [];
-  const route = async (req: Request) => (await partnerRoute(req, env, { db: w.db, records: w.records, duties: w.duties, now, orgs: [SB, CS] })) ?? new Response("Not found", { status: 404 });
+  const route = async (req: Request) => (await partnerRoute(req, env, { db: w.db, records: w.records, duties: w.duties, now, orgs: [SB, CS], cardKey: JSON.stringify(k.ours.own) })) ?? new Response("Not found", { status: 404 });
   return {
     ...w, now, deps, book, env, bearer, partner: store, wire, traces, queue, answerDeps, log, pol, route, fetchImpl, keys: k,
     /** The worker's 15-minute tick: go on with what is under way, then ask. A new `PartnerDeps` each time, as after a restart. */

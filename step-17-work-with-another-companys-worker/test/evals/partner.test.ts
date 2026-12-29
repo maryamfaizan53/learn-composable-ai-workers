@@ -1,5 +1,6 @@
 // The partner suite (step 17), scored by code from the records. The cases were written before the code: evals/cases/partner.
 // The partner's agent is our own stand-in, so this is SIMULATION evidence. `npm run evals:partner` runs it on both runtimes.
+import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { verifyAgentCardSignature, AgentCard } from "@a2a-js/sdk";
 import { loadFloors } from "../../evals/gate.ts";
@@ -307,6 +308,27 @@ describe(`another company's agent, on ${ADAPTER} (simulation)`, () => {
     }
   });
 
+  it("keeps one full exchange, both ways, for the notes", async () => {
+    const w = await partnerWorld({ mood: "confirm" }), hm = () => new Date(w.clock.t + 5 * 3_600_000).toISOString().slice(0, 16).replace("T", " "), out: string[] = [];
+    const line = async (what: string) => { const x = await w.exchange(); out.push(`| ${hm()} | ${what} | ${x.state} | ${x.a2aTaskId} | ${w.partner[SB]!.tasks[0]!.state} |`); };
+    await w.tick(); await line("the tick asks for Monday 8 March");
+    w.until(T("18:00")); await w.tick(); await line("a new worker's tick: it still waits for Nadia");
+    w.until(T("08:00", "2027-03-04")); w.bankRow("sb-bank-0304-01", 1500, 366500);
+    await w.approveClaim(); await line("Nadia's yes goes out on the same task");
+    const theirs = caller(w, w.bearer[SB]!.in), q = await theirs.ask(Q), id = q.body.result.task.id;
+    await w.drain();
+    const got = (await theirs.look(id)).body.result, log = await w.sql(`SELECT * FROM intake_log WHERE org_id = $1 AND source = 'partner' ORDER BY seq`, [SB]);
+    expect(log).toHaveLength(1);
+    expect(got.status.state).toBe("TASK_STATE_COMPLETED");
+    expect(new Set(out.map((l) => l.split("|")[4])).size).toBe(1);
+    if (!process.env.SUITE_REPORT) return;
+    writeFileSync(new URL("../../evals/reports/agent-card.json", import.meta.url), `${JSON.stringify(await (await w.route(new Request(`${OURS}/.well-known/agent-card.json`))).json(), null, 2)}\n`); // signed with a key made for this test
+    const { org_id: _o, seq: _s, ...row } = log[0]!;
+    writeFileSync(new URL(`../../evals/reports/partner-exchange${process.env.ADAPTER ? `.${process.env.ADAPTER}` : ""}.md`, import.meta.url), [
+      "# One full exchange, both ways", "", "**Simulation:** the partner is our own stand-in, on a simulated clock. Each line is a new worker's look at the record.", "",
+      "## We ask", "", "| Pakistan time | What | Our record | A2A task | At the partner |", "| --- | --- | --- | --- | --- |", ...out, "",
+      "## They ask", "", `A2A task \`${id}\`, answered: \`${JSON.stringify(got.artifacts[0].parts[0].data)}\``, "", "The intake log's line:", "", "```json", JSON.stringify(row, null, 1), "```", ""].join("\n"));
+  });
   it("a question that fails every time ends as failed, and an operator is told", async () => {
     const w = await partnerWorld(), theirs = caller(w, w.bearer[SB]!.in), r = await theirs.ask(Q);
     (w.answerDeps as { sources: unknown }).sources = async () => { throw new Error("broken"); };

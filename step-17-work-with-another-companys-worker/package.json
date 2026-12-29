@@ -76,6 +76,7 @@
     "evals:recall": "RECALL_REPORT=1 vitest run test/evals/recall.test.ts",
     "role:build": "node --experimental-strip-types scripts/build-role.ts",
     "equipment:build": "node --experimental-strip-types scripts/build-equipment.ts",
+    "partner:keys": "node --experimental-strip-types scripts/partner-keys.ts",
     "judge:outputs": "node --experimental-strip-types scripts/judge-outputs.ts",
     "judge:label": "node --experimental-strip-types evals/judge/label.ts",
     "judge:run": "node --env-file-if-exists=.env --experimental-strip-types evals/judge/run.ts",

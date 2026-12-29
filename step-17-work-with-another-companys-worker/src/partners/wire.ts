@@ -19,8 +19,6 @@ import { nameOf, type PartnerDeps } from "./deps.ts";
 export type PartnerEnv = {
   TEST_SOURCES?: string; BETTER_AUTH_URL?: string;
   PARTNER_EVENTS?: { send(e: PartnerEvent): Promise<unknown> };
-  /** A secret: {"kid":"...","jwk":{...private P-256 key...}}. It signs our own card, and nothing else. */
-  AGENT_CARD_KEY?: string;
   TENANT_CLOCKS?: string;
   [k: string]: unknown;
 };
@@ -64,9 +62,10 @@ export function askedDeps(env: PartnerEnv, d: { db: TenantDb; records: Records; 
     },
   };
 }
-/** Undefined: not an A2A address, or this deployment has none (no public address, no key for the card, no queue). */
-export async function partnerRoute(req: Request, env: PartnerEnv, d: { db: TenantDb; records: Records; duties: Pick<DutyStore, "get">; now(): string; orgs: readonly string[] }): Promise<Response | undefined> {
-  if (!env.BETTER_AUTH_URL || !env.AGENT_CARD_KEY || !env.PARTNER_EVENTS) return undefined;
-  const a = askedDeps(env, d), cardKey = JSON.parse(env.AGENT_CARD_KEY) as { kid: string; jwk: Record<string, unknown> };
+/** `cardKey` is a secret the Worker's own wiring reads: {"kid":"...","jwk":{a private P-256 key}}. It signs our own card, and nothing else.
+ *  Undefined: not an A2A address, or this deployment has none (no public address, no key for the card, no queue). */
+export async function partnerRoute(req: Request, env: PartnerEnv, d: { db: TenantDb; records: Records; duties: Pick<DutyStore, "get">; now(): string; orgs: readonly string[]; cardKey: string | undefined }): Promise<Response | undefined> {
+  if (!env.BETTER_AUTH_URL || !d.cardKey || !env.PARTNER_EVENTS) return undefined;
+  const a = askedDeps(env, d), cardKey = JSON.parse(d.cardKey) as { kid: string; jwk: Record<string, unknown> };
   return serveA2A(req, { url: new URL(env.BETTER_AUTH_URL).origin, cardKey, version: JOB.manifest.version, callerOf: callerBy(env, d.db, d.orgs), ask: (c, q) => askedByPartner(a, c, q), look: (c, id) => askedAgain(a, c, id) });
 }

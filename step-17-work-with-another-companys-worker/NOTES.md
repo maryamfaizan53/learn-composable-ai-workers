@@ -18,3 +18,99 @@ Every row marked **Claude, provisional** is waiting for me: I asked to go on wit
 | A card that changes | follow the new one; stop and tell a person | Stop. The key and the address are in the partner's file, and only a person changes them | A thief would also say "we moved" | Claude, provisional |
 
 What would change my mind about the first row: TO WRITE (mine).
+
+### Claude's challenge to these choices
+
+Questions for me, not answers.
+
+- "Planned" tells Metro Flour that a payment run exists. Would Nadia mind if a supplier knew that two days early?
+- The card's key is pinned. When Metro Flour changes it on a Friday night, who puts in the new one, and who tells them we stopped asking?
+- The worker asks for a later date by itself. Would Nadia rather make that call herself with an old supplier?
+- Twenty questions in one night all wake the worker. After how many should it stop, and should the agent hear why?
+
+## What was built
+
+- **The partner contract**, `src/contracts/partner.ts`, with one file for each company in `partners/`. A file that names an unknown data class, no key, or no company stops the build.
+- **We ask**, `src/partners/ask.ts` and `a2a/client.ts`. The run asks `authorize`, the door writes the question on the record, and the card is checked against the key in the file. Only then does anything leave. The partner's free text is never read. Its date and amount are, and they must be the ones we asked about.
+- **They ask**, `src/partners/a2a/serve.ts`. The key names the partner and the company. The question goes on a queue and through event intake, and a duty with no model answers it from the books.
+- **The answer waits on the record**, so any later wake can finish it. When the partner asks for a confirmation, it becomes an item in Nadia's inbox, and her approval goes out on the same A2A task.
+- **What may leave** is checked field by field, whoever asks.
+- **Our own signed card**, an example: [`evals/reports/agent-card.json`](evals/reports/agent-card.json), signed with a key made for the test.
+
+**Who ran the partner:** Claude's own stand-in, `partner/`. No classmate and no supplier took part.
+
+## One exchange, both ways (simulation)
+
+### We ask
+
+| Pakistan time | What | Our record | A2A task | At the partner |
+| --- | --- | --- | --- | --- |
+| 2027-03-03 08:45 | the tick asks for Monday 8 March | asks-us | 8b83bae4-929c-446b-929b-60107ca21017 | input |
+| 2027-03-03 18:00 | a new worker's tick: it still waits for Nadia | asks-us | 8b83bae4-929c-446b-929b-60107ca21017 | input |
+| 2027-03-04 08:00 | Nadia's yes goes out on the same task | agreed | 8b83bae4-929c-446b-929b-60107ca21017 | completed |
+
+### They ask
+
+A2A task `3363ac4e-eb79-41cf-8996-adb922257467`, answered: `{"invoice":"MF-2291","amount_pkr":84000,"due":"2027-03-05","state":"being-decided"}`
+
+The intake log's line:
+
+```json
+{
+ "id": "in-c3daae0d-b3cf-44bb-946e-123ab69e947d",
+ "intake_key": "answer-supplier-payment-status/partner/metro-flour:f9024b57-e53f-46fb-8001-0ee1e2cb1e10",
+ "source": "partner",
+ "event_id": "metro-flour:f9024b57-e53f-46fb-8001-0ee1e2cb1e10",
+ "type": "partner-message",
+ "duty": "answer-supplier-payment-status",
+ "sender": {
+  "id": "metro-flour",
+  "verified_by": "partner-credential"
+ },
+ "occurred_at": "2027-03-04T03:00:00.000Z",
+ "received_at": "2027-03-04T03:00:00.000Z",
+ "decision": "new",
+ "duplicate_of": null,
+ "detail": null
+}
+```
+
+## The two drills, simulated
+
+**On staging: still to do**, with me.
+
+| Drill | What happened |
+| --- | --- |
+| Sleep (PT03) | Asked at 08:45, and the partner wanted a confirmation. Every later tick was a new worker with an empty memory. Nadia said yes at 08:00 the next day, and the same task was completed |
+| Card change (PT05) | A card signed with another key, and one at another address, were not called. The owner got one line |
+
+## Found while building
+
+- **An approval was refused the next morning** because the day's bank rows hadn't arrived. That is the older rule about late bank feeds, and it is right. The item says so, and she can approve once they are in.
+- **The partner's claim came back** after Nadia had already chosen another option. The worker now leaves a revision alone once she has decided on it.
+- **Two questions at the same moment** could both pass the day's cap. The count and the new row are now one locked step.
+- **The card's signing key was read in the wrong file.** The architecture check caught it. Only the Worker's own wiring reads a secret.
+
+## Before this can go live
+
+1. `npm run partner:keys -- standin sunrise-bakery metro-flour <a file outside this repo>` makes the keys and puts the partner's public key into the partner file. Until then no card passes, on purpose.
+2. `npm run partner:keys -- ours <file>` makes the key for our own card, the secret `AGENT_CARD_KEY`.
+3. The principals are saved again, because they name the new keys (`npm run identity:seed`).
+4. Nadia confirms the new duty `answer-supplier-payment-status`, and a new version of `watch-bills`. A version stored before this step doesn't let the worker ask a partner.
+
+## Proofs (Claude ran these on 29 December 2026)
+
+PROOFS
+
+**Not proven yet**
+
+- Nothing is deployed: no queue, no live URL, no staging drill and no Neon branch `bricks-step-17`.
+- The partner never was a stranger's agent. Both sides use the same A2A library, so a difference between two libraries hasn't been seen.
+- Nobody has signed contract 1.5.0.
+- **Full suite: still to come,** in one run after the last step.
+
+## Reflection
+
+What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+
+My hours: **TO WRITE**

@@ -813,7 +813,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
     if (url.pathname === CARD_PATH || url.pathname === A2A_PATH) {
       const db = pools.track(neonTenantDb(env.DATABASE_URL));
       const orgs = servedBy(env as never);
-      return (await partnerRoute(req, env as never, { db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date().toISOString(), orgs })) ?? new Response("Not found", { status: 404 });
+      return (await partnerRoute(req, env as never, { db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date().toISOString(), orgs, cardKey: (env as { AGENT_CARD_KEY?: string }).AGENT_CARD_KEY })) ?? new Response("Not found", { status: 404 });
     }
     // Step 14 (ambient): the accountant opens the month's workbook and says whether it is right.
     if (url.pathname.startsWith("/close/")) {

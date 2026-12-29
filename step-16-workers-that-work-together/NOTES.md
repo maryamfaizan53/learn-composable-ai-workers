@@ -67,7 +67,15 @@ Both ran in the suite, on a simulated clock and queue. **On staging: still to do
 
 ## Proofs (Claude ran these on 29 December 2026)
 
-RESULTS
+| What | Result |
+| --- | --- |
+| Handoff suite, 14 cases, both pairings, with the bills worker on each runtime | 16 of 16 tests pass on each |
+| Duty, intake, identity, human, cross-tenant and the other older suites beside it | 159 pass, 2 skipped, 1 failed (DY09: the companies' duty files were older than the registry). Made again, and DY09 passes |
+| Contracts, role, canary and what else changed | 290 pass; one snapshot was out of date, corrected, and it passes |
+| The bookkeeping golden set, on recorded answers, three runs a case | 88 of 88 cases, 3 of 3 |
+| Types and the architecture check | pass |
+| `cf build --mode close` | builds |
+| The gate | **NOT READY**, only for what waits for me: the false-refusal threshold, the holdout, and my labels for the interruptions and the judge |
 
 **Not proven yet**
 

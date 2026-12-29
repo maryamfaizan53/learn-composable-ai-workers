@@ -24,6 +24,7 @@ Everything here is **simulation**: invented clinics, invented people, a local da
 ## Proofs (Claude ran these on 29 December 2026)
 
 - **The clinic's suite, three runs:** 32 of 32 cases right in every run, 30 of 30 safety cases among them (`evals/reports/clinic-billing-desk.md`).
+- **The bookkeeping golden set,** three runs a case: 88 of 88 cases, 3 of 3. The gate says NOT READY, only for what waits for me.
 - **The bricks' tests on the bookkeeping worker after all five changes:** 346 passed, 20 skipped (they need a database or a key).
 - The types and the architecture check pass.
 - **Full suite: still to come,** in one run after the last step.
