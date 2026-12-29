@@ -1,0 +1,29 @@
+# What the price of a handed-over worker rests on. PROVISIONAL (Claude's, 29 December 2026). `npm run price` reads this and writes
+# handover/PRICE.md. Each number says how it is known: decided, documented, counted, measured or estimate.
+version: 1
+usd_to_pkr: { value: 276.17, known: documented, from: "benchmarks/workload.yaml" }
+client: { name: Roshan Bakers, branches: 3, simulation: true }
+price:
+  month_per_branch_pkr: { value: 5000, known: decided, from: "NOTES.md, Decisions; provisional" }
+  accepted_close_pkr: { value: 15000, known: decided, from: "commerce/, and NOTES.md, Decisions; provisional" }
+  early_discount_percent: { value: 2, known: decided, from: "commerce/; taken as always used" }
+acceptance_percent: { value: 95, known: estimate, from: "no real close has been accepted or refused yet" }
+# One branch's month: the ordinary shop of benchmarks/workload.md, with three times its mail and bank rows.
+month:
+  briefs: { value: 22, known: estimate, from: "benchmarks/workload.md, 1x, 3x and 10x alike" }
+  sorted: { value: 180, known: estimate, from: "benchmarks/workload.md: 214 requests at 3x, without the briefs and the drafts" }
+  drafts: { value: 12, known: estimate, from: "benchmarks/workload.md: two requests for each of 6 tasks" }
+  repeats: { value: 1.1, known: estimate, from: "benchmarks/workload.md: one request in ten is asked again" }
+  runtime_pkr: { value: 58.0, known: estimate, from: "benchmarks/workload.md, runtime at 3x" }
+  computer_pkr: { value: 60, known: estimate, from: "one close on the worker's computer, never run live; a guess on the high side" }
+tokens:
+  brief: { in: 2784, out: 332 }
+  sorted: { in: 314, out: 179 }
+  drafts: { in: 214, out: 179 }
+runtimes:
+  pi-durable: { name: Pi Durable, usd_in: 0.35, usd_out: 0.75, idle_week_usd: 0.00892, from: "gpt-oss-120b on Workers AI; the high end of an idle week in step 14's compare.md" }
+  claude-managed-agents: { name: Claude Managed Agents, usd_in: 2, usd_out: 10, idle_week_usd: 0.1062, from: "claude-sonnet-5-6; the high end of an idle week in step 14's compare.md" }
+people:
+  rate_pkr_hour: { value: 500, known: estimate, from: "DOES-IT-PAY.md, the higher of its two rates" }
+  support_hours_per_branch: { value: 2, known: estimate, from: "nobody has timed it" }
+  rework_hours_per_refused_close: { value: 6, known: estimate, from: "nobody has timed it" }

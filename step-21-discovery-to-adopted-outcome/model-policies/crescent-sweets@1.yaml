@@ -1,0 +1,11 @@
+# Which model provider may see which kind of Crescent Sweets' data. PROVISIONAL (Claude's, 29 December 2026): the owner decides.
+# This company brought its own Groq key, so its figures may go there too. Its owner's private calendar goes to no model at all.
+schema: 1
+org: crescent-sweets
+version: 1
+providers:
+  balances: [workers-ai, groq-gateway]
+  bills: [workers-ai, groq-gateway]
+  messages: [workers-ai, groq-gateway]
+  private-calendar: []
+  customer-names: [workers-ai]

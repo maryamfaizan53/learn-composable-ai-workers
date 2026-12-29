@@ -1,0 +1,20 @@
+# Whom the worker may reach at the pilot company, Indus (rehearsal). Synthetic people. PROVISIONAL (Claude's, 29 December 2026).
+version: 1
+org: indus-pilot
+people:
+  - user_id: u-indus-finance
+    name: Finance director
+    role: owner
+    consent: { at: 2027-02-22, how: "switched messages on in the app, signed in" }
+    intents: [INFORM, COLLECT, AUTHORIZE, ESCALATE, RESULT]
+    channels:
+      - { channel: email, may_hold: [notice, task-summary] }
+    time_zone: Asia/Karachi
+    interruption: { version: 1, quiet_hours: { from: "22:00", to: "07:00" }, max_a_day: 5, breaks_quiet_hours: deadline-inside }
+    approves:
+      - { up_to_pkr: 100000, proof: signed-in }
+      - { up_to_pkr: 500000, proof: passkey }
+ladder: [u-indus-finance]
+remind_after_minutes: 30
+next_person_after_minutes: 60
+link_minutes: 60

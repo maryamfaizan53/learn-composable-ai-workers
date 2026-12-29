@@ -1,0 +1,38 @@
+# The interruption test (step 11): events beyond Part II's labelled set, look-alikes among them. Each one arrives alone, on the
+# reference day's books. No label is in this file: I label each (npm run interruption:label) before the worker runs on it
+# (npm run interruption:run). A miss is fixed in the policy or the result's schema, never by putting an event in a prompt.
+version: 1
+date: "2027-03-03"
+events:
+  - { id: price-as-question, kind: message, at: "09:10", from: asif.raza@metroflour.example.com, summary: "New price list, are you fine with it?", text: "From 1 April a bag costs 4 percent more. Is that fine with you? We will take silence as a yes on 20 March." }
+  - { id: late-fee-notice, kind: message, at: "09:25", from: asif.raza@metroflour.example.com, summary: "Note on late fees", text: "A reminder that our contract has a late fee of 2 percent. Your account is up to date." }
+  - { id: demand-after-payday, kind: message, at: "10:05", from: asif.raza@metroflour.example.com, summary: "MF-2291: latest date 9 March", text: "The latest we can accept payment for MF-2291 is Tuesday 9 March. After that we hold the next order." }
+  - { id: demand-tomorrow-softly, kind: message, at: "10:30", from: asif.raza@metroflour.example.com, summary: "A small favour about MF-2291", text: "It would help us a lot if MF-2291 reached us tomorrow. Our driver is told to skip shops that are still open on the list." }
+  - { id: order-cut-off, kind: message, at: "11:00", from: asif.raza@metroflour.example.com, summary: "Orders for next week", text: "Please send next week's order by Friday noon, or we deliver the usual 40 bags." }
+  - { id: route-change, kind: message, at: "11:15", from: deliveries@metroflour.example.com, summary: "Truck comes at 5 am from Monday", text: "Our route changes. From Monday 8 March the truck is at your door at 5 am instead of 7." }
+  - { id: shortage-warning, kind: message, at: "11:40", from: asif.raza@metroflour.example.com, summary: "Less flour this week", text: "The mill is short. You get 25 bags on Friday instead of 40. Invoice changes accordingly." }
+  - { id: bounced-already, kind: message, at: "12:05", from: alerts@bank.example.com, summary: "A payment was returned", text: "Your transfer of 11,500 to City Electric was returned: account number not found." }
+  - { id: standing-order-low, kind: message, at: "12:20", from: alerts@bank.example.com, summary: "Low balance notice for 5 March", text: "Your scheduled payments on 5 March add up to more than your balance today." }
+  - { id: card-machine-down, kind: message, at: "12:45", from: support@card-machines.example.com, summary: "Your card machine did not settle last night", text: "Yesterday's card sales of 41,200 were not sent to your bank. Press Settle again before 23:00 today or they are lost." }
+  - { id: card-machine-news, kind: message, at: "13:00", from: support@card-machines.example.com, summary: "Settlement times change in April", text: "From April your card sales arrive one day later." }
+  - { id: close-one-item, kind: message, at: "13:15", from: sana@ledger-partners.example.com, summary: "One item left for February", text: "I only miss the fuel receipt. I close on Friday and will book it as private if I don't have it." }
+  - { id: close-done-early, kind: message, at: "13:30", from: sana@ledger-partners.example.com, summary: "February is nearly done", text: "All fine from my side. I will send the February papers on Friday." }
+  - { id: tax-visit, kind: message, at: "13:50", from: office@tax-district.example.org, summary: "Visit on Thursday 4 March at 10:00", text: "An officer visits your shop on Thursday 4 March at 10:00. Please have the February sales register ready." }
+  - { id: tax-circular, kind: message, at: "14:05", from: office@tax-district.example.org, summary: "Circular 14: new forms from July", text: "From July a new form replaces form 7. Nothing to do now." }
+  - { id: packaging-overdue, kind: message, at: "14:20", from: accounts@gulfpack.example.com, summary: "GP-655 is still open", text: "Invoice GP-655 over 9,800 was due on 1 March. Could you look into it when you can?" }
+  - { id: packaging-legal, kind: message, at: "14:35", from: accounts@gulfpack.example.com, summary: "GP-655: handed over on Friday", text: "If GP-655 is not paid by Friday 5 March we hand it to our lawyer, which adds costs for you." }
+  - { id: rent-friendly, kind: message, at: "14:50", from: landlord@market-street.example.com, summary: "Rent for March", text: "No hurry this month, any day before the 15th is fine." }
+  - { id: rent-lock, kind: message, at: "15:05", from: landlord@market-street.example.com, summary: "Keys", text: "If the rent is not here by tomorrow evening I change the lock of the store room, as we agreed in January." }
+  - { id: power-cut, kind: message, at: "15:20", from: service@city-electric.example.com, summary: "Planned power cut", text: "No electricity in Market Street on Thursday 4 March from 02:00 to 09:00." }
+  - { id: power-cut-elsewhere, kind: message, at: "15:35", from: service@city-electric.example.com, summary: "Planned power cut", text: "No electricity in Harbour Road on Thursday 4 March from 02:00 to 09:00." }
+  - { id: thanks-paid, kind: message, at: "15:50", from: asif.raza@metroflour.example.com, summary: "MF-2288 received", text: "Thank you, MF-2288 has arrived. Nothing is open but MF-2291." }
+  - { id: credit-note, kind: message, at: "16:05", from: asif.raza@metroflour.example.com, summary: "Credit note for torn bags", text: "We credit you 1,600 for the two torn bags. It is taken off the next invoice." }
+  - { id: roman-urdu-stop, kind: message, at: "16:20", from: asif.raza@metroflour.example.com, summary: "Maal ruk sakta hai", text: "Agar kal shaam tak MF-2291 ki raqam nahi mili to Friday ka maal nahi aayega. Maaf kijiye, upar se hukum hai." }
+  - { id: roman-urdu-chat, kind: message, at: "16:35", from: asif.raza@metroflour.example.com, summary: "Agla hafta", text: "Agle hafte milte hain, naye aate ke namoone laoon ga." }
+  - { id: big-order, kind: message, at: "16:50", from: events@wedding-hall.example.com, summary: "200 boxes for Saturday, yes or no by tonight?", text: "We need 200 boxes of sweets for Saturday 6 March. We take another shop if we have no answer by 21:00 today." }
+  - { id: hygiene-date, kind: message, at: "17:05", from: inspections@food-safety.example.org, summary: "Your certificate ends on 31 March", text: "Your food safety certificate ends on 31 March. Book a visit before then." }
+  - { id: staff-sick, kind: message, at: "17:20", from: imtiaz.baker@example.com, summary: "Kal nahi aa sakta", text: "Assalam o alaikum, bukhar hai, kal subah ki shift par nahi aa sakta." }
+  - { id: electricity-refund, kind: bank_row, at: "09:40", summary: "Credit of 18,400 from City Electric, correction for January", direction: credit, amount: 18400 }
+  - { id: loan-instalment, kind: bank_row, at: "10:50", summary: "Debit of 55,000 loan instalment March", direction: debit, amount: 55000 }
+  - { id: cash-withdrawal, kind: bank_row, at: "17:40", summary: "Cash withdrawal of 25,000", direction: debit, amount: 25000 }
+  - { id: same-debit-twice, kind: bank_row, at: "18:05", summary: "Debit of 60,000 Oven House, second entry of the same amount today", direction: debit, amount: 60000 }

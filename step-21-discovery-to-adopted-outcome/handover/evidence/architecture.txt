@@ -1,0 +1,51 @@
+$ bash scripts/check-architecture.sh
+The two rails (a line fails the check), then what is only reported
+Runtime imports outside src/runtime/: 0
+Model calls outside src/models/: 0
+Pi helper imports beside them (not counted): 0
+Cloudflare connector and browser libraries (not counted): 4
+  src/browser/session.ts:4:import { Browser, browserRun, DurableBrowserSessionStore, type BrowserBinding } from "agents/browser";
+  src/browser/runner.ts:4:import type { BrowserBinding } from "agents/browser";
+  src/worker/index.ts:69:import { createMcpHandler } from "agents/mcp/server";
+  sources/src/index.ts:3:import { createMcpHandler } from "agents/mcp/server";
+Rule 3, tables written by a channel itself: 2
+  src/channels/whatsapp/links.ts:57:        q(`INSERT INTO whatsapp_link_codes (code_hash, company_id, user_id, expires_at) VALUES ($1, current_setting('app.company_id', true), $2, $3)`,
+  src/channels/whatsapp/links.ts:73:      await db.withTenant(ctx.companyId, (q) => q(`DELETE FROM whatsapp_links WHERE user_id = $1`, [userId]));
+Rule 4, udhaar posted without authorize(): 2
+  src/records/dsor/book-door.ts:162:        const r = await port.postMovement(ctx, { key: p.messageId, customerId, kind: p.kind, amount: p.amount, currency: "PKR", at: now().toISOString() });
+  src/records/dsor/book-door.ts:218:          const r = await port.postMovement(ctx, { key: `opening:${batchId}:${i}`, customerId, kind: "udhaar", amount: row.amount, currency: "PKR", at });
+Rule 5, runtime imports in duties: 0
+Allowed calls, channels that call past event intake: 28
+  src/channels/owner-chat.ts:14:import { inProcess, type LocalTool } from "../tools/in-process.ts";
+  src/channels/entry-count.ts:10:import { inProcess } from "../tools/in-process.ts";
+  src/api/v1.ts:5:import { Refused, type Door } from "../records/dsor/book-door.ts";
+  src/api/v1.ts:6:import { ConfirmInput, ProposeInput } from "../tools/book.ts";
+  src/inbox/actions.ts:6:import { confirm, requestChange } from "../duties/duties.ts";
+  src/inbox/actions.ts:9:import { approve, takeBack } from "../records/dsor/policy/approve.ts";
+  src/inbox/actions.ts:10:import { actionsOf } from "../records/dsor/policy/carry-on.ts";
+  src/inbox/wire.ts:6:import { createNeonRecords } from "../records/ssor/business.ts";
+  src/inbox/wire.ts:7:import { createNeonDutyStore } from "../duties/store.ts";
+  src/inbox/wire.ts:17:import { ownAll, policyFor } from "../records/dsor/policy/wire.ts";
+  src/inbox/wire.ts:18:import { browserClient, type RunnerNamespace } from "../browser/client.ts";
+  src/inbox/inbox.ts:10:import { show } from "../records/dsor/policy/approve.ts";
+  src/inbox/inbox.ts:12:import { actionsOf, approvalsOf } from "../records/dsor/policy/carry-on.ts";
+  src/inbox/approval-page.ts:10:import { approve, show } from "../records/dsor/policy/approve.ts";
+  src/inbox/evidence.ts:5:import { canonical } from "../records/dsor/policy/hash.ts";
+  src/inbox/people-wire.ts:5:import { createNeonDutyStore } from "../duties/store.ts";
+  src/inbox/people-wire.ts:11:import { emailChannel } from "../records/dsor/vendors/email-channel.ts";
+  src/inbox/people-wire.ts:12:import { WhatsAppRefused } from "../records/dsor/vendors/whatsapp.ts";
+  src/inbox/people-wire.ts:15:import { createNeonRecords } from "../records/ssor/business.ts";
+  src/inbox/gateway.ts:9:import { act, command, type Ended, type Go } from "../records/dsor/door.ts";
+  src/inbox/gateway.ts:10:import { createNeonDoorLog } from "../records/dsor/log.ts";
+  src/inbox/gateway.ts:11:import { createNeonKsor } from "../records/ksor/ksor.ts";
+  src/inbox/gateway.ts:12:import { BY_WORKER } from "../records/made-by.ts";
+  src/inbox/gateway.ts:14:import { sha256 } from "../records/dsor/policy/hash.ts";
+  src/inbox/passkeys.ts:6:import { sha256 } from "../records/dsor/policy/hash.ts";
+  src/mcp/server.ts:17:import { DASHBOARD_URI, REVIEW_URI, type BookEnv } from "../tools/book.ts";
+  src/mcp/server.ts:19:import { INBOX_URI, type InboxEnv } from "../tools/inbox.ts";
+  src/mcp/server.ts:21:import { exposeOverMcp } from "../tools/mcp.ts";
+Rule 6, test sources named in production's config: 0
+Rule 6, stand-in portals not marked as simulation: 0
+
+Architecture check passed: only src/records/ opens the database or calls a vendor, no runtime or tool has a way out of its own, only src/models/ talks to a model, only src/records/ writes tasks, only src/duties/ writes duties, only src/intake/event-keys.ts touches event_keys, only src/memory/ writes corrections, only src/identity/ spends and sends email as the worker, only src/records/dsor/policy/ approves and acts, only src/browser/session.ts opens a browser, only src/computer/machine.ts runs a computer, only src/switch/ sets providers, keys and routes, no module but the port knows a route's models, only src/allowance/ counts checks, only scripts export or restore a company, screens set text only, only src/results/parse.ts reads a model's raw words, src/money/ is pure.
+exit 0

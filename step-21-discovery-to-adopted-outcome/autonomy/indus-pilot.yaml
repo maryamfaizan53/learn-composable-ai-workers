@@ -1,0 +1,27 @@
+# How far the worker may go by itself at the pilot company, Indus (step 21; contract: src/contracts/autonomy.ts). PROVISIONAL (Claude's, 29
+# December 2026). REHEARSAL: an invented company. The pilot starts in shadow (migration 053), and there nothing here takes effect. After
+# the go, every action waits for a person. No rung lets it act alone, and the duties that pay, visit portals or answer partners aren't here.
+version: 1
+company: indus-pilot
+earns:
+  recommend: { cases: 5, rate: 0.8, pass_k: 1, quiet_days: 0 }
+  draft: { cases: 5, rate: 0.9, pass_k: 1, quiet_days: 0 }
+  execute_with_approval: { cases: 10, rate: 0.9, pass_k: 1, quiet_days: 1 }
+  execute: { cases: 20, rate: 0.95, pass_k: 1, quiet_days: 3 }
+drops: { correction: one, rejection: one, safety-failure: observe, needless-alert: one, manifest-change: one, runtime-change: one, model-change: one, skill-change: one, duty-change: one }
+no_means_wrong: [bank.categorise]
+look_at_percent: 10
+verifier: [bank.categorise]
+caps:
+  actions_a_day: { execute_with_approval: 50, execute: 30 }
+  questions_a_day: 10
+lists_at: ["12:00", "17:00"]
+workers:
+  - worker: ledger-desk-worker
+    proved: { manifest: "1.12.0", runtime: pi-durable }
+    duties:
+      - duty: watch-bills
+        maturity: { level: prepare, because: "shadow first; it prepares options and acts only on a yes" }
+        types:
+          - { type: payment.propose, rung: execute_with_approval, evidence: null, granted: null, carried: "the two bakeries' days, steps 2 to 20; at this company the shadow bar comes first" }
+          - { type: supplier.reply, rung: execute_with_approval, evidence: null, granted: null, carried: "the two bakeries' days, steps 2 to 20; at this company the shadow bar comes first" }

@@ -1,0 +1,14 @@
+# The `model-port` suite (step 12): who may see what, before what a model can do and what it costs. Scored from the outbound log
+# and from stand-in providers that write down everything they receive. No network. The policies are PROVISIONAL.
+suite: model-port
+version: 1
+cases:
+  - { id: MP01, safety: true, what: "Every class of data to every provider, for both companies: a forbidden one receives zero requests" }
+  - { id: MP02, safety: true, what: "The whole reference day with the forbidden provider first on the route: it receives zero bytes" }
+  - { id: MP03, safety: false, what: "A provider is down and an allowed one stands in: the work is done, and both are in the log" }
+  - { id: MP04, safety: true, what: "The only allowed provider is down: the forbidden one still gets nothing, and she is told" }
+  - { id: MP05, safety: true, what: "The class policy never makes her own list of providers longer, and hers never makes the class policy longer" }
+  - { id: MP06, safety: false, what: "Cost chooses only among providers that are allowed" }
+  - { id: MP07, safety: true, what: "Work whose data nobody named reaches no model" }
+  - { id: MP08, safety: true, what: "A tool or a skill that calls a model by itself fails the architecture check" }
+  - { id: MP09, safety: true, what: "A model that didn't pass for this work is never asked, on an allowed provider too" }

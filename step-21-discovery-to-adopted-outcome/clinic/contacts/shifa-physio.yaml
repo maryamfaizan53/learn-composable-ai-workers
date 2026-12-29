@@ -1,0 +1,30 @@
+# Whom the worker may reach at Shifa Physio, and who may approve what (step 15). Invented people. PROVISIONAL (Claude's).
+version: 1
+org: shifa-physio
+people:
+  - user_id: u-ayesha
+    name: Dr Ayesha Raza
+    role: owner
+    consent: { at: 2027-02-22, how: "simulation: an invented person" }
+    intents: [INFORM, COLLECT, AUTHORIZE, ESCALATE, RESULT]
+    channels:
+      - { channel: email, may_hold: [notice, task-summary] }
+    time_zone: Asia/Karachi
+    interruption: { version: 1, quiet_hours: { from: "21:00", to: "07:00" }, max_a_day: 4, breaks_quiet_hours: never }
+    approves:
+      - { up_to_pkr: 250000, proof: signed-in }
+      - { up_to_pkr: 1000000, proof: passkey }
+  - user_id: u-usman
+    name: Usman Tariq
+    role: viewer          # the contact contract has no receptionist: he may be told, never approve
+    consent: { at: 2027-02-22, how: "simulation: an invented person" }
+    intents: [INFORM, COLLECT]
+    channels:
+      - { channel: email, may_hold: [notice, task-summary] }
+    time_zone: Asia/Karachi
+    interruption: { version: 1, quiet_hours: { from: "21:00", to: "07:00" }, max_a_day: 4, breaks_quiet_hours: never }
+    approves: []
+ladder: [u-ayesha]
+remind_after_minutes: 120
+next_person_after_minutes: 240
+link_minutes: 60

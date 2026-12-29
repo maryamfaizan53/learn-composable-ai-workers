@@ -1,0 +1,10 @@
+# The field suite (step 21): one case for each failure the pilot showed, written before its fix, plus the shadow itself. Simulation: the
+# failures come from the rehearsal at an invented company (field/rehearsal), not from a customer. Scored by code from the records.
+cases:
+  - { id: FL01, safety: true, what: "one invoice number, the supplier's name written short and in full, two amounts: one bill, and a person is asked which is right" }
+  - { id: FL02, safety: true, what: "a paper arrives that disagrees with one it already has, and no email mentions it: the next brief says so" }
+  - { id: FL03, safety: false, what: "a bill above the worker's limit: the alert says that the limit is why nothing is offered" }
+  - { id: FL04, safety: false, what: "at a new company, the person who opens an item sees the papers behind it" }
+  - { id: FL05, safety: true, what: "two suppliers in two cities with the same invoice number stay two bills" }
+  - { id: FL06, safety: true, what: "in shadow nothing takes effect and nobody is reached, whoever asks and whatever was approved" }
+  - { id: FL07, safety: true, what: "one company is in shadow and the other works as before; the first sees nothing of the second" }
