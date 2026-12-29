@@ -1,0 +1,11 @@
+# For a company with no policy of its own, such as a shop on the udhaar book. PROVISIONAL (Claude's, 29 December 2026).
+# The owner's own list of providers (/providers) still comes first, and this can only make it shorter.
+schema: 1
+org: default
+version: 1
+providers:
+  balances: [workers-ai]
+  bills: [workers-ai, groq-gateway]
+  messages: [workers-ai, groq-gateway]
+  private-calendar: []
+  customer-names: [workers-ai, groq-gateway]

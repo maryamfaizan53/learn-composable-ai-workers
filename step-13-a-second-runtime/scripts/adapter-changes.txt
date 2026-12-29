@@ -1,0 +1,5 @@
+# What step 13 may change, beside the papers of the step. Read by scripts/check-adapter-diff.sh.
+scripts/check-adapter-diff.sh # the check itself
+scripts/adapter-changes.txt # this list
+package.json # the runtime's package, pinned, and the commands of this step
+package-lock.json # the same package
