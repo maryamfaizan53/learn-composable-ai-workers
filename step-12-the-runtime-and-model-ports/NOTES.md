@@ -86,4 +86,8 @@ Questions for me, not answers.
 
 ## Reflection
 
-What I learned, what was hard and how I got past it, what I will learn next on my own: **TO WRITE**
+Written on 30 December 2026, after the build, with Claude's list of ideas in front of me. My words, as I sent them.
+
+> * Learned: Sona runtime ka kaam hai, lekin kis kaam ka intezar ho raha hai ye record mein rehna chahiye. Runtime badal sakta hai, task ka record nahi.
+> * Hard: Provider unavailable hone par urgent email chup chaap agli subah tak ruk gayi thi. Pehli problem fix karne ke baad ek aur hidden case samne aaya.
+> * Next: Adapter pattern aur Durable Object alarms ko samajhna hai.
