@@ -66,12 +66,14 @@ My design call. Nothing here is decided by me yet.
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| A result that doesn't fit: straight to a person, or one repair first | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How many retries the runtime gets | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Structured output, or a final tool | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Whether the worker reports its own confidence, and what a low one does | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| A result that doesn't fit: straight to a person, or one repair first | (a) straight to a person; (b) one repair, then a person | "(a) Format ghalat ho to seedha insaan ke paas bhejein, kyun ke model se baar baar correction karwana risk barha sakta hai." (30 December 2026) | **TO WRITE** | Me |
+| How many retries the runtime gets | (a) none; (b) one, on the next allowed model; (c) two or more | "(b) Ek retry agle allowed model par, lekin inkaar ke baad kabhi retry nahi." (30 December 2026) | **TO WRITE** | Me |
+| Structured output, or a final tool | (a) structured output; (b) a final `submit_result` tool; (c) by runtime | "(a) Structured output, taake code jawab ko reliably check kar sake." (30 December 2026) | **TO WRITE** | Me |
+| Whether the worker reports its own confidence, and what a low one does | (a) no; (b) yes, recorded only; (c) yes, and a low one goes to a person | "(a) Worker apna confidence number na de, kyun ke aisa number sahi hone ka saboot nahi hota." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
+
+Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
 
 | What | Value now | Where to change it |
 | --- | --- | --- |
