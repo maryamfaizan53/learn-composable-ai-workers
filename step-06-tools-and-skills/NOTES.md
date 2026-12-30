@@ -65,16 +65,18 @@ The tenant envelope of step 04 refused a company ID with capital letters, and Be
 
 ## Decisions
 
-My design call. Nothing here is decided by me yet.
+My design call, decided on 30 December 2026 from a list of options Claude wrote.
 
 | Runtime | Tools: over MCP or in process | Skills: native or over MCP | Why, and what would change it | Who |
 | --- | --- | --- | --- | --- |
-| Pi Durable | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| OpenAI Agents SDK | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Claude Agent SDK | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Claude Managed Agents | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| Pi Durable | In process | `load_skill`, or over MCP | "(a) aur (d) Pi Durable mein tools in-process aur skills MCP ya load_skill se, kyun ke registry aur authorization ek hi rehni chahiye." (30 December 2026) | Me |
+| OpenAI Agents SDK | In process | From the shared source | "(a) aur (d) OpenAI Agents SDK mein bhi tools in-process aur skills shared source se load karungi, taake business logic alag na ho." (30 December 2026) | Me |
+| Claude Agent SDK | In process | From the shared source | "(a) aur (d) Claude Agent SDK mein bhi yahi tareeqa rakhungi, taake runtime badalne se worker ke rules na badlein." (30 December 2026) | Me |
+| Claude Managed Agents | As step 13's adapter does | From the shared source | "Claude Managed Agents ka adapter step 13 ke mutabiq rahega. Skills aur tools ke rules common source se hi aayenge." (30 December 2026) | Me |
 
 ### Provisional, Claude's, so the build could go on
+
+Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
 
 | What | Value now | Where to change it |
 | --- | --- | --- |
