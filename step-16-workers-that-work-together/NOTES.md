@@ -75,7 +75,7 @@ Both ran in the suite, on a simulated clock and queue. **On staging: still to do
 | The bookkeeping golden set, on recorded answers, three runs a case | 88 of 88 cases, 3 of 3 |
 | Types and the architecture check | pass |
 | `cf build --mode close` | builds |
-| The gate | **NOT READY**, only for what waits for me: the false-refusal threshold, the holdout, and my labels for the interruptions and the judge |
+| The gate | **NOT READY**, only for what waits for me: the holdout, and my labels for the interruptions and the judge |
 
 **Not proven yet**
 
