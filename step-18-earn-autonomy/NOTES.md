@@ -86,7 +86,7 @@ Her signed yes left one row in the ledger: `bank.categorise`, from "act after yo
 | Changed parts: records, runtime, intake, results, contract, cross-tenant, handoff, partners, portability, authorize, triggers, memory, clinic | 448 passed, 20 skipped |
 | Contracts and role, inbox, policy, duties, identity, human contact, screens | 200 passed |
 | Golden set and red team, from recorded answers, three runs each | all 88 case sets pass |
-| `npm run evals:gate` | NOT READY, only for the parts that are mine: the threshold for false refusals, the holdout, the interruption labels, the judge labels |
+| `npm run evals:gate` | NOT READY, only for the parts that are mine: the holdout, the interruption labels, the judge labels |
 | Typecheck, architecture check, `cf build --mode staging` | pass. The main mode also builds a container image, which needs Docker; this machine has none, so that one is not proven |
 
 **Which tests ran:** the parts that changed. The full suite ran once at the end, on the code of step 21.
