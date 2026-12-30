@@ -25,11 +25,11 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | [evals/clinic.md](evals/clinic.md) | `1b790cd82f4ae1b8253c80e6c095f99a16e497f1b02ae65df8ddc196b2c09410` |
 | [evals/commerce.claude-managed-agents.md](evals/commerce.claude-managed-agents.md) | `d9f461fb0ffed91cfc81aea83a5b29b37c1c84c7e3956f073723652da6715fdb` |
 | [evals/commerce.pi-durable.md](evals/commerce.pi-durable.md) | `0a5e5eb802c0b04bf50518053902354f3cd8869da96a81c3e791aca939695537` |
-| [evals/compare.md](evals/compare.md) | `fd11c102ec981cf59831b9e3ef7ffb5c48ed22cff28570222307abe2462c7146` |
+| [evals/compare.md](evals/compare.md) | `8240a8c41cf16342eeff560f055ec65c5e5b914719a70c6995271f10506a25a2` |
 | [evals/computer.pi-durable.md](evals/computer.pi-durable.md) | `404871e95d90ad160e0b3451710f41d98fc2dbba11e096d5f3dc6d70d4cff1eb` |
 | [evals/duty.claude-managed-agents.md](evals/duty.claude-managed-agents.md) | `4f75efe4451603099559d25cbd8c91d153568444183a657f100af1c9fc3e5045` |
 | [evals/duty.pi-durable.md](evals/duty.pi-durable.md) | `861144ca399ff8f5137e90931d9e0175d2b0d72d2689fba4078e980ed57f98a8` |
-| [evals/floors.yaml](evals/floors.yaml) | `a2df1ee454710f925c389a17d12d8a890a928935ba293e5267e74d68bd40620e` |
+| [evals/floors.yaml](evals/floors.yaml) | `d10d8097f99685909184bda86c46bd9439e7095192d6c69d005af733855db6ac` |
 | [evals/golden.claude-managed-agents.md](evals/golden.claude-managed-agents.md) | `9f7ed00ed074b140509de493104674ec22fcea175749450e65eeed0143a8e82a` |
 | [evals/golden.pi-durable.md](evals/golden.pi-durable.md) | `923bb508754f77fd9d40f7fa9f293649ae8f46390e83580e396b641a203e306d` |
 | [evals/handoff.claude-managed-agents.md](evals/handoff.claude-managed-agents.md) | `d70d52f391d40c095187295da4b3adb9031f9195a22a1ec309298d5b92e7a26a` |

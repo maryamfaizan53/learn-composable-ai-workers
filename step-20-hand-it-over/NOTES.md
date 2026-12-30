@@ -74,7 +74,7 @@ Nothing changed in `src/runtime/`, and no runtime knows that there is a switch.
 | The evidence pack twice, a planted broken link, no secret and no certificate claimed in `handover/`, the price page | 8 passed |
 | The two drills | 2 passed |
 | Golden set and red team, from recorded answers, on both runtimes | 88 of 88 on each, three runs each |
-| `npm run evals:gate` | NOT READY, only for my parts: the false-refusal threshold, the holdout, the interruption labels and the judge labels |
+| `npm run evals:gate` | NOT READY, only for my parts: the holdout, the interruption labels and the judge labels |
 | Typecheck, architecture check, `cf build --mode staging`, `cf build --mode provider` | pass. The main mode also builds a container image, which needs Docker; this machine has none |
 
 **Which tests ran:** the parts that changed. The full suite ran once at the end, on step 21's code, which holds all of this step's tests.
