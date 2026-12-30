@@ -78,12 +78,14 @@ My design call. Nothing here is decided by me yet.
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| The door: a module in the Worker, or a Worker of its own | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How commands and case files are split per tool | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| What "consequential" means for my worker | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Which changes make a new revision | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| The door: a module in the Worker, or a Worker of its own | (a) a module in the Worker; (b) a Worker of its own | "(a) Door worker ke andar module rahe, kyun ke abhi alag service chalane ki zaroorat nahi." (30 December 2026) | **TO WRITE** | Me |
+| How commands and case files are split per tool | (a) one command for each action; (b) one general command | "(a) Har action ka apna command aur receipt ho, aur har task ki case file bane, taake har action ka record alag samajh aaye." (30 December 2026) | **TO WRITE** | Me |
+| What "consequential" means for my worker | (a) money only; (b) it leaves the company, is written in the books or changes what the worker is told; (c) every write | "(b) Jo kaam company se bahar jaye, books mein likha jaye ya worker ki hidayat badle, usay consequential samajhna chahiye." (30 December 2026) | **TO WRITE** | Me |
+| Which changes make a new revision | (a) every change; (b) new options, an answer to an entry or new shop rules | "(b) Nayi revision tab bane jab options, entry ka jawab ya dukaan ke rules badlein. Sirf draft badalne se revision nahi, lekin purani approval us draft par apply nahi hogi." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
+
+Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
 
 | What | Value now | Where to change it |
 | --- | --- | --- |
