@@ -51,15 +51,12 @@ One limit: a run that changes several tasks names only the first of them in its 
 | Share of ordinary runs kept | from 0 to 100 percent; errors, refusals, safety cases and runs that acted are always kept | "ok 100% rakhein" (I asked for a recommendation first). Why: "Main har run ka trace rakhna chahti hun taake koi bhi error miss na ho aur debugging asaan rahe." | "Agar future mein traces ki wajah se cost ya storage ka issue hua to low-risk runs ke liye sampling consider karungi, lekin financial runs ke traces 100% rakhungi." | Me |
 | How long each data class is kept | one number of days for each kind of run | "2,3 din", then "din brha dain". On 29 December 2026: "7 din sab runs ke liye theek hain kyun ke Cloudflare ka system is se zyada nahi rakhta" | "Abhi mere liye 7 din ka record kaafi hai. Lekin agar future mein financial audit ya kisi dispute ke liye purana record chahiye hua, to main financial traces Neon mein zyada arsay ke liye store karungi." | Me |
 | Two SLOs and their thresholds | brief on time, every run has a trace, time from event to decision, cost per company, or another | "subah ka brief waqt par" and "har run ka trace mila". For the traces, on 29 December 2026: "ek bhi run ka trace na mile TO ALERT AJAI warna trace karna mushkil hota hai". For the brief: "Morning brief agar 15 minute late ho to alert aa jana chahiye, kyun ke dukandar ko apne din ki planning ke liye waqt par brief milna zaroori hai." | Traces: "Agar future mein temporary trace delivery failures ke liye reliable retry aur recovery mechanism ho, to main alert se pehle retry ka option consider karungi." Brief: "Agar future mein dukandar ki timing ya business requirements change hoti hain, to main 15 minute ki limit bhi uske hisaab se adjust karungi." | Me |
+| Who is alerted, and where | (a) me on WhatsApp; (b) me by email; (c) both; (d) somebody else too | (a). "Sirf mujhe WhatsApp par alert aur ek log line, taake masla foran pata chale aur record bhi rahe." (30 December 2026) | **TO WRITE** | Me |
+| How long before a missing trace is an alert | (a) 5 minutes; (b) 10; (c) 30 | (b). "10 minute, taake chhoti delay par jhoota alert na aaye aur asal masla bhi zyada der chhupa na rahe." (30 December 2026) | **TO WRITE** | Me |
 
-### Provisional, Claude's, so the build could go on
+### Where the values are
 
-Not my design call until I say so. Each is one value in `src/observability/policy.ts`.
-
-| What | Value now | Why that value | To decide |
-| --- | --- | --- | --- |
-| Every run has a trace | Looked for after 10 minutes. One missing trace is an alert, which is my own choice | The store needs a little time to show a line | How many minutes to wait |
-| Who is alerted | The founder's WhatsApp number, and a log line | It is the only operator channel the worker has | Who, and on which channel |
+Both are in `src/observability/policy.ts`: 10 minutes for a missing trace, and my WhatsApp number with a log line for an alert. The build already did both, and I confirmed them on 30 December 2026.
 
 The watch now looks one minute after each wake (07:46), not ten, so that a brief which is 15 minutes late is told at once. The change is in every step from 3 on.
 
