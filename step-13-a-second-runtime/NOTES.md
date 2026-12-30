@@ -58,7 +58,7 @@ What the diff showed: the port's file stayed, but **what stands behind it had to
 - No live run. It needs an Anthropic key, a budget and an agent made with `ant apply`.
 - The stand-in service was written from the docs. The real one may behave differently.
 - No Neon branch `bricks-step-13`.
-- The gate isn't green on either adapter: it waits for my holdout, my labels of step 11 and my false-refusal limit.
+- The gate isn't green on either adapter: it waits for my holdout and my labels of step 11.
 
 ## Decisions
 
