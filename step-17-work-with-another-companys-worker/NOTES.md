@@ -106,7 +106,7 @@ The intake log's line:
 | The same suite on Claude Managed Agents | 24 of 24 tests |
 | Changed parts: handoff, duty, identity, portability, cross-tenant, intake, human, triggers, authority, records, policy, inbox, runtime | 588 passed, 22 skipped. One expected the older contract version in a row; corrected and run again: passes |
 | Golden set and red team, from recorded answers, three runs each | every case passes |
-| `npm run evals:gate` | NOT READY, only for the parts that are mine: the threshold for false refusals, the holdout, the interruption labels, the judge labels |
+| `npm run evals:gate` | NOT READY, only for the parts that are mine: the holdout, the interruption labels, the judge labels |
 | Typecheck, architecture check, `cf build --mode partner` | pass |
 
 **Which tests ran:** the parts that changed. The full suite ran once at the end, on the code of step 21.
