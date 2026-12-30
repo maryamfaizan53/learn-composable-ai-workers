@@ -84,7 +84,7 @@ The records are in [commerce-drills.md](evals/reports/commerce-drills.md). They 
 | Changed parts: case files, cross-tenant, records, intake, portability, runtime, canary, handoff, partners, results | 284 passed, 20 skipped |
 | Changed parts: interruption, identity, human contact, screens, triggers, memory, feedback, dashboard, privacy, plugin, learning | 114 passed, 3 skipped |
 | Golden set and red team, from recorded answers, on Pi Durable and on Claude Managed Agents | 88 of 88 and 88 of 88 cases, each in all 3 runs |
-| `npm run evals:gate` | NOT READY, and only for my own parts: no threshold for false refusals, the holdout, the labels for interruption and for the judge |
+| `npm run evals:gate` | NOT READY, and only for my own parts: the holdout, the labels for interruption and for the judge |
 | Typecheck, architecture check, `cf build --mode staging`, `cf build --mode provider` | pass. The main mode also builds a container image, which needs Docker; this machine has none, so that one is not proven |
 
 **Which tests ran:** the parts that changed. The full suite ran once at the end, on the code of step 21.
