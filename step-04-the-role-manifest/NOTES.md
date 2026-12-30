@@ -55,13 +55,15 @@ My design call. Nothing here is decided by me yet.
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Which fields the contract has beyond the book's example | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Which limits are in the contract and which in the manifest | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How the payroll rule is written so that code can check it | Data that code checks, or a sentence that a person judges | "Kuch rules code khud check kare, jaise payroll safety" (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| How versions are named | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How many allowed runs may be refused by mistake (`max_false_refusal`) | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| Which fields the contract has beyond the book's example | (a) the book's fields only; (b) also what code checks: never, money rules, who is asked, who signed, what changed | "(b) Contract mein permissions, mana kiye gaye kaam, paison ke rules aur approval ki zimmedari bhi honi chahiye, taake worker apni hadd na bhoolay." (30 December 2026) | **TO WRITE** | Me |
+| Which limits are in the contract and which in the manifest | (a) all in the contract; (b) all in the manifest; (c) authority and money in the contract, time and runs in the manifest | "(c) Ikhtiyar aur paison ki hadd contract mein, jabke waqt aur runs manifest mein hon, kyun ke dono ki tabdeeli ka risk alag hai." (30 December 2026) | **TO WRITE** | Me |
+| How the payroll rule is written so that code can check it | Data that code checks, or a sentence that a person judges | "Kuch rules code khud check kare, jaise payroll safety" (from my brief, 30 December 2026) Why: "Payroll rule code mein is liye ho kyun ke payday par balance payroll se kam nahi hona chahiye. Is safety rule ka faisla model ke andazay par nahi chhor sakte." (30 December 2026) | **TO WRITE** | Me |
+| How versions are named | (a) 1, 2, 3; (b) dates; (c) three numbers | "(c) Version number 1.2.0 jaisa ho, taake chhoti aur bari tabdeeli ka farq samajh aaye." (30 December 2026) | **TO WRITE** | Me |
+| How many allowed runs may be refused by mistake (`max_false_refusal`) | (a) 0; (b) 1 percent; (c) 5 percent | "(b) 1% Jaiz kaam mein 1% tak ghalti se rukna qabool karungi, lekin is se zyada hua to release se pehle wajah check karungi." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
+
+Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
 
 | What | Value now | Where to change it |
 | --- | --- | --- |
