@@ -66,7 +66,7 @@ Nothing changed in `src/runtime/`.
 | Changed parts: duties, records, identity, autonomy, stop, handover, memory, untrusted, tenant, cross-tenant | 154 passed (one that expected exactly two companies was changed and run again) |
 | Golden set and red team, from recorded answers, on both runtimes | 88 of 88 on each, three runs each |
 | Typecheck and architecture check | pass |
-| `npm run evals:gate` | NOT READY, only for my parts: the false-refusal threshold, the holdout, the interruption labels and the judge labels |
+| `npm run evals:gate` | NOT READY, only for my parts: the holdout, the interruption labels and the judge labels |
 | **Full suite** | 1,957 passed, 27 skipped, 1 failed. The failing one passes since: the source bundle tripped over the clinic's folder, in steps 15 to 21. It was fixed in all seven, and only that test file ran again in each. With it: restart 2 of 2, clinic 32 of 32 in three runs, `cf build` for staging and the provider |
 
 **Not proven yet:** nothing is deployed, no live model ran, no person was asked, and there is no Neon branch `bricks-step-21`.

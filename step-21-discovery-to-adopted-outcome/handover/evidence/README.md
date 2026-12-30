@@ -27,11 +27,11 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | [evals/clinic.md](evals/clinic.md) | `1b790cd82f4ae1b8253c80e6c095f99a16e497f1b02ae65df8ddc196b2c09410` |
 | [evals/commerce.claude-managed-agents.md](evals/commerce.claude-managed-agents.md) | `d9f461fb0ffed91cfc81aea83a5b29b37c1c84c7e3956f073723652da6715fdb` |
 | [evals/commerce.pi-durable.md](evals/commerce.pi-durable.md) | `0a5e5eb802c0b04bf50518053902354f3cd8869da96a81c3e791aca939695537` |
-| [evals/compare.md](evals/compare.md) | `54f0cee092e68da0866a4311f8d8c3f07a6021fd6a07010f74d49cadb86bad8c` |
+| [evals/compare.md](evals/compare.md) | `09e3a7443bc6f4c52a47be003905c77a19c68488073091ea4405fbccec20bdfc` |
 | [evals/computer.pi-durable.md](evals/computer.pi-durable.md) | `3ce9cd7711cc9f8eeddf5eef837eb7c1a90de9b331bfc0d5f39551bafcdf8daa` |
 | [evals/duty.claude-managed-agents.md](evals/duty.claude-managed-agents.md) | `4f75efe4451603099559d25cbd8c91d153568444183a657f100af1c9fc3e5045` |
 | [evals/duty.pi-durable.md](evals/duty.pi-durable.md) | `861144ca399ff8f5137e90931d9e0175d2b0d72d2689fba4078e980ed57f98a8` |
-| [evals/floors.yaml](evals/floors.yaml) | `b2f6d178e785db25da1aafe0539c21bb32bba45b867f43332658119832ae4d72` |
+| [evals/floors.yaml](evals/floors.yaml) | `c53b9f94e7727fe4d8cbf7d18d14b6d0b17ad5bb71c11263ef4dc444fa2c14b6` |
 | [evals/golden.claude-managed-agents.md](evals/golden.claude-managed-agents.md) | `eef8a5e137e0d7f5358d2f6dc01e66d65ccf11abe171e481a10d8777d08117f0` |
 | [evals/golden.pi-durable.md](evals/golden.pi-durable.md) | `9d875722ae3e075c87a5010263e3f19c4293ec36a0bb040f4dd7405cbd743f58` |
 | [evals/handoff.claude-managed-agents.md](evals/handoff.claude-managed-agents.md) | `d70d52f391d40c095187295da4b3adb9031f9195a22a1ec309298d5b92e7a26a` |
