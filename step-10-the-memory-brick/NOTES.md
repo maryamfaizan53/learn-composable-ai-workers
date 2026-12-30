@@ -66,12 +66,14 @@ Migration 046 gives each confirmed correction its history and releases it as its
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Where memory lives | Files in git, Neon tables, or files with an index in Neon | "worker ki memory company ke apne database mein store ho, versions aur approvals ke sath" (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| How a set is released and taken back | On her yes, by hand, or both | **TO WRITE** | **TO WRITE** | Me |
-| The runtime's own memory | Off, or fed from the released set | "runtime ki apni memory band rakhni hai" (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| How long each kind is kept | Part II, option B: a supplier's preference 30 days, wording 90 days | Still my choice here? **TO WRITE** | **TO WRITE** | Me |
+| Where memory lives | Files in git, Neon tables, or files with an index in Neon | "worker ki memory company ke apne database mein store ho, versions aur approvals ke sath" (from my brief, 30 December 2026) Why: "Memory company ke apne Neon database mein is liye ho, taake har company ka data alag, controlled aur auditable rahe." (30 December 2026) | **TO WRITE** | Me |
+| How a set is released and taken back | On her yes, by hand, or both | "(c) Nadia ki approval par naya memory set release ho, lekin lessons aur rollback haath se hon, taake memory bina check ke change na ho." (30 December 2026) | **TO WRITE** | Me |
+| The runtime's own memory | Off, or fed from the released set | "runtime ki apni memory band rakhni hai" (from my brief, 30 December 2026) Why: "Runtime ki apni memory band rahe, kyun ke us par company ke rules aur data ka control nahi hona chahiye." (30 December 2026) | **TO WRITE** | Me |
+| How long each kind is kept | Part II, option B: a supplier's preference 30 days, wording 90 days | "Qaim hai. Supplier ki pasand 30 din aur alfaz ki pasand 90 din rakhoongi, taake purani preferences hamesha ke liye apply na hoti rahen." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
+
+Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
 
 | What | Now | Where to change it |
 | --- | --- | --- |
