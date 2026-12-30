@@ -76,20 +76,22 @@ My design call. Nothing here is decided by me yet, apart from the two rows marke
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Approvals enter through event intake | Straight to the policy, or through intake | "I want one consistent entry point for external actions, including approvals." (28 December 2026) | **TO WRITE** | Me |
-| Quiet hours and what a missed alert costs | See `src/inbox/interrupt/rules.ts` | 22:00 to 07:00, and a missed alert is worse than ten needless ones (23 December 2026, Part II) | **TO WRITE** | Me |
-| One Cron for everyone, or an alarm per company | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How long an event ID is remembered | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| What happens after a long outage | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| What to do with an event no duty wants | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| The worker's name, address and signature, and where replies go | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Who sets the budget, and what happens at a limit | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| What interrupts, and what goes to the digest | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| Which proof each amount needs | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How long a link and its evidence live | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| The escalation ladder, and which duty may start it | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| Approvals enter through event intake | Straight to the policy, or through intake | "I want one consistent entry point for external actions, including approvals." (28 December 2026) | "Main approvals Event Intake se tabhi hatane ka sochungi jab koi doosra tested raasta identity, permission, duplicate approval aur audit ko utni hi mazbooti se check kar sake." (30 December 2026) | Me |
+| Quiet hours and what a missed alert costs | See `src/inbox/interrupt/rules.ts` | 22:00 to 07:00, and a missed alert is worse than ten needless ones (23 December 2026, Part II) | "Quiet hours tab badalungi jab real evidence mile ke zaroori alerts miss ho rahe hain ya ghair-zaroori alerts ne Nadia ko disturb kiya hai." (30 December 2026) | Me |
+| One Cron for everyone, or an alarm per company | (a) one Cron for all companies; (b) an alarm for each company | "(a) Har company ke liye ek Cron, har 15 minute, kyun ke is se alarms manage karna aasan rahega." (30 December 2026) | **TO WRITE** | Me |
+| How long an event ID is remembered | (a) 30 days; (b) a year; (c) as long as the company is a customer | "(c) Event ID customer ke rehne tak yaad rahe, taake purana event dobara process na ho." (30 December 2026) | **TO WRITE** | Me |
+| What happens after a long outage | (a) every missed run; (b) one late run; (c) skip and say so | "(b) Lambi bandish ke baad har missed duty alag chalane ke bajaye ek late run ho, taake purane kaam ek saath chal kar masla na banayen." (30 December 2026) | **TO WRITE** | Me |
+| What to do with an event no duty wants | (a) record it; (b) tell a person; (c) drop it | "(a) Jo event kisi duty ka nahi, usay sirf record karungi. Har event par Nadia ko tang karna zaroori nahi." (30 December 2026) | **TO WRITE** | Me |
+| The worker's name, address and signature, and where replies go | Keep or change Part II's choice | "Qaim hai. Company ka ek address, har duty ka apna naam aur signature mein “AI worker, not a person” rahe, taake jawab ki pehchan clear ho." (30 December 2026) | **TO WRITE** | Me |
+| Who sets the budget, and what happens at a limit | Keep or change Part II's choice | "Qaim hai. Budget Nadia set karein aur limit par worker ruk kar poochay, kyun ke kharch ki ijazat owner ke paas honi chahiye." (30 December 2026) | **TO WRITE** | Me |
+| What interrupts, and what goes to the digest | Keep or change Part II's choice | "Qaim hai. Payment bounce, supplier rukne ya deadline nikalne ka risk foran batana chahiye; baqi baatein subah ke brief mein aa sakti hain." (30 December 2026) | **TO WRITE** | Me |
+| Which proof each amount needs | Amounts for each kind of proof | "Rs 100,000 tak sign-in, Rs 500,000 tak passkey, aur is se upar worker koi action na kare. Bari raqam ke liye mazeed approval ka intezam zaroori hai." (30 December 2026) | **TO WRITE** | Me |
+| How long a link and its evidence live | (a) 15 minutes; (b) 60 minutes; (c) 24 hours | "(b) 60 minute aur sirf ek dafa, taake purana approval link zyada der tak khula na rahe." (30 December 2026) | **TO WRITE** | Me |
+| The escalation ladder, and which duty may start it | (a) remind her, then stop; (b) then tell Imran; (c) only write it in the brief | "(a) 30 minute baad yaad dilaye, phir 60 minute aur intezar kare aur jawab na aaye to ruk jaye. Khud se kisi doosre shakhs ko approval dene ka ikhtiyar na ho." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
+
+Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
 
 | What | Value now | Where to change it |
 | --- | --- | --- |
