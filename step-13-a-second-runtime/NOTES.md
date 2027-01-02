@@ -30,7 +30,7 @@ The two missing abilities are declared, not faked. A manifest that needs one of 
 
 ## My prediction against the diff
 
-What I expected to be forced to change outside the folder, and what I expected to be hardest: **TO WRITE** (before reading on).
+What I expected to be forced to change outside the folder, and what I expected to be hardest: "Mere khayal mein sab se mushkil long-running task ko pause aur resume karna hoga. Is ke liye bahar ki task record aur resume state wali file bhi badalni par sakti hai." (Written on 30 December 2026, after the adapter was built.)
 
 What the diff showed: the port's file stayed, but **what stands behind it had to change**, in one commit before the adapter (`78b38aa`, 78 lines added and 34 taken out). The model port could only call a provider directly. Anthropic answers inside a session, so the runtime now lends the port its way to the provider for as long as a run lasts. The policy, the key and the log are the same checks as before.
 
@@ -64,10 +64,10 @@ What the diff showed: the port's file stayed, but **what stands behind it had to
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| The second runtime | Claude Managed Agents, or the Claude Agent SDK | "Main worker ko Claude Managed Agents ke saath bhi chalane ki koshish karungi." (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| For which customer | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| What will be hardest, and which file outside I must change | | **TO WRITE** | | Me |
-| May Anthropic see any company's data | No company, some classes, or all | **TO WRITE** | **TO WRITE** | Me |
+| The second runtime | Claude Managed Agents, or the Claude Agent SDK | "Main worker ko Claude Managed Agents ke saath bhi chalane ki koshish karungi." (from my brief, 30 December 2026) Why: "Claude Managed Agents ka adapter bana hua hai, is liye isay doosre runtime ke taur par test karna mumkin hai. Sirf adapter ban jana production ke liye kaafi saboot nahi." (30 December 2026) | **TO WRITE** | Me |
+| For which customer | No customer yet, or one whose policy fits | "Filhal koi customer nahi. Pehle aisa customer chahiye jiski data policy aur permissions is runtime ke saath match karti hon." (30 December 2026) | **TO WRITE** | Me |
+| What will be hardest, and which file outside I must change |  | "Mere khayal mein sab se mushkil long-running task ko pause aur resume karna hoga. Is ke liye bahar ki task record aur resume state wali file bhi badalni par sakti hai." (30 December 2026, after the adapter was built) |  | Me |
+| May Anthropic see any company's data | No company, some classes, or all | "(a) Anthropic customer ka data nahi dekh sakta. Is shart ka saboot na ho to asli customer ka data is runtime par nahi chalaungi." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
 
