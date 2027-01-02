@@ -64,10 +64,12 @@ What the diff showed: the port's file stayed, but **what stands behind it had to
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| The second runtime | Claude Managed Agents, or the Claude Agent SDK | "Main worker ko Claude Managed Agents ke saath bhi chalane ki koshish karungi." (from my brief, 30 December 2026) Why: "Claude Managed Agents ka adapter bana hua hai, is liye isay doosre runtime ke taur par test karna mumkin hai. Sirf adapter ban jana production ke liye kaafi saboot nahi." (30 December 2026) | **TO WRITE** | Me |
-| For which customer | No customer yet, or one whose policy fits | "Filhal koi customer nahi. Pehle aisa customer chahiye jiski data policy aur permissions is runtime ke saath match karti hon." (30 December 2026) | **TO WRITE** | Me |
+| The second runtime | Claude Managed Agents, or the Claude Agent SDK | "Main worker ko Claude Managed Agents ke saath bhi chalane ki koshish karungi." (from my brief, 30 December 2026) Why: "Claude Managed Agents ka adapter bana hua hai, is liye isay doosre runtime ke taur par test karna mumkin hai. Sirf adapter ban jana production ke liye kaafi saboot nahi." (30 December 2026) | One line for the whole step, under this table | Me |
+| For which customer | No customer yet, or one whose policy fits | "Filhal koi customer nahi. Pehle aisa customer chahiye jiski data policy aur permissions is runtime ke saath match karti hon." (30 December 2026) | One line for the whole step, under this table | Me |
 | What will be hardest, and which file outside I must change |  | "Mere khayal mein sab se mushkil long-running task ko pause aur resume karna hoga. Is ke liye bahar ki task record aur resume state wali file bhi badalni par sakti hai." (30 December 2026, after the adapter was built) |  | Me |
-| May Anthropic see any company's data | No company, some classes, or all | "(a) Anthropic customer ka data nahi dekh sakta. Is shart ka saboot na ho to asli customer ka data is runtime par nahi chalaungi." (30 December 2026) | **TO WRITE** | Me |
+| May Anthropic see any company's data | No company, some classes, or all | "(a) Anthropic customer ka data nahi dekh sakta. Is shart ka saboot na ho to asli customer ka data is runtime par nahi chalaungi." (30 December 2026) | One line for the whole step, under this table | Me |
+
+**What would change my mind, for the whole step:** "Agar doosre provider ki testing mein customer data ki privacy, security ya long-running tasks ka masla aaye, to main faisla badal dungi." (2 January 2027)
 
 ### Provisional, Claude's, so the build could go on
 
