@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const text = z.string().trim().min(3).max(600);
 /** Everything the report counts, each by itself. None stands in for another. */
-export const MEASURES = ["access", "use", "acceptance", "corrections_per_case", "alerts_per_person_per_day", "alerts_worth_it", "alerts_read", "wrong_where_it_costs_money", "minutes_per_case", "cost_usd_per_case"] as const;
+export const MEASURES = ["access", "use", "acceptance", "corrections_per_case", "alerts_per_person_per_day", "alerts_worth_it", "alerts_read", "wrong_where_it_costs_money", "held_wrongly", "minutes_per_case", "cost_usd_per_case"] as const;
 export const Measure = z.enum(MEASURES);
 export type Measure = z.infer<typeof Measure>;
 
@@ -26,7 +26,7 @@ export const OutcomeContract = z.strictObject({
   }),
   guardrails: z.array(Guardrail).min(1),
   /** The questions both sides' results are marked on. One marked `costs_money` must be right every time. */
-  rubric: z.array(z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]*$/), asks: text, costs_money: z.boolean() })).min(1),
+  rubric: z.array(z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]*$/), asks: text, costs_money: z.boolean(), /** True: a "no" means the worker held back work it was allowed to do. */ wrong_hold: z.literal(true).optional() })).min(1),
   shadow_bar: z.strictObject({ cases_min: z.number().int().positive(), right_at_least: z.number().min(0).max(1), no_worse_than_the_clerks: z.boolean(), money_questions: z.literal("every-time") }),
   /** One person. Not a team, and never whoever built it. */
   go_no_go: z.strictObject({ person: z.string().regex(/^u-[a-z0-9-]+$/), role: text }),
@@ -44,6 +44,7 @@ export const OutcomeContract = z.strictObject({
   if (!c.guardrails.some((g) => g.measure === "alerts_per_person_per_day" && g.at_most !== undefined)) x.addIssue({ code: "custom", path: ["guardrails"], message: "there is no interruption budget: a limit on alerts for each person and day" });
   if (new Set(c.guardrails.map((g) => g.id)).size !== c.guardrails.length) x.addIssue({ code: "custom", path: ["guardrails"], message: "two guardrails have the same ID" });
   if (new Set(c.rubric.map((r) => r.id)).size !== c.rubric.length) x.addIssue({ code: "custom", path: ["rubric"], message: "two questions have the same ID" });
+  if (c.guardrails.some((g) => g.measure === "held_wrongly") && !c.rubric.some((r) => r.wrong_hold)) x.addIssue({ code: "custom", path: ["rubric"], message: "nobody is asked whether allowed work was held back, so that guardrail can't be checked" });
   if (c.outcome.target.at_most >= c.outcome.baseline.value) x.addIssue({ code: "custom", path: ["outcome", "target"], message: "the target isn't better than the baseline" });
 });
 export type OutcomeContract = z.infer<typeof OutcomeContract>;

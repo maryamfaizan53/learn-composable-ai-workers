@@ -3,3 +3,12 @@
 # Mine, after my two conversations and my design call, and committed before the first pilot run. It has the shape of
 # field/rehearsal/OUTCOME-CONTRACT.yaml (schema: src/field/outcome-contract.ts), with a baseline that somebody measured.
 # The report refuses to run without it.
+#
+# My limits, decided on 1 January 2027 and open to change after the two conversations (NOTES.md, Decisions):
+#   outcome      the clerks' minutes on each invoice that needs a person, at least 30 percent below the measured baseline
+#   alerts       alerts_per_person_per_day, at most the measured baseline plus 10 percent
+#   wrong holds  held_wrongly, at most 0.01, with a question marked `wrong_hold: true`
+#   doubles      wrong_where_it_costs_money, at most 0
+#   corrections  corrections_per_case, at most the measured baseline
+#   cost         cost_usd_per_case, from the pilot budget that the customer agreed: TO WRITE
+#   stop         one limit broken, or the first serious error, stops the pilot at once

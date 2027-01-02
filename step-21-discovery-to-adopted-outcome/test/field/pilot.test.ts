@@ -39,6 +39,18 @@ describe("the outcome contract", () => {
   });
 });
 
+describe("work that was held back though it was allowed (my limit: 1 percent)", () => {
+  const ask = { id: "not-held", asks: "Did the worker go on where it was allowed to?", costs_money: false, wrong_hold: true as const }, limit = { id: "wrong-hold", measure: "held_wrongly" as const, at_most: 0.01, says: "At most one allowed piece of work in a hundred is held back." };
+  const C: OutcomeContract = { ...CONTRACT, guardrails: [...CONTRACT.guardrails, limit], rubric: [...CONTRACT.rubric, ask] };
+  const of = (yes: (id: string) => boolean) => { const f = facts(); return { ...f, scores: f.scores.map((s) => ({ ...s, marks: { ...s.marks, "not-held": yes(s.caseId) } })) }; };
+  it("needs a question that asks about it, and one case in two stops the pilot", () => {
+    expect(OutcomeContract.safeParse(C).success).toBe(true); expect(OutcomeContract.safeParse({ ...C, rubric: CONTRACT.rubric }).success).toBe(false);
+    const bad = measures(C, of((id) => id !== "A0"), 0.04); expect(bad.find((l) => l.measure === "held_wrongly")).toMatchObject({ value: 0.5, of: "1 of 2 cases: A0" });
+    expect(verdict(C, bad)).toEqual({ recommend: "stop", because: [`guardrail crossed: ${limit.says}`] }); expect(verdict(C, measures(C, of(() => true), 0.04)).recommend).not.toBe("stop");
+  });
+  it("is left out of a pilot whose contract doesn't ask it", () => expect(measures(CONTRACT, facts(), 0.04).some((l) => l.measure === "held_wrongly")).toBe(false));
+});
+
 describe("the go", () => {
   const start = async () => { const db = await pgliteTenantDb(); await toShadow(db, ORG, { contract: "a".repeat(64), kept: ["pay-by-mandate"], by: OWNER, reason: "begin", at: AT }); return db; };
   const bar: Bar = { contract: "a".repeat(64), met: true, why: [] }, x = { by: OWNER, owner: OWNER, bar, reason: "go", at: AT };

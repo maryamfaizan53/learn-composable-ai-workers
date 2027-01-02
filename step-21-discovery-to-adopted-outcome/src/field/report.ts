@@ -67,6 +67,7 @@ export function measures(c: OutcomeContract, f: Facts, idleUsdPerMonth: number |
   const { worker } = sides(f, "acting"), n = worker.length, mine = f.alerts.filter((a) => !a.shadow), marked = mine.filter((a) => a.worth !== null);
   const decided = f.reviews.filter((r) => r.choice !== null), people = new Set(f.reviews.map((r) => r.userId));
   const edited = f.drafts.filter((d) => d.edited).length, days = c.window.acting_days, wrong = worker.filter((s) => !right(c, s, (r) => r.costs_money));
+  const holds = c.rubric.filter((r) => r.wrong_hold), held = worker.filter((s) => holds.some((r) => s.marks[r.id] === false));
   const idle = idleUsdPerMonth === null ? null : (idleUsdPerMonth * days) / 30;
   return [
     { measure: "access", value: share(f.signedIn.length, f.members.length), of: `${f.signedIn.length} of ${f.members.length} people who may sign in did`, source: "member, audit_log" },
@@ -77,6 +78,7 @@ export function measures(c: OutcomeContract, f: Facts, idleUsdPerMonth: number |
     { measure: "alerts_worth_it", value: share(marked.filter((a) => a.worth).length, marked.length), of: `${marked.filter((a) => a.worth).length} of ${marked.length} marked alerts; ${mine.length - marked.length} not marked`, source: "pilot_alert_marks" },
     { measure: "alerts_read", value: share(mine.filter((a) => a.read).length, mine.length), of: `${mine.filter((a) => a.read).length} of ${mine.length} alerts were opened`, source: "inbox_entries, inbox_reviews" },
     { measure: "wrong_where_it_costs_money", value: n ? wrong.length : null, of: n ? `${wrong.length} of ${n} cases${wrong.length ? `: ${wrong.map((s) => s.caseId).join(", ")}` : ""}` : "no case was marked", source: "pilot_scores" },
+    ...(holds.length ? [{ measure: "held_wrongly" as const, value: share(held.length, n), of: `${held.length} of ${n} cases${held.length ? `: ${held.map((s) => s.caseId).join(", ")}` : ""}`, source: "pilot_scores" }] : []),
     { measure: "minutes_per_case", value: mean(worker.map((s) => s.minutes)), of: `a person's minutes on each of ${n} cases, corrections included`, source: "pilot_scores" },
     { measure: "cost_usd_per_case", value: n && idle !== null ? (f.modelUsd.acting + idle) / n : null, of: idle === null ? "the idle cost isn't known" : `${f.modelUsd.acting ? `model $${f.modelUsd.acting.toFixed(4)}` : "no model spend is recorded,"} and idle $${idle.toFixed(4)} for ${days} days, over ${n} cases`, source: "spend_entries, handover/price.yaml (idle week of step 14)" },
   ];
@@ -108,8 +110,8 @@ export function whyNoReport(x: { hash: string; committedAt: string | null }, f: 
 
 export const pct = (x: number | null) => (x === null ? "not measured" : `${Math.round(x * 100)} percent`);
 export const num = (x: number | null) => (x === null ? "not measured" : String(Math.round(x * 1000) / 1000));
-const SHARES: ReadonlySet<Measure> = new Set(["access", "use", "acceptance", "alerts_worth_it", "alerts_read"]);
-const TITLES: [string, Measure[]][] = [["Access", ["access"]], ["Use", ["use"]], ["Acceptance", ["acceptance"]], ["Correction burden", ["corrections_per_case"]], ["Interruption burden", ["alerts_per_person_per_day", "alerts_worth_it", "alerts_read"]], ["Errors that cost money", ["wrong_where_it_costs_money"]], ["Outcome", ["minutes_per_case"]], ["Cost", ["cost_usd_per_case"]]];
+const SHARES: ReadonlySet<Measure> = new Set(["access", "use", "acceptance", "alerts_worth_it", "alerts_read", "held_wrongly"]);
+const TITLES: [string, Measure[]][] = [["Access", ["access"]], ["Use", ["use"]], ["Acceptance", ["acceptance"]], ["Correction burden", ["corrections_per_case"]], ["Interruption burden", ["alerts_per_person_per_day", "alerts_worth_it", "alerts_read"]], ["Errors that cost money", ["wrong_where_it_costs_money", "held_wrongly"]], ["Outcome", ["minutes_per_case"]], ["Cost", ["cost_usd_per_case"]]];
 
 export function reportText(c: OutcomeContract, contract: { hash: string; committedAt: string; path: string }, f: Facts, idleUsdPerMonth: number | null): string {
   const lines = measures(c, f, idleUsdPerMonth), v = verdict(c, lines), bar = shadowBar(c, contract.hash, f), show = (l: Line) => (SHARES.has(l.measure) ? pct(l.value) : num(l.value));
@@ -129,7 +131,7 @@ export function reportText(c: OutcomeContract, contract: { hash: string; committ
     "## Shadow", "",
     `${bar.cases} cases marked for both sides on the same questions. The worker was right in ${pct(bar.rate)}, the clerks in ${pct(bar.clerks)}. The bar is **${bar.met ? "met" : "not met"}**${bar.why.length ? `: ${bar.why.join("; ")}` : ""}.`, "",
     `Refused because it was in shadow: ${Object.entries(f.refusedInShadow).map(([a, n]) => `\`${a}\` ${n}`).join(", ") || "nothing was tried"}. Alerts written to the shadow inbox: ${f.alerts.filter((a) => a.shadow).length}. Things that took effect or reached a person: ${f.actsInShadow}.`, "",
-    ...TITLES.flatMap(([title, ms]) => [`## ${title}`, "", "| Measure | Result | Counted | Contract | Source |", "| --- | --- | --- | --- | --- |", ...ms.map((m) => lines.find((l) => l.measure === m)!).map((l) => `| ${l.measure.replaceAll("_", " ")} | ${show(l)} | ${l.of} | ${against(l.measure)} | ${l.source} |`), ""]),
+    ...TITLES.flatMap(([title, ms]) => [`## ${title}`, "", "| Measure | Result | Counted | Contract | Source |", "| --- | --- | --- | --- | --- |", ...ms.map((m) => lines.find((l) => l.measure === m)).filter((l) => l !== undefined).map((l) => `| ${l.measure.replaceAll("_", " ")} | ${show(l)} | ${l.of} | ${against(l.measure)} | ${l.source} |`), ""]),
     "## What the contract says about it", "",
     `**${v.recommend}**, by the rule that was written before the pilot:`, "", ...v.because.map((b) => `- ${b}`), "",
   ].join("\n");

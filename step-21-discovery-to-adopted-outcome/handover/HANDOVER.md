@@ -1,6 +1,6 @@
 # The handover to Roshan Bakers
 
-The client and its people are made up. The terms are **provisional**: Claude proposed them, and I decide ([Decisions](../NOTES.md#decisions)).
+The client and its people are made up. I confirmed the terms on 1 January 2027 ([Decisions](../NOTES.md#decisions)).
 
 ## Who does what after go-live
 
