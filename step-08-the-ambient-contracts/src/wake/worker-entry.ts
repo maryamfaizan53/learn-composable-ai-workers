@@ -15,6 +15,8 @@ import { interruptClassifier, portClassifier } from "../inbox/interrupt/classify
 import type { TenantDb } from "../records/db/types.ts";
 import type { DutyStore } from "../duties/store.ts";
 import { sendDueAlerts } from "../identity/alerts.ts";
+import { ladderId, type LadderParams } from "../process/ladder.ts";
+import { startReminders } from "../process/reminders.ts";
 import { receiveEmail, type InboundMessage } from "../identity/email-in.ts";
 import type { EmailBinding } from "../records/dsor/email-out.ts";
 import { INTRODUCTION } from "../identity/introduction.ts";
@@ -66,6 +68,7 @@ export type TriggerEnv = {
   EVENTS_SIGNING_KEY?: string; // a secret, the same value as the sources Worker's
   EVENTS?: { send(body: Envelope): Promise<void> }; // the events queue, for mail to the worker's address
   WORKER_EMAIL?: EmailBinding; // Email Sending
+  APPROVAL_LADDER?: { create(o: { id: string; params: LadderParams }): Promise<unknown> }; // step 8 of Part III: reminders after watch-bills asked
   WORKER_ADDRESSES?: string; // a var: {"<address>":"<tenant>"}; the tenant's principal must confirm the address
   COMPANY_NAMES?: string; // a var: {"<tenant>":"Sunrise Bakery"}
   BETTER_AUTH_URL?: string;
@@ -258,7 +261,13 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
         }
         // Step 19: on its own, so the alert that says a source is down still goes out when the work above stopped on it.
         try {
-          if (env.WORKER_EMAIL && env.BETTER_AUTH_URL) emailed += (await sendDueAlerts({ db, records: w.records, binding: env.WORKER_EMAIL, meter: w.meter, introduction: INTRODUCTION, now: () => new Date(at).toISOString() }, tenant, { company: names[tenant] ?? tenant, link: (id) => `${env.BETTER_AUTH_URL}/inbox${id ? `/${encodeURIComponent(id)}` : ""}` })).filter((s) => s.result.status === "sent").length;
+          if (env.WORKER_EMAIL && env.BETTER_AUTH_URL) {
+            const left = await sendDueAlerts({ db, records: w.records, binding: env.WORKER_EMAIL, meter: w.meter, introduction: INTRODUCTION, now: () => new Date(at).toISOString() }, tenant, { company: names[tenant] ?? tenant, link: (id) => `${env.BETTER_AUTH_URL}/inbox${id ? `/${encodeURIComponent(id)}` : ""}` });
+            emailed += left.filter((s) => s.result.status === "sent").length;
+            // A second start of the same ladder fails on its id, so a tick that repeats reminds nobody twice.
+            const ladders = env.APPROVAL_LADDER;
+            if (ladders) await startReminders({ db, records: w.records, start: (p) => ladders.create({ id: ladderId(p), params: p }).catch((e: unknown) => console.log(JSON.stringify({ at: "ladder", tenant, error: e instanceof Error ? e.name : "error" }))) }, tenant, left);
+          }
         } catch (e) {
           console.log(JSON.stringify({ at: "tick", tenant, error: e instanceof Error ? e.name : "error" }));
         }

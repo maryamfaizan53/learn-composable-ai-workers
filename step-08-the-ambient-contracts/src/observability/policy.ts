@@ -17,7 +17,7 @@ export const POLICY: Policy = Policy.parse({
   slos: [
     // My choice, 29 December 2026: an alert when the morning brief is 15 minutes late, because the shopkeeper plans the day by it.
     { id: "brief-on-time", kind: "duty-on-time", duty: "morning-brief", within_minutes: 15, target: 1 },
-    // My choice: every run has a trace, and one missing trace is enough for an alert (29 December 2026). PROVISIONAL: the 10 minutes.
+    // My choice: every run has a trace, and one missing trace is enough for an alert (29 December 2026). The 10 minutes too (30 December 2026).
     { id: "every-run-has-a-trace", kind: "trace-present", within_minutes: 10, target: 1 },
   ],
 });
