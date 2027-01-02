@@ -29,6 +29,8 @@ export async function bundled(db: () => TenantDb, file_: string, ...condition: s
       setup(b: any) {
         b.onResolve({ filter: /^cloudflare:/ }, (a: { path: string }) => ({ path: a.path, namespace: "cloudflare" }));
         b.onLoad({ filter: /.*/, namespace: "cloudflare" }, () => ({ contents: "export class DurableObject {} export class WorkflowEntrypoint {} export class WorkerEntrypoint {} export class RpcTarget {} export const env = {}; export const exports = {}; export class EmailMessage {} export const connect = () => { throw new Error('no sockets here') }; export const waitUntil = () => {};" }));
+        // Step 17: the partner file with the stand-in's key in it, where a test sets one.
+        b.onLoad({ filter: /src[\\/]partners[\\/]files\.generated\.ts$/ }, () => { const f = (globalThis as { __partnerFiles?: unknown }).__partnerFiles; return f ? { contents: `export const FILES = ${JSON.stringify(f)};` } : undefined; });
         b.onLoad({ filter: /src[\\/]records[\\/]db[\\/]neon\.ts$/ }, () => ({ contents: "export const neonTenantDb = () => ({ withTenant: (...a) => globalThis.__bundledDb().withTenant(...a), end: async () => {}, pool: undefined });" }));
       },
     }],
