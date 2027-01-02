@@ -74,6 +74,8 @@ My design call, decided on 30 December 2026 from a list of options Claude wrote.
 | Claude Agent SDK | In process | From the shared source | "(a) aur (d) Claude Agent SDK mein bhi yahi tareeqa rakhungi, taake runtime badalne se worker ke rules na badlein." (30 December 2026) | Me |
 | Claude Managed Agents | As step 13's adapter does | From the shared source | "Claude Managed Agents ka adapter step 13 ke mutabiq rahega. Skills aur tools ke rules common source se hi aayenge." (30 December 2026) | Me |
 
+**What would change my mind, for the whole step:** "Agar kisi runtime par tools ya skills same tarah kaam na karein, to unka raasta badlungi." (30 December 2026)
+
 ### Provisional, Claude's, so the build could go on
 
 Where the table above now holds my own choice (30 December 2026), my choice counts and this value matches it. The other values here are still Claude's.
