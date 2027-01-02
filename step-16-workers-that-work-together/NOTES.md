@@ -4,17 +4,18 @@ Evidence in this file is **simulation**: scripted answers, the real migrations w
 
 ## Decisions
 
-Every row marked **Claude, provisional** is waiting for me: I asked to go on without stopping, and I will confirm or change each one.
+I asked to go on without stopping, so Claude built every row with a choice of its own first. I confirmed or changed each one on the date in its last column.
 
 | Decision | Options | Chosen | Why | Who |
 | --- | --- | --- | --- | --- |
-| How the two workers coordinate | (a) a direct, typed handoff from one worker to the other; (b) a coordinator that owns the task and gives work to each; (c) each publishes events and the other's duties react | (a), carried by a queue and taken in through the receiver's own event intake | There are two workers and one kind of work between them. A coordinator would be a third thing to run and to trust, and with events nobody can say who was asked. A third worker is one more line in a manifest. My words: "Bills worker aur Close worker ke darmiyan typed handoff hoga." | Me, from my brief of 30 December 2026 |
-| A stale revision | (a) refuse, and the sender decides again; (b) reload, and the receiver goes on | (a) | The receiver doesn't know why the sender asked. Only the sender can say if it still holds | Claude, provisional |
-| Who owns the task meanwhile | the sender, the receiver | The sender, always. The receiver owns only its own checklist line | One place to look, and one name to ask when it is stuck | Claude, provisional |
-| Hop limit | 2, 3, 5 | 3 | The first try and two more. A task that moved three times in one morning needs a person | Claude, provisional |
-| No answer | try again, tell a person, drop it | After 4 hours the record says so and the owner's inbox gets one line | Asking again adds a copy and no answer. My words: "Deadline miss hone par Nadia ko inform kiya jayega." | Me, from my brief of 30 December 2026. The 4 hours are still Claude's |
-| When a bill's change is handed over | when an email arrives, when the options change, when a bill leaves the approved run | When it leaves the approved run | That is what changes the close. Other changes would be noise for Imran | Claude, provisional |
-| Which worker says so | the model asks with a tool, code sees it in the checked options | Code | The fact is already in the record, so no model has to notice it | Claude, provisional |
+| How the two workers coordinate | (a) a direct, typed handoff from one worker to the other; (b) a coordinator that owns the task and gives work to each; (c) each publishes events and the other's duties react | (a), carried by a queue and taken in through the receiver's own event intake | There are two workers and one kind of work between them. A coordinator would be a third thing to run and to trust, and with events nobody can say who was asked. A third worker is one more line in a manifest. My words: "Bills worker aur Close worker ke darmiyan typed handoff hoga." And: "Seedha handoff queue ke zariye. Agar queue ki wajah se task late ho, duplicate ho ya handoff kho jaye, to main faisla badlungi." | Me, 30 December 2026 and 1 January 2027 |
+| A stale revision | (a) refuse, and the sender decides again; (b) reload, and the receiver goes on | (a) | "(a) Agar handoff pohnchne tak task badal jaye to inkaar ho, taake purani information par kaam na ho." | Me, 1 January 2027 |
+| Who owns the task meanwhile | the sender, the receiver | The sender, always. The receiver owns only its own checklist line | "(a) Jab tak handoff accept nahi hota, task ka malik bhejne wala rahe, taake zimmedari clear ho." | Me, 1 January 2027 |
+| Hop limit | 2, 3, 5 | 3 | "(b) Ek kaam zyada se zyada 3 dafa aage diya ja sake. Agar 3 attempts mein bhi kaam na ho to insaan ko bataya jaye." | Me, 1 January 2027 |
+| No answer | try again, tell a person, drop it | After 4 hours the record says so and the owner's inbox gets one line | Asking again adds a copy and no answer. My words: "Deadline miss hone par Nadia ko inform kiya jayega." And: "(b) 4 ghante baad Nadia ko bataya jaye. Agar handoff failures ki wajah se zaroori kaam rukne lagein to ye waqt kam karungi." | Me, 30 December 2026 and 1 January 2027 |
+| When a bill's change is handed over | when an email arrives, when the options change, when a bill leaves the approved run | When it leaves the approved run | "(c) Bill approved payment run se nikal jaye tab close worker ko update mile, taake har email par unnecessary handoff na ho." | Me, 1 January 2027 |
+| Which worker says so | the model asks with a tool, code sees it in the checked options | Code | "(b) Code record dekh kar faisla kare, kyun ke model ko khud financial handoff ka faisla nahi karna chahiye. Agar records reliable na rahen to rule dobara review karungi." | Me, 1 January 2027 |
+| Who owns the dead-letter queues | a name or a role | Nadia, the owner. She is the one told when a handoff fails every try | "Nadia queue ki zimmedar hongi. Agar handoff failures ki tadaad barhe ya Nadia har failure handle na kar sakein, to kisi doosre authorized insaan ko zimmedari dene ka faisla karungi." | Me, 1 January 2027 |
 
 What would change my mind about the first row: TO WRITE (mine).
 
@@ -34,7 +35,7 @@ Questions for me, not answers.
 - **Taking**, `src/handoff/take.ts`. The message must equal the row in the company's own record. Then event intake, the stops, the deadline, the hops, the revision, the money and the receiver's own `authorize`, in that order.
 - **The wait**, `src/handoff/wait.ts`. A Workflow waits for the answer until the deadline, then a person is told once.
 - **The close worker**, `src/close/`. Its own contract, manifest, duty and result. It asks no model, and its deployed file holds none of the bills worker's duties, sources, browser or vendors (a test reads the file's list).
-- **The dead-letter queues** are read by the bills worker, because the task is its own. Their owner by name: **TO WRITE** (mine).
+- **The dead-letter queues** are read by the bills worker, because the task is its own. Their owner is Nadia, my choice of 1 January 2027.
 - A company says which workers it has: `npm run company:worker -- sunrise-bakery close-worker on`.
 
 ## One change, two workers, one trace
