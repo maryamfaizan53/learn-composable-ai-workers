@@ -38,7 +38,7 @@ Names follow the OpenTelemetry generative AI conventions at commit `56cac97` (24
 | --- | --- |
 | Cases in the new format | 10: five events, the whole reference day, three quiet days, Crescent Sweets' day |
 | Scripted run, 3 times each | 30 of 30 runs pass. No model was called |
-| Gate | NOT READY: only the holdout is missing |
+| Gate | PASSES on GitHub since 2 January 2027 (commit `38c23f6`), with my two sealed days, each right in 3 of 3 runs. Scripted answers, like the baseline: a live baseline isn't made yet |
 | Full test suite | 1,386 tests: 1,359 passed, 27 skipped, 0 failed |
 | Broken check on purpose, in CI | [CI failed](https://github.com/maryamfaizan53/learn-composable-ai-workers/actions/runs/52401169314) on commit `754e8be`, where the second alert was expected at 08:45 instead of 08:30: `ref-0830-oven` 0 of 3, gate FAILED. Undone in `31eb72a`, where the same two CI steps pass |
 
