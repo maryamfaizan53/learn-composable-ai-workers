@@ -59,10 +59,11 @@ One made-up bakery and the bills duty, on Cloudflare, Neon and Groq accounts tha
 | Queue, the 15-minute wake, database, model | yes | all on free plans |
 | The close worker (step 16), a Worker of its own with a queue each way | yes | it asks no model and has no Cron |
 | The stand-in partner (step 17), both ways over A2A | yes | a stand-in of ours: simulation |
+| The stand-in payment provider and the checkout (step 19), test mode | its doors, its events and the refusal | the pay switch stays off: only the owner's signed yes turns it on, and nobody can sign in here |
 | The worker's computer (step 14) | no | Cloudflare Containers need the paid plan |
 | The worker's own email (step 10) | no | it needs a domain of my own |
 | The browser (step 13) | no | the bills duty doesn't use it |
-| Paying or sending | no | there is no actions key |
+| Paying or sending | no | there is no actions key, and the pay switch is off |
 
 The bakery's mail is dated 3 March 2027, so the trial's worker has a clock that starts on that day and then runs at normal speed (`src/wake/made-up-day.ts`). Only this config can move the clock.
 
@@ -80,11 +81,12 @@ npx cf deploy --mode sources
 npm run free:partner
 npx cf deploy --mode free
 npm run free:close
+npx cf deploy --mode provider
 npm run free:secrets
 npm run free:check
 ```
 
-In this step it reads this folder's `.env` (`DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WORKERS_AI_TOKEN`), works only in the database `bricks_step_20`, and refuses Part II's Neon branch. On another Cloudflare account, set `WORKERS_SUBDOMAIN` in the terminal first. The runs recorded below are Part II's, on its own database. `free:partner` writes the stand-in's public key into `partners/sunrise-bakery.yaml` and `src/partners/files.generated.ts`, and that change belongs in the commit. One tick is started by hand with `npx wrangler workflows trigger bricks-step-20-free-tick`, so this works without a Cron. `FREE_CRON=off` leaves out its Cron, when the account's five are in use. `free:check` sends one morning through the deployed worker: a bill, the same mail again, a change at the bank and the close worker's answer to it, a question from and to the stand-in partner, and then the stop, with its time. Every run, also a failed one, is kept in `evals/reports/free-worker.json`. It leaves the worker switched off.
+In this step it reads this folder's `.env` (`DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WORKERS_AI_TOKEN`), works only in the database `bricks_step_20`, and refuses Part II's Neon branch. On another Cloudflare account, set `WORKERS_SUBDOMAIN` in the terminal first. The runs recorded below are Part II's, on its own database. `free:partner` writes the stand-in's public key into `partners/sunrise-bakery.yaml` and `src/partners/files.generated.ts`, and that change belongs in the commit. One tick is started by hand with `npx wrangler workflows trigger bricks-step-20-free-tick`, so this works without a Cron. `FREE_CRON=off` leaves out its Cron, when the account's five are in use. `free:check` sends one morning through the deployed worker: a bill, the same mail again, a change at the bank and the close worker's answer to it, a question from and to the stand-in partner, a payment that is refused and one that nobody here made, and then the stop, with its time. Every run, also a failed one, is kept in `evals/reports/free-worker.json`. It leaves the worker switched off.
 
 **Its first run failed, on 26 December 2026.** The Worker, its database, the queue and the closed doors worked. The bill reached the worker, and then every call to a model stopped before it left, so no bill was made and no model was asked. The fault was in our code. A deploy joins all files into one, and in that file a class of the model library was used before it was made. The tests run file by file, so none of them saw it. The import was changed in `src/models/port.ts`, and `test/triggers/free-worker.test.ts` now also runs the whole morning on the joined file. It fails without the repair. Steps 3 to 18 have the old import and were never deployed with a model.
 

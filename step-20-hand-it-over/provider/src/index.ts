@@ -6,19 +6,19 @@ import { DurableObject } from "cloudflare:workers";
 import { MOODS, serve, settle, sign, type Mood, type Move, type Provider } from "./engine.ts";
 
 type Token = { account: string; max_pkr: number; used: string | null };
-type Env = { LEDGER: DurableObjectNamespace<ProviderState>; ACCOUNTS: string; CONTROL_TOKEN: string };
+type Env = { LEDGER: DurableObjectNamespace<ProviderState>; ACCOUNTS: string; CONTROL_TOKEN: string; /** Only for the trial on the made-up day (free:check): how far this clock is ahead. */ AHEAD_MS?: string };
 /** One object for the whole stand-in, so that two copies of one request are taken one after the other. */
 export class ProviderState extends DurableObject<Env> {
   #provider(): Provider {
     const s = this.ctx.storage, accounts = JSON.parse(this.env.ACCOUNTS) as Provider["accounts"];
     return {
-      accounts, now: Date.now,
+      accounts, now: () => Date.now() + (Number(this.env.AHEAD_MS) || 0),
       store: {
         moves: async (a) => [...(await s.list<Move>({ prefix: `move:${a}:` })).values()], put: async (a, m) => { await s.put(`move:${a}:${m.key}`, m); }, mood: async () => (await s.get<Mood>("mood")) ?? "settle",
         token: (t) => s.get<Token>(`token:${t}`), use: async (t, used) => { const x = await s.get<Token>(`token:${t}`); if (x) await s.put(`token:${t}`, { ...x, used }); },
       },
       send: async (a, e) => { const body = JSON.stringify(e), to = accounts[a]!; await s.put(`event:${e.id}`, { a, body }); this.ctx.waitUntil((async () => {
-        for (const wait of [0, 2_000, 20_000]) { await new Promise((r) => setTimeout(r, wait)); const r = await fetch(to.url, { method: "POST", headers: { "content-type": "application/json", "provider-signature": await sign(to.hook, body, Date.now()) }, body }).catch(() => undefined); if (r?.ok) return void (await s.delete(`event:${e.id}`)); }
+        for (const wait of [0, 2_000, 20_000]) { await new Promise((r) => setTimeout(r, wait)); const r = await fetch(to.url, { method: "POST", headers: { "content-type": "application/json", "provider-signature": await sign(to.hook, body, this.#provider().now()) }, body }).catch(() => undefined); if (r?.ok) return void (await s.delete(`event:${e.id}`)); }
       })()); },
     };
   }
