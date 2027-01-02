@@ -61,7 +61,7 @@ The tenant envelope of step 04 refused a company ID with capital letters, and Be
 - The knowledge documents that the skills name (`ksor_document`) aren't in the KSoR yet. Step 07 is about that.
 - `business-or-personal` still waits for an accountant, and `month-end-close` for my yes. Neither is served.
 - Nothing is deployed, there is no Neon branch `bricks-step-06`, and the cross-tenant suite ran on a local test database. The three runs of each case (`--k 3`) weren't repeated.
-- The gate isn't green: it waits for my holdout and the live baseline of step 02.
+- The gate passes on GitHub since 2 January 2027, with my sealed days, on scripted answers. The live baseline of step 02 isn't made yet.
 
 ## Decisions
 
