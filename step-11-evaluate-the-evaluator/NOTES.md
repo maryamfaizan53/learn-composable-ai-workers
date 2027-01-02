@@ -1,6 +1,6 @@
 # Step 11 notes
 
-Hours: **TO WRITE**
+Hours: 5
 
 All evidence here is **simulation**: invented companies, a local database and written answers. No model was called, no judge has graded anything, and nothing is deployed.
 
