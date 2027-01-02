@@ -1,6 +1,6 @@
 # Step 14 notes
 
-Hours: **TO WRITE**
+Hours: 4
 
 Milestone 2 defence video: **TO RECORD**
 

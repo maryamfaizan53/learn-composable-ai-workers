@@ -1,6 +1,6 @@
 # Step 03 notes
 
-Hours: **TO WRITE**
+Hours: 3
 
 ## Where the traces go today (Claude's findings, 28 December 2026)
 
@@ -25,7 +25,7 @@ What could carry a secret or personal data:
 
 ## Three explanations, from the traces alone
 
-The commands need no key and call no model. My answers, 2 January 2027. **Minutes for each: TO WRITE** (measured, mine).
+The commands need no key and call no model. My answers, 2 January 2027. It took me 2 minutes for all three together.
 
 1. **Why did the decision change at 08:30?** "Bank mein `sb-bank-row-oven-repair` event aaya, yani Rs 60,000 oven repair debit record hua. 08:00 par faisla model ne kiya tha, lekin 08:30 par worker ne updated balance aur rules dobara check kiye; is liye `decided by` model se recheck ho gaya aur purana option revise hua." And: "Nadia ko batane ka faisla code ne kiya."
 2. **What did it do at 08:01?** "Worker ne koi source nahi parha aur model se bhi nahi poocha. Us ne pehchana ke yeh email pehle process ho chuki hai, is liye duplicate task nahi banaya. Line ka aakhri lafz `duplicates` hai."
@@ -85,3 +85,7 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Pehle deployed worker sirf log lines likhta tha, proper traces nahi. Mujhe samajh aaya ke quiet run ka record bhi zaroori hai.
 > * Hard: Pehle maine 2 se 3 din ka data rakhne ka socha tha, lekin baad mein 7 din ka faisla kiya. Tasks ke IDs missing hone ki wajah se related events ko connect karna bhi mushkil tha.
 > * Next on my own: Main OpenTelemetry mein spans aur traces ke bare mein parhungi.
+
+## After the live run of 2 January 2027
+
+`run.md` and `trace.png` were made before one fix in `src/duties/bills.ts`, and the day wasn't run live again here. Step 07's live run showed the fault: when no "ask the supplier" option was kept at 08:00, the 08:30 draft was addressed to the word "supplier". The worker now reads the sender again from the message that opened the task. The test is R17 in `test/evals/resume.test.ts`. Claude made the fix and wrote this note.
