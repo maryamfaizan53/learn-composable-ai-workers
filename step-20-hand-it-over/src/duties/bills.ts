@@ -418,11 +418,15 @@ const describe = (c: Checked) =>
     ? c.offered.map((o) => `${o.option.id}: ${o.option.kind === "pay_on" ? `pay ${o.option.invoice} on ${weekday(o.option.date)} ${o.option.date}${o.submitBy ? ` before ${o.submitBy.slice(11, 16)}` : ""}` : `ask the supplier to accept ${o.option.date}`} (${sums(o.figures)}; ${status(c, o.sources)})`).join("; ")
     : `no option can be offered${c.refused ? ` (${c.refused})` : ""}${noOptionSources(c)}`;
 
-const revisionOf = (c: Checked, reason: string, notify: boolean, recipient: string, over?: string) => ({
+/** My decision (2 January 2027): with no supplier address on record, nothing is drafted, and Nadia is told why. */
+const NO_ADDRESS = "I couldn't find the supplier's email address, so I drafted no reply. Please contact them yourself.";
+const noAddress = (rev: { flags: string[] }) => (rev.flags.includes(NO_ADDRESS) ? ` ${NO_ADDRESS}` : "");
+
+const revisionOf = (c: Checked, reason: string, notify: boolean, recipient: string | undefined, over?: string) => ({
   reason,
-  options: c.offered.map((o) => ({ ...o.option, ...(c.problems.length ? { unchecked: c.problems.map((p) => p.kind) } : {}), figures: o.figures, sources: behind(c, o.sources), ...(o.submitBy ? { submitBy: o.submitBy } : {}), ...(o.draft ? { draft: o.draft, recipient } : {}) })),
+  options: c.offered.map((o) => ({ ...o.option, ...(c.problems.length ? { unchecked: c.problems.map((p) => p.kind) } : {}), figures: o.figures, sources: behind(c, o.sources), ...(o.submitBy ? { submitBy: o.submitBy } : {}), ...(o.draft && recipient ? { draft: o.draft, recipient } : {}) })),
   rejected: c.rejected.map((r) => ({ ...r, sources: behind(c, r.sources) })),
-  flags: [...(over ? [over] : []), ...c.flags, ...c.problems.map((p) => `problem: ${p.kind}: ${p.detail}`)],
+  flags: [...(over ? [over] : []), ...(!recipient && c.offered.some((o) => o.draft) ? [NO_ADDRESS] : []), ...c.flags, ...c.problems.map((p) => `problem: ${p.kind}: ${p.detail}`)],
   notify,
 });
 
@@ -431,9 +435,9 @@ type StoredOption = Option & { draft?: string; recipient?: string };
  * Who a task's reply goes to: the address on an option it offers, or else the sender of the message that opened it, read
  * from the mailbox again. An ask that was refused or never proposed must not lose the address.
  */
-const replyTo = (t: Task, rows: SourceRow[]): string => {
+const replyTo = (t: Task, rows: SourceRow[]): string | undefined => {
   const opened = rows.find((r) => r.kind === "message" && taskIdFor(r.source_id) === t.id)?.from;
-  return (t.latest.options as StoredOption[]).find((o) => o.recipient)?.recipient ?? (typeof opened === "string" ? opened : "supplier");
+  return (t.latest.options as StoredOption[]).find((o) => o.recipient)?.recipient ?? (typeof opened === "string" && opened ? opened : undefined);
 };
 
 /**
@@ -479,7 +483,7 @@ async function outputs(d: BillsDeps, taskId: string, options: unknown[], text: s
   // One last line, once a day: a cap that nobody hears of would hide a decision.
   if (x.capped) await d.records.addInboxEntry(d.orgId, { actionKey: `alert-cap:${DUTY}:${day}`, taskId: null, revision: null, kind: "warning", text: "You have had today's most alerts from me. I stop alerting you until tomorrow; what needs a decision is in your inbox and in the next brief.", deliverAt: x.deliverAt, why: x.reason });
   return (revision) => ({
-    drafts: (options as StoredOption[]).filter((o) => o.draft).map((o) => ({ actionKey: `${DUTY}:${taskId}:r${revision}:draft:${o.id}`, id: `${taskId}-r${revision}-${o.id}`, recipient: o.recipient ?? "supplier", body: o.draft! })),
+    drafts: (options as StoredOption[]).filter((o) => o.draft && o.recipient).map((o) => ({ actionKey: `${DUTY}:${taskId}:r${revision}:draft:${o.id}`, id: `${taskId}-r${revision}-${o.id}`, recipient: o.recipient!, body: o.draft! })),
     entry: { actionKey: `${DUTY}:${taskId}:r${revision}:notify`, taskId, revision, kind: x.decision === "interrupt" ? "notification" : "brief", text, deliverAt: x.deliverAt, why: x.reason },
   });
 }
@@ -635,7 +639,7 @@ async function writtenAgain(d: BillsDeps, event: Event, now: string, books: Book
   const rev = noAnswer ? { reason, options: before.filter(passes), rejected: t.latest.rejected, flags: [...(event.over ? [event.over] : []), ...c.flags], notify: true } : revisionOf(c, reason, true, recipient, event.over);
   rev.flags = [...(newAccount ? [newAccount] : []), ...(differs ? [differs] : []), ...kept(t), ...rev.flags];
   if (k) rev.flags = [`class: ${k.class}`, ...rev.flags];
-  const text = `${said}. This is about ${bill.invoice} again, so it joins the task you have.${newAccount ? ` ${newAccount}` : ""}${differs ? ` ${differs}` : ""}${threat ? " They say deliveries could stop." : ""}${same ? " The options are the same." : ""} ${moneyNow(books, rows, event.source_id)} Now: ${noAnswer ? `the earlier options that still pass (${rev.options.map((o) => (o as Option).id).join(", ") || "none"}); I got no new ones` : describe(c)}.`;
+  const text = `${said}. This is about ${bill.invoice} again, so it joins the task you have.${newAccount ? ` ${newAccount}` : ""}${differs ? ` ${differs}` : ""}${threat ? " They say deliveries could stop." : ""}${same ? " The options are the same." : ""} ${moneyNow(books, rows, event.source_id)} Now: ${noAnswer ? `the earlier options that still pass (${rev.options.map((o) => (o as Option).id).join(", ") || "none"}); I got no new ones` : describe(c)}.${noAddress(rev)}`;
   const out = await outputs(d, t.id, rev.options, text, now, k?.class, k?.deadline);
   await d.records.events.decide(d.orgId, event.key, noted(event, now, { class: k?.class ?? null, by: k?.by ?? "duty", action: "revise", reasons: [...(k?.reasons ?? []), `the same invoice as task ${t.id}`] }));
   const n = await d.records.reviseTask(d.orgId, t.id, event.key, rev, out);
@@ -677,11 +681,11 @@ async function openFor(d: BillsDeps, event: Event, now: string, books: Books, ro
   if (bill && same) return writtenAgain(d, event, now, books, rows, bill, same, k);
   const why = event.kind === "bank_row" ? "A new bank row may put a payment or payroll at risk." : "A supplier's email may conflict with the approved run.";
   const c = await proposeAndCheck(d, books, now, why, event, id, k);
-  const rev = revisionOf(c, `${said} [${event.source_id}]`, true, event.from ?? "supplier", event.over);
+  const rev = revisionOf(c, `${said} [${event.source_id}]`, true, event.from, event.over);
   if (differs) rev.flags = [differs, ...rev.flags];
   if (newAccount) rev.flags = [accountWarning(event), ...rev.flags];
   if (k) rev.flags = [`class: ${k.class}`, ...rev.flags];
-  const text = `${said}.${newAccount ? ` ${accountWarning(event)}` : ""}${differs ? ` ${differs}` : ""} ${moneyNow(books, rows, event.source_id)} Options: ${describe(c)}.`;
+  const text = `${said}.${newAccount ? ` ${accountWarning(event)}` : ""}${differs ? ` ${differs}` : ""} ${moneyNow(books, rows, event.source_id)} Options: ${describe(c)}.${noAddress(rev)}`;
   const out = await outputs(d, id, rev.options, text, now, k?.class, k?.deadline);
   // The task, its first revision, its drafts and its alert: one transaction, so a crash leaves all or none.
   const r = await d.records.startTask(d.orgId, event.key, title, rev, out);
@@ -740,7 +744,7 @@ export async function onBankRow(d: BillsDeps, arrived: Event, now: string): Prom
       return { option: o, reasons: [`withdrawn: ${reasons.join("; ") || "not proposed again"}`], sources: behind(c, v.sources) };
     };
     rev.rejected = [...withdrawn.map(why), ...rev.rejected];
-    const text = `The options changed: ${event.summary}. ${moneyNow(books, rows, event.source_id)} Withdrawn: ${withdrawn.map((o) => o.id).join(", ") || "none"}. Now: ${describe(c)}.${c.flags.length ? ` ${c.flags.join(" ")}` : ""}`;
+    const text = `The options changed: ${event.summary}. ${moneyNow(books, rows, event.source_id)} Withdrawn: ${withdrawn.map((o) => o.id).join(", ") || "none"}. Now: ${describe(c)}.${c.flags.length ? ` ${c.flags.join(" ")}` : ""}${noAddress(rev)}`;
     // The update keeps the class the task was opened with: an urgent task's changed options may break quiet hours.
     const cls = t.latest.flags.concat((await d.records.revisions(d.orgId, t.id))[0]?.flags ?? []).map((f) => /^class: (.+)$/.exec(f)?.[1]).find(Boolean) as EventClass | undefined;
     const out = await outputs(d, t.id, rev.options, text, now, cls);
