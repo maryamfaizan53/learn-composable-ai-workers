@@ -42,8 +42,10 @@ Everything here is **simulation**: invented clinics, invented people, a local da
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| The industry and the role | My own venture's industry, or the clinic case | "clinic billing worker ka contract banaungi" (from my brief, 30 December 2026) Why: "Physiotherapy clinic ki billing is liye chuni, kyun ke is mein invoices aur billing ka repeat hone wala kaam hai aur worker ke shared capabilities ko doosri industry mein test kar sakte hain." (30 December 2026) | **TO WRITE** | Me |
-| Where people see the work | A structured MCP result, an MCP App, A2UI, AG-UI, or the client's own screens | "(a) Chat mein structured list, kyun ke clinic staff ko seedha aur asaan nateeja chahiye; alag app banane ki zaroorat nahi." (30 December 2026) | **TO WRITE** | Me |
+| The industry and the role | My own venture's industry, or the clinic case | "clinic billing worker ka contract banaungi" (from my brief, 30 December 2026) Why: "Physiotherapy clinic ki billing is liye chuni, kyun ke is mein invoices aur billing ka repeat hone wala kaam hai aur worker ke shared capabilities ko doosri industry mein test kar sakte hain." (30 December 2026) | One line for the whole step, under this table | Me |
+| Where people see the work | A structured MCP result, an MCP App, A2UI, AG-UI, or the client's own screens | "(a) Chat mein structured list, kyun ke clinic staff ko seedha aur asaan nateeja chahiye; alag app banane ki zaroorat nahi." (30 December 2026) | One line for the whole step, under this table | Me |
+
+**What would change my mind, for the whole step:** "Agar physiotherapy clinic ke staff ki asli zaroorat shared invoice capabilities se poori na ho, to main pehli industry ya implementation ka faisla badal dungi." (2 January 2027)
 
 ### Provisional, Claude's, so the build could go on
 
