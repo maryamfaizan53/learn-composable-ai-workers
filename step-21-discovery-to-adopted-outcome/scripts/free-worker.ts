@@ -21,18 +21,23 @@ import { parseEnv } from "node:util";
 import { neonTenantDb } from "../src/records/db/neon.ts";
 import type { Query } from "../src/records/db/types.ts";
 import { confirm, requestChange } from "../src/duties/duties.ts";
-import { NADIA, NADIA_DUTIES, PARTNER_DUTY } from "../src/duties/nadia.ts";
+import { COMMERCE_DUTIES, NADIA, NADIA_DUTIES, PARTNER_DUTY } from "../src/duties/nadia.ts";
 import { createNeonDutyStore, type DutyStore } from "../src/duties/store.ts";
 import { keyName } from "../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, switchEveryoneOff } from "../src/identity/principals.ts";
 import { createNeonOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
+import { COMMERCE } from "../src/commerce/company-file.ts";
+import { CLOSE as CLOSE_DUTY } from "../src/commerce/invoices.ts";
+import { providerClient } from "../src/commerce/provider.ts";
+import { compare } from "../src/commerce/reconcile.ts";
+import { eventsTx } from "../src/commerce/store.ts";
 import { PARTNERS, partnerOf } from "../src/partners/company-file.ts";
-import { createNeonRecords } from "../src/records/ssor/business.ts";
+import { createNeonRecords, type Records } from "../src/records/ssor/business.ts";
 import { createNeonExchanges } from "../src/records/ssor/partners.ts";
 import { createNeonHandoffs, saveCompanyWorker } from "../src/records/ssor/handoffs.ts";
 
 const ROOT = new URL("..", import.meta.url), CWD = fileURLToPath(ROOT);
-const SHOP = "sunrise-bakery", DATABASE = "bricks_step_21", WORKER = "bricks-step-21-free", SOURCES = "bricks-step-21-sources", CLOSE = "bricks-step-21-free-close", PARTNER = "bricks-step-21-partner", PARTNER_ID = "metro-flour";
+const SHOP = "sunrise-bakery", DATABASE = "bricks_step_21", WORKER = "bricks-step-21-free", SOURCES = "bricks-step-21-sources", CLOSE = "bricks-step-21-free-close", PARTNER = "bricks-step-21-partner", PARTNER_ID = "metro-flour", PROVIDER = "bricks-step-21-provider";
 /** The compute of Part II's Neon branch ambient-step-04 (an address, not a secret). Nothing here may touch it. */
 const PART_II_HOST = "ep-lucky-mode-bicnrwdg";
 const REPORT = new URL("evals/reports/free-worker.json", ROOT);
@@ -66,15 +71,20 @@ export function signingKey(database: string, label: string) {
   return { own: { kid, jwk: { ...jwk, d: text(Buffer.from(derive(database, `${label}-card`), "hex")) } }, pub: { kid, jwk } };
 }
 
+const providerKey = (database: string) => `sk_test_${derive(database, "provider")}`;
+
 export type ModelKeys = { accountId: string; workersAiToken: string; gateway?: { id: string; token: string } };
 /** Every secret of the two Workers. The doors the trial doesn't use get a value nobody holds, which keeps them shut. */
-export function trialSecrets(database: string, k: ModelKeys): { worker: Record<string, string>; sources: Record<string, string>; close: Record<string, string>; partner: Record<string, string> } {
-  const own = (label: string) => derive(database, label);
+export function trialSecrets(database: string, k: ModelKeys, url: string): { worker: Record<string, string>; sources: Record<string, string>; close: Record<string, string>; partner: Record<string, string>; provider: Record<string, string> } {
+  const own = (label: string) => derive(database, label), money = COMMERCE.get(SHOP)!;
   return {
     sources: { SOURCES_TOKENS: JSON.stringify({ [own("sources-token")]: SHOP }), EVENTS_SIGNING_KEY: own("events") },
     close: { DATABASE_URL: database }, // it holds no key of a source, a supplier or a model
     partner: { PARTNER_CARD_KEY: JSON.stringify(signingKey(database, PARTNER_ID).own), CUSTOMER_KEYS: JSON.stringify([own("partner-out")]), CONTROL_TOKEN: own("partner-control") },
+    // Step 19, test mode: the provider's stand-in knows one account, and where its signed events go.
+    provider: { ACCOUNTS: JSON.stringify({ [money.provider.account]: { key: providerKey(database), hook: own("provider-hook"), url: `${url}/hooks/pay/${SHOP}` } }), CONTROL_TOKEN: own("provider-control") },
     worker: {
+      [keyName(SHOP, "provider")]: providerKey(database), [keyName(SHOP, "provider-hook")]: own("provider-hook"), [keyName(SHOP, money.earns.buyer!.key as "buyer-")]: own("buyer"),
       AGENT_CARD_KEY: JSON.stringify(signingKey(database, "ledger-desk").own), [keyName(SHOP, `partner-${PARTNER_ID}`)]: own("partner-out"), [keyName(SHOP, `partner-in-${PARTNER_ID}`)]: own("partner-in"),
       DATABASE_URL: database, EVENTS_SIGNING_KEY: own("events"),
       CLOUDFLARE_ACCOUNT_ID: k.accountId,
@@ -91,7 +101,7 @@ const WORKERS_AI = "workers-ai:@cf/openai/gpt-oss-120b", BOTH = `groq-gateway:op
 export const providerCommands = (gateway: boolean) => [["--seed", "--yes"], ...["classify-events", "watch-bills"].map((duty) => ["--company", SHOP, "--route", duty, "--to", gateway ? BOTH : WORKERS_AI, "--yes"])];
 
 /** The two made-up bakeries' workers, as step 10's seed writes them, and Nadia's duties. Only her bakery is served (TENANT_CLOCKS). */
-export async function seedTrial(q: Query, duties: DutyStore): Promise<void> {
+export async function seedTrial(q: Query, duties: DutyStore, records: Records): Promise<void> {
   const others = (await q(`SELECT (SELECT count(*) FROM organization)::int + (SELECT count(*) FROM "user")::int + (SELECT count(*) FROM worker_principals WHERE org_id <> ALL($1))::int AS n`, [samplePrincipals().map((p) => p.orgId)])).rows[0].n;
   if (Number(others)) throw new Error("this database already holds another company or a person");
   for (const p of samplePrincipals()) await savePrincipal(q, p);
@@ -102,11 +112,19 @@ export async function seedTrial(q: Query, duties: DutyStore): Promise<void> {
     if (!r.ok) throw new Error(r.reason);
     if (d.activateNow) await confirm(duties, NADIA, r.dutyId, r.version, "haan");
   }
-  if (!(await duties.get(SHOP, PARTNER_DUTY.change.duty_id!))) { // step 17: it answers a supplier's agent
-    const r = await requestChange(duties, NADIA, PARTNER_DUTY.change, PARTNER_DUTY.words);
+  for (const d of [PARTNER_DUTY, ...COMMERCE_DUTIES]) { // steps 17 and 19: it answers a supplier's agent, and the three duties about money
+    if (await duties.get(SHOP, d.change.duty_id!)) continue;
+    const r = await requestChange(duties, NADIA, d.change, d.words);
     if (!r.ok) throw new Error(r.reason);
     await confirm(duties, NADIA, r.dutyId, r.version, "haan");
   }
+  // A made-up accountant accepted January's close, so Ledger Desk has one close to ask its price for. Simulation.
+  const id = "close-2027-01", at = "2027-02-10T11:00:00+05:00";
+  if (await records.task(SHOP, id)) return;
+  await records.startTask(SHOP, `close/${id}`, { id, duty: CLOSE_DUTY, title: "The close of 2027-01" }, { reason: "ready", options: [], rejected: [], flags: [], notify: false });
+  await records.openReview(SHOP, "u-imran", id, 1, at);
+  await records.decideReview(SHOP, "u-imran", id, 1, "right", at);
+  await records.closeTask(SHOP, id);
 }
 
 /** One line for a model request. A provider's own error text is cut short and never carries a long value. */
@@ -163,7 +181,7 @@ async function setUp() {
       if (r.status !== 0) fail(`stopped at ${script}`);
     };
     run("scripts/migrate.ts");
-    await seedTrial(q, createNeonDutyStore(db));
+    await seedTrial(q, createNeonDutyStore(db), createNeonRecords(db));
     run("scripts/free-close.ts", [], ["--conditions=close-worker"]);
     for (const args of providerCommands(gateway)) run("scripts/providers.ts", args);
     console.log(`\nReady: ${DATABASE} has ${SHOP}, her duties, and the model's route.`);
@@ -171,12 +189,12 @@ async function setUp() {
 }
 
 async function secrets() {
-  trialConfig(await modeConfig("free"));
-  const address = database(), s = trialSecrets(address, modelKeys());
+  const { url } = trialConfig(await modeConfig("free")), address = database(), s = trialSecrets(address, modelKeys(), url);
   if (!pinned(address)) fail("stopped: the partner file doesn't know the stand-in's key yet. First npm run free:partner, then npx cf deploy --mode free, then this again.");
   putSecrets(SOURCES, s.sources);
   putSecrets(CLOSE, s.close);
   putSecrets(PARTNER, s.partner);
+  putSecrets(PROVIDER, s.provider);
   putSecrets(WORKER, s.worker);
   console.log(`\nDone: ${SOURCES} has ${Object.keys(s.sources).length} secrets, ${WORKER} has ${Object.keys(s.worker).length}.`);
 }
@@ -209,8 +227,11 @@ async function check() {
   const done = async () => (await log.list(SHOP)).filter((r) => r.status !== "sent");
   const version = async () => /Version ([^.]+)\./.exec(await (await fetch(`${url}/status`)).text())?.[1];
   /** Puts the worker's clock at a time of the made-up day, and waits until the version that has it answers. */
+  let ahead = 0; // how far the made-up day is from today
   const clock = async (time: string) => {
-    const before = await version(), at = { MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `${day}T${time}:00+05:00` }) };
+    const before = await version(), real = new Date().toISOString(), shown = `${day}T${time}:00+05:00`, at = { MADE_UP_CLOCK: JSON.stringify({ real, shown }) };
+    ahead = Date.parse(shown) - Date.parse(real);
+    putSecrets(PROVIDER, { AHEAD_MS: String(ahead) }, true);
     putSecrets(CLOSE, at, true);
     putSecrets(WORKER, at, true);
     for (let i = 0; i < 30 && (await version()) === before; i++) await sleep(1000);
@@ -305,6 +326,30 @@ async function check() {
         ? `one tick later the worker had asked the stand-in for a later day, and its answer is "${out.value.state}". It is a claim for her to decide, never an approval`
         : "one tick later nothing had been asked: asking wasn't all that was left on the task, or the stand-in didn't answer");
     }
+
+    // Step 19, in test mode: the provider is a stand-in of ours, and the buying agent is this script. No money is real.
+    const c = COMMERCE.get(SHOP)!, api = providerClient({ api: c.provider.api, key: () => providerKey(address) }), now = () => new Date(Date.now() + ahead).toISOString();
+    const buy = async (key: string, method: string, path: string, body?: unknown) => {
+      const r = await fetch(`${url}${path}`, { method, headers: { authorization: `Bearer ${key}`, "api-version": c.earns.protocol.version, ...(body ? { "content-type": "application/json", "idempotency-key": crypto.randomUUID() } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+      return { status: r.status, body: (await r.json().catch(() => ({}))) as any };
+    };
+    const shutToo = [(await buy(derive(address, "nobody"), "GET", "/checkout_invoices")).status, (await fetch(`${url}/hooks/pay/${SHOP}`, { method: "POST", headers: { "provider-signature": "t=1,v1=" + "0".repeat(64) }, body: "{}" })).status];
+    say(shutToo.every((s) => s === 401), `the checkout and the payment events are closed to a stranger (${shutToo.join(", ")})`);
+    const mine = derive(address, "buyer"), bill = (await buy(mine, "GET", "/checkout_invoices")).body.invoices?.[0];
+    say(bill?.amount === 1_470_000, bill ? `the buying agent sees Ledger Desk's invoice ${bill.id} at Rs ${(bill.amount / 100).toLocaleString("en-US")}, from the company's file` : "the buying agent saw no invoice");
+    if (bill) {
+      const grant = await fetch(`${c.provider.api}/grant?${new URLSearchParams({ account: c.provider.account, max_pkr: "100000" })}`, { method: "POST", headers: { authorization: `Bearer ${derive(address, "provider-control")}` } });
+      const s = await buy(mine, "POST", "/checkout_sessions", { line_items: [{ id: bill.id }], currency: "pkr", capabilities: {} });
+      const paid = await buy(mine, "POST", `/checkout_sessions/${s.body.id}/complete`, { payment_data: { handler_id: "ledger_desk_test_token", instrument: { type: "test_token", credential: { type: "spt", token: (await grant.text()).trim() } } } });
+      const moved = await api.list(`${day}T00:00:00+05:00`, now());
+      say(grant.status === 200 && s.status === 201 && paid.status >= 400 && moved.length === 0, `the pay switch is off until the owner signs for it, so a good payment was refused (${paid.status}) and nothing moved at the provider`);
+    }
+    // A movement that the worker never asked for: the provider's own signed event tells it.
+    const odd = await fetch(`${c.provider.api}/v1/payments`, { method: "POST", headers: { authorization: `Bearer ${providerKey(address)}`, "idempotency-key": "not-from-the-worker", "content-type": "application/json" }, body: JSON.stringify({ amount_pkr: 1200, payee: "payee_test_nobody", reference: "unknown" }) });
+    const heard = await until(90, async () => (await db.withTenant(SHOP, eventsTx)).find((e) => e.outcome));
+    say(odd.status === 201 && heard.value?.outcome === "nothing of ours" && (await records.inbox(SHOP)).some((e) => e.actionKey.includes("provider:")), heard.value ? `the provider's signed event about a payment nobody here made reached the worker after ${heard.seconds.toFixed(0)} s: it changed nothing and told the owner` : "the provider's signed event didn't arrive in 90 seconds");
+    const books = await compare(db, SHOP, api, now());
+    say(books.differences.length === 1, `the comparison with the provider's own list finds that one movement (${books.differences.length} difference)`);
 
     const before = (await log.list(SHOP)).length, stopAt = Date.now();
     const off = await switchEveryoneOff((x, v) => db.pool.query(x, v as unknown[]) as never);
