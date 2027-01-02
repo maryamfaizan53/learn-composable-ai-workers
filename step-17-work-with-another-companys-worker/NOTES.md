@@ -126,4 +126,4 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Hard: Do sawal ek hi waqt par aane se daily limit cross ho sakti thi. Partner ne purana message bhi dobara bheja, jab ke Nadia faisla kar chuki thi.
 > * Next: Signed Agent Card aur A2A protocol ki specification parhna hai. Claude ka banaya hua partner sirf stand-in tha; real classmate agent ke saath test abhi baqi hai.
 
-My hours: **TO WRITE**
+My hours: 2

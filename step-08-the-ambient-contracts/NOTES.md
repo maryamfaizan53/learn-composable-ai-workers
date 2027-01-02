@@ -1,6 +1,6 @@
 # Step 08 notes
 
-Hours: **TO WRITE**
+Hours: 2
 
 All evidence here is **simulation**: invented companies and people, scripted answers, a day that never happened. Nobody was messaged and no model was called.
 

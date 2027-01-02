@@ -25,7 +25,14 @@ What could carry a secret or personal data:
 
 ## Three explanations, from the traces alone
 
-The commands need no key and call no model. **My timed answers: TO WRITE** (question, my answer, minutes for each).
+The commands need no key and call no model. My answers, 2 January 2027. **Minutes for each: TO WRITE** (measured, mine).
+
+1. **Why did the decision change at 08:30?** "Bank mein `sb-bank-row-oven-repair` event aaya, yani Rs 60,000 oven repair debit record hua. 08:00 par faisla model ne kiya tha, lekin 08:30 par worker ne updated balance aur rules dobara check kiye; is liye `decided by` model se recheck ho gaya aur purana option revise hua." And: "Nadia ko batane ka faisla code ne kiya."
+2. **What did it do at 08:01?** "Worker ne koi source nahi parha aur model se bhi nahi poocha. Us ne pehchana ke yeh email pehle process ho chuki hai, is liye duplicate task nahi banaya. Line ka aakhri lafz `duplicates` hai."
+3. **Why did it stay quiet on the quiet day?**
+   - "Pehli receipt: `never-mention`, faisla pre-rule ne kiya; model call nahi hui."
+   - "Doosri receipt: `never-mention`, faisla pre-rule ne kiya; model call nahi hui."
+   - "Metro Flour delivery note: `never-mention`, faisla model ne kiya; model call hui, lekin alert ki zaroorat nahi samjhi."
 
 | Question | Command |
 | --- | --- |

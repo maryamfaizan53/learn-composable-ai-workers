@@ -106,4 +106,4 @@ Corrected the same day, after Claude's check. This replaces "Learned" above:
 
 > Worker ko stop karne ke baad bhi task record ho raha tha. Ab stop ke baad koi naya task record nahi hoga.
 
-My hours: **TO WRITE**
+My hours: 4

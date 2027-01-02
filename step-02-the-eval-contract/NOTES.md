@@ -1,7 +1,7 @@
 # Step 02 notes: The Eval Contract
 
 Route: On my own
-Hours: **TO WRITE**
+Hours: 2
 
 ## Start: the copy, before anything changes (28 December 2026)
 

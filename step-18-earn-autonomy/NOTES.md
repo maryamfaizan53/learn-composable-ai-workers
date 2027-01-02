@@ -114,4 +114,4 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Hard: Har ghalti ek jaisi nahi hoti. Kabhi worker ka jawab ghalat hota hai aur kabhi Nadia ki preference different hoti hai.
 > * Next: Sampling aur review ka system samajhna hai taake pata chale ke kitne actions check karna zaroori hai.
 
-My hours: **TO WRITE**
+My hours: 3

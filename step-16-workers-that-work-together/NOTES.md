@@ -94,4 +94,4 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Hard: Deadline ke bilkul waqt par task complete ho sakta tha, jab ke Nadia ko pehle hi bata diya gaya tha ke jawab nahi aaya.
 > * Next: Dead-letter queue, retries aur Cloudflare Queues ka process samajhna hai.
 
-My hours: **TO WRITE**
+My hours: 4

@@ -1,6 +1,6 @@
 # Step 13 notes
 
-Hours: **TO WRITE**
+Hours: 4
 
 All evidence here is **simulation**: invented companies, a local database, and stand-ins for Anthropic's service and the model providers. No model was called, no agent was made at Anthropic, and nothing is deployed.
 

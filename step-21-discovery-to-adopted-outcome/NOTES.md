@@ -90,4 +90,4 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Hard: Rehearsal mein invoice do alag naamon se count hone jaisi ghaltiyan samne aayin. Is se samajh aaya ke real workflow ke chhote details bhi important hain.
 > * Next: Real customers ke interviews karne hain aur unke past experiences se workflow samajhna hai, apna solution pehle se suggest nahi karna.
 
-My hours: **TO WRITE**
+My hours: 3

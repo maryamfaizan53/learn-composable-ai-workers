@@ -11,7 +11,7 @@ This step deploys nothing and changes nothing in the worker. Everything is in `w
 | What | Mine to write |
 | --- | --- |
 | Verdict in two lines | TO WRITE |
-| Hours | TO WRITE |
+| Hours | 4 |
 
 ## Reflection
 

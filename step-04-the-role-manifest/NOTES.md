@@ -1,6 +1,6 @@
 # Step 04 notes
 
-Hours: **TO WRITE**
+Hours: 2
 
 ## Where the rules lived (Claude's findings, 28 December 2026)
 

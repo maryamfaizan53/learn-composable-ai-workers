@@ -1,6 +1,6 @@
 # Step 15 notes
 
-Hours: **TO WRITE**
+Hours: 2
 
 Everything here is **simulation**: invented clinics, invented people, a local database, a stand-in billing system and written answers. No model was called, nothing is deployed, and nobody outside has read it.
 

@@ -1,6 +1,6 @@
 # Step 12 notes
 
-Hours: **TO WRITE**
+Hours: 2
 
 All evidence here is **simulation**: invented companies, a local database and stand-ins for the model providers. No model was called and nothing is deployed.
 
