@@ -21,13 +21,14 @@ import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { setRoute } from "../../src/switch/routes.ts";
 import { sampleProviders, saveProviders } from "../../src/switch/seed.ts";
 import { clockOf } from "../../src/wake/made-up-day.ts";
-import { queue, tick, type ReadCorrections } from "../../src/wake/worker-entry.ts";
+import { handoffAnswers as answers, queue, tick, type ReadCorrections } from "../../src/wake/worker-entry.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { standIn } from "../replay/stand-in.ts";
-import { bundledWorker } from "./bundled.ts";
+import { bundled, bundledWorker } from "./bundled.ts";
+import { createNeonHandoffs } from "../../src/records/ssor/handoffs.ts";
 
 const free = await modeConfig("free");
-const sourcesConfig = await modeConfig("sources");
+const sourcesConfig = await modeConfig("sources"), closeConfig = await modeConfig("free-close");
 const isQueue = (x: unknown) => { const q = x as { type?: string; name?: string }; return q.type?.startsWith("queue") ? [q.name] : []; };
 const SHOP = "sunrise-bakery";
 const address = (host: string, name: string, password = "made-up") => `postgresql://owner:${password}@${host}.c-5.ap-southeast-1.aws.neon.tech/${name}?sslmode=require`;
@@ -38,7 +39,10 @@ const vars = textsOf(free);
 const corrections: ReadCorrections = (d, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(d), duties, tenant, duty);
 
 let asked: string[], held: { body: unknown; attempts: number }[], providerDown: boolean;
-const env = (time: string) => ({ ...vars, ...secrets.worker, MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `2027-03-03T${time}:00+05:00` }) }) as never;
+type Line = { body: unknown; attempts: number }[];
+let toClose: Line, toWorker: Line;
+const handoffQueues = { CLOSE_HANDOFFS: { send: async (body: unknown) => { toClose.push({ body: structuredClone(body), attempts: 1 }); } }, WORKER_HANDOFFS: { send: async (body: unknown) => { toWorker.push({ body: structuredClone(body), attempts: 1 }); } } };
+const env = (time: string) => ({ ...vars, ...secrets.worker, ...handoffQueues, MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `2027-03-03T${time}:00+05:00` }) }) as never;
 
 /** The sources Worker's own code, with a queue that keeps what it is given. */
 const sourcesEnv = () => ({ ...secrets.sources, EVENTS: { sendBatch: async (ms: { body: Envelope }[]) => { for (const m of ms) held.push({ body: structuredClone(m.body), attempts: 1 }); } } }) as never;
@@ -47,6 +51,8 @@ const answer = (text: string) => new Response([{ choices: [{ index: 0, delta: { 
   .map((c) => `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: "openai/gpt-oss-120b", ...c })}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
 
 type Batch = Parameters<typeof queue>[0];
+type Close = { queue(batch: unknown, env: unknown): Promise<void> };
+let close: Close, closeDuty: typeof import("../../scripts/free-close.ts");
 let run: { queue(batch: Batch, env: never): Promise<unknown>; wake(env: never): Promise<unknown> };
 const fromSource: typeof run = {
   queue: (batch, e) => queue(batch, e, corrections),
@@ -58,13 +64,18 @@ const fromBundle = async (): Promise<typeof run> => {
 };
 
 describe.each([["file by file", async () => fromSource], ["joined into one file, as deployed", fromBundle]] as const)("over the stand-in network, %s", (_name, worker) => {
-beforeAll(async () => { run = await worker(); });
+beforeAll(async () => {
+  run = await worker();
+  close = ((await bundled(() => db, "src/close/worker.ts", "close-worker")) as { default: Close }).default;
+  closeDuty = (await bundled(() => db, "scripts/free-close.ts", "close-worker")) as typeof closeDuty;
+});
 beforeEach(async () => {
   const pg = await pgliteTenantDb({ empty: true });
   db = pg;
-  asked = []; held = []; providerDown = false;
+  asked = []; held = []; toClose = []; toWorker = []; providerDown = false;
   const q = (t: string, v?: unknown[]) => pg.raw.query(t, v as unknown[]) as never, at = "2027-03-01T09:00:00+05:00";
   await seedTrial(q, createNeonDutyStore(pg));
+  await closeDuty.seedCloseDuty(createNeonDutyStore(pg));
   // What scripts/providers.ts does with the commands the helper gives it.
   for (const p of sampleProviders()) await saveProviders(q, p, at);
   for (const c of providerCommands(true).slice(1)) await setRoute(q, c[1], c[3], c[5].split(",").map((x) => ({ provider: x.slice(0, x.indexOf(":")), modelId: x.slice(x.indexOf(":") + 1) })), at);
@@ -95,6 +106,12 @@ async function deliver(time: string) {
   held = [];
   await run.queue({ messages: batch.map((m, i) => ({ id: `m${i}`, body: m.body, attempts: m.attempts, ack() {}, retry() { back.push({ body: m.body, attempts: m.attempts + 1 }); } })) } as Batch, env(time));
   held.push(...back);
+}
+/** The same for the two handoff queues. The close Worker gets its own config and its one secret, and nothing of the bills worker's. */
+async function handoffs(time: string) {
+  const batch = (queue: string, line: Line) => ({ queue, messages: line.splice(0).map((m, i) => ({ id: `h${i}`, body: m.body, attempts: 1, ack() {}, retry() { throw new Error(`a message on ${queue} was put back`); } })) });
+  await close.queue(batch("bricks-step-21-close-handoffs", toClose), { ...textsOf(closeConfig), ...secrets.close, ...handoffQueues, MADE_UP_CLOCK: (env(time) as { MADE_UP_CLOCK: string }).MADE_UP_CLOCK });
+  await answers(batch("bricks-step-21-worker-handoffs", toWorker) as never, env(time), corrections);
 }
 const wake = (time: string) => run.wake(env(time));
 
@@ -141,6 +158,14 @@ it("the morning: the bill reaches her inbox, a copy does nothing, the oven repai
   expect((await records.openTasks(SHOP))[0].currentRevision).toBe(2);
   expect(held).toEqual([]);
   expect(asked.length).toBe(3); // the bill is sorted and worked out, the bank row only worked out: the free limits need room for this
+
+  // Step 16: what the oven repair changed went to the close worker, a second Worker, and its answer came back.
+  expect(toClose).toHaveLength(1);
+  await handoffs("08:31");
+  const record = createNeonHandoffs(db), task2 = (await records.openTasks(SHOP))[0];
+  expect((await record.ofTask(SHOP, task2.id)).map((h) => h.status)).toEqual(["done"]);
+  expect(await record.closeItems(SHOP, "2027-02")).toMatchObject([{ taskId: task2.id, revision: 2 }]);
+  expect(asked.length).toBe(3); // the close worker asks no model
 
   const before = asked.length;
   await switchEveryoneOff((t, v) => (db as Awaited<ReturnType<typeof pgliteTenantDb>>).raw.query(t, v as unknown[]) as never);
@@ -191,8 +216,10 @@ it("the free config needs no paid plan, no domain, and opens no sign-up", async 
   expect(() => trialConfig(main)).toThrow(/isn't the one/);
   const parts = (c: { env?: object; triggers?: unknown[] }) => [...Object.values(c.env ?? {}), ...(c.triggers ?? [])].flatMap(isQueue);
   const both = [...parts(free as object), ...parts(sourcesConfig as object)];
-  expect(both).toHaveLength(3); // the worker sends and consumes, the sources Worker sends
-  expect(new Set(both)).toEqual(new Set(["bricks-step-21-events"]));
+  const handoffLines = ["bricks-step-21-close-handoffs", "bricks-step-21-worker-handoffs"];
+  expect(both.sort()).toEqual([...Array(3).fill("bricks-step-21-events"), ...handoffLines, handoffLines[0] + "-dlq", handoffLines[1], handoffLines[1] + "-dlq"].sort()); // the worker sends and consumes the events, the sources Worker sends them
+  expect(parts(closeConfig as object).sort()).toEqual([handoffLines[0], ...handoffLines]); // it takes from one queue and may send on both
+  expect(Object.keys(secrets.close)).toEqual(["DATABASE_URL"]);
 });
 
 it("the free mode has one Cron for both, and its minute says whether the tick or the watch runs", async () => {
