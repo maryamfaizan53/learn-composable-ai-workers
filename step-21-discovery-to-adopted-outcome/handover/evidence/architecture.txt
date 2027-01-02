@@ -6,7 +6,7 @@ Pi helper imports beside them (not counted): 0
 Cloudflare connector and browser libraries (not counted): 4
   src/browser/session.ts:4:import { Browser, browserRun, DurableBrowserSessionStore, type BrowserBinding } from "agents/browser";
   src/browser/runner.ts:4:import type { BrowserBinding } from "agents/browser";
-  src/worker/index.ts:70:import { createMcpHandler } from "agents/mcp/server";
+  src/worker/index.ts:69:import { createMcpHandler } from "agents/mcp/server";
   sources/src/index.ts:3:import { createMcpHandler } from "agents/mcp/server";
 Rule 3, tables written by a channel itself: 2
   src/channels/whatsapp/links.ts:57:        q(`INSERT INTO whatsapp_link_codes (code_hash, company_id, user_id, expires_at) VALUES ($1, current_setting('app.company_id', true), $2, $3)`,

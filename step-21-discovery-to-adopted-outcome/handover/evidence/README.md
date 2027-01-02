@@ -20,7 +20,7 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | File | sha256 |
 | --- | --- |
 | [adapter-changes.txt](adapter-changes.txt) | `8410bdd68284526942c2350e37886002d2d83093d06a6f49c8e63dbb04bd4086` |
-| [architecture.txt](architecture.txt) | `35750f52c1384c327343cf71b0a46daa69a79858371456b88c3e46185abf4fef` |
+| [architecture.txt](architecture.txt) | `c687a44706b3f9dd9e6aa8ad99c75d4a4a3f39aaba302063f6151a612aa297d6` |
 | [evals/autonomy.claude-managed-agents.md](evals/autonomy.claude-managed-agents.md) | `847895391b665015514db2f1f1b93b07007476e69d8e50120354d6d990a7c1c4` |
 | [evals/autonomy.pi-durable.md](evals/autonomy.pi-durable.md) | `c84ee303b1f475bc9d199e8c7f33a2b10546775ddfec5b0c26fab39bae783a06` |
 | [evals/browser.pi-durable.md](evals/browser.pi-durable.md) | `3093f98c634c0f7370a00e37d1e15d7f065c04578c97177bc4f55f8b307799b7` |
