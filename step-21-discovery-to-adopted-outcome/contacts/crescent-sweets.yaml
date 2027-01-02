@@ -15,6 +15,7 @@ people:
       - { up_to_pkr: 100000, proof: signed-in }
       - { up_to_pkr: 500000, proof: passkey }
 ladder: [u-sana]
+ladder_from: [watch-bills]                                 # my choice, 30 December 2026: no other duty, until it is approved by itself
 remind_after_minutes: 30
-next_person_after_minutes: 60
+next_person_after_minutes: 90                             # 60 more after the reminder: my choice, 30 December 2026
 link_minutes: 60

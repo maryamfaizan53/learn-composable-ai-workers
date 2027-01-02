@@ -1,4 +1,4 @@
-# Which model provider may see which kind of Crescent Sweets' data. PROVISIONAL (Claude's, 29 December 2026): the owner decides.
+# Which model provider may see which kind of Crescent Sweets' data. Confirmed by the founder on 30 December 2026; a real customer's owner would decide.
 # This company brought its own Groq key, so its figures may go there too. Its owner's private calendar goes to no model at all.
 schema: 1
 org: crescent-sweets

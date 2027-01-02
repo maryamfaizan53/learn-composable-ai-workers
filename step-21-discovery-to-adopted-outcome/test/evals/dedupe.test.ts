@@ -130,6 +130,9 @@ describe("dedupe suite: once per event, once per action", () => {
 
   kase("DD21 the same invoice number from another supplier is another matter: its own task", async () => {
     const w = await world({ answers: { [SB]: [AT_0800, AT_0800] } });
+    // A supplier with a bill of its own in the books. Since my choice of 30 December 2026 a sender with none is a stranger, and is put aside (UT07).
+    const inner = w.sources[SB].call.bind(w.sources[SB]);
+    w.sources[SB].call = async (tool, args) => [...(await inner(tool, args)), ...(tool === "documents_read" ? [{ source_id: "sb-doc-gulf-118", at: "2027-03-01T09:00:00+05:00", summary: "Gulf Pack invoice GP-118", amount: { amount: 5000, currency: "PKR" }, due: "2027-03-20", content: "INVOICE GP-118 5,000 PKR due 20 March 2027" }] : [])] as Awaited<ReturnType<typeof inner>>;
     await w.publish(SB, DAY_START, "2027-03-03T08:02:00+05:00");
     w.queue.push(await envelopeFor({ source_event_id: "<g@gulfpack.example.com>" }, { source_id: "sb-mail-gulf", message_id: "<g@gulfpack.example.com>", from: "billing@gulfpack.example.com", summary: "Gulf Pack: MF-2291 is overdue" }), "2027-03-03T08:10:00+05:00");
     await w.drain();

@@ -17,6 +17,7 @@ export async function sendDueAlerts(d: SendDeps & { records: Records }, orgId: s
   const now = Date.parse(d.now());
   const out: { actionKey: string; result: SendResult }[] = [];
   for (const e of await d.records.inbox(orgId)) {
+    if (e.actionKey.startsWith("ladder:")) continue; // the reminders ended: it stands in her inbox, and she isn't written to once more
     const due = Date.parse(e.deliverAt);
     if ((e.kind !== "notification" && e.kind !== "stopped" && e.kind !== "warning" && !changed(e)) || due > now || due < now - DAY) continue;
     const task = e.taskId ? await d.records.task(orgId, e.taskId) : undefined;

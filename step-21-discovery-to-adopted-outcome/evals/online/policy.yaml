@@ -1,5 +1,5 @@
-# The online evals of a canary (step 14). PROVISIONAL, all of it (Claude's, 29 December 2026): the sample and the stop rule are
-# part of my design call. Which company is a canary isn't said here: it is every company the manifest moves.
+# The online evals of a canary (step 14). The sample and the stop rule are my design call
+# (30 December 2026); how often it looks is Claude's, PROVISIONAL. Which company is a canary isn't said here: it is every company the manifest moves.
 version: 1
 watched: []                  # step 20: companies that were handed over. Nobody moved them, and they are watched all the same. Empty: nobody has gone live
 sample: 1                    # share of the canary's runs that are scored. 1: a small shop has a few dozen a day, and code scores them for nothing
