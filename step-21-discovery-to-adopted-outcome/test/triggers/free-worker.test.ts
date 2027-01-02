@@ -11,7 +11,7 @@ let db: TenantDb;
 vi.mock("../../src/records/db/neon.ts", () => ({ neonTenantDb: () => ({ withTenant: db.withTenant, end: async () => {}, pool: undefined }) }));
 
 import sources from "../../sources/src/index.ts";
-import { derive, modeConfig, PROVIDER_COMMANDS, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
+import { derive, modeConfig, providerCommands, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
 import { createNeonDutyStore } from "../../src/duties/store.ts";
 import { switchEveryoneOff } from "../../src/identity/principals.ts";
 import { correctionsFor, endedFor } from "../../src/memory/corrections.ts";
@@ -31,8 +31,8 @@ const sourcesConfig = await modeConfig("sources");
 const isQueue = (x: unknown) => { const q = x as { type?: string; name?: string }; return q.type?.startsWith("queue") ? [q.name] : []; };
 const SHOP = "sunrise-bakery";
 const address = (host: string, name: string, password = "made-up") => `postgresql://owner:${password}@${host}.c-5.ap-southeast-1.aws.neon.tech/${name}?sslmode=require`;
-const DATABASE = address("ep-lucky-mode-bicnrwdg-pooler", "step19_free");
-const KEYS = { accountId: "account", gatewayId: "gateway", gatewayToken: "gateway-token", workersAiToken: "ai-token" };
+const DATABASE = address("ep-new-branch-a1b2c3-pooler", "bricks_step_21");
+const KEYS = { accountId: "account", workersAiToken: "ai-token", gateway: { id: "gateway", token: "gateway-token" } };
 const secrets = trialSecrets(DATABASE, KEYS);
 const vars = textsOf(free);
 const corrections: ReadCorrections = (d, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(d), duties, tenant, duty);
@@ -67,7 +67,7 @@ beforeEach(async () => {
   await seedTrial(q, createNeonDutyStore(pg));
   // What scripts/providers.ts does with the commands the helper gives it.
   for (const p of sampleProviders()) await saveProviders(q, p, at);
-  for (const c of PROVIDER_COMMANDS.slice(1)) await setRoute(q, c[1], c[3], c[5].split(",").map((x) => ({ provider: x.slice(0, x.indexOf(":")), modelId: x.slice(x.indexOf(":") + 1) })), at);
+  for (const c of providerCommands(true).slice(1)) await setRoute(q, c[1], c[3], c[5].split(",").map((x) => ({ provider: x.slice(0, x.indexOf(":")), modelId: x.slice(x.indexOf(":") + 1) })), at);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const req = new Request(input, init), host = new URL(req.url).host;
@@ -195,16 +195,34 @@ it("the free config needs no paid plan, no domain, and opens no sign-up", async 
   expect(new Set(both)).toEqual(new Set(["bricks-step-21-events"]));
 });
 
-it("the helper goes only to the trial's database, and never repeats an address", () => {
-  for (const name of ["inbox_demo", "ledger_desk", "step19_free"]) {
-    const d = trialDatabase(address("ep-lucky-mode-bicnrwdg", name));
-    expect(d.ok && new URL(d.url).pathname).toBe("/step19_free");
+it("the free mode has one Cron for both, and its minute says whether the tick or the watch runs", async () => {
+  const crons = (free as unknown as { triggers: { type: string; schedule?: string }[] }).triggers.flatMap((t) => (t.type === "scheduled" ? [t.schedule!] : []));
+  expect(crons).toHaveLength(1);
+  db = await pgliteTenantDb({ empty: true });
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  const w = await bundledWorker(() => db), at = (minute: number) => w.scheduled({ cron: crons[0], scheduledTime: Date.UTC(2027, 2, 3, 3, minute) }, env("08:00"), { waitUntil() {} });
+  for (const minute of [0, 1, 15, 16, 30, 31, 45, 46]) await expect(at(minute), String(minute)).resolves.toBeUndefined();
+  await expect(at(2)).rejects.toThrow(); // neither: it goes on to the older chat worker, which the trial doesn't have
+  vi.restoreAllMocks();
+});
+
+it("the helper goes only to this step's database, never to Part II's branch, and never repeats an address", () => {
+  for (const name of ["neondb", "ledger_desk", "bricks_step_21"]) {
+    const d = trialDatabase(address("ep-new-branch-a1b2c3", name));
+    expect(d.ok && new URL(d.url).pathname).toBe("/bricks_step_21");
   }
-  for (const bad of [undefined, "", "not an address", address("ep-other-one", "step19_free"), address("ep-lucky-mode-bicnrwdgx", "x"), address("ep-lucky-mode-bicnrwdg", "x", "****")]) {
+  for (const bad of [undefined, "", "not an address", address("ep-lucky-mode-bicnrwdg", "bricks_step_21"), address("ep-lucky-mode-bicnrwdg-pooler", "step19_free"), "postgresql://owner:made-up@example.com/bricks_step_21", address("ep-new-branch-a1b2c3", "x", "****")]) {
     const d = trialDatabase(bad);
     expect(d.ok, String(bad)).toBe(false);
     expect(JSON.stringify(d)).not.toContain("made-up");
   }
+});
+
+it("without a gateway of its own, only Workers AI is asked and no gateway secret is set", () => {
+  const { gateway: _gateway, ...k } = KEYS;
+  expect(Object.keys(trialSecrets(DATABASE, k).worker).filter((n) => /GATEWAY/.test(n))).toEqual([]);
+  expect(JSON.stringify(providerCommands(false))).not.toContain("groq");
+  expect(JSON.stringify(providerCommands(true))).toContain("groq");
 });
 
 it("both Workers get the same signing key, the token opens one bakery, and an error line shows no long value", () => {
