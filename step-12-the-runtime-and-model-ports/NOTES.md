@@ -52,13 +52,13 @@ Pi Durable lets our code act between two model calls. A sleeping run costs one r
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| When `start` returns | When the work of that wake is done, or straight away with a handle | **TO WRITE** | **TO WRITE** | Me |
-| Who keeps a sleeping run's ID | The task's record, a Durable Object, or the runtime | "Run ki asal state runtime ke bajaye task record mein save hogi taake restart ke baad faisla na kho jaye." (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| A runtime that can't hold a run asleep | Fake it, or say so and start again from the record | "Agar koi feature doosre runtime mein available nahi hai to usay clearly document kiya jayega." (from step 13's brief, 30 December 2026) | **TO WRITE** | Me |
-| What a runtime must declare | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| How big the port may be | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| A provider is down | The next allowed one, or wait and tell her | "Provider unavailable ho aur safe alternative na ho to worker ruk kar Nadia ko batayega." (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| Each company's model policy | One row per class of data, in `model-policies/` | **TO WRITE** | **TO WRITE** | Me |
+| When `start` returns | When the work of that wake is done, or straight away with a handle | "(a) `start` tab jawab de jab us wake ka kaam khatam ho, taake result aur task record complete hon." (30 December 2026) | **TO WRITE** | Me |
+| Who keeps a sleeping run's ID | The task's record, a Durable Object, or the runtime | "Run ki asal state runtime ke bajaye task record mein save hogi taake restart ke baad faisla na kho jaye." (from my brief, 30 December 2026) Why: "Sote hue run ki ID task record mein is liye chahiye, taake resume hone par wahi run pehchana ja sake aur duplicate kaam na ho." (30 December 2026) | **TO WRITE** | Me |
+| A runtime that can't hold a run asleep | Fake it, or say so and start again from the record | "Agar koi feature doosre runtime mein available nahi hai to usay clearly document kiya jayega." (from step 13's brief, 30 December 2026) Why: "Sirf likh dena kaafi nahi. Runtime ko saaf batana chahiye ke woh so nahi sakta aur har wake record se shuru hogi, taake system uski limitation ke mutabiq kaam kare." (30 December 2026) | **TO WRITE** | Me |
+| What a runtime must declare | Which abilities and limits each adapter has to state | "Runtime ko batana hoga ke woh kitne din tak wait kar sakta hai, sleep/resume support karta hai ya nahi, tools aur structured output kaise handle karta hai, kharcha kitna hai aur data kahan process hota hai." (30 December 2026) | **TO WRITE** | Me |
+| How big the port may be | (a) a few calls such as `start` and `resume`; (b) also each runtime's special features | "(a) Port chhota rakhoongi, sirf `start` aur `resume` jaise zaroori functions, taake naye runtime ka adapter mushkil na ho." (30 December 2026) | **TO WRITE** | Me |
+| A provider is down | The next allowed one, or wait and tell her | "Provider unavailable ho aur safe alternative na ho to worker ruk kar Nadia ko batayega." (from my brief, 30 December 2026) Why: "Provider band ho to agla allowed model try karna chahiye, warna ruk kar Nadia ko batana chahiye. Ghair-manzoor provider par jana theek nahi." (30 December 2026) | **TO WRITE** | Me |
+| Each company's model policy | One row per class of data, in `model-policies/` | "Sunrise aur Crescent ke data rules qaim rahenge. Sunrise ka balance aur private calendar sirf Workers AI dekhega; Crescent ka balance Groq par bhi ja sakta hai, lekin private calendar kahin nahi." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
 

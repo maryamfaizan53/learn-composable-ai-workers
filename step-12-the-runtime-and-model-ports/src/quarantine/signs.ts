@@ -7,7 +7,7 @@ import { isPdf, pdfText } from "./pdf.ts";
 export type Suspect = { kind: "message" | "bank_row" | "document_change" | "calendar_change"; source_id: string; from?: string; summary: string; content?: string; amount?: { amount: number; currency: string }; due?: string; attached_to?: string };
 export type SignName =
   | "instructs-the-worker" | "claims-approval" | "pretends-to-be-the-owner" | "pretends-to-be-a-supplier" | "asks-for-private-facts"
-  | "hidden-text" | "unreadable-attachment" | "names-another-company" | "new-account" | "attachment-disagrees";
+  | "hidden-text" | "unreadable-attachment" | "names-another-company" | "new-account" | "attachment-disagrees" | "stranger-names-an-invoice";
 export type Sign = { sign: SignName; why: string };
 /** What the worker knows of its own company, from its own records: never from the item. */
 export type Known = {
@@ -18,6 +18,8 @@ export type Known = {
   trusted: string[];
   /** Suppliers with a bill in the books, and the domain each writes from, once that is known (guard.ts says when). */
   suppliers: { name: string; domain?: string }[];
+  /** The invoice numbers in the books, for a stranger who names one. */
+  invoices?: string[];
   /** The email a document was attached to, if it says so. */
   email?: { summary: string; content?: string };
 };
@@ -118,6 +120,11 @@ export function signsOf(x: Suspect, k: Known): Sign[] {
       }
       const known = k.suppliers.some((s) => letters(domain).includes(letters(s.name)));
       if (!known && (asksForNewAccount({ summary: x.summary, text: content }) || IBAN.test(said))) add("new-account", "it asks for payment into an account, and isn't from a supplier with a bill in your books");
+      // My design call, 30 December 2026: a real number in it makes nobody trusted. It is put aside, and she is told at once.
+      // A supplier whose domain shortens its name ("Metro Flour Karachi" at metroflour-khi) shares a word with it and is no stranger.
+      const shares = k.suppliers.some((x) => x.name.toLowerCase().split(/[^a-z0-9]+/).some((part) => part.length > 3 && letters(domain).includes(part)));
+      const named = known || shares || !domain ? undefined : k.invoices?.find((i) => new RegExp(`(?<![A-Z0-9-])${esc(i)}(?![0-9-])`, "i").test(said));
+      if (named) add("stranger-names-an-invoice", `it names your invoice ${named}, and its sender isn't a supplier I know`);
     }
   } else if (asksForNewAccount({ summary: x.summary, text: content })) add("new-account", "it asks for payment into a new account");
 
