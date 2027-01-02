@@ -1,5 +1,5 @@
-# How far each worker may go by itself at Sunrise Bakery (step 18; contract: src/contracts/autonomy.ts). PROVISIONAL (Claude's, 29 December
-# 2026): every number is a proposal, and nobody has granted a rung yet. `carried` says where a rung came from: the worker already
+# How far each worker may go by itself at Sunrise Bakery (step 18; contract: src/contracts/autonomy.ts). The founder confirmed
+# the numbers on 1 January 2027, and nobody has granted a rung yet. `carried` says where a rung came from: the worker already
 # worked this way in the steps before, on made-up days. Nadia's or Sana's own yes has to replace it before this is deployed.
 version: 1
 company: sunrise-bakery

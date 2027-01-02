@@ -13,8 +13,12 @@ import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/c
 
 const MODEL_ID = bindings.text("openai/gpt-oss-120b");
 const EVENTS_QUEUE = "bricks-step-18-events";
-const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "1-59/15 * * * *"; // :01, :16, :31 and :46, one minute behind the tick, so a brief that is 15 minutes late is told at 07:46
+const MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "1-59/15 * * * *"; // :01, :16, :31 and :46, one minute behind the tick, so a brief that is 15 minutes late is told at 07:46
 const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.scheduled({ schedule }));
+/** Each company has its own Cron, every 15 minutes, on a minute of its own (src/wake/crons.ts). A new company is a line here and a deploy.
+ *  The free plan allows 5 Crons for the whole account, the paid plan 1,000. */
+const SUNRISE = { tenant: "sunrise-bakery", timeZone: "Asia/Karachi", cron: "*/15 * * * *" }, CRESCENT = { tenant: "crescent-sweets", timeZone: "Asia/Karachi", cron: "2-59/15 * * * *" };
+const cronsOf = (...companies: { cron: string }[]) => crons(...companies.map((c) => c.cron));
 
 /** The worker consumes source events (step 6). What fails every retry goes to the dead-letter queue, kept for a person. */
 const events = triggers.queue({ name: EVENTS_QUEUE, maxBatchSize: 25, maxBatchTimeout: 5, maxRetries: 5, deadLetterQueue: `${EVENTS_QUEUE}-dlq` });
@@ -152,13 +156,13 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(EVERY_15_MINUTES, WATCH), events], // the free plan allows 5 crons for the whole account
+          triggers: [...cronsOf(SUNRISE), ...crons(WATCH), events], // the free plan allows 5 crons for the whole account
           env: {
             ...s.env, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
             DAILY_TOKEN_CAP: bindings.text("1"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("1"), // the older chat worker isn't part of the trial
             BETTER_AUTH_URL: bindings.text("https://bricks-step-18-free.kiryana-ai.workers.dev"),
             SOURCES_URL: bindings.text("https://bricks-step-18-sources.kiryana-ai.workers.dev/mcp"),
-            TENANT_CLOCKS: bindings.text('[{"tenant":"sunrise-bakery","timeZone":"Asia/Karachi"}]'),
+            TENANT_CLOCKS: bindings.text(JSON.stringify([SUNRISE])),
             COMPANY_NAMES: bindings.text('{"sunrise-bakery":"Sunrise Bakery"}'),
             // The bakery lives on 3 March 2027, so the worker's clock stands on that day. Only this mode has it.
             MADE_UP_DAY: bindings.text("2027-03-03"),
@@ -180,7 +184,7 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, EVERY_15_MINUTES, WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER), handoffQueue(FROM_PARTNERS), deadLetters(FROM_PARTNERS)],
+          triggers: [...crons(MONTH_END_AND_REMINDER, NIGHTLY, WATCH), ...cronsOf(SUNRISE, CRESCENT), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER), handoffQueue(FROM_PARTNERS), deadLetters(FROM_PARTNERS)],
           env: {
             ...s.env, ...browser(name), ...handoffQueues, PARTNER_EVENTS: bindings.queue({ name: FROM_PARTNERS }), TEST_SOURCES, MODEL_ID,
             HANDOFF_WAIT: bindings.workflow({ name: `${name}-handoff-wait`, worker: name, exportName: "HandoffWait" }),
@@ -191,6 +195,7 @@ export default defineConfig((ctx) => {
             WORKER_EMAIL: bindings.sendEmail({}),
             EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
             DAILY_TOKEN_CAP: bindings.text("180000"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("36000"),
+            TENANT_CLOCKS: bindings.text(JSON.stringify([SUNRISE, CRESCENT])),
             COMPANY_NAMES: bindings.text('{"sunrise-bakery":"Sunrise Bakery","crescent-sweets":"Crescent Sweets"}'),
           },
           exports: { ...s.exports, HandoffWait: exports.workflow({ name: `${name}-handoff-wait` }), BrowserRunner: sqlite(), WorkerComputer: exports.durableObject({ storage: "sqlite", container: computer }) },

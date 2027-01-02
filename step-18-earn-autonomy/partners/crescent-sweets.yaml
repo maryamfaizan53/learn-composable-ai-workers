@@ -1,6 +1,6 @@
 # The other companies' agents that Crescent Sweets's worker may deal with (contract: src/contracts/partner.ts). Nobody else's agent is
 # called or answered. The partner is a stand-in of ours: everything it says is simulation evidence, never a supplier's.
-# PROVISIONAL (Claude's, 29 December 2026): the limits, the data classes and the questions a day (NOTES.md, Decisions).
+# Confirmed by the founder on 1 January 2027 (NOTES.md, Decisions): the limits, the data classes and the questions a day.
 # No secret is here or may be: calls.key and asks.key are names in the vault. The public key below belongs to nobody (its
 # private half was thrown away), so no card passes and the partner isn't called until `npm run partner:keys` puts the real one here.
 version: 1
