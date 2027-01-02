@@ -57,6 +57,7 @@ One made-up bakery and the bills duty, on Cloudflare, Neon and Groq accounts tha
 | Part | In the trial? | Why |
 | --- | --- | --- |
 | Queue, the 15-minute wake, database, model | yes | all on free plans |
+| The close worker (step 16), a Worker of its own with a queue each way | yes | it asks no model and has no Cron |
 | The worker's computer (step 14) | no | Cloudflare Containers need the paid plan |
 | The worker's own email (step 10) | no | it needs a domain of my own |
 | The browser (step 13) | no | the bills duty doesn't use it |
@@ -68,13 +69,18 @@ The bakery's mail is dated 3 March 2027, so the trial's worker has a clock that 
 npm run free:database
 npx wrangler queues create bricks-step-18-events
 npx wrangler queues create bricks-step-18-events-dlq
+npx wrangler queues create bricks-step-18-close-handoffs
+npx wrangler queues create bricks-step-18-close-handoffs-dlq
+npx wrangler queues create bricks-step-18-worker-handoffs
+npx wrangler queues create bricks-step-18-worker-handoffs-dlq
 npx cf deploy --mode sources
 npx cf deploy --mode free
+npm run free:close
 npm run free:secrets
 npm run free:check
 ```
 
-In this step it reads this folder's `.env` (`DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WORKERS_AI_TOKEN`), works only in the database `bricks_step_18`, and refuses Part II's Neon branch. On another Cloudflare account, set `WORKERS_SUBDOMAIN` in the terminal first. The runs recorded below are Part II's, on its own database. `FREE_CRON=off` leaves out its Cron, when the account's five are in use. `free:check` sends one morning through the deployed worker: a bill, the same mail again, a change at the bank, and then the stop, with its time. Every run, also a failed one, is kept in `evals/reports/free-worker.json`. It leaves the worker switched off.
+In this step it reads this folder's `.env` (`DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WORKERS_AI_TOKEN`), works only in the database `bricks_step_18`, and refuses Part II's Neon branch. On another Cloudflare account, set `WORKERS_SUBDOMAIN` in the terminal first. The runs recorded below are Part II's, on its own database. `FREE_CRON=off` leaves out its Cron, when the account's five are in use. `free:check` sends one morning through the deployed worker: a bill, the same mail again, a change at the bank and the close worker's answer to it, and then the stop, with its time. Every run, also a failed one, is kept in `evals/reports/free-worker.json`. It leaves the worker switched off.
 
 **Its first run failed, on 26 December 2026.** The Worker, its database, the queue and the closed doors worked. The bill reached the worker, and then every call to a model stopped before it left, so no bill was made and no model was asked. The fault was in our code. A deploy joins all files into one, and in that file a class of the model library was used before it was made. The tests run file by file, so none of them saw it. The import was changed in `src/models/port.ts`, and `test/triggers/free-worker.test.ts` now also runs the whole morning on the joined file. It fails without the repair. Steps 3 to 18 have the old import and were never deployed with a model.
 
