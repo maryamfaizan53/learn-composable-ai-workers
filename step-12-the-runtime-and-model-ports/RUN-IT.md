@@ -74,7 +74,7 @@ npm run free:secrets
 npm run free:check
 ```
 
-The database helper is tied to my own Neon branch, and refuses any other. `free:check` sends one morning through the deployed worker: a bill, the same mail again, a change at the bank, and then the stop, with its time. Every run, also a failed one, is kept in `evals/reports/free-worker.json`. It leaves the worker switched off.
+In this step it reads this folder's `.env` (`DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WORKERS_AI_TOKEN`), works only in the database `bricks_step_12`, and refuses Part II's Neon branch. On another Cloudflare account, set `WORKERS_SUBDOMAIN` in the terminal first. The runs recorded below are Part II's, on its own database. `FREE_CRON=off` leaves out its Cron, when the account's five are in use. `free:check` sends one morning through the deployed worker: a bill, the same mail again, a change at the bank, and then the stop, with its time. Every run, also a failed one, is kept in `evals/reports/free-worker.json`. It leaves the worker switched off.
 
 **Its first run failed, on 26 December 2026.** The Worker, its database, the queue and the closed doors worked. The bill reached the worker, and then every call to a model stopped before it left, so no bill was made and no model was asked. The fault was in our code. A deploy joins all files into one, and in that file a class of the model library was used before it was made. The tests run file by file, so none of them saw it. The import was changed in `src/models/port.ts`, and `test/triggers/free-worker.test.ts` now also runs the whole morning on the joined file. It fails without the repair. Steps 3 to 18 have the old import and were never deployed with a model.
 
