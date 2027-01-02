@@ -163,10 +163,11 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...freeCrons(TICK_AND_WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER)], // the free plan allows 5 crons for the whole account
+          triggers: [...freeCrons(TICK_AND_WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER), handoffQueue(FROM_PARTNERS), deadLetters(FROM_PARTNERS)], // the free plan allows 5 crons for the whole account
           env: {
-            ...s.env, ...handoffQueues, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
+            ...s.env, ...handoffQueues, PARTNER_EVENTS: bindings.queue({ name: FROM_PARTNERS }), TEST_SOURCES, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
             HANDOFF_WAIT: bindings.workflow({ name: `${name}-handoff-wait`, worker: name, exportName: "HandoffWait" }),
+            TICK_NOW: bindings.workflow({ name: `${name}-tick`, worker: name, exportName: "TickNow" }),
             DAILY_TOKEN_CAP: bindings.text("1"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("1"), // the older chat worker isn't part of the trial
             BETTER_AUTH_URL: bindings.text(`https://bricks-step-17-free.${SUBDOMAIN}.workers.dev`),
             SOURCES_URL: bindings.text(`https://bricks-step-17-sources.${SUBDOMAIN}.workers.dev/mcp`),
@@ -175,7 +176,7 @@ export default defineConfig((ctx) => {
             // The bakery lives on 3 March 2027, so the worker's clock stands on that day. Only this mode has it.
             MADE_UP_DAY: bindings.text(TRIAL_DAY),
           },
-          exports: { ...s.exports, HandoffWait: exports.workflow({ name: `${name}-handoff-wait` }) },
+          exports: { ...s.exports, HandoffWait: exports.workflow({ name: `${name}-handoff-wait` }), TickNow: exports.workflow({ name: `${name}-tick` }) },
         },
       };
     }

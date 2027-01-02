@@ -3,6 +3,8 @@
 // step's .env, and none is ever shown.
 //   npm run free:database             the empty database bricks_step_17: the migrations, one bakery, her duties, the model's route
 //   npm run free:database -- --fresh  the same, after emptying bricks_step_17 (for a second trial)
+//   npm run free:partner              makes the stand-in partner's key, puts its public half into partners/, and deploys the
+//                                     stand-in (step 17, simulation). Before the deploy of the free worker, which has to know that key
 //   npm run free:close                deploys the close worker beside it (step 16), as a Worker of its own
 //   npm run free:secrets              after both deploys: the secrets of both Workers
 //   npm run free:check                one real morning: a bill, the same mail twice, a change at the bank, then the stop, timed
@@ -10,23 +12,27 @@
 // DATABASE_URL, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKERS_AI_TOKEN. With CLOUDFLARE_GATEWAY_ID and CLOUDFLARE_GATEWAY_TOKEN
 // too, Groq is asked first, as in Part II.
 import { spawnSync } from "node:child_process";
-import { createHmac } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createECDH, createHmac } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { neonTenantDb } from "../src/records/db/neon.ts";
 import type { Query } from "../src/records/db/types.ts";
 import { confirm, requestChange } from "../src/duties/duties.ts";
-import { NADIA, NADIA_DUTIES } from "../src/duties/nadia.ts";
+import { NADIA, NADIA_DUTIES, PARTNER_DUTY } from "../src/duties/nadia.ts";
 import { createNeonDutyStore, type DutyStore } from "../src/duties/store.ts";
 import { keyName } from "../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, switchEveryoneOff } from "../src/identity/principals.ts";
 import { createNeonOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
+import { PARTNERS, partnerOf } from "../src/partners/company-file.ts";
 import { createNeonRecords } from "../src/records/ssor/business.ts";
+import { createNeonExchanges } from "../src/records/ssor/partners.ts";
 import { createNeonHandoffs, saveCompanyWorker } from "../src/records/ssor/handoffs.ts";
 
 const ROOT = new URL("..", import.meta.url), CWD = fileURLToPath(ROOT);
-const SHOP = "sunrise-bakery", DATABASE = "bricks_step_17", WORKER = "bricks-step-17-free", SOURCES = "bricks-step-17-sources", CLOSE = "bricks-step-17-free-close";
+const SHOP = "sunrise-bakery", DATABASE = "bricks_step_17", WORKER = "bricks-step-17-free", SOURCES = "bricks-step-17-sources", CLOSE = "bricks-step-17-free-close", PARTNER = "bricks-step-17-partner", PARTNER_ID = "metro-flour";
 /** The compute of Part II's Neon branch ambient-step-04 (an address, not a secret). Nothing here may touch it. */
 const PART_II_HOST = "ep-lucky-mode-bicnrwdg";
 const REPORT = new URL("evals/reports/free-worker.json", ROOT);
@@ -51,14 +57,25 @@ export function trialDatabase(address: string | undefined): { ok: true; url: str
 /** The trial's own random-looking values, the same every time on this computer, so no file has to keep them. */
 export const derive = (database: string, label: string) => createHmac("sha256", new URL(database).password).update(`step-17-free/${label}`).digest("hex");
 
+/** A signing key of the trial's own, made from the same value, so no file ever holds its private half. */
+export function signingKey(database: string, label: string) {
+  const e = createECDH("prime256v1");
+  e.setPrivateKey(Buffer.from(derive(database, `${label}-card`), "hex"));
+  const p = e.getPublicKey(), text = (b: Buffer) => b.toString("base64url"), kid = `${label}-${derive(database, `${label}-kid`).slice(0, 8)}`;
+  const jwk = { kty: "EC" as const, crv: "P-256" as const, x: text(p.subarray(1, 33)), y: text(p.subarray(33, 65)) };
+  return { own: { kid, jwk: { ...jwk, d: text(Buffer.from(derive(database, `${label}-card`), "hex")) } }, pub: { kid, jwk } };
+}
+
 export type ModelKeys = { accountId: string; workersAiToken: string; gateway?: { id: string; token: string } };
 /** Every secret of the two Workers. The doors the trial doesn't use get a value nobody holds, which keeps them shut. */
-export function trialSecrets(database: string, k: ModelKeys): { worker: Record<string, string>; sources: Record<string, string>; close: Record<string, string> } {
+export function trialSecrets(database: string, k: ModelKeys): { worker: Record<string, string>; sources: Record<string, string>; close: Record<string, string>; partner: Record<string, string> } {
   const own = (label: string) => derive(database, label);
   return {
     sources: { SOURCES_TOKENS: JSON.stringify({ [own("sources-token")]: SHOP }), EVENTS_SIGNING_KEY: own("events") },
     close: { DATABASE_URL: database }, // it holds no key of a source, a supplier or a model
+    partner: { PARTNER_CARD_KEY: JSON.stringify(signingKey(database, PARTNER_ID).own), CUSTOMER_KEYS: JSON.stringify([own("partner-out")]), CONTROL_TOKEN: own("partner-control") },
     worker: {
+      AGENT_CARD_KEY: JSON.stringify(signingKey(database, "ledger-desk").own), [keyName(SHOP, `partner-${PARTNER_ID}`)]: own("partner-out"), [keyName(SHOP, `partner-in-${PARTNER_ID}`)]: own("partner-in"),
       DATABASE_URL: database, EVENTS_SIGNING_KEY: own("events"),
       CLOUDFLARE_ACCOUNT_ID: k.accountId,
       [keyName(SHOP, "sources")]: own("sources-token"), [keyName(SHOP, "workers-ai")]: k.workersAiToken,
@@ -84,6 +101,11 @@ export async function seedTrial(q: Query, duties: DutyStore): Promise<void> {
     const r = await requestChange(duties, NADIA, d.change, d.words);
     if (!r.ok) throw new Error(r.reason);
     if (d.activateNow) await confirm(duties, NADIA, r.dutyId, r.version, "haan");
+  }
+  if (!(await duties.get(SHOP, PARTNER_DUTY.change.duty_id!))) { // step 17: it answers a supplier's agent
+    const r = await requestChange(duties, NADIA, PARTNER_DUTY.change, PARTNER_DUTY.words);
+    if (!r.ok) throw new Error(r.reason);
+    await confirm(duties, NADIA, r.dutyId, r.version, "haan");
   }
 }
 
@@ -150,17 +172,31 @@ async function setUp() {
 
 async function secrets() {
   trialConfig(await modeConfig("free"));
-  const s = trialSecrets(database(), modelKeys());
+  const address = database(), s = trialSecrets(address, modelKeys());
+  if (!pinned(address)) fail("stopped: the partner file doesn't know the stand-in's key yet. First npm run free:partner, then npx cf deploy --mode free, then this again.");
   putSecrets(SOURCES, s.sources);
   putSecrets(CLOSE, s.close);
+  putSecrets(PARTNER, s.partner);
   putSecrets(WORKER, s.worker);
   console.log(`\nDone: ${SOURCES} has ${Object.keys(s.sources).length} secrets, ${WORKER} has ${Object.keys(s.worker).length}.`);
 }
 
+/** Does the bakery's partner file, as this step's code has it, name the stand-in's key? */
+const pinned = (address: string) => partnerOf(PARTNERS, SHOP, PARTNER_ID)?.card.signed_by.some((k) => k.jwk.x === signingKey(address, PARTNER_ID).pub.jwk.x) ?? false;
+const cf = (args: string[], env: Record<string, string> = {}) => spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/cf/bin/cf", ROOT)), ...args], { cwd: CWD, stdio: "inherit", env: { ...process.env, ...env } }).status === 0;
+function partner() {
+  const address = database();
+  if (!pinned(address)) {
+    const file = join(mkdtempSync(join(tmpdir(), "partner-")), "public.json");
+    writeFileSync(file, JSON.stringify(signingKey(address, PARTNER_ID).pub)); // the public half only
+    for (const args of [["scripts/partner-keys.ts", "pin", SHOP, PARTNER_ID, file], ["scripts/build-equipment.ts"]])
+      if (spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", ...args], { cwd: CWD, stdio: "inherit" }).status !== 0) fail(`stopped at ${args[0]}`);
+  }
+  if (!cf(["deploy", "--mode", "partner", ...process.argv.slice(3)])) fail(`${PARTNER} was not deployed`);
+}
 /** The close worker's own file, which holds its job alone: the build condition picks it, and every shell can run this. */
 function close() {
-  const r = spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/cf/bin/cf", ROOT)), "deploy", "--mode", "free-close", ...process.argv.slice(3)], { cwd: CWD, stdio: "inherit", env: { ...process.env, WRANGLER_BUILD_CONDITIONS: "close-worker,workerd,worker,browser" } });
-  if (r.status !== 0) fail(`${CLOSE} was not deployed`);
+  if (!cf(["deploy", "--mode", "free-close", ...process.argv.slice(3)], { WRANGLER_BUILD_CONDITIONS: "close-worker,workerd,worker,browser" })) fail(`${CLOSE} was not deployed`);
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -246,6 +282,30 @@ async function check() {
         : "the close worker didn't answer in 3 minutes");
     }
 
+    // Step 17, both ways. The partner is a stand-in of ours, so this shows the wiring and no supplier's word.
+    const exchanges = createNeonExchanges(db), a2a = async (key: string, method: string, params: unknown) => {
+      const r = await fetch(`${url}/a2a`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}`, "a2a-version": "1.0" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      return { status: r.status, body: (await r.json().catch(() => ({}))) as any };
+    };
+    const question = (invoice: string) => ({ message: { messageId: crypto.randomUUID(), role: "ROLE_USER", parts: [{ data: { skill: "invoice-payment-status", invoice } }] }, configuration: { returnImmediately: true } });
+    const stranger = await a2a(derive(address, "nobody"), "SendMessage", question("MF-2291"));
+    say(stranger.status === 401, `another company's agent without a key of ours gets no answer (${stranger.status})`);
+    const answerTo = async (invoice: string) => {
+      const id = (await a2a(derive(address, "partner-in"), "SendMessage", question(invoice))).body.result?.task?.id as string | undefined;
+      return id ? (await until(120, async () => { const t = (await a2a(derive(address, "partner-in"), "GetTask", { id })).body.result; return t && !/WORKING|SUBMITTED/.test(t.status.state) ? t : undefined; })).value : undefined;
+    };
+    const own = await answerTo("MF-2291"), other = await answerTo("GP-0412");
+    say(/COMPLETED/.test(own?.status.state ?? "") && JSON.stringify(own?.artifacts).includes("MF-2291"), `the stand-in partner asked about its own bill, and the worker answered: ${JSON.stringify(own?.artifacts?.[0]?.parts?.[0]?.data ?? own?.status.state ?? "no answer")}`);
+    say(!!other && !/COMPLETED/.test(other.status.state), `asked about another supplier's bill, it said no (${other?.status.state ?? "no answer"})`);
+
+    if (second.value) {
+      const w = spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/wrangler/bin/wrangler.js", ROOT)), "workflows", "trigger", `${WORKER}-tick`], { cwd: CWD, stdio: ["ignore", "ignore", "inherit"] });
+      const out = w.status === 0 ? await until(120, async () => (await exchanges.ofTask(SHOP, second.value!.id)).find((x) => x.direction === "out" && !["writing", "sent"].includes(x.state))) : undefined;
+      say(out?.value?.state === "agreed", w.status !== 0 ? "the tick could not be started" : out?.value
+        ? `one tick later the worker had asked the stand-in for a later day, and its answer is "${out.value.state}". It is a claim for her to decide, never an approval`
+        : "one tick later nothing had been asked: asking wasn't all that was left on the task, or the stand-in didn't answer");
+    }
+
     const before = (await log.list(SHOP)).length, stopAt = Date.now();
     const off = await switchEveryoneOff((x, v) => db.pool.query(x, v as unknown[]) as never);
     const sent = await send("08:01", "08:02");
@@ -263,9 +323,9 @@ async function check() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const commands: Record<string, () => unknown> = { database: setUp, close, secrets, check };
+  const commands: Record<string, () => unknown> = { database: setUp, partner, close, secrets, check };
   try {
-    await (commands[process.argv[2] ?? ""] ?? (() => fail("use: npm run free:database, free:close, free:secrets or free:check")))();
+    await (commands[process.argv[2] ?? ""] ?? (() => fail("use: npm run free:database, free:partner, free:close, free:secrets or free:check")))();
   } catch (e) {
     console.error(e instanceof Stop ? e.message : `stopped by an unexpected error (${e instanceof Error ? e.name : "unknown"}); no value is shown here`);
     process.exitCode = 1;

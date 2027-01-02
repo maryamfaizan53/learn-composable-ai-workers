@@ -26,7 +26,7 @@ async function pair(kid: string) {
 }
 function pin(company: string, partner: string, key: unknown) {
   const path = resolve(import.meta.dirname, `../partners/${company}.yaml`), k = PublicKey.parse(key), text = readFileSync(path, "utf8"), f = PartnerFile.parse(parse(text)), p = f.partners.find((x) => x.id === partner) ?? stop(`${company} has no partner ${partner}`);
-  const old = p.card.signed_by.map((x) => x.kid), at = text.indexOf(`- id: ${partner}\n`), from = text.indexOf("- { kid:", at), to = text.indexOf("\n", from);
+  const old = p.card.signed_by.map((x) => x.kid), at = text.search(new RegExp(`- id: ${partner}\\r?\\n`)), from = text.indexOf("- { kid:", at), to = text.indexOf("}", text.indexOf("}", from) + 1) + 1;
   const next = `${text.slice(0, from)}- { kid: ${JSON.stringify(k.kid)}, jwk: ${JSON.stringify(k.jwk)} }${text.slice(to)}`;
   PartnerFile.parse(parse(next));
   writeFileSync(path, next);
