@@ -1,6 +1,6 @@
 # Step 05 notes
 
-Hours: **TO WRITE**
+Hours: 2
 
 ## Where the model's words were read (Claude's findings, 28 December 2026)
 
