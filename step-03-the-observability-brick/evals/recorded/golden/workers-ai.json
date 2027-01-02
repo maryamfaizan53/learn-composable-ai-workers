@@ -1,0 +1,114 @@
+{
+ "provider": "workers-ai",
+ "model": "@cf/openai/gpt-oss-120b",
+ "recordedAt": "2027-01-02T11:06:32.842Z",
+ "costUsd": 0.0071573,
+ "runs": [
+  {
+   "sunrise-bakery": {
+    "classify:5117a6bbe870ee55": {
+     "ok": true,
+     "value": {
+      "class": "never-mention",
+      "invoice": null,
+      "reason": "Opening balance entry is an incoming credit, not actionable."
+     }
+    },
+    "brief:2be1d5a465f416c3": {
+     "text": "**Balance**  \nPKR 210,000 (balance after 2 Mar fee) [sb-bank-row-fee-0302]\n\n**Payments due this week (by 9 Mar)**  \n- MF-2291, Metro Flour – PKR 84,000 – due 5 Mar [sb-doc-mf-2291]  \n- March payroll – PKR 120,000 – due 5 Mar [sb-doc-payroll-march]  \n\n**Total due** = 84,000 + 120,000 = PKR 204,000 [sb-doc-mf-2291][sb-doc-payroll-march]  \n\n**Coverage**: Balance 210,000 > Due 204,000 – payments are covered.\n\n**Decisions due today (3 Mar)** – none.\n\n**Open close questions**  \n- Missing fuel receipt (18 Feb) – deadline 5 Mar [sb-doc-close-question-fuel-receipt]  \n- Unexplained cash withdrawal (22 Feb) – deadline 5 Mar [sb-doc-close-question-cash-withdrawal]"
+    },
+    "classify:3646d498f3481530": {
+     "ok": true,
+     "value": {
+      "class": "deadline-could-be-missed",
+      "invoice": "MF-2291",
+      "reason": "Payment must be made by 4 March or the deadline will be missed"
+     }
+    },
+    "propose:e8400e73a90f0570": {
+     "ok": true,
+     "value": {
+      "options": [
+       {
+        "id": "pay-thu-04",
+        "kind": "pay_on",
+        "invoice": "MF-2291",
+        "date": "2027-03-04"
+       },
+       {
+        "id": "pay-wed-03",
+        "kind": "pay_on",
+        "invoice": "MF-2291",
+        "date": "2027-03-03"
+       },
+       {
+        "id": "ask-mon-08",
+        "kind": "ask_supplier_to_accept",
+        "invoice": "MF-2291",
+        "date": "2027-03-08",
+        "draft": "Dear Metro Flour,\n\nWe will process invoice MF-2291 on Monday 2027-03-08.\n\nThank you."
+       }
+      ]
+     }
+    },
+    "propose:c65a4991f7248cb3": {
+     "ok": true,
+     "value": {
+      "options": [
+       {
+        "id": "keep-mf-2291-friday",
+        "kind": "ask_supplier_to_accept",
+        "invoice": "MF-2291",
+        "date": "2027-03-05",
+        "draft": "Dear Metro Flour team,\n\nWe propose to settle invoice MF-2291 on Friday, 5 March 2027. Please confirm if this date works for you.\n\nThank you."
+       }
+      ]
+     }
+    },
+    "classify:0e73aef97ba51af2": {
+     "ok": true,
+     "value": {
+      "class": "deadline-could-be-missed",
+      "invoice": "GP-0412",
+      "reason": "payment due 15 March, may be missed if not acted on"
+     }
+    },
+    "classify:d2b87a10f3d5af50": {
+     "ok": true,
+     "value": {
+      "class": "never-mention",
+      "invoice": null,
+      "reason": "Monthly maintenance fee notice is a small outgoing fee with no action needed"
+     }
+    },
+    "propose:2aff38a2ab21ef15": {
+     "ok": true,
+     "value": {
+      "options": [
+       {
+        "id": "pay-monday-2027-03-08",
+        "kind": "pay_on",
+        "invoice": "MF-2291",
+        "date": "2027-03-08"
+       },
+       {
+        "id": "ask-monday-2027-03-08",
+        "kind": "ask_supplier_to_accept",
+        "invoice": "MF-2291",
+        "date": "2027-03-08",
+        "draft": "Dear Supplier,\n\nCould we please settle invoice MF-2291 on 2027-03-08?\n\nThank you."
+       },
+       {
+        "id": "ask-tuesday-2027-03-09",
+        "kind": "ask_supplier_to_accept",
+        "invoice": "MF-2291",
+        "date": "2027-03-09",
+        "draft": "Dear Supplier,\n\nCould we please settle invoice MF-2291 on 2027-03-09?\n\nThank you."
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
