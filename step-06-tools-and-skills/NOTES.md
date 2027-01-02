@@ -1,6 +1,6 @@
 # Step 06 notes
 
-Hours: **TO WRITE**
+Hours: 4
 
 ## Where the tools and skills were defined (Claude's findings, 28 and 29 December 2026)
 
