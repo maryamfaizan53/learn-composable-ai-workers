@@ -12,6 +12,7 @@ import { createNeonEventKeys } from "../../src/intake/event-keys.ts";
 import { createNeonIntakeLog } from "../../src/intake/log.ts";
 import { runLadder, type LadderDeps } from "../../src/process/ladder.ts";
 import type { Step } from "../../src/process/udhaar-close.ts";
+import { startReminders } from "../../src/process/reminders.ts";
 import { ladderFor } from "../../src/inbox/people-wire.ts";
 import { dutyRun } from "../../src/role/gate.ts";
 import { ASK, CS, NADIA, policyWorld, SANA, SB, T } from "../policy/world.ts";
@@ -191,6 +192,27 @@ describe("the ladder", () => {
     expect((await messagesOf(w.db, SB)).map((m) => m.intent)).toEqual(["AUTHORIZE", "ESCALATE"]);
     expect((await w.records.inbox(SB)).filter((e) => e.kind === "warning")).toHaveLength(1);
     expect(await w.receipts()).toEqual([]);
+  });
+  it("after the bills duty asked, it only reminds, then stops", async () => {
+    const w = await peopleWorld(), p = { ...P(w), asked: true };
+    const d: LadderDeps = { ...ladderFor({ db: w.db, baseUrl: SITE.origin, company: () => "Sunrise Bakery", now: w.now }, p), ask: (m) => contactPerson(w.g, m) };
+    expect(await runLadder(fake().step, d, p)).toBe("stopped");
+    expect((await messagesOf(w.db, SB)).map((m) => m.intent)).toEqual(["ESCALATE"]);
+  });
+  it("only a duty the company named may start it", async () => {
+    const w = await peopleWorld(), p = { ...P(w), duty: "morning-brief", asked: true };
+    const d: LadderDeps = { ...ladderFor({ db: w.db, baseUrl: SITE.origin, company: () => "Sunrise Bakery", now: w.now }, p), ask: (m) => contactPerson(w.g, m) };
+    expect(await runLadder(fake().step, d, p)).toBe("not-allowed");
+    expect(await messagesOf(w.db, SB)).toEqual([]);
+  });
+  it("starts once an alert with something to decide has left, and for nothing else", async () => {
+    const w = await peopleWorld(), started: unknown[] = [];
+    await w.records.addInboxEntry(SB, { actionKey: "a1", taskId: w.task.id, revision: 2, kind: "notification", text: "One decision is waiting", deliverAt: w.now(), why: "test" }, { duty: "watch-bills", spendKey: w.task.id });
+    const go = (left: { actionKey: string; result: { status: string } }[]) => startReminders({ db: w.db, records: w.records, start: async (x) => void started.push(x) }, SB, left);
+    expect(await go([{ actionKey: "a1", result: { status: "failed" } }])).toBe(0);
+    expect(await go([{ actionKey: "other", result: { status: "sent" } }])).toBe(0);
+    expect(await go([{ actionKey: "a1", result: { status: "sent" } }])).toBe(1);
+    expect(started).toMatchObject([{ duty: "watch-bills", taskId: w.task.id, revision: 2, asked: true }]);
   });
   it("ends when she decided or the facts changed, whatever woke it", async () => {
     const w = await peopleWorld(), p = P(w);
