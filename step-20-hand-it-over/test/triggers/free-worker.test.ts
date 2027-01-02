@@ -10,8 +10,23 @@ import type { Envelope } from "../../src/intake/envelope.ts";
 let db: TenantDb;
 vi.mock("../../src/records/db/neon.ts", () => ({ neonTenantDb: () => ({ withTenant: db.withTenant, end: async () => {}, pool: undefined }) }));
 
+// The stand-in partner's key, as npm run free:partner puts it into the partner file. Both ways of running the worker get it.
+const { pinnedFile } = vi.hoisted(() => ({ pinnedFile: { FILES: [] as unknown[] } }));
+vi.mock("../../src/partners/files.generated.ts", async (original) => {
+  const { FILES } = structuredClone({ FILES: ((await original()) as { FILES: unknown[] }).FILES }) as { FILES: { company: string; partners: { card: { signed_by: unknown[] } }[] }[] };
+  const { createECDH, createHmac } = await import("node:crypto"), e = createECDH("prime256v1"), of = (l: string) => createHmac("sha256", "made-up").update(`step-20-free/${l}`).digest("hex");
+  e.setPrivateKey(Buffer.from(of("metro-flour-card"), "hex"));
+  const k = e.getPublicKey(), t = (b: Buffer) => b.toString("base64url");
+  for (const f of FILES) if (f.company === "sunrise-bakery") for (const x of f.partners) x.card.signed_by = [{ kid: `metro-flour-${of("metro-flour-kid").slice(0, 8)}`, jwk: { kty: "EC", crv: "P-256", x: t(k.subarray(1, 33)), y: t(k.subarray(33, 65)) } }];
+  pinnedFile.FILES = FILES;
+  return { FILES };
+});
+
 import sources from "../../sources/src/index.ts";
-import { derive, modeConfig, providerCommands, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
+import { memoryStore, serve } from "../../partner/src/agent.ts";
+import { PARTNERS, partnerOf } from "../../src/partners/company-file.ts";
+import { createNeonExchanges } from "../../src/records/ssor/partners.ts";
+import { derive, modeConfig, signingKey, providerCommands, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
 import { createNeonDutyStore } from "../../src/duties/store.ts";
 import { switchEveryoneOff } from "../../src/identity/principals.ts";
 import { correctionsFor, endedFor } from "../../src/memory/corrections.ts";
@@ -21,7 +36,7 @@ import { createNeonRecords } from "../../src/records/ssor/business.ts";
 import { setRoute } from "../../src/switch/routes.ts";
 import { sampleProviders, saveProviders } from "../../src/switch/seed.ts";
 import { clockOf } from "../../src/wake/made-up-day.ts";
-import { handoffAnswers as answers, queue, tick, type ReadCorrections } from "../../src/wake/worker-entry.ts";
+import { handoffAnswers as answers, partnerQuestions, queue, tick, type ReadCorrections } from "../../src/wake/worker-entry.ts";
 import { pgliteTenantDb } from "../contract/pglite-db.ts";
 import { standIn } from "../replay/stand-in.ts";
 import { bundled, bundledWorker } from "./bundled.ts";
@@ -35,14 +50,15 @@ const address = (host: string, name: string, password = "made-up") => `postgresq
 const DATABASE = address("ep-new-branch-a1b2c3-pooler", "bricks_step_20");
 const KEYS = { accountId: "account", workersAiToken: "ai-token", gateway: { id: "gateway", token: "gateway-token" } };
 const secrets = trialSecrets(DATABASE, KEYS);
+it("the stand-in's key in the partner file is the one its Worker signs with", () => expect(partnerOf(PARTNERS, SHOP, "metro-flour")!.card.signed_by).toEqual([signingKey(DATABASE, "metro-flour").pub]));
 const vars = textsOf(free);
 const corrections: ReadCorrections = (d, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(d), duties, tenant, duty);
 
 let asked: string[], held: { body: unknown; attempts: number }[], providerDown: boolean;
 type Line = { body: unknown; attempts: number }[];
-let toClose: Line, toWorker: Line;
+let toClose: Line, toWorker: Line, questions: Line, partnerStore: ReturnType<typeof memoryStore>;
 const handoffQueues = { CLOSE_HANDOFFS: { send: async (body: unknown) => { toClose.push({ body: structuredClone(body), attempts: 1 }); } }, WORKER_HANDOFFS: { send: async (body: unknown) => { toWorker.push({ body: structuredClone(body), attempts: 1 }); } } };
-const env = (time: string) => ({ ...vars, ...secrets.worker, ...handoffQueues, MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `2027-03-03T${time}:00+05:00` }) }) as never;
+const env = (time: string) => ({ ...vars, ...secrets.worker, ...handoffQueues, PARTNER_EVENTS: { send: async (body: unknown) => { questions.push({ body: structuredClone(body), attempts: 1 }); } }, MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `2027-03-03T${time}:00+05:00` }) }) as never;
 
 /** The sources Worker's own code, with a queue that keeps what it is given. */
 const sourcesEnv = () => ({ ...secrets.sources, EVENTS: { sendBatch: async (ms: { body: Envelope }[]) => { for (const m of ms) held.push({ body: structuredClone(m.body), attempts: 1 }); } } }) as never;
@@ -51,6 +67,8 @@ const answer = (text: string) => new Response([{ choices: [{ index: 0, delta: { 
   .map((c) => `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: "openai/gpt-oss-120b", ...c })}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
 
 type Batch = Parameters<typeof queue>[0];
+type Front = { fetch(req: Request, env: unknown, ctx: unknown): Promise<Response> };
+let front: Front, tickNow: (env: unknown) => Promise<unknown>;
 type Close = { queue(batch: unknown, env: unknown): Promise<void> };
 let close: Close, closeDuty: typeof import("../../scripts/free-close.ts");
 let run: { queue(batch: Batch, env: never): Promise<unknown>; wake(env: never): Promise<unknown> };
@@ -66,13 +84,17 @@ const fromBundle = async (): Promise<typeof run> => {
 describe.each([["file by file", async () => fromSource], ["joined into one file, as deployed", fromBundle]] as const)("over the stand-in network, %s", (_name, worker) => {
 beforeAll(async () => {
   run = await worker();
+  (globalThis as { __partnerFiles?: unknown }).__partnerFiles = pinnedFile.FILES;
+  const deployed = (await bundled(() => db, "src/worker/index.ts")) as { default: Front; TickNow: new () => { env: unknown; run(e: unknown, step: unknown): Promise<unknown> } };
+  front = deployed.default;
+  tickNow = (e) => Object.assign(new deployed.TickNow(), { env: e }).run({}, { do: (_n: string, _o: unknown, f: () => Promise<unknown>) => f() });
   close = ((await bundled(() => db, "src/close/worker.ts", "close-worker")) as { default: Close }).default;
   closeDuty = (await bundled(() => db, "scripts/free-close.ts", "close-worker")) as typeof closeDuty;
 });
 beforeEach(async () => {
   const pg = await pgliteTenantDb({ empty: true });
   db = pg;
-  asked = []; held = []; toClose = []; toWorker = []; providerDown = false;
+  asked = []; held = []; toClose = []; toWorker = []; questions = []; partnerStore = memoryStore(); providerDown = false;
   const q = (t: string, v?: unknown[]) => pg.raw.query(t, v as unknown[]) as never, at = "2027-03-01T09:00:00+05:00";
   await seedTrial(q, createNeonDutyStore(pg));
   await closeDuty.seedCloseDuty(createNeonDutyStore(pg));
@@ -83,6 +105,7 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const req = new Request(input, init), host = new URL(req.url).host;
     if (host.startsWith("bricks-step-20-sources.")) { req.headers.set("host", host); return sources.fetch(req, sourcesEnv()); } // a real network adds the host
+    if (host === new URL(partnerOf(PARTNERS, SHOP, "metro-flour")!.card.url).host) return serve({ url: new URL(req.url).origin, cardKey: JSON.parse(secrets.partner.PARTNER_CARD_KEY), keys: JSON.parse(secrets.partner.CUSTOMER_KEYS), store: partnerStore }, req);
     if (host !== "gateway.ai.cloudflare.com" && host !== "api.cloudflare.com") throw new Error(`nothing here may call ${host}`);
     asked.push(host);
     if (providerDown) return new Response("{}", { status: 503 });
@@ -167,6 +190,27 @@ it("the morning: the bill reaches her inbox, a copy does nothing, the oven repai
   expect(await record.closeItems(SHOP, "2027-02")).toMatchObject([{ taskId: task2.id, revision: 2 }]);
   expect(asked.length).toBe(3); // the close worker asks no model
 
+  // Step 17: the stand-in partner asks about its own bill and about another's, and one tick later the worker asks it for a day.
+  const a2a = async (key: string, method: string, params: unknown) => {
+    const r = await front.fetch(new Request(`${vars.BETTER_AUTH_URL}/a2a`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}`, "a2a-version": "1.0" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), env("08:32"), { waitUntil() {} });
+    return { status: r.status, body: (await r.json()) as any };
+  };
+  const question = (invoice: string) => ({ message: { messageId: crypto.randomUUID(), role: "ROLE_USER", parts: [{ data: { skill: "invoice-payment-status", invoice } }] }, configuration: { returnImmediately: true } });
+  expect((await a2a(derive(DATABASE, "nobody"), "SendMessage", question("MF-2291"))).status).toBe(401);
+  const states = [];
+  for (const invoice of ["MF-2291", "GP-0412"]) {
+    const id = (await a2a(derive(DATABASE, "partner-in"), "SendMessage", question(invoice))).body.result.task.id;
+    await partnerQuestions({ queue: "bricks-step-20-partner-events", messages: questions.splice(0).map((m, i) => ({ id: `q${i}`, body: m.body, attempts: 1, ack() {}, retry() { throw new Error("a question was put back"); } })) } as never, env("08:32"), corrections);
+    const t = (await a2a(derive(DATABASE, "partner-in"), "GetTask", { id })).body.result;
+    states.push([t.status.state, t.artifacts?.[0]?.parts[0].data?.invoice]);
+  }
+  expect(states).toEqual([["TASK_STATE_COMPLETED", "MF-2291"], ["TASK_STATE_REJECTED", undefined]]);
+  await tickNow(env("08:33"));
+  expect((await createNeonExchanges(db).ofTask(SHOP, task2.id)).filter((x) => x.direction === "out").map((x) => x.state)).toEqual(["agreed"]);
+  expect(partnerStore.tasks).toHaveLength(1);
+  expect(asked.length).toBe(3); // no model took part
+  const openNow = (await records.openTasks(SHOP)).length; // the partner's claim is a task of its own, for her to decide
+
   const before = asked.length;
   await switchEveryoneOff((t, v) => (db as Awaited<ReturnType<typeof pgliteTenantDb>>).raw.query(t, v as unknown[]) as never);
   const sent = await send("08:01", "08:02");
@@ -175,7 +219,7 @@ it("the morning: the bill reaches her inbox, a copy does nothing, the oven repai
   await wake("08:45");
   expect(asked.length).toBe(before);
   expect((await records.waiting(SHOP)).length).toBeGreaterThan(0);
-  expect((await records.openTasks(SHOP)).length).toBe(1);
+  expect((await records.openTasks(SHOP)).length).toBe(openNow);
 });
 
 // Step 12: her model policy keeps her balances on Cloudflare, so Groq, which these routes name first, is never asked.
@@ -217,7 +261,7 @@ it("the free config needs no paid plan, no domain, and opens no sign-up", async 
   const parts = (c: { env?: object; triggers?: unknown[] }) => [...Object.values(c.env ?? {}), ...(c.triggers ?? [])].flatMap(isQueue);
   const both = [...parts(free as object), ...parts(sourcesConfig as object)];
   const handoffLines = ["bricks-step-20-close-handoffs", "bricks-step-20-worker-handoffs"];
-  expect(both.sort()).toEqual([...Array(3).fill("bricks-step-20-events"), ...handoffLines, handoffLines[0] + "-dlq", handoffLines[1], handoffLines[1] + "-dlq"].sort()); // the worker sends and consumes the events, the sources Worker sends them
+  expect(both.sort()).toEqual([...Array(3).fill("bricks-step-20-events"), ...handoffLines, handoffLines[0] + "-dlq", handoffLines[1], handoffLines[1] + "-dlq", ...Array(2).fill("bricks-step-20-partner-events"), "bricks-step-20-partner-events-dlq"].sort()); // the worker sends and consumes the events, the sources Worker sends them
   expect(parts(closeConfig as object).sort()).toEqual([handoffLines[0], ...handoffLines]); // it takes from one queue and may send on both
   expect(Object.keys(secrets.close)).toEqual(["DATABASE_URL"]);
 });
