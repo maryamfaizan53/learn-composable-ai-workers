@@ -71,7 +71,7 @@ What proves each part:
 - Nothing is deployed, there is no Neon branch `bricks-step-07`, and the migration `042_the_door.sql` ran only on a local test database. The three runs of each case (`--k 3`) weren't repeated.
 - Entries prepared before this step have no line in the door's book. Their own state still stops a second posting.
 - The documents behind two shared skills aren't signed, so the KSoR doesn't hold them. The worker's contract is in it as `provisional`, until I sign it.
-- The gate isn't green: it waits for my holdout and the live baseline of step 02.
+- The gate passes on GitHub since 2 January 2027, with my sealed days, on scripted answers. The live baseline of step 02 isn't made yet.
 
 ## Lines of ARCHITECTURE.md that this step touches
 
