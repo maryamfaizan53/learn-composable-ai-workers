@@ -40,8 +40,8 @@ import type { Envelope } from "../intake/envelope.ts";
 import { handleBatch, type IntakeDeps, type QueueMessage } from "../intake/queue.ts";
 import { clockOf } from "./made-up-day.ts";
 import { safetyLines } from "./safety-lines.ts";
+import { TenantClock } from "./schedule.ts";
 import { createNeonScheduleStore } from "./schedule-store.ts";
-import { companyClocks, type CompanyClock } from "./crons.ts";
 import { onTick } from "./tick.ts";
 import { resumeWaiting } from "../intake/waiting.ts";
 import { inboxRoleOf } from "../inbox/wire.ts";
@@ -82,11 +82,17 @@ export type TriggerEnv = {
   SOURCES_URL?: string; // the sources Worker's /mcp URL
   MADE_UP_DAY?: string; // a var, only in the free mode of cloudflare.config.ts: the day the trial lives on (src/wake/made-up-day.ts)
   MADE_UP_CLOCK?: string;
-  TENANT_CLOCKS?: string; // a var: [{"tenant":"sunrise-bakery","timeZone":"Asia/Karachi","cron":"*/15 * * * *"}]
+  TENANT_CLOCKS?: string; // a var: [{"tenant":"sunrise-bakery","timeZone":"Asia/Karachi"}]
   [k: string]: unknown; // KEY_<COMPANY>__<SERVICE>: the vault's secrets, read by src/identity/keys.ts alone
 };
 
-const tenants = (env: TriggerEnv): CompanyClock[] => companyClocks(env.TENANT_CLOCKS);
+function tenants(env: TriggerEnv): TenantClock[] {
+  try {
+    return TenantClock.array().parse(JSON.parse(env.TENANT_CLOCKS ?? "[]"));
+  } catch {
+    return [];
+  }
+}
 const map = (json: string | undefined): Record<string, string> => {
   try {
     return JSON.parse(json ?? "{}") as Record<string, string>;
@@ -194,7 +200,7 @@ export async function email(message: InboundMessage, env: TriggerEnv): Promise<v
   }
 }
 
-export async function tick(scheduled: number, env: TriggerEnv, corrections: ReadCorrections, ended: ReadEnded, /** The company whose Cron fired. */ company: string): Promise<void> {
+export async function tick(scheduled: number, env: TriggerEnv, corrections: ReadCorrections, ended: ReadEnded): Promise<void> {
   const at = clockOf(env, () => scheduled)(), now = () => new Date(clockOf(env)()).toISOString();
   const db = neonTenantDb(env.DATABASE_URL);
   try {
@@ -203,7 +209,7 @@ export async function tick(scheduled: number, env: TriggerEnv, corrections: Read
     const trace = liveTracer(env), w = await worker(env, db, corrections, trace);
     const ask = async () => ({ text: "Morning brief. (No model is qualified for the brief yet, so this lists only what was kept for it.)" });
     try {
-      const clocks = tenants(env).filter((c) => c.tenant === company); // one company for each wake: no other is read or waited for
+      const clocks = tenants(env);
       const on = [];
       for (const c of clocks) if ((await principalOf(db, c.tenant))?.status === "on") on.push(c); // no principal, or off: no scheduled run
       const r = await onTick({

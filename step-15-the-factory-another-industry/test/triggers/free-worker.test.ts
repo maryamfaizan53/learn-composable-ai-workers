@@ -50,7 +50,7 @@ type Batch = Parameters<typeof queue>[0];
 let run: { queue(batch: Batch, env: never): Promise<unknown>; wake(env: never): Promise<unknown> };
 const fromSource: typeof run = {
   queue: (batch, e) => queue(batch, e, corrections),
-  wake: (e) => tick(Date.now(), e, corrections, (d, duties, tenant, duty) => endedFor(createNeonCorrectionStore(d), duties, tenant, duty), "sunrise-bakery"),
+  wake: (e) => tick(Date.now(), e, corrections, (d, duties, tenant, duty) => endedFor(createNeonCorrectionStore(d), duties, tenant, duty)),
 };
 const fromBundle = async (): Promise<typeof run> => {
   const w = await bundledWorker(() => db), ctx = { waitUntil() {} };
