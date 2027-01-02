@@ -81,3 +81,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Mujhe samajh aaya ke evaluation system bhi ghalti kar sakta hai. Das mein se do problems pehli baar kisi suite ne nahi pakrin, is liye sab pass hona complete safety ka proof nahi.
 > * Hard: Supplier ka naam document se seedha prompt mein ja raha tha. Is se samajh aaya ke hamla sirf instructions mein nahi, naam ya document ke andar bhi chhup sakta hai.
 > * Next: Cohen’s kappa samajhna hai taake pata chale ke human labels aur judge ke decisions kitne agree karte hain.
+
+## No supplier address, no draft (2 January 2027)
+
+When no supplier address is known, the worker now drafts no reply and tells Nadia that the address wasn't found. Before, such a
+draft was addressed to the word "supplier". I was asked on 2 January 2027 whether it should work this way, and my answer was "haan".
+The option to ask the supplier is still offered, so Nadia can contact them herself. Test: R18 in `test/evals/resume.test.ts`.
