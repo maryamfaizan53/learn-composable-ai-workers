@@ -68,6 +68,19 @@ for (const [name, make] of [
       expect(live.map((x) => x.recipient)).toEqual(["asif.raza@metroflour.example.com"]);
     }, 30_000);
 
+    it("R18 no supplier address on record: the ask is offered, no draft is written, and Nadia is told why", async () => {
+      const records = await make();
+      const notes: Note[] = [];
+      const { from: _from, ...nobody } = TERMS as typeof TERMS & { from?: string };
+      await onMessage(deps({ records, propose: recordedModel([AT_0800]).propose }, notes), nobody as typeof TERMS, TERMS.at);
+      const [t] = await records.openTasks(ORG);
+      expect((t.latest.options as { id: string }[]).map((o) => o.id)).toContain("ask-keep-friday");
+      expect(JSON.stringify(t.latest.options)).not.toContain('"draft"');
+      expect(await records.drafts(ORG, "metro-flour-terms")).toEqual([]);
+      expect(notes).toHaveLength(1);
+      expect(notes[0].text).toMatch(/couldn't find the supplier's email address, so I drafted no reply/);
+    }, 30_000);
+
     it("R02 08:00: the offered options are the checked ones; the Saturday option is kept as rejected, with its reason", async () => {
       const records = await make();
       await onMessage(deps({ records, propose: recordedModel([AT_0800]).propose }, []), TERMS, TERMS.at);
