@@ -125,3 +125,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Mujhe samajh aaya ke message bhejna aur proper approval dena alag cheezein hain. Approval ek specific person, revision aur action se connected honi chahiye.
 > * Hard: Mera rule tha ke approval bhi intake process se guzre. Isay code mein implement karna important tha kyun ke pehle approval ke multiple raaste thay.
 > * Next on my own: Main passkeys ke bare mein parhungi aur samajhungi ke ye approval ko kaise secure karti hain.
+
+## No supplier address, no draft (2 January 2027)
+
+When no supplier address is known, the worker now drafts no reply and tells Nadia that the address wasn't found. Before, such a
+draft was addressed to the word "supplier". I was asked on 2 January 2027 whether it should work this way, and my answer was "haan".
+The option to ask the supplier is still offered, so Nadia can contact them herself. Test: R18 in `test/evals/resume.test.ts`.
