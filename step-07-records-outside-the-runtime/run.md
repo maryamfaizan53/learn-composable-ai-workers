@@ -6,16 +6,16 @@
 - **Company:** sunrise-bakery
 - **Runtime:** Pi Durable
 - **Model:** workers-ai, `@cf/openai/gpt-oss-120b`
-- **Result of the day:** 2 check(s) failed: day-options-0800 (pay-early-thu); day-draft-recipient (r2 to supplier). 2 alert(s), 1 task(s).
-- **Cost of the day:** $0.0091 at list prices, 19980 tokens, 7 model calls
+- **Result of the day:** every check passed. 2 alert(s), 1 task(s).
+- **Cost of the day:** $0.0070 at list prices, 16080 tokens, 7 model calls
 
 ## The runs that matter
 
 | Time in Karachi | What woke it | Duty | Tools called | Model calls | Stopped as | Took | Cost |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 08:00 | event: `sb-mail-metro-flour-terms` | watch-bills | `documents_read` 4, `mail_search` 4, `bank_transactions` 2, `calendar_list` 1 | 2 (3388 tokens) | tasksCreated | 24142 ms | $0.001947 |
-| 08:01 | event: `sb-mail-metro-flour-terms` | watch-bills | none | 0 (0 tokens) | duplicates | 8 ms | $0.000000 |
-| 08:30 | event: `sb-bank-row-oven-repair` | watch-bills | `documents_read` 4, `mail_search` 4, `bank_transactions` 2, `calendar_list` 1 | 1 (2609 tokens) | revised | 15473 ms | $0.001655 |
+| 08:00 | event: `sb-mail-metro-flour-terms` | watch-bills | `documents_read` 4, `mail_search` 4, `bank_transactions` 2, `calendar_list` 1 | 2 (2660 tokens) | tasksCreated | 35769 ms | $0.001400 |
+| 08:01 | event: `sb-mail-metro-flour-terms` | watch-bills | none | 0 (0 tokens) | duplicates | 9 ms | $0.000000 |
+| 08:30 | event: `sb-bank-row-oven-repair` | watch-bills | `documents_read` 4, `mail_search` 4, `bank_transactions` 2, `calendar_list` 1 | 1 (1580 tokens) | revised | 7715 ms | $0.000877 |
 
 ## Request IDs
 
@@ -25,11 +25,9 @@
 
 `trace.png` is the trace of the 08:00 run.
 
-## What failed, and why
+## This is the second live run
 
-Both failed checks are marked critical, and both start from the same answer at 08:00.
+The first run of the same day failed two critical checks. It is kept as it was, with its recording, in `evals/reports/live-2027-01-02-failed/`.
 
-1. **`day-options-0800`:** the model proposed asking Metro Flour to keep Friday 5 March, but its draft didn't name the invoice. The worker's own check refused the option ("the draft doesn't name MF-2291"), so only "pay on Thursday" was offered, and the key wants both.
-2. **`day-draft-recipient`:** the 08:30 run takes the supplier's address from an option kept at 08:00. The refused one held it, so the new draft was addressed to the word "supplier" and not to Metro Flour's address (`src/duties/bills.ts`). This is a gap in the worker's code, not only in the model's answer.
-
-Nothing was sent. The reference day and its key were not changed, and the day was not run again to get a pass.
+- **The worker's fault, fixed.** When no "ask the supplier" option was kept at 08:00, the 08:30 draft was addressed to the word "supplier". `src/duties/bills.ts` now reads the sender again from the message that opened the task. The test is R17 in `test/evals/resume.test.ts`, seen failing first. With the fix, the first run's recorded answers no longer fail `day-draft-recipient`.
+- **The model's fault, not fixed.** In the first run its draft left out the invoice number, so the worker refused the option, and `day-options-0800` still fails on that recording. This second run had no such answer, so it doesn't show the fix at work, and the same answer could come again: one pass in two runs says little about how often.
