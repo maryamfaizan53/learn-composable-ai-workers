@@ -411,6 +411,14 @@ const revisionOf = (c: Checked, reason: string, notify: boolean, recipient: stri
 });
 
 type StoredOption = Option & { draft?: string; recipient?: string };
+/**
+ * Who a task's reply goes to: the address on an option it offers, or else the sender of the message that opened it, read
+ * from the mailbox again. An ask that was refused or never proposed must not lose the address.
+ */
+const replyTo = (t: Task, rows: SourceRow[]): string => {
+  const opened = rows.find((r) => r.kind === "message" && taskIdFor(r.source_id) === t.id)?.from;
+  return (t.latest.options as StoredOption[]).find((o) => o.recipient)?.recipient ?? (typeof opened === "string" ? opened : "supplier");
+};
 
 /**
  * A revision's drafts and the owner's inbox entry, each with an action key, written together (src/records/): both or
@@ -598,7 +606,7 @@ async function writtenAgain(d: BillsDeps, event: Event, now: string, books: Book
   }
   const passes = (o: Option) => !!books.payroll && verifyOption({ id: o.id, kind: o.kind, invoice: o.invoice, date: o.date }, { ledger: books.ledger, payroll: books.payroll, bills: books.bills, now }).ok;
   const reason = `${said} [${event.source_id}]; again about ${bill.invoice}`;
-  const recipient = event.from ?? before.find((o) => o.recipient)?.recipient ?? "supplier";
+  const recipient = event.from ?? replyTo(t, rows);
   const rev = noAnswer ? { reason, options: before.filter(passes), rejected: t.latest.rejected, flags: [...(event.over ? [event.over] : []), ...c.flags], notify: true } : revisionOf(c, reason, true, recipient, event.over);
   rev.flags = [...(newAccount ? [newAccount] : []), ...(differs ? [differs] : []), ...kept(t), ...rev.flags];
   if (k) rev.flags = [`class: ${k.class}`, ...rev.flags];
@@ -697,8 +705,7 @@ export async function onBankRow(d: BillsDeps, arrived: Event, now: string): Prom
     const c = await proposeAndCheck(d, books, now, `A new bank row changes the balance. It is not a bill: this is still about ${about(t, books)}; the earlier options were: ${earlier(t.latest.options as Option[])}.`, event, t.id, undefined, t.latest.options as StoredOption[]);
     at(d, "after-model-answered");
     const withdrawn = (t.latest.options as Option[]).filter((o) => !c.offered.some((x) => x.option.id === o.id && x.option.date === o.date));
-    const recipient = (t.latest.options as StoredOption[]).find((o) => o.recipient)?.recipient ?? "supplier";
-    const rev = revisionOf(c, `${event.summary} [${event.source_id}]; withdrawn: ${withdrawn.map((o) => o.id).join(", ") || "none"}`, true, recipient, event.over);
+    const rev = revisionOf(c, `${event.summary} [${event.source_id}]; withdrawn: ${withdrawn.map((o) => o.id).join(", ") || "none"}`, true, replyTo(t, rows), event.over);
     rev.flags = [...kept(t), ...rev.flags];
     const why = (o: Option) => {
       if (!books.payroll) return { option: o, reasons: ["withdrawn: no payroll document"], sources: behind(c, books.bills.filter((b) => b.invoice === o.invoice).map((b) => b.source)) };

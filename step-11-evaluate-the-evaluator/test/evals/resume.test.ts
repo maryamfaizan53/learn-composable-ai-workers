@@ -55,6 +55,19 @@ for (const [name, make] of [
       expect(model.calls).toBe(2); // the duplicate never reached the model
     }, 30_000);
 
+    // Found in the live run of 2 January 2027: with no ask kept at 08:00, the 08:30 reply was addressed to the word "supplier".
+    it.each([
+      ["was refused (it didn't name the invoice)", { options: [AT_0800.options[0], { ...AT_0800.options[1], draft: "Could we please keep the payment date as Friday 5 March?" }] }],
+      ["was never proposed", { options: [AT_0800.options[0]] }],
+    ])("R17 the 08:30 reply still goes to the supplier who wrote, when the 08:00 ask %s", async (_why, first) => {
+      const records = await make();
+      const d = deps({ records, propose: recordedModel([first, AT_0830]).propose }, []);
+      await onMessage(d, TERMS, TERMS.at);
+      await onBankRow(d, OVEN, OVEN.at);
+      const live = (await records.drafts(ORG, "metro-flour-terms")).filter((x) => x.status === "draft");
+      expect(live.map((x) => x.recipient)).toEqual(["asif.raza@metroflour.example.com"]);
+    }, 30_000);
+
     it("R02 08:00: the offered options are the checked ones; the Saturday option is kept as rejected, with its reason", async () => {
       const records = await make();
       await onMessage(deps({ records, propose: recordedModel([AT_0800]).propose }, []), TERMS, TERMS.at);
