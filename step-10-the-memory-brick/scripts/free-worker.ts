@@ -1,11 +1,13 @@
-// Step 19 on free accounts: the trial of the bills worker on Cloudflare, with its own database, queue, secrets and sources
-// Worker. Made-up data only. You run it; every value it needs is read on your computer and none is ever shown.
-//   npm run free:database             the empty database step19_free: the migrations, one bakery, her duties, the model's route
-//   npm run free:database -- --fresh  the same, after emptying step19_free (for a second trial)
+// Step 10 on free accounts: the worker deployed as bricks-step-10-free, with its sources Worker, its own Neon branch
+// (bricks-step-10), queue and secrets. Made-up data only. I run it; every value it needs is read on my computer, from this
+// step's .env, and none is ever shown.
+//   npm run free:database             the empty database bricks_step_10: the migrations, one bakery, her duties, the model's route
+//   npm run free:database -- --fresh  the same, after emptying bricks_step_10 (for a second trial)
 //   npm run free:secrets              after both deploys: the secrets of both Workers
 //   npm run free:check                one real morning: a bill, the same mail twice, a change at the bank, then the stop, timed
-// It refuses any database but step19_free on the Neon branch ambient-step-04. The connection is read from step 8's .env (only
-// the database's name is changed), the model's keys from step 3's .env.
+// It works only in the database bricks_step_10, and never on Part II's branch ambient-step-04. This step's .env needs
+// DATABASE_URL, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKERS_AI_TOKEN. With CLOUDFLARE_GATEWAY_ID and CLOUDFLARE_GATEWAY_TOKEN
+// too, Groq is asked first, as in Part II.
 import { spawnSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,31 +24,32 @@ import { createNeonOutboundLog, type OutboundRow } from "../src/models/outbound-
 import { createNeonRecords } from "../src/records/ssor/business.ts";
 
 const ROOT = new URL("..", import.meta.url), CWD = fileURLToPath(ROOT);
-const SHOP = "sunrise-bakery", DATABASE = "step19_free", WORKER = "bricks-step-10-free", SOURCES = "bricks-step-10-sources";
-/** The compute of the Neon branch ambient-step-04 (an address, not a secret). */
-const NEON_HOST = "ep-lucky-mode-bicnrwdg";
+const SHOP = "sunrise-bakery", DATABASE = "bricks_step_10", WORKER = "bricks-step-10-free", SOURCES = "bricks-step-10-sources";
+/** The compute of Part II's Neon branch ambient-step-04 (an address, not a secret). Nothing here may touch it. */
+const PART_II_HOST = "ep-lucky-mode-bicnrwdg";
 const REPORT = new URL("evals/reports/free-worker.json", ROOT);
 
 /** A reason of our own, safe to print. Any other error is named only by its kind, since its text could hold an address. */
 class Stop extends Error {}
 const fail = (m: string): never => { throw new Stop(m); };
 
-/** The trial's own database, from a connection to any database on the same compute. The reason never repeats the address. */
+/** The trial's own database, from a connection to any database on the branch bricks-step-10. The reason never repeats the address. */
 export function trialDatabase(address: string | undefined): { ok: true; url: string } | { ok: false; why: string } {
-  const no = (why: string) => ({ ok: false as const, why: `DATABASE_URL in step 8's .env ${why}` });
+  const no = (why: string) => ({ ok: false as const, why: `DATABASE_URL in this step's .env ${why}` });
   if (!address) return no("is missing");
   let u: URL;
   try { u = new URL(address); } catch { return no("isn't a connection string"); }
-  if (!u.hostname.startsWith(`${NEON_HOST}.`) && !u.hostname.startsWith(`${NEON_HOST}-pooler.`)) return no("isn't on the Neon branch ambient-step-04");
+  if (!u.hostname.endsWith(".neon.tech")) return no("isn't a Neon address");
+  if (u.hostname.startsWith(`${PART_II_HOST}.`) || u.hostname.startsWith(`${PART_II_HOST}-pooler.`)) return no("is on Part II's branch ambient-step-04, which stays as it is: copy the one of the branch bricks-step-10");
   if (!u.password || u.password.includes("*")) return no("has no password in it: press Show password in Neon before copying");
   u.pathname = `/${DATABASE}`;
   return { ok: true, url: u.toString() };
 }
 
 /** The trial's own random-looking values, the same every time on this computer, so no file has to keep them. */
-export const derive = (database: string, label: string) => createHmac("sha256", new URL(database).password).update(`step-03-free/${label}`).digest("hex");
+export const derive = (database: string, label: string) => createHmac("sha256", new URL(database).password).update(`step-10-free/${label}`).digest("hex");
 
-export type ModelKeys = { accountId: string; gatewayId: string; gatewayToken: string; workersAiToken: string };
+export type ModelKeys = { accountId: string; workersAiToken: string; gateway?: { id: string; token: string } };
 /** Every secret of the two Workers. The doors the trial doesn't use get a value nobody holds, which keeps them shut. */
 export function trialSecrets(database: string, k: ModelKeys): { worker: Record<string, string>; sources: Record<string, string> } {
   const own = (label: string) => derive(database, label);
@@ -54,8 +57,9 @@ export function trialSecrets(database: string, k: ModelKeys): { worker: Record<s
     sources: { SOURCES_TOKENS: JSON.stringify({ [own("sources-token")]: SHOP }), EVENTS_SIGNING_KEY: own("events") },
     worker: {
       DATABASE_URL: database, EVENTS_SIGNING_KEY: own("events"),
-      CLOUDFLARE_ACCOUNT_ID: k.accountId, CLOUDFLARE_GATEWAY_ID: k.gatewayId,
-      [keyName(SHOP, "sources")]: own("sources-token"), [keyName(SHOP, "ai-gateway")]: k.gatewayToken, [keyName(SHOP, "workers-ai")]: k.workersAiToken,
+      CLOUDFLARE_ACCOUNT_ID: k.accountId,
+      [keyName(SHOP, "sources")]: own("sources-token"), [keyName(SHOP, "workers-ai")]: k.workersAiToken,
+      ...(k.gateway ? { CLOUDFLARE_GATEWAY_ID: k.gateway.id, [keyName(SHOP, "ai-gateway")]: k.gateway.token } : {}),
       BETTER_AUTH_SECRET: own("auth"), APPROVAL_LINK_SECRET: own("links"), MCP_SEAL_KEY: own("seal"),
       WALLET_WEBHOOK_SECRET: own("wallet"), WHATSAPP_APP_SECRET: own("whatsapp"), WHATSAPP_VERIFY_TOKEN: own("whatsapp-verify"),
     },
@@ -63,8 +67,8 @@ export function trialSecrets(database: string, k: ModelKeys): { worker: Record<s
 }
 
 /** What scripts/providers.ts is asked to write, as RUN-IT.md says: only that script may set a provider or a route. */
-const BOTH = "groq-gateway:openai/gpt-oss-120b,workers-ai:@cf/openai/gpt-oss-120b";
-export const PROVIDER_COMMANDS = [["--seed", "--yes"], ...["classify-events", "watch-bills"].map((duty) => ["--company", SHOP, "--route", duty, "--to", BOTH, "--yes"])];
+const WORKERS_AI = "workers-ai:@cf/openai/gpt-oss-120b", BOTH = `groq-gateway:openai/gpt-oss-120b,${WORKERS_AI}`;
+export const providerCommands = (gateway: boolean) => [["--seed", "--yes"], ...["classify-events", "watch-bills"].map((duty) => ["--company", SHOP, "--route", duty, "--to", gateway ? BOTH : WORKERS_AI, "--yes"])];
 
 /** The two made-up bakeries' workers, as step 10's seed writes them, and Nadia's duties. Only her bakery is served (TENANT_CLOCKS). */
 export async function seedTrial(q: Query, duties: DutyStore): Promise<void> {
@@ -83,15 +87,17 @@ export async function seedTrial(q: Query, duties: DutyStore): Promise<void> {
 export const requestLine = (r: OutboundRow) => `${r.duty}: ${r.provider} ${r.modelId}, ${r.status}, ${r.tokensIn} in and ${r.tokensOut} out${r.finishedAt ? `, ${((Date.parse(r.finishedAt) - Date.parse(r.sentAt)) / 1000).toFixed(1)} s` : ""}${r.error ? ` (${r.error.replace(/[A-Za-z0-9_-]{24,}/g, "...").slice(0, 160)})` : ""}`;
 
 // ---------- the three commands ----------
-const envOf = (folder: string) => { const f = new URL(`../${folder}/.env`, ROOT); return existsSync(f) ? parseEnv(readFileSync(f, "utf8")) : fail(`stopped: there is no .env in ${folder}`); };
+const ownEnv = () => { const f = new URL(".env", ROOT); return existsSync(f) ? parseEnv(readFileSync(f, "utf8")) : fail("stopped: there is no .env in this step's folder"); };
 function database(): string {
-  const d = trialDatabase(envOf("step-08-the-inbox-in-the-chat").DATABASE_URL);
+  const d = trialDatabase(ownEnv().DATABASE_URL);
   return d.ok ? d.url : fail(`stopped: ${d.why}. Nothing was changed.`);
 }
 function modelKeys(): ModelKeys {
-  const e = envOf("step-03-two-providers");
-  const need = (n: string) => e[n] || fail(`stopped: ${n} is missing from step 3's .env. Nothing was set.`);
-  return { accountId: need("CLOUDFLARE_ACCOUNT_ID"), gatewayId: need("CLOUDFLARE_GATEWAY_ID"), gatewayToken: need("CLOUDFLARE_GATEWAY_TOKEN"), workersAiToken: need("CLOUDFLARE_WORKERS_AI_TOKEN") };
+  const e = ownEnv();
+  const need = (n: string) => e[n] || fail(`stopped: ${n} is missing from this step's .env. Nothing was set.`);
+  const id = e.CLOUDFLARE_GATEWAY_ID, token = e.CLOUDFLARE_GATEWAY_TOKEN;
+  if (!id !== !token) fail("stopped: give both CLOUDFLARE_GATEWAY_ID and CLOUDFLARE_GATEWAY_TOKEN, or neither. Nothing was set.");
+  return { accountId: need("CLOUDFLARE_ACCOUNT_ID"), workersAiToken: need("CLOUDFLARE_WORKERS_AI_TOKEN"), ...(id && token ? { gateway: { id, token } } : {}) };
 }
 /** The part of a mode of cloudflare.config.ts that the trial reads. */
 export type ModeConfig = { name: string; env: Record<string, unknown> };
@@ -116,7 +122,7 @@ function putSecrets(worker: string, values: Record<string, string>, quiet = fals
 }
 
 async function setUp() {
-  const url = database(), db = neonTenantDb(url);
+  const gateway = !!modelKeys().gateway, url = database(), db = neonTenantDb(url);
   const q: Query = (t, v) => db.pool.query(t, v as unknown[]) as never;
   try {
     if ((await q(`SELECT current_database() AS d`)).rows[0].d !== DATABASE) fail("stopped: this isn't the trial's database");
@@ -132,7 +138,7 @@ async function setUp() {
     };
     run("scripts/migrate.ts");
     await seedTrial(q, createNeonDutyStore(db));
-    for (const args of PROVIDER_COMMANDS) run("scripts/providers.ts", args);
+    for (const args of providerCommands(gateway)) run("scripts/providers.ts", args);
     console.log(`\nReady: ${DATABASE} has ${SHOP}, her duties, and the model's route.`);
   } finally { await db.end(); }
 }
@@ -181,7 +187,7 @@ async function check() {
     const old = existsSync(REPORT) ? (JSON.parse(readFileSync(REPORT, "utf8")) as unknown[]) : [], open = await records.openTasks(SHOP);
     const requests = (await done()).map((r) => ({ duty: r.duty, provider: r.provider, model: r.modelId, status: r.status, tokensIn: r.tokensIn, tokensOut: r.tokensOut }));
     const revisions = open.length ? (await records.revisions(SHOP, open[0].id)).map((r) => ({ revision: r.revision, options: r.options })) : [];
-    writeFileSync(REPORT, `${JSON.stringify([...old, { began, ended: new Date().toISOString(), worker: WORKER, plan: "free accounts on Cloudflare, Neon and Groq", results, ...(stopSeconds === undefined ? {} : { stopSeconds: Number(stopSeconds.toFixed(1)) }), requests, revisions }], null, 2)}\n`);
+    writeFileSync(REPORT, `${JSON.stringify([...old, { began, ended: new Date().toISOString(), worker: WORKER, plan: "free accounts on Cloudflare and Neon", results, ...(stopSeconds === undefined ? {} : { stopSeconds: Number(stopSeconds.toFixed(1)) }), requests, revisions }], null, 2)}\n`);
   };
   const task = (revision: number) => async () => (await records.openTasks(SHOP)).find((t) => t.currentRevision >= revision);
   try {
