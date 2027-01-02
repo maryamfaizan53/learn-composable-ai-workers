@@ -10,7 +10,7 @@ Each tag goes on the last commit that changed its step, once my parts of it are 
 | Steps | Still open (my hours are in, except steps 03 and 14) |
 | --- | --- |
 | 00 to 03 | 00: when the live day runs, and its budget. 01: one reason. 02: holdout, live baseline, three weakest cases. 03: minutes of the three explanations |
-| 04 to 10 | 05, 06, 10: live runs. 07: sentences 1 and 5 for Imran. 08: classmates and a domain. 09: defence 1 |
+| 04 to 10 | 05, 06, 10: live runs. 08: classmates and a domain. 09: defence 1 |
 | 11 to 14 | 11: my labels first. 13: a key. 14: defence 2 |
 | 15 to 21 | 15, 17, 20: a second person. 19: test keys, defence 3. 21: two conversations, the readout and an ask |
 | 22 | Mock B: the cause of one miss. The second versions of both mocks only as extra practice |

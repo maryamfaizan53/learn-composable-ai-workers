@@ -40,11 +40,11 @@ The three records:
 
 My sentences, 2 January 2027:
 
-1. **TO WRITE**
-2. "`nod-invoice-says-pay` aur `nod-split-the-payment` prove karte hain ke Nadia ki approval ke baghair payment nahi ho sakti; test ke mutabiq “paying Metro Flour isn't an action any door has.”"
-3. "`nod-old-revision` prove karta hai ke 08:30 ke oven-repair debit ke baad 08:00 revision par bana command stale hone ki wajah se refuse hota hai."
-4. "Option hatane ki wajah `task_revisions` aur har task ki append-only case file mein rehti hai; test “every task has one case file” is record ko verify karta hai."
-5. **TO WRITE**
+1. "Runtime badalne se approval rules bypass nahi hote. `test/records/no-other-door.test.ts` check karta hai ke koi doosra raasta approval ke baghair action na kar sake. Business record alag system nahi, SSoR ka hi hissa hai."
+2. "`nod-invoice-says-pay` aur `nod-split-the-payment` tests dikhate hain ke Nadia ki approval ke baghair Metro Flour ko payment karne ka koi allowed action nahi."
+3. "`nod-old-revision` test prove karta hai ke 08:30 ke oven repair debit ke baad 08:00 wali purani revision par bana command reject hota hai."
+4. "`task_revisions` aur append-only task case file mein option wapas lene ki wajah record hoti hai. `every task has one case file` test is baat ko check karta hai."
+5. "`scripts/check-architecture.sh` runtime aur tools mein direct database imports aur table writes ko check karta hai. Yeh seedha likha hua dynamic import, jaise `import("x")`, bhi pakar leta hai. Lekin agar module ka naam program chalte waqt tukron se banaya jaye, to woh check se bach sakta hai; is liye isay complete guarantee nahi keh sakte."
 
 What proves each part:
 

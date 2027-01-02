@@ -1,7 +1,7 @@
 # Step 01 notes: Take Inventory
 
 Route: On my own
-Hours: 2
+Hours: 3
 
 ## Decisions
 
