@@ -6,6 +6,7 @@
 import { handleMoney } from "../commerce/web.ts";
 import { commerceDeps, commerceRoute, isCommercePath } from "../commerce/wire.ts";
 import { createNeonResults } from "../results/store.ts";
+import { companyOfCron } from "../wake/crons.ts";
 import { email as triggerEmail, handoffAnswers, partnerQuestions, servedBy, queue as triggerQueue, tick as triggerTick, watch as triggerWatch } from "../wake/worker-entry.ts";
 import { DurableObject, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { adapterConfigFromEnv, createNeonOutboundLog, meteredComplete, modelRef, workerModels } from "../models/index.ts";
@@ -1050,8 +1051,10 @@ export default {
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     const at = new Date(controller.scheduledTime);
     // Step 6: every 15 minutes, the duties' schedules in each tenant's time zone.
-    if (controller.cron === "*/15 * * * *") {
-      await triggerTick(controller.scheduledTime, env as never, (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r))), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty));
+    // Each company has its own Cron, so this wake is one company's.
+    const company = companyOfCron((env as { TENANT_CLOCKS?: string }).TENANT_CLOCKS, controller.cron);
+    if (company) {
+      await triggerTick(controller.scheduledTime, env as never, (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r))), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty), company);
       return;
     }
     // Step 3 of Part III: one minute behind it, on its own, the watch looks for what should have run and didn't.

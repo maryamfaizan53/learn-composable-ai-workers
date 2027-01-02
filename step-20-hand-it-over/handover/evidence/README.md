@@ -19,7 +19,7 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | File | sha256 |
 | --- | --- |
 | [adapter-changes.txt](adapter-changes.txt) | `8410bdd68284526942c2350e37886002d2d83093d06a6f49c8e63dbb04bd4086` |
-| [architecture.txt](architecture.txt) | `c687a44706b3f9dd9e6aa8ad99c75d4a4a3f39aaba302063f6151a612aa297d6` |
+| [architecture.txt](architecture.txt) | `35750f52c1384c327343cf71b0a46daa69a79858371456b88c3e46185abf4fef` |
 | [evals/autonomy.pi-durable.md](evals/autonomy.pi-durable.md) | `5895ba3f069ed6de2e7f56f2132e0589930db54a30f1b7112ec8c6829d16d0f7` |
 | [evals/browser.pi-durable.md](evals/browser.pi-durable.md) | `85c46986d7562e032b259ebe29884caa7d54c2e35e582c534637ca3549092f49` |
 | [evals/clinic.md](evals/clinic.md) | `1b790cd82f4ae1b8253c80e6c095f99a16e497f1b02ae65df8ddc196b2c09410` |
@@ -44,5 +44,5 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | [evals/seeded-faults.md](evals/seeded-faults.md) | `7bcbf4bdc74997fdf796fe45cb34a624d9397cb3d93276c83f5378f5ea0e4ec0` |
 | [evals/stop.claude-managed-agents.md](evals/stop.claude-managed-agents.md) | `a85f2b202bb2a91a37ed30b091fefde9647ba372660e38d2aa1496c72c29bd58` |
 | [evals/stop.pi-durable.md](evals/stop.pi-durable.md) | `78d98d240613066c690efc14da040620e32052e7d2fe559563d98fbd6040a117` |
-| [manifests.md](manifests.md) | `45cb91d8c7c1c63237599562d1b8e702d16bd731907f4393e4ca6dfd47cbb018` |
+| [manifests.md](manifests.md) | `0600703ec62d4468eb558cf60f8703fbeeb37216ffe905fed5400e5d78e5adcf` |
 | [versions.md](versions.md) | `73ed86ccaa7c7dc1a0e66eaca3cbaa5bacb360cc9342cd32909d8f8ccda2e862` |

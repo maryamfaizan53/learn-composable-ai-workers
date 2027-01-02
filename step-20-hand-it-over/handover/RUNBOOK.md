@@ -37,7 +37,7 @@ npm run worker:stop -- --company <company id> --by "<your name>" --reason "<why>
 
 Only the owner can do this. Before you press it: is the cause known, and is it fixed?
 
-1. Open `/stop`, write why under **Why**, and press **Start**.
+1. Open `/stop`, write under **How was the cause solved** what was wrong and what fixed it, and press **Start it again**. Left empty, it stays stopped.
 2. The page lists what arrived while it was stopped. **None of it was done, and none of it will run by itself.**
 3. For each line press **Do it now** or **Leave it out**. Start with bills and suppliers' mails. An old morning brief can be left out.
 4. What you let through is taken up within 15 minutes.

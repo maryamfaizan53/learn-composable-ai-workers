@@ -36,6 +36,8 @@ export async function handleStop(req: Request, d: StopDeps, who: Who): Promise<R
       // The stop holds already. A browser that doesn't answer is closed on the next wake.
       if (worker === MAIN_WORKER) await d.closeBrowser?.(who.orgId).catch(() => { say += " Its browser didn't answer, so that is closed within 15 minutes; it can send nothing meanwhile."; });
     } else if (who.role !== "owner") return new Response("Only the owner starts the worker again.", { status: 403 });
+    // The founder's rule (1 January 2027): the cause is solved before a restart, and whoever starts it writes how.
+    else if (to === "start" && reason === "no reason given") say = `${NAMES[worker]} is still stopped. Write first how the cause was solved.`;
     else if (to === "start") { const n = (await start(d, who, worker, reason)).length; say = `${NAMES[worker]} is working again.${n ? ` ${n} waiting for your word below.` : ""}`; }
     else if (to === "released" || to === "dropped") say = (await decideHeld(d.db, who.orgId, { key: String(f.get("key")), to, by: who.userId, at: d.now(), worker })) ? (to === "released" ? "I'll take it up within 15 minutes." : "Left out.") : "Nothing changed.";
     else say = "Nothing changed.";
@@ -45,7 +47,7 @@ export async function handleStop(req: Request, d: StopDeps, who: Who): Promise<R
     const button = (to: string, label: string, more = "") => `<form method="post" action="/stop">${hidden}${more}<input type="hidden" name="to" value="${to}"><button>${label}</button></form>`;
     const list = held.map((h) => `<li>${esc(line(h))}${why ? "" : ` ${button("released", "Do it now", `<input type="hidden" name="key" value="${esc(h.key)}">`)} ${button("dropped", "Leave it out", `<input type="hidden" name="key" value="${esc(h.key)}">`)}`}</li>`).join("");
     const reason = `<label>Why <input name="reason" maxlength="300"></label> `;
-    return `<section><h2>${name}: ${why ? "stopped" : "working"}</h2>${why === UNREADABLE ? `<p>${esc(why)}.</p>` : last ? `<p>${last.to === "stopped" ? "Stopped" : "Started"} by ${esc(last.by)} at ${esc(last.at)}: ${esc(last.reason)}</p>` : ""}${why ? (who.role === "owner" ? button("start", "Start it again", reason) : "") : button("stop", "Stop it now", reason)}${held.length ? `<h3>Arrived while it was stopped: ${held.length}</h3>${who.role === "owner" ? `<ul>${list}</ul>` : "<p>The owner decides about each.</p>"}` : ""}</section>`;
+    return `<section><h2>${name}: ${why ? "stopped" : "working"}</h2>${why === UNREADABLE ? `<p>${esc(why)}.</p>` : last ? `<p>${last.to === "stopped" ? "Stopped" : "Started"} by ${esc(last.by)} at ${esc(last.at)}: ${esc(last.reason)}</p>` : ""}${why ? (who.role === "owner" ? button("start", "Start it again", reason.replace("Why ", "How was the cause solved ")) : "") : button("stop", "Stop it now", reason)}${held.length ? `<h3>Arrived while it was stopped: ${held.length}</h3>${who.role === "owner" ? `<ul>${list}</ul>` : "<p>The owner decides about each.</p>"}` : ""}</section>`;
   }));
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Stop</title><h1>Stop or start the workers</h1>${say ? `<p role="status">${esc(say)}</p>` : ""}${parts.join("")}</html>`, { headers: HEADERS });
 }

@@ -210,6 +210,8 @@ describe(`the stop switch, on ${ADAPTER} (simulation)`, () => {
     await expect(stopWorker(db, SB, { by: "worker:sunrise-bakery", reason: "x", at: iso(w) })).rejects.toThrow();
     await expect(db.withTenant(SB, (q) => q(`UPDATE stop_moves SET to_state = 'running'`))).rejects.toThrow();
     await expect(db.withTenant(SB, (q) => q(`DELETE FROM stop_moves`))).rejects.toThrow();
+    // My rule of 1 January 2027: the cause is solved first, and she writes how.
+    expect((await page.click(NADIA, "start", { reason: " " })).text).toContain("still stopped"); expect(await whyHalted(db, SB)).not.toBeNull();
     await page.click(NADIA, "start"); expect(await whyHalted(db, SB)).toBeNull();
     expect((await movesOf(db, SB)).map((m) => [m.to, m.by])).toEqual([["stopped", "u-imran"], ["running", "u-nadia"]]);
   });

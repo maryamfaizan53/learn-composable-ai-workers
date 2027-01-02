@@ -1,5 +1,5 @@
-# What Sunrise Bakery's worker may pay, and how Sunrise Bakery pays Ledger Desk (step 19; contract: src/contracts/commerce.ts). PROVISIONAL (Claude's,
-# 29 December 2026): every number and the choice of provider (NOTES.md, Decisions). Test mode: no real money, card or account.
+# What Sunrise Bakery's worker may pay, and how Sunrise Bakery pays Ledger Desk (step 19; contract: src/contracts/commerce.ts). Confirmed by the founder
+# on 1 January 2027: every number and the choice of provider (NOTES.md, Decisions). Test mode: no real money, card or account.
 # `open` stays null: the founder's rule from Part II says that a payment always needs a fresh approval, and only the founder can change it.
 version: 1
 company: sunrise-bakery
