@@ -121,3 +121,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: KSoR, SSoR aur DSoR teen alag cheezein hain: worker ko kya pata hai, case mein kya hua aur kis permission se action liya gaya.
 > * Hard: In teen records ka difference yaad rakhna aur un ka role samajhna mushkil laga.
 > * Next on my own: Main idempotency parhungi taake samajh sakun ke ek action dobara perform hone se kaise roka jata hai.
+
+## No supplier address, no draft (2 January 2027)
+
+When no supplier address is known, the worker now drafts no reply and tells Nadia that the address wasn't found. Before, such a
+draft was addressed to the word "supplier". I was asked on 2 January 2027 whether it should work this way, and my answer was "haan".
+The option to ask the supplier is still offered, so Nadia can contact them herself. Test: R18 in `test/evals/resume.test.ts`.
