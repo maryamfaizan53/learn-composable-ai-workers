@@ -4,18 +4,18 @@ Evidence in this file is **simulation**: the partner is a stand-in agent of ours
 
 ## Decisions
 
-Every row marked **Claude, provisional** is waiting for me: I asked to go on without stopping, and I will confirm or change each one.
+I asked to go on without stopping, so Claude built every row with a choice of its own first. I confirmed or changed each one on the date in its last column.
 
 | Decision | Options | Chosen | Why | Who |
 | --- | --- | --- | --- | --- |
-| Which way | (a) we only call partners; (b) we also answer them | (b), with one narrow skill | "Is our invoice paid?" is the question a supplier asks most, and today a person answers it | Claude, provisional |
-| The skill we publish | payment status of one of the partner's own invoices; a list of all its invoices; agreeing dates with us | Status of one invoice, by its number | One question, one answer. A list would tell a partner more than it asked | Claude, provisional |
-| What it gives back | the number, amount, due date and a status; also the balance or the reason | The number, amount, due date and one of four states | Why a bill waits is the bakery's own business | Claude, provisional |
-| The duty behind it and its cap | none, 10, 20 or 100 questions a day for each partner | `answer-supplier-payment-status`, 20 a day | A few invoices a week need few questions. More is a loop or a stranger | Claude, provisional |
-| How a long task is followed | (a) ask again on the 15-minute tick; (b) a stream; (c) the partner pushes to us | (a) | Nothing of ours stays open, and there is no push to verify. A payment date can wait 15 minutes | Claude, provisional |
-| What the worker may say alone | nothing; ask for a later date; ask and accept | Ask for one later date, up to 7 days, for bills up to Rs 500,000. It accepts nothing | A question binds nobody. A new date is Nadia's promise, so she makes it. My words: "Worker supplier se payment date ke baare mein pooch sakta hai [...] Nadia ki approval ke baghair payment date final nahi hogi." | Me, from my brief of 30 December 2026. The 7 days and Rs 500,000 are still Claude's |
-| When it asks | at every email; when a bill can no longer be paid by itself | When the only option left is to ask the supplier | Before that Nadia still has a choice of her own | Claude, provisional |
-| A card that changes | follow the new one; stop and tell a person | Stop. The key and the address are in the partner's file, and only a person changes them | A thief would also say "we moved" | Claude, provisional |
+| Which way | (a) we only call partners; (b) we also answer them | (b), with one narrow skill | "(b) Dono taraf communication rahe. Agar partner ke jawab dene se unauthorized access ya data leak ka risk aaye to ye faisla badlungi." | Me, 1 January 2027 |
+| The skill we publish | payment status of one of the partner's own invoices; a list of all its invoices; agreeing dates with us | Status of one invoice, by its number | "(a) Partner sirf apni ek invoice ka status pooch sake, taake doosri invoices ki information expose na ho." | Me, 1 January 2027 |
+| What it gives back | the number, amount, due date and a status; also the balance or the reason | The number, amount, due date and one of four states | "(a) Sirf invoice number, raqam, due date aur status share ho. Agar customer ko zaroori information na mil rahi ho to fields review karungi." | Me, 1 January 2027 |
+| The duty behind it and its cap | none, 10, 20 or 100 questions a day for each partner | `answer-supplier-payment-status`, 20 a day | "(b) Roz 20 sawal ki limit rahe, taake system par unnecessary load na aaye. Agar actual usage aur performance is limit ko justify kare to badlungi." | Me, 1 January 2027 |
+| How a long task is followed | (a) ask again on the 15-minute tick; (b) a stream; (c) the partner pushes to us | (a) | "(a) Har 15 minute baad status poochhein, taake lamba task track hota rahe. Agar polling se load ya cost zyada ho to tareeqa badlungi." | Me, 1 January 2027 |
+| What the worker may say alone | nothing; ask for a later date; ask and accept | Ask for one later date, up to 7 days, for bills up to Rs 500,000. It accepts nothing | A question binds nobody. A new date is Nadia's promise, so she makes it. My words: "Worker supplier se payment date ke baare mein pooch sakta hai [...] Nadia ki approval ke baghair payment date final nahi hogi." And: "7 din aage ki date aur Rs 500,000 tak request kar sake, lekin final date Nadia hi tay karein. Agar financial risk ya customer ki policy badle to ye limits review karungi." | Me, 30 December 2026 and 1 January 2027 |
+| When it asks | at every email; when a bill can no longer be paid by itself | When the only option left is to ask the supplier | "(b) Sirf jab bill khud ada na ho sake tab worker poochay, taake har email par unnecessary request na bheje." | Me, 1 January 2027 |
+| A card that changes | follow the new one; stop and tell a person | Stop. The key and the address are in the partner's file, and only a person changes them | "(b) Partner ka address ya key badle to worker ruk kar insaan ko bataye. Agar nayi identity verify ho aur authorized approval mil jaye tabhi connection update hoga." | Me, 1 January 2027 |
 
 What would change my mind about the first row: TO WRITE (mine).
 
