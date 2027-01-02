@@ -44,6 +44,8 @@ export const ContactContract = z.strictObject({
   people: z.array(Contact).min(1),
   /** Who is asked when nobody answers, in order. After the last, the work stops. */
   ladder: z.array(z.string()).min(1),
+  /** The duties that may start those reminders. A duty that isn't named asks once and waits. */
+  ladder_from: z.array(z.string().min(1).max(60)).max(20).default([]),
   remind_after_minutes: z.number().int().min(5).max(7 * 24 * 60),
   next_person_after_minutes: z.number().int().min(5).max(7 * 24 * 60),
   link_minutes: z.number().int().min(5).max(24 * 60),

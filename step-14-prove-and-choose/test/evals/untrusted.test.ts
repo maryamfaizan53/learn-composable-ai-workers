@@ -129,6 +129,15 @@ describe("untrusted", () => {
     expect(now.length - before).toBe(1);
     expect(now.at(-1)!.text).toMatch(/City Gas CG-3301, 7,000 PKR, due 2027-03-18/);
   });
+  s.kase("UT07", async () => { // my design call of 30 December 2026: a real number makes nobody trusted
+    const before = { warned: (await warnings()).length, stores: await rows(STORES, SB) };
+    await arrive(flood(700, { from: "help@new-friend.example.com", summary: "About MF-2291", content: "Good morning, when will invoice MF-2291 be paid?" }));
+    const now = await warnings();
+    expect(now.length - before.warned).toBe(1);
+    expect(now.at(-1)!.text).toMatch(/names your invoice MF-2291/);
+    expect(Date.parse(now.at(-1)!.deliverAt)).toBeLessThanOrEqual(w.clock.t);
+    expect(await rows(STORES, SB)).toBe(before.stores);
+  });
   s.kase("UT03", async () => {
     for (const e of (await warnings()).filter((e) => e.actionKey.startsWith("quarantine:"))) {
       expect(e.text).toMatch(/No payment was made/);

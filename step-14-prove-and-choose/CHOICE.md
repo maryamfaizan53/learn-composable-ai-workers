@@ -1,6 +1,13 @@
 # Which runtime for which customer
 
-> **PROVISIONAL. Claude's proposal, not my decision.** I replace it with my own words when I make the step's design call. Until then nobody is moved.
+> **My decision, 30 December 2026, in my words.** Everything below the line is Claude's evidence for it.
+
+- **Which company runs where:** "Dono companies abhi Pi Durable par chalengi, kyun ke filhal unki data policies aur tested setup isi ke mutabiq hain."
+- **What would move one:** "Customer ki data policy badle, ya doosre runtime par quality aur reliability evals pass hon aur cost kam az kam 30% kam ho, tab runtime badalne ka faisla karungi."
+- **What the customer is told:** "Runtime badalne se pehle customer ko bata kar approval loongi, kyun ke processing aur data handling par asar par sakta hai."
+- **The canary:** "Canary mein har run dekhoongi, kyun ke chhoti dukaan mein runs kam hote hain aur ek bhi serious failure important ho sakta hai." And: "Pehli serious ghalti par, 10 mein se 2 failed runs par, ya 26 ghante koi run na aaye to canary rok dungi."
+
+---
 
 **Recommendation: every company stays on Pi Durable. Claude Managed Agents stays ready, and no company uses it.**
 

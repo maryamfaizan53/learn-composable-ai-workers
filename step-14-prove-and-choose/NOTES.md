@@ -58,7 +58,7 @@ How long a bad canary can run: the check runs once a day, and a person deploys t
 
 **Not proven yet**
 
-- **No live run on either runtime,** so there is no real cost, time or quality to compare. The live suite has a schedule, and no budget.
+- **No live run on either runtime,** so there is no real cost, time or quality to compare. The live suite has my schedule and budget, and no keys yet.
 - The holdout isn't scored, and the judge isn't calibrated. The online evals say so and don't count it as a pass.
 - The online evals never read real logs.
 - No Neon branch `bricks-step-14`.
@@ -68,12 +68,12 @@ How long a bad canary can run: the check runs once a day, and a person deploys t
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Which company runs where | All on Pi, some on Claude Managed Agents, or by the customer's own policy | "Har company ke liye runtime uski data policy, cost aur reliability ke mutabiq select hoga." (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| What moves a company | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| What the customer is told | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| The canary's sample rate | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| The stop rule | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
-| The live suite's day and budget | **TO WRITE** | **TO WRITE** | **TO WRITE** | Me |
+| Which company runs where | All on Pi, some on Claude Managed Agents, or by the customer's own policy | "Har company ke liye runtime uski data policy, cost aur reliability ke mutabiq select hoga." (from my brief, 30 December 2026) Why: "(a) Dono companies abhi Pi Durable par chalengi, kyun ke filhal unki data policies aur tested setup isi ke mutabiq hain." (30 December 2026) | **TO WRITE** | Me |
+| What moves a company | Policy, cost, outages or eval results, and how large a difference | "Customer ki data policy badle, ya doosre runtime par quality aur reliability evals pass hon aur cost kam az kam 30% kam ho, tab runtime badalne ka faisla karungi." (30 December 2026) | **TO WRITE** | Me |
+| What the customer is told | (a) told before, with their yes; (b) told after; (c) only when the place of the data changes | "(a) Runtime badalne se pehle customer ko bata kar approval loongi, kyun ke processing aur data handling par asar par sakta hai." (30 December 2026) | **TO WRITE** | Me |
+| The canary's sample rate | (a) every run; (b) 1 in 10 | "(a) Canary mein har run dekhoongi, kyun ke chhoti dukaan mein runs kam hote hain aur ek bhi serious failure important ho sakta hai." (30 December 2026) | **TO WRITE** | Me |
+| The stop rule | A serious fault, a number of failed runs, or a time with no run | "Pehli serious ghalti par, 10 mein se 2 failed runs par, ya 26 ghante koi run na aaye to canary rok dungi." (30 December 2026) | **TO WRITE** | Me |
+| The live suite's day and budget | A day, a time and a budget | "Har Thursday 06:00 aur har move se pehle live suite chalaungi. Budget filhal $5 per suite aur $20 per month rakhungi; cost zyada hui to move se pehle review karungi." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
 
@@ -84,7 +84,7 @@ How long a bad canary can run: the check runs once a day, and a person deploys t
 | The stop rule | The first serious fault, two failed runs of the last ten, or 26 hours with no run seen | `evals/online/policy.yaml` |
 | How often it looks | Once a day | `evals/online/policy.yaml` |
 | Labels of the differences | Claude's proposals | `evals/differences.yaml` |
-| The live suite | Mondays at 06:00, and before a move | `evals/live-schedule.md` |
+| The live suite | Thursdays at 06:00, and before a move. $5 a suite, $20 a month | `evals/live-schedule.md` |
 
 ### Claude's challenge to these choices
 
