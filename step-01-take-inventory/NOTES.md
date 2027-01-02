@@ -49,7 +49,7 @@ What the code does today against them (Claude's check):
 - The three Wrangler files are now one `cloudflare.config.ts` with five modes: dev, `staging`, `production`, `free` and `sources`. Cloudflare's own migration tool was run on the old files, and the results match, except the computer's container, which the tool can't convert and which was written by hand.
 - `production`, `staging`, `free` and `sources` build. The dev mode wasn't built here, because its container needs Docker. Nothing is deployed.
 - `wrangler` stays as the bundler that `cf` uses, and for the helper scripts.
-- **Ready to deploy, not deployed (2 January 2027).** The `free` mode now has its own database, `bricks_step_01` on the Neon branch `bricks-step-01`, and `npm run free:database` refuses Part II's branch. It builds, and a dry run of the deploy passes. It is one bakery and one morning, not the whole reference day: see `RUN-IT.md`.
+- **First deploy, 2 January 2027, not finished.** I deployed `bricks-step-01-sources` (https://bricks-step-01-sources.kiryana-ai.workers.dev) and `bricks-step-01-free` (https://bricks-step-01-free.kiryana-ai.workers.dev), on the Neon branch `bricks-step-01`. Cloudflare refused the schedule (error 10072): the free plan allows 5 Crons for the account, and they are in use. So this worker answers its queue but doesn't wake on a schedule. Its dead-letter queue, its secrets and `free:check` are still to do. It is one bakery and one morning, not the whole reference day: see `RUN-IT.md`.
 
 ## Scores (28 December 2026, scripted answers, no model called)
 

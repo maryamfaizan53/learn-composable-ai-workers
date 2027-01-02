@@ -14,6 +14,8 @@ const SUBDOMAIN = process.env.WORKERS_SUBDOMAIN || "kiryana-ai";
 const EVENTS_QUEUE = "bricks-step-01-events";
 const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *";
 const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.scheduled({ schedule }));
+/** FREE_CRON=off in the terminal deploys the free mode without a Cron: it still answers the queue, and never wakes by itself. */
+const freeCrons = (...schedules: string[]) => (process.env.FREE_CRON === "off" ? [] : crons(...schedules));
 
 /** The worker consumes source events (step 6). What fails every retry goes to the dead-letter queue, kept for a person. */
 const events = triggers.queue({ name: EVENTS_QUEUE, maxBatchSize: 25, maxBatchTimeout: 5, maxRetries: 5, deadLetterQueue: `${EVENTS_QUEUE}-dlq` });
@@ -108,7 +110,7 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...crons(EVERY_15_MINUTES), events], // the free plan allows 5 crons for the whole account
+          triggers: [...freeCrons(EVERY_15_MINUTES), events], // the free plan allows 5 crons for the whole account
           observability: { enabled: true },
           env: {
             ...s.env, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
