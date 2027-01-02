@@ -12,6 +12,20 @@ The step asks for two days: another quiet day, and a day at Sunrise Bakery with 
 
 The lock doesn't stop somebody who can change the workflow file, because the workflow can read the secret. So I read every change to `.github/workflows/step-02.yml` before I accept it.
 
+## The live run of my sealed days
+
+CI runs the sealed days with scripted answers, which proves the code. For the live baseline they must meet the real model once, and only I can do that, because only I have the open file. On my computer, in PowerShell, in this step's folder:
+
+1. `npm ci`
+2. Put `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_WORKERS_AI_TOKEN` in a file named `.env` here. Git ignores it. Never paste them in a chat.
+3. `$env:HOLDOUT_FILE = "C:\path\to\holdout.yaml"` (the open file, outside the clone)
+4. `node --env-file-if-exists=.env --experimental-strip-types evals/run.ts --live workers-ai --budget 1 --holdout-only`
+5. Commit `evals/holdout-results.json`. It holds pass or fail, counts, costs and times, and nothing of the days' text.
+
+If it stops at the daily limit, it writes nothing: run step 4 again after 00:00 UTC (05:00 in Karachi). If it shows an error, don't paste it in a chat, because it may quote a sealed day.
+
+After that, `npm run evals:run -- --from-recording workers-ai --baseline` joins this result to the open cases and writes the baseline. I read the failures first, because a live baseline is never replaced.
+
 ## Template: a quiet day
 
 This is only the shape. Its content is public, so change every arrival.

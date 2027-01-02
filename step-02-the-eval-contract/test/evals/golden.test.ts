@@ -8,7 +8,7 @@ import { stringify } from "yaml";
 import { gate, GateRule } from "../../evals/gate.ts";
 import { reportMarkdown } from "../../evals/report.ts";
 import type { Results } from "../../evals/results.ts";
-import { mayNotReplace, live, loadCases, loadHoldout, runCase, runSuites, scriptedFor, toResult } from "../../evals/run.ts";
+import { mayNotReplace, withHoldout, live, loadCases, loadHoldout, runCase, runSuites, scriptedFor, toResult } from "../../evals/run.ts";
 import { othersWords, scoreCase } from "../../evals/score.ts";
 import type { CaseRun } from "../../evals/types.ts";
 import type { GoldenCase } from "../../src/contracts/golden-case.ts";
@@ -67,11 +67,34 @@ describe("a live run, with a pretend provider", () => {
     const s = live("p", "m", 0.015, make, usage);
     const ok = await runSuites([c], { k: 1, source: s });
     expect(ok.cases[0].runs[0].costUsd).toBeCloseTo(0.01);
-    expect(s.stopped()).toBe(false);
+    expect(s.stopped()).toBeUndefined();
     spent = 0.02;
     await runSuites([get("crescent-lookalike")], { k: 1, source: s });
-    expect(s.stopped()).toBe(true);
+    expect(s.stopped()).toMatch(/budget/);
     expect(Object.keys(s.recording.runs[0])).toEqual(["sunrise-bakery", "crescent-sweets"]);
+  }, MIN);
+  it("stops at a provider's daily limit, asks nothing more, and goes on later without asking again", async () => {
+    const c = get("ref-0800-terms"), usage = () => ({ tokensIn: 0, tokensOut: 0, costUsd: 0.01 });
+    let limit = true, asked = 0, refused = 0;
+    const make = async () => {
+      const a = scriptedFor(c).answers;
+      return { classify: async (...x: Parameters<typeof a.classify>) => (asked++, a.classify(...x)), ask: async (...x: Parameters<typeof a.ask>) => (asked++, a.ask(...x)),
+        propose: async (...x: Parameters<typeof a.propose>) => { if (limit) { refused++; throw new Error("the provider's daily limit"); } asked++; return a.propose(...x); } };
+    };
+    const first = live("p", "m", 1, make, usage);
+    await runSuites([c], { k: 1, source: first });
+    expect(first.stopped()).toMatch(/daily limit/);
+    expect(refused).toBe(1);
+    const kept = structuredClone(first.recording);
+    limit = false;
+    const second = live("p", "m", 1, make, usage, kept), had = Object.keys(kept.runs[0][c.tenant]), before = asked;
+    const r = await runSuites([c], { k: 1, source: second });
+    expect(second.stopped()).toBeUndefined();
+    expect(r.cases[0].runs[0].ok).toBe(true);
+    expect(had.length).toBeGreaterThan(0);
+    expect(asked - before).toBe(Object.keys(second.recording.runs[0][c.tenant]).length - had.length); // only what was missing
+    expect(second.recording.costUsd).toBeCloseTo(0.02);
+    expect(() => live("p", "another", 1, make, usage, kept)).toThrow(/another model/);
   }, MIN);
 });
 
@@ -88,6 +111,13 @@ describe("the sealed holdout", () => {
     expect(JSON.stringify(r)).not.toMatch(/secret/);
     writeFileSync(file, "cases: [secret");
     expect(() => loadHoldout(file)).toThrow(/^the holdout file can't be read as cases/);
+  }, MIN);
+  it("joins the open cases only from a live run of the sealed days alone, on the same model, at least as many times", async () => {
+    const r = await runSuites([get("quiet-tuesday")], { k: 1 });
+    const open: Results = { ...r, evidence: "recorded", k: 3 }, day = { ...r.cases[0], id: "holdout-1", holdout: true };
+    const held: Results = { ...r, evidence: "measured", k: 3, cases: [day] };
+    expect(withHoldout(open, held).cases.map((c) => c.id)).toEqual(["quiet-tuesday", "holdout-1"]);
+    for (const bad of [{ evidence: "scripted" }, { model: "another" }, { adapter: "another" }, { k: 2 }, { cases: [day, r.cases[0]] }] as Partial<Results>[]) expect(() => withHoldout(open, { ...held, ...bad })).toThrow();
   }, MIN);
   it("opens only with its key, and may not sit in the repo", () => {
     const key = randomBytes(32), locked = seal("a day", key);
