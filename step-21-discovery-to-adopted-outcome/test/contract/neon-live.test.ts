@@ -12,6 +12,7 @@ import type { DoorStore } from "../../src/records/dsor/store.ts";
 import { runCaseFileContract } from "./case-file.contract.ts";
 import { createNeonCaseFile } from "../../src/records/ssor/case-file-neon.ts";
 import type { CaseFile } from "../../src/records/ssor/case-file.ts";
+import { runTwoCompaniesContract } from "../memory/two-companies.contract.ts";
 
 const url = process.env.DATABASE_URL;
 
@@ -48,4 +49,5 @@ describe.skipIf(!url)("live Neon dev", () => {
   runUdhaarPortContract("native-neon (live Neon dev)", async () =>
     prefixed(createNativeNeonUdhaarPort(neonTenantDb(url!)), randomUUID().slice(0, 8)),
   );
+  runTwoCompaniesContract("neon (live Neon dev)", async () => { const db = neonTenantDb(url!); return { db, end: () => db.end() }; });
 });
