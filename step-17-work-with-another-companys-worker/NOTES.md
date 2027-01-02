@@ -127,3 +127,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Next: Signed Agent Card aur A2A protocol ki specification parhna hai. Claude ka banaya hua partner sirf stand-in tha; real classmate agent ke saath test abhi baqi hai.
 
 My hours: 2
+
+## No supplier address, no draft (2 January 2027)
+
+When no supplier address is known, the worker now drafts no reply and tells Nadia that the address wasn't found. Before, such a
+draft was addressed to the word "supplier". I was asked on 2 January 2027 whether it should work this way, and my answer was "haan".
+The option to ask the supplier is still offered, so Nadia can contact them herself. Test: R18 in `test/evals/resume.test.ts`.
