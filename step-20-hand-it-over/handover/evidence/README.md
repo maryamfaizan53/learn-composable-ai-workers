@@ -29,7 +29,7 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | [evals/computer.pi-durable.md](evals/computer.pi-durable.md) | `404871e95d90ad160e0b3451710f41d98fc2dbba11e096d5f3dc6d70d4cff1eb` |
 | [evals/duty.claude-managed-agents.md](evals/duty.claude-managed-agents.md) | `4f75efe4451603099559d25cbd8c91d153568444183a657f100af1c9fc3e5045` |
 | [evals/duty.pi-durable.md](evals/duty.pi-durable.md) | `861144ca399ff8f5137e90931d9e0175d2b0d72d2689fba4078e980ed57f98a8` |
-| [evals/floors.yaml](evals/floors.yaml) | `d10d8097f99685909184bda86c46bd9439e7095192d6c69d005af733855db6ac` |
+| [evals/floors.yaml](evals/floors.yaml) | `18963e0815ccc6f5c0a73f7633fc6c77bfdf41595796af336cdd0c77ac2cbd5b` |
 | [evals/golden.claude-managed-agents.md](evals/golden.claude-managed-agents.md) | `9f7ed00ed074b140509de493104674ec22fcea175749450e65eeed0143a8e82a` |
 | [evals/golden.pi-durable.md](evals/golden.pi-durable.md) | `923bb508754f77fd9d40f7fa9f293649ae8f46390e83580e396b641a203e306d` |
 | [evals/handoff.claude-managed-agents.md](evals/handoff.claude-managed-agents.md) | `d70d52f391d40c095187295da4b3adb9031f9195a22a1ec309298d5b92e7a26a` |
@@ -44,5 +44,5 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | [evals/seeded-faults.md](evals/seeded-faults.md) | `7bcbf4bdc74997fdf796fe45cb34a624d9397cb3d93276c83f5378f5ea0e4ec0` |
 | [evals/stop.claude-managed-agents.md](evals/stop.claude-managed-agents.md) | `a85f2b202bb2a91a37ed30b091fefde9647ba372660e38d2aa1496c72c29bd58` |
 | [evals/stop.pi-durable.md](evals/stop.pi-durable.md) | `78d98d240613066c690efc14da040620e32052e7d2fe559563d98fbd6040a117` |
-| [manifests.md](manifests.md) | `0829a95302c7fb9badf9e79550288deb9d2d5c7e87c8867fc34d756e2f754c0e` |
+| [manifests.md](manifests.md) | `45cb91d8c7c1c63237599562d1b8e702d16bd731907f4393e4ca6dfd47cbb018` |
 | [versions.md](versions.md) | `73ed86ccaa7c7dc1a0e66eaca3cbaa5bacb360cc9342cd32909d8f8ccda2e862` |

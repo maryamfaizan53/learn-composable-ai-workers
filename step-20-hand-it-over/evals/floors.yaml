@@ -36,13 +36,13 @@ interruption:                        # mine, Part II (INTERRUPT_RULES in src/inb
   events_min: 30
   precision_min: 1
   recall_min: 1
-judge:                               # PROVISIONAL, all of it
+judge:                               # my design call, 30 December 2026: agreement, kappa and false passes. PROVISIONAL: the two label counts
   labels_min: 40                     # outputs, the bootcamp's floor
   agreement_min: 0.9                 # below either number, the criterion is taken away from the judge
   kappa_min: 0.6
   false_pass_max: 0.1                # passing bad work costs more than failing good work, which a person then sees
   each_verdict_min: 5                # fewer labelled fails (or passes) than this can't show whether the judge sees the difference
   may_grade: [answers-what-was-asked, in-her-words, easy-to-read, says-why, polite-and-short, one-clear-ask]
-cost:                                # PROVISIONAL
+cost:
   per_change_usd_max: 0              # on every change in CI: recorded and scripted answers only
-  live_run_usd_max: null             # a live run of everything: I haven't approved a budget
+  live_run_usd_max: 5                # a live run of everything: my budget, 30 December 2026 ($20 a month in all, evals/live-schedule.md)

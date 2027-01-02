@@ -50,8 +50,8 @@ One line for each file that sets a role, a duty, a limit or a policy. A changed 
 | commerce/sunrise-bakery.yaml | `1b3fc75e6905196ce3b8febf7d66eae75f3a6b96a7249afc884961dd2f7f1133` |
 | partners/crescent-sweets.yaml | `99a1eaf039eaf324427837482f24a94dfbba758d1bb4a99d90eaefecd886537b` |
 | partners/sunrise-bakery.yaml | `ca3275af33943d88986765baffc5a1eaab793f0967335e4dc30aaa881d4d2200` |
-| contacts/crescent-sweets.yaml | `70430363689ebc254d9ffe53e971f633cfc1cfaf1661dd1e9e7738abd4026be2` |
-| contacts/sunrise-bakery.yaml | `93e07d25d8185032611578d3e28be92fc4ff08c47a46bd16058ad0ac1c5f74cb` |
+| contacts/crescent-sweets.yaml | `851d13c149223a85fcaa8596cd26fe6615a135ec19a5e156ff7f6f4f5778274a` |
+| contacts/sunrise-bakery.yaml | `e71acceec7ebec3fbe91876f80f9534e9bcb58d3ef3c7d7c8064be3b3d3abf94` |
 | browser/crescent-sweets.yaml | `fc0f9afd1c14f9c9f015a6370ffb70a08343a8d4472c7c920d6cf67ac15e1a57` |
 | browser/sunrise-bakery.yaml | `e480a6b15cc4cb8d7b8f84dda3b45ab5cc06586422ca40f3fe4f3a9364e5b467` |
 | computer/Dockerfile | `1b1d2a06ae887d421a400efd1b9dfffb8c042c32e804967c3bf29086539a23ee` |
@@ -59,11 +59,11 @@ One line for each file that sets a role, a duty, a limit or a policy. A changed 
 | computer/jobs/reconcile-bank.ts | `c232afb6ed05d4e13697e4918dbe6371aebd2583adb0dc736c59049ff8f33067` |
 | computer/jobs/xlsx.ts | `24ff8db9ff967895454739a24cafb7858c1e5bc0c29e04ea7c04f246f4dae70d` |
 | computer/sunrise-bakery.yaml | `614215d8a46b059b9d886b7d1e1d248258dcfa4978d2ed5235ea2f137d78dde2` |
-| model-policies/crescent-sweets@1.yaml | `f18ca7acd09826b074f5687ff6028035c767d3a2db97e281960400a9d9dce7d6` |
+| model-policies/crescent-sweets@1.yaml | `df2ecf8d272c1eedd369700577d80e71533522f710e2f9270c4a2cc772509cb6` |
 | model-policies/default@1.yaml | `b05783091bbcb1d9927b0edd9b13dba24bdd9a825d574ce5186ce7c66d1bfbd8` |
 | model-policies/kohsar-rehab@1.yaml | `26ef85ab6f279ab9ba3743dc712f84c1fd686ac920f4978d2114f377605a200d` |
 | model-policies/shifa-physio@1.yaml | `923ba34ba11d86c97f758236cef386e59dec16533e4044ed994217f81040b2eb` |
-| model-policies/sunrise-bakery@1.yaml | `01d246a2e4d19ee6fde7e121814a8ba431c7714e87d9b0ccb78601e2b875a503` |
+| model-policies/sunrise-bakery@1.yaml | `75cfffa3ee98259a2e02e5cfd96ddb489db9de14eb5570c5ab93a82b895cb860` |
 | team/ROSTER.yaml | `7e1ceb1135884ce813422c3199383fa2b741e5762e17d5ebf1074bf6b36de86b` |
 | skills/business-or-personal/SKILL.md | `930885ed7f5f51057a49f9774020cfe5ec5ad2f534431099afb4bd05f508b3fe` |
 | skills/month-end-close/SKILL.md | `f3def0eba42a4b3db81a9025967f4a87f636d38cea69b59e580814405471086d` |

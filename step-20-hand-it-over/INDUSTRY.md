@@ -1,6 +1,6 @@
 # The second worker's industry
 
-**PROVISIONAL (Claude's, 29 December 2026).** The industry and the role are my design call. So that the building could go on, this is the bootcamp's fallback case: [Shifa Physio's billing desk](../docs/factory-case-pack.md). My own choice and why: **TO WRITE**.
+**My design call, 30 December 2026:** the bootcamp's fallback case, [Shifa Physio's billing desk](../docs/factory-case-pack.md). "Physiotherapy clinic ki billing is liye chuni, kyun ke is mein invoices aur billing ka repeat hone wala kaam hai aur worker ke shared capabilities ko doosri industry mein test kar sakte hain." Claude had built it first (29 December 2026), so that the work could go on.
 
 ## The screen
 
