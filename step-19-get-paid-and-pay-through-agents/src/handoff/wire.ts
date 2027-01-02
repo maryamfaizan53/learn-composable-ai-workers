@@ -5,6 +5,7 @@ import { neonTenantDb } from "../records/db/neon.ts";
 import { createNeonRecords } from "../records/ssor/business.ts";
 import { createNeonHandoffs } from "../records/ssor/handoffs.ts";
 import type { HandoffDeps, Queues } from "./deps.ts";
+import { clockOf } from "../wake/made-up-day.ts";
 import type { Step } from "../process/udhaar-close.ts";
 import { ANSWERED, runWait, waitId, type WaitParams } from "./wait.ts";
 
@@ -30,6 +31,6 @@ export function handoffDeps(env: HandoffEnv, d: Omit<HandoffDeps, "queues" | "re
   };
 }
 export async function waitFor(env: { DATABASE_URL: string }, step: Step, p: WaitParams): Promise<"answered" | "overdue"> {
-  const db = neonTenantDb(env.DATABASE_URL);
-  try { return await runWait(step, { record: createNeonHandoffs(db), records: createNeonRecords(db), now: () => new Date().toISOString() }, p); } finally { await db.end(); }
+  const db = neonTenantDb(env.DATABASE_URL), clock = clockOf(env);
+  try { return await runWait(step, { record: createNeonHandoffs(db), records: createNeonRecords(db), now: () => new Date(clock()).toISOString() }, p); } finally { await db.end(); }
 }
