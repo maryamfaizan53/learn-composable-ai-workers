@@ -5,6 +5,7 @@
 //   --mode production
 //   --mode free        step 19's trial on Cloudflare's free plan: one made-up bakery and the bills duty
 //   --mode sources     the sandbox sources Worker (sources/): test data only, never production
+//   --mode free-close  the same close worker beside the free worker, on the trial's made-up day (npm run free:close)
 //   --mode close       the close worker (step 16), which takes work from the dev Worker and gives none
 //   --mode partner     the stand-in for Metro Flour's own agent (partner/, A2A): simulation, never production
 //   --mode portal      the stand-in Metro Flour portal (portal/): simulation, never production
@@ -14,6 +15,7 @@ import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/c
 const MODEL_ID = bindings.text("openai/gpt-oss-120b");
 /** My workers.dev name. Another Cloudflare account has another one: set WORKERS_SUBDOMAIN in the terminal before a deploy. */
 const SUBDOMAIN = process.env.WORKERS_SUBDOMAIN || "kiryana-ai";
+const TRIAL_DAY = "2027-03-03";
 const EVENTS_QUEUE = "bricks-step-17-events";
 const EVERY_15_MINUTES = "*/15 * * * *", MONTH_END_AND_REMINDER = "0,30 18,19 * * *", NIGHTLY = "0 3 * * *", WATCH = "1-59/15 * * * *"; // :01, :16, :31 and :46, one minute behind the tick, so a brief that is 15 minutes late is told at 07:46
 const crons = (...schedules: string[]) => schedules.map((schedule) => triggers.scheduled({ schedule }));
@@ -118,13 +120,14 @@ const partnerWorker = {
 /** Step 16: the close worker. Its bundle holds its own job alone (npm run deploy:close picks it), and its secrets are DATABASE_URL
  *  and nothing else: no source, no supplier, no model. */
 const CLOSE = "bricks-step-17-close";
-const closeWorker = {
+const closeWorkerAs = (name: string, more: Record<string, ReturnType<typeof bindings.text>> = {}) => ({
   worker: {
-    name: CLOSE, entrypoint: "src/close/worker.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"], observability: base.observability,
+    name, entrypoint: "src/close/worker.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"], observability: base.observability,
     triggers: [handoffQueue(TO_CLOSE)],
-    env: { ...handoffQueues, TRACE_SERVICE: bindings.text(CLOSE), COMPANIES: bindings.text('["sunrise-bakery"]') },
+    env: { ...handoffQueues, TRACE_SERVICE: bindings.text(name), COMPANIES: bindings.text('["sunrise-bakery"]'), ...more },
   },
-};
+});
+const closeWorker = closeWorkerAs(CLOSE);
 /** Test sources may be used here: the sandbox sources and the stand-in portal. Production never has this switch, so its worker
  *  opens no stand-in portal whatever a company's file says (src/browser/company-file.ts). */
 const TEST_SOURCES = bindings.text("on");
@@ -160,18 +163,19 @@ export default defineConfig((ctx) => {
       return {
         worker: {
           ...base, name,
-          triggers: [...freeCrons(TICK_AND_WATCH), events], // the free plan allows 5 crons for the whole account
+          triggers: [...freeCrons(TICK_AND_WATCH), events, handoffQueue(TO_WORKER), deadLetters(TO_CLOSE), deadLetters(TO_WORKER)], // the free plan allows 5 crons for the whole account
           env: {
-            ...s.env, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
+            ...s.env, ...handoffQueues, MODEL_ID, EVENTS: bindings.queue({ name: EVENTS_QUEUE }),
+            HANDOFF_WAIT: bindings.workflow({ name: `${name}-handoff-wait`, worker: name, exportName: "HandoffWait" }),
             DAILY_TOKEN_CAP: bindings.text("1"), DAILY_TOKEN_CAP_PER_SHOP: bindings.text("1"), // the older chat worker isn't part of the trial
             BETTER_AUTH_URL: bindings.text(`https://bricks-step-17-free.${SUBDOMAIN}.workers.dev`),
             SOURCES_URL: bindings.text(`https://bricks-step-17-sources.${SUBDOMAIN}.workers.dev/mcp`),
             TENANT_CLOCKS: bindings.text(JSON.stringify([SUNRISE])),
             COMPANY_NAMES: bindings.text('{"sunrise-bakery":"Sunrise Bakery"}'),
             // The bakery lives on 3 March 2027, so the worker's clock stands on that day. Only this mode has it.
-            MADE_UP_DAY: bindings.text("2027-03-03"),
+            MADE_UP_DAY: bindings.text(TRIAL_DAY),
           },
-          exports: s.exports,
+          exports: { ...s.exports, HandoffWait: exports.workflow({ name: `${name}-handoff-wait` }) },
         },
       };
     }
@@ -181,6 +185,8 @@ export default defineConfig((ctx) => {
       return portalWorker;
     case "partner":
       return partnerWorker;
+    case "free-close":
+      return closeWorkerAs("bricks-step-17-free-close", { MADE_UP_DAY: bindings.text(TRIAL_DAY) });
     case "close":
       return closeWorker;
     default: {
