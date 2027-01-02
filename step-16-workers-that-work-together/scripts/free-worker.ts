@@ -3,6 +3,7 @@
 // step's .env, and none is ever shown.
 //   npm run free:database             the empty database bricks_step_16: the migrations, one bakery, her duties, the model's route
 //   npm run free:database -- --fresh  the same, after emptying bricks_step_16 (for a second trial)
+//   npm run free:close                deploys the close worker beside it (step 16), as a Worker of its own
 //   npm run free:secrets              after both deploys: the secrets of both Workers
 //   npm run free:check                one real morning: a bill, the same mail twice, a change at the bank, then the stop, timed
 // It works only in the database bricks_step_16, and never on Part II's branch ambient-step-04. This step's .env needs
@@ -22,9 +23,10 @@ import { keyName } from "../src/identity/keys.ts";
 import { samplePrincipals, savePrincipal, switchEveryoneOff } from "../src/identity/principals.ts";
 import { createNeonOutboundLog, type OutboundRow } from "../src/models/outbound-log.ts";
 import { createNeonRecords } from "../src/records/ssor/business.ts";
+import { createNeonHandoffs, saveCompanyWorker } from "../src/records/ssor/handoffs.ts";
 
 const ROOT = new URL("..", import.meta.url), CWD = fileURLToPath(ROOT);
-const SHOP = "sunrise-bakery", DATABASE = "bricks_step_16", WORKER = "bricks-step-16-free", SOURCES = "bricks-step-16-sources";
+const SHOP = "sunrise-bakery", DATABASE = "bricks_step_16", WORKER = "bricks-step-16-free", SOURCES = "bricks-step-16-sources", CLOSE = "bricks-step-16-free-close";
 /** The compute of Part II's Neon branch ambient-step-04 (an address, not a secret). Nothing here may touch it. */
 const PART_II_HOST = "ep-lucky-mode-bicnrwdg";
 const REPORT = new URL("evals/reports/free-worker.json", ROOT);
@@ -51,10 +53,11 @@ export const derive = (database: string, label: string) => createHmac("sha256", 
 
 export type ModelKeys = { accountId: string; workersAiToken: string; gateway?: { id: string; token: string } };
 /** Every secret of the two Workers. The doors the trial doesn't use get a value nobody holds, which keeps them shut. */
-export function trialSecrets(database: string, k: ModelKeys): { worker: Record<string, string>; sources: Record<string, string> } {
+export function trialSecrets(database: string, k: ModelKeys): { worker: Record<string, string>; sources: Record<string, string>; close: Record<string, string> } {
   const own = (label: string) => derive(database, label);
   return {
     sources: { SOURCES_TOKENS: JSON.stringify({ [own("sources-token")]: SHOP }), EVENTS_SIGNING_KEY: own("events") },
+    close: { DATABASE_URL: database }, // it holds no key of a source, a supplier or a model
     worker: {
       DATABASE_URL: database, EVENTS_SIGNING_KEY: own("events"),
       CLOUDFLARE_ACCOUNT_ID: k.accountId,
@@ -75,6 +78,7 @@ export async function seedTrial(q: Query, duties: DutyStore): Promise<void> {
   const others = (await q(`SELECT (SELECT count(*) FROM organization)::int + (SELECT count(*) FROM "user")::int + (SELECT count(*) FROM worker_principals WHERE org_id <> ALL($1))::int AS n`, [samplePrincipals().map((p) => p.orgId)])).rows[0].n;
   if (Number(others)) throw new Error("this database already holds another company or a person");
   for (const p of samplePrincipals()) await savePrincipal(q, p);
+  await saveCompanyWorker(q, SHOP, "close-worker", "on"); // its one duty: scripts/free-close.ts
   for (const d of NADIA_DUTIES) {
     if (await duties.get(SHOP, d.change.duty_id!)) continue;
     const r = await requestChange(duties, NADIA, d.change, d.words);
@@ -132,12 +136,13 @@ async function setUp() {
       await q(`GRANT USAGE ON SCHEMA public TO PUBLIC`); // as a new database has it
       console.log(`${DATABASE} was emptied.`);
     }
-    const run = (script: string, args: string[] = []) => {
-      const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", script, ...args], { cwd: CWD, stdio: "inherit", env: { ...process.env, DATABASE_URL: url } });
+    const run = (script: string, args: string[] = [], node: string[] = []) => {
+      const r = spawnSync(process.execPath, [...node, "--experimental-strip-types", "--no-warnings", script, ...args], { cwd: CWD, stdio: "inherit", env: { ...process.env, DATABASE_URL: url } });
       if (r.status !== 0) fail(`stopped at ${script}`);
     };
     run("scripts/migrate.ts");
     await seedTrial(q, createNeonDutyStore(db));
+    run("scripts/free-close.ts", [], ["--conditions=close-worker"]);
     for (const args of providerCommands(gateway)) run("scripts/providers.ts", args);
     console.log(`\nReady: ${DATABASE} has ${SHOP}, her duties, and the model's route.`);
   } finally { await db.end(); }
@@ -147,8 +152,15 @@ async function secrets() {
   trialConfig(await modeConfig("free"));
   const s = trialSecrets(database(), modelKeys());
   putSecrets(SOURCES, s.sources);
+  putSecrets(CLOSE, s.close);
   putSecrets(WORKER, s.worker);
   console.log(`\nDone: ${SOURCES} has ${Object.keys(s.sources).length} secrets, ${WORKER} has ${Object.keys(s.worker).length}.`);
+}
+
+/** The close worker's own file, which holds its job alone: the build condition picks it, and every shell can run this. */
+function close() {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("node_modules/cf/bin/cf", ROOT)), "deploy", "--mode", "free-close", ...process.argv.slice(3)], { cwd: CWD, stdio: "inherit", env: { ...process.env, WRANGLER_BUILD_CONDITIONS: "close-worker,workerd,worker,browser" } });
+  if (r.status !== 0) fail(`${CLOSE} was not deployed`);
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -162,8 +174,9 @@ async function check() {
   const version = async () => /Version ([^.]+)\./.exec(await (await fetch(`${url}/status`)).text())?.[1];
   /** Puts the worker's clock at a time of the made-up day, and waits until the version that has it answers. */
   const clock = async (time: string) => {
-    const before = await version();
-    putSecrets(WORKER, { MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `${day}T${time}:00+05:00` }) }, true);
+    const before = await version(), at = { MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `${day}T${time}:00+05:00` }) };
+    putSecrets(CLOSE, at, true);
+    putSecrets(WORKER, at, true);
     for (let i = 0; i < 30 && (await version()) === before; i++) await sleep(1000);
     await sleep(5000); // the queue's own copy of the Worker changes a moment later
     console.log(`     the worker's clock is at ${time} on ${day}`);
@@ -223,6 +236,16 @@ async function check() {
     for (const r of (await done()).slice(asked)) console.log(`     ${requestLine(r)}`);
     say(!!second.value, second.value ? `the oven repair changed the same task after ${second.seconds.toFixed(0)} s: revision ${second.value.currentRevision}` : "the oven repair didn't change the task in 5 minutes");
 
+    if (second.value) {
+      const handoffs = createNeonHandoffs(db), month = "2027-02"; // the month whose close is open on the made-up day
+      const over = await until(180, async () => (await handoffs.ofTask(SHOP, second.value!.id)).find((h) => h.status !== "sent"));
+      const item = (await handoffs.closeItems(SHOP, month))[0], revision = second.value.currentRevision;
+      if (item) console.log(`     its note: ${item.note.slice(0, 200)}`);
+      say(over.value?.status === "done" && item?.revision === revision, over.value
+        ? `the close worker, a second Worker, ${over.value.status === "done" ? `wrote its checklist line for ${month} on revision ${item?.revision}` : `said no (${over.value.code ?? over.value.status})`}, ${over.seconds.toFixed(0)} s after`
+        : "the close worker didn't answer in 3 minutes");
+    }
+
     const before = (await log.list(SHOP)).length, stopAt = Date.now();
     const off = await switchEveryoneOff((x, v) => db.pool.query(x, v as unknown[]) as never);
     const sent = await send("08:01", "08:02");
@@ -240,9 +263,9 @@ async function check() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const commands: Record<string, () => unknown> = { database: setUp, secrets, check };
+  const commands: Record<string, () => unknown> = { database: setUp, close, secrets, check };
   try {
-    await (commands[process.argv[2] ?? ""] ?? (() => fail("use: npm run free:database, free:secrets or free:check")))();
+    await (commands[process.argv[2] ?? ""] ?? (() => fail("use: npm run free:database, free:close, free:secrets or free:check")))();
   } catch (e) {
     console.error(e instanceof Stop ? e.message : `stopped by an unexpected error (${e instanceof Error ? e.name : "unknown"}); no value is shown here`);
     process.exitCode = 1;
