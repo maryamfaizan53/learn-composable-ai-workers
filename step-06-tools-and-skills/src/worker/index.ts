@@ -976,13 +976,15 @@ export default {
   },
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     const at = new Date(controller.scheduledTime);
+    // The free mode has one Cron for the tick and the watch (the plan allows 5 for the account); the minute says which one this is.
+    const free = controller.cron === "0,1,15,16,30,31,45,46 * * * *" ? at.getUTCMinutes() % 15 : -1;
     // Step 6: every 15 minutes, the duties' schedules in each tenant's time zone.
-    if (controller.cron === "*/15 * * * *") {
+    if (controller.cron === "*/15 * * * *" || free === 0) {
       await triggerTick(controller.scheduledTime, env as never, (db, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty));
       return;
     }
     // Step 3 of Part III: one minute behind it, on its own, the watch looks for what should have run and didn't.
-    if (controller.cron === "1-59/15 * * * *") {
+    if (controller.cron === "1-59/15 * * * *" || free === 1) {
       await triggerWatch(controller.scheduledTime, env as never, async (text) => { if (env.FOUNDER_WA_ID) await sendWhatsApp(env, env.FOUNDER_WA_ID, text); });
       return;
     }
