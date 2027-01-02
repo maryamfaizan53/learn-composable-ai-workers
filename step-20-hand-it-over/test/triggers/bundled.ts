@@ -14,12 +14,14 @@ type Handlers = {
   scheduled(c: { cron: string; scheduledTime: number }, env: unknown, ctx: unknown): Promise<void>;
 };
 
-export async function bundledWorker(db: () => TenantDb): Promise<Handlers> {
+export const bundledWorker = async (db: () => TenantDb) => (await bundled(db, "src/worker/index.ts") as { default: Handlers }).default;
+/** Any file, joined as a deploy joins it. `condition` picks another worker's own job (step 16). */
+export async function bundled(db: () => TenantDb, file_: string, ...condition: string[]): Promise<unknown> {
   // esbuild comes with Wrangler, so this is the version that joins the deployed file.
   const { build } = createRequire(createRequire(join(ROOT, "package.json")).resolve("wrangler"))("esbuild") as { build(o: object): Promise<{ outputFiles: { text: string }[] }> };
   const out = await build({
-    entryPoints: [join(ROOT, "src/worker/index.ts")], absWorkingDir: ROOT, bundle: true, write: false, logLevel: "silent", format: "esm", target: "es2024", platform: "neutral",
-    mainFields: ["browser", "module", "main"], conditions: ["workerd", "worker", "browser"], keepNames: true, loader: { ".html": "text", ".txt": "text", ".sql": "text" }, external: ["node:*", ...builtinModules],
+    entryPoints: [join(ROOT, file_)], absWorkingDir: ROOT, bundle: true, write: false, logLevel: "silent", format: "esm", target: "es2024", platform: "neutral",
+    mainFields: ["browser", "module", "main"], conditions: [...condition, "workerd", "worker", "browser"], keepNames: true, loader: { ".html": "text", ".txt": "text", ".sql": "text" }, external: ["node:*", ...builtinModules],
     alias: { "@cloudflare/codemode": "./src/browser/no-codemode.ts" },
     banner: { js: `import { createRequire as __cr } from "node:module"; const require = __cr(${JSON.stringify(pathToFileURL(join(ROOT, "package.json")).href)});` },
     plugins: [{
@@ -35,5 +37,5 @@ export async function bundledWorker(db: () => TenantDb): Promise<Handlers> {
   writeFileSync(file, out.outputFiles[0].text);
   (globalThis as unknown as { __bundledDb: () => TenantDb }).__bundledDb = db;
   // Node's own loader: Vitest would otherwise read and rewrite the whole file.
-  return (createRequire(import.meta.url)(file) as { default: Handlers }).default;
+  return createRequire(import.meta.url)(file);
 }

@@ -5,13 +5,14 @@ import { takeBatch, type QueueMessage } from "../handoff/take.ts";
 import { handoffDeps, type HandoffEnv } from "../handoff/wire.ts";
 import { liveTracer, type TraceEnv } from "../observability/wire.ts";
 import { neonTenantDb } from "../records/db/neon.ts";
+import { clockOf } from "../wake/made-up-day.ts";
 import { createNeonRecords } from "../records/ssor/business.ts";
 import { closeSide } from "./wire.ts";
 
 type Env = HandoffEnv & TraceEnv & { DATABASE_URL: string; /** a var: ["sunrise-bakery"] */ COMPANIES?: string };
 export default {
   async queue(batch: { queue: string; messages: readonly QueueMessage[] }, env: Env): Promise<void> {
-    const db = neonTenantDb(env.DATABASE_URL), now = () => new Date().toISOString();
+    const db = neonTenantDb(env.DATABASE_URL), clock = clockOf(env), now = () => new Date(clock()).toISOString();
     try {
       const d = handoffDeps(env, { db, records: createNeonRecords(db), meter: createNeonMeter(db), now, trace: liveTracer(env) });
       if (!d) { for (const m of batch.messages) m.retry({ delaySeconds: 300 }); return; }
