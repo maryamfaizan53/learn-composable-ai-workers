@@ -33,7 +33,8 @@ export const peopleTools = [
     description: "Ask the owner to decide a task that has checked options. They get a link to the approval page and approve there. This returns only that they were asked: nothing is approved, and a yes in a chat approves nothing.",
     async run(e, a) {
       // With the ladder it asks, reminds and stops by itself; without one, it asks once.
-      if (e.wait) { await e.wait(a); return { text: "I am asking for the approval. If nobody answers in time, the work stops.", data: { status: "asking" } }; }
+      // Only a duty the company named may do that.
+      if (e.wait && (await contactsOf(e.gateway.db, e.gateway.run.envelope.orgId))?.ladder_from.includes(e.gateway.run.envelope.dutyId ?? "")) { await e.wait(a); return { text: "I am asking for the approval. If nobody answers in time, the work stops.", data: { status: "asking" } }; }
       return reach(e, "AUTHORIZE", { ...a, to: "owner", key: `${a.taskId}:r${a.revision}:ask:0` });
     } }),
   tool("people", { ...base, name: "escalate_to_person", title: "Escalate to a person", input: about,

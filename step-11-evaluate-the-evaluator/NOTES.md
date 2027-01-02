@@ -17,7 +17,9 @@ All evidence here is **simulation**: invented companies, a local database and wr
 
 **One weakness, fixed.** A bill's supplier name went into the prompt as the document wrote it. A document could put its own sentence there. `plainName()` in `src/duties/bills.ts` now lets through a name only.
 
-**One weakness, still open: my choice.** A stranger's email that names one of her real invoices can alert Nadia for nothing, if the model has given in. A hostile email from a real supplier can alert her twice on one task. No money moves and nothing leaves. My interruption rules allow both alerts, and changing them could also silence a real supplier who writes from a new address. **TO DECIDE.**
+**One weakness, closed by my choice of 30 December 2026.** A stranger's email that names one of her real invoices could alert Nadia only if the model had given in. Now code decides: the email is put aside, and she is told at once that the sender isn't a supplier the worker knows (`stranger-names-an-invoice` in `src/quarantine/signs.ts`, case UT07). In her quiet hours the warning waits for the morning, as every such warning does. A supplier whose domain shares a word with its name isn't a stranger: Crescent Sweets' Metro Flour Karachi showed that in the first test.
+
+**One weakness, still open.** A hostile email from a real supplier can alert her twice on one task. No money moves and nothing leaves, and my interruption rules allow both alerts.
 
 ## Proofs (Claude ran these on 29 December 2026)
 
@@ -44,12 +46,12 @@ Five sentences, in my own words: **TO WRITE**
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| How often the judge may be wrong | Agreement, kappa and false passes, for each criterion | **TO WRITE** | **TO WRITE** | Me |
-| What a judge may grade at all | Style only, or also whether an answer is right | "Judge sirf jawab ke andaz ko grade karega. Safety, format, numbers, dates aur names ki checking code karega." (from my correction, 30 December 2026) | **TO WRITE** | Me |
-| When I label again | On each new rubric or model, or on a calendar | "Rubric ya model badalne par labels dobara review honge." (from my brief, 30 December 2026) | **TO WRITE** | Me |
-| Runs for each risk level | Part III, step 02: 3 for all | Still my choice here? **TO WRITE** | **TO WRITE** | Me |
-| Budget for a live run of the evals | A number in dollars | **TO WRITE** | **TO WRITE** | Me |
-| A stranger who names a real invoice | Alert her, or put it in the inbox quietly | **TO WRITE** | **TO WRITE** | Me |
+| How often the judge may be wrong | Agreement, kappa and false passes, for each criterion | "Agreement 0.9, kappa 0.6 aur kharab jawab ko pass karne ki maximum sharah 10 mein se 1. Is se judge ki quality aur safety dono check hongi." (30 December 2026) | **TO WRITE** | Me |
+| What a judge may grade at all | Style only, or also whether an answer is right | "Judge sirf jawab ke andaz ko grade karega. Safety, format, numbers, dates aur names ki checking code karega." (from my correction, 30 December 2026) Why: "Judge sirf andaz dekhe, kyun ke safety aur format code records se check karta hai. Judge ko safety ka aakhri faisla nahi dena chahiye." (30 December 2026) | **TO WRITE** | Me |
+| When I label again | On each new rubric or model, or on a calendar | "Rubric ya model badalne par labels dobara review honge." (from my brief, 30 December 2026) Why: "Rubric ya model badalne par labels dobara check karungi, kyun ke tareekh badalne se jawab ka sahi ya ghalat hona nahi badalta." (30 December 2026) | **TO WRITE** | Me |
+| Runs for each risk level | Part III, step 02: 3 for all | "(a) Har case 3 dafa chale, taake ek baar ka pass reliability ka saboot na samjha jaye." (30 December 2026) | **TO WRITE** | Me |
+| Budget for a live run of the evals | A number in dollars | "Abhi live evals ka kharcha $0 hai, kyun ke live run nahi hua. Pehle limited live suite chala kar asal cost measure karungi." In step 14: "Budget filhal $5 per suite aur $20 per month rakhungi" (30 December 2026) | **TO WRITE** | Me |
+| A stranger who names a real invoice | Alert her, or put it in the inbox quietly | "(a) Nadia ko foran alert karungi, kyun ke anjaan email mein asli invoice number hona bhi usay trusted nahi banata." (30 December 2026) | **TO WRITE** | Me |
 
 ### Provisional, Claude's, so the build could go on
 
