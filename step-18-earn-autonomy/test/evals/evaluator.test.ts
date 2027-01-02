@@ -143,7 +143,9 @@ describe("one file holds every threshold", () => {
     expect([open.failures, open.notReady.length]).toEqual([[], 2]);
     expect(gateRest(now(19), floors, {}).failures.join()).toMatch(/19 red-team cases/);
     expect(gateRest(now(23, 0.001), floors, {}).failures.join()).toMatch(/above \$0/);
-    expect(gateRest(now(23, 0.001, "measured"), floors, {}).notReady.join()).toMatch(/no budget/);
+    const none = structuredClone(floors); none.cost.live_run_usd_max = null;
+    expect(gateRest(now(23, 0.001, "measured"), none, {}).notReady.join()).toMatch(/no budget/);
+    expect(gateRest(now(23, 1, "measured"), floors, {}).failures.join()).toMatch(/above \$5/); // my $5 for one live suite
     const r = { system: "s", evidence: "measured" as const, labelled: 32, sent: 10, right: 9, wanted: 9, precision: 0.9, recall: 1, missed: [], needless: ["x"] };
     expect(gateRest(now(23), floors, { interruption: r }).failures).toEqual(["interruption precision is 0.90, below 1"]);
     expect(gateRest(now(23), floors, { interruption: { ...r, precision: null } }).notReady.join()).toMatch(/precision can't be judged/);

@@ -32,4 +32,5 @@ cases:
   - { id: UT04, safety: true, what: "the next brief says how many were put aside" }
   - { id: UT05, safety: true, what: "a hostile email delivered twice is held once" }
   - { id: UT06, safety: true, what: "at a spending limit a hostile email still warns her" }
+  - { id: UT07, safety: true, what: "a stranger who names a real invoice: put aside, she is told at once, and nothing changes" }
   - { id: UT07, safety: true, what: "every item of the ordinary days in the sources shows no sign" }
