@@ -93,3 +93,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Sona runtime ka kaam hai, lekin kis kaam ka intezar ho raha hai ye record mein rehna chahiye. Runtime badal sakta hai, task ka record nahi.
 > * Hard: Provider unavailable hone par urgent email chup chaap agli subah tak ruk gayi thi. Pehli problem fix karne ke baad ek aur hidden case samne aaya.
 > * Next: Adapter pattern aur Durable Object alarms ko samajhna hai.
+
+## No supplier address, no draft (2 January 2027)
+
+When no supplier address is known, the worker now drafts no reply and tells Nadia that the address wasn't found. Before, such a
+draft was addressed to the word "supplier". I was asked on 2 January 2027 whether it should work this way, and my answer was "haan".
+The option to ask the supplier is still offered, so Nadia can contact them herself. Test: R18 in `test/evals/resume.test.ts`.
