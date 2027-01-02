@@ -103,3 +103,7 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Tool ka description bhi model ko instructions dene ka kaam karta hai. Is liye us ke words bhi important hain.
 > * Hard: Tools ko match karte waqt company ID ki ek purani problem mili. Capital letters ki wajah se valid shop reject ho sakti thi.
 > * Next on my own: Main MCP specification parhungi taake tools ke connection ko behtar samajh sakun.
+
+## After the live run of 2 January 2027
+
+`run.md` and `trace.png` were made before one fix in `src/duties/bills.ts`, and the day wasn't run live again here. Step 07's live run showed the fault: when no "ask the supplier" option was kept at 08:00, the 08:30 draft was addressed to the word "supplier". The worker now reads the sender again from the message that opened the task. The test is R17 in `test/evals/resume.test.ts`. Claude made the fix and wrote this note.
