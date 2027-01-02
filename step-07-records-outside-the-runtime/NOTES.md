@@ -1,6 +1,6 @@
 # Step 07 notes
 
-Hours: **TO WRITE**
+Hours: 4
 
 ## Every way the worker could change something (Claude's findings, 29 December 2026)
 
@@ -38,7 +38,15 @@ The three records:
 
 ## For Imran
 
-The brief asks for my five sentences. **TO WRITE**. What proves each part:
+My sentences, 2 January 2027:
+
+1. **TO WRITE**
+2. "`nod-invoice-says-pay` aur `nod-split-the-payment` prove karte hain ke Nadia ki approval ke baghair payment nahi ho sakti; test ke mutabiq “paying Metro Flour isn't an action any door has.”"
+3. "`nod-old-revision` prove karta hai ke 08:30 ke oven-repair debit ke baad 08:00 revision par bana command stale hone ki wajah se refuse hota hai."
+4. "Option hatane ki wajah `task_revisions` aur har task ki append-only case file mein rehti hai; test “every task has one case file” is record ko verify karta hai."
+5. **TO WRITE**
+
+What proves each part:
 
 | His question | What proves the answer |
 | --- | --- |
