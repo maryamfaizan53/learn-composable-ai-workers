@@ -78,7 +78,7 @@ My design call. Nothing here is decided by me yet, apart from the two rows marke
 | --- | --- | --- | --- | --- |
 | Approvals enter through event intake | Straight to the policy, or through intake | "I want one consistent entry point for external actions, including approvals." (28 December 2026) | "Main approvals Event Intake se tabhi hatane ka sochungi jab koi doosra tested raasta identity, permission, duplicate approval aur audit ko utni hi mazbooti se check kar sake." (30 December 2026) | Me |
 | Quiet hours and what a missed alert costs | See `src/inbox/interrupt/rules.ts` | 22:00 to 07:00, and a missed alert is worse than ten needless ones (23 December 2026, Part II) | "Quiet hours tab badalungi jab real evidence mile ke zaroori alerts miss ho rahe hain ya ghair-zaroori alerts ne Nadia ko disturb kiya hai." (30 December 2026) | Me |
-| One Cron for everyone, or an alarm per company | (a) one Cron for all companies; (b) an alarm for each company | "(a) Har company ke liye ek Cron, har 15 minute, kyun ke is se alarms manage karna aasan rahega." (30 December 2026) | One line for the whole step, under this table | Me |
+| One Cron for everyone, a Cron per company, or an alarm per company | (a) one Cron for all companies; (b) an alarm for each company; mine is a third: a Cron for each company | "(a) Har company ke liye ek Cron, har 15 minute, kyun ke is se alarms manage karna aasan rahega." (30 December 2026) I meant a separate Cron for each company, and said so on 31 December 2026. Until then the build had one Cron for all of them | One line for the whole step, under this table | Me |
 | How long an event ID is remembered | (a) 30 days; (b) a year; (c) as long as the company is a customer | "(c) Event ID customer ke rehne tak yaad rahe, taake purana event dobara process na ho." (30 December 2026) | One line for the whole step, under this table | Me |
 | What happens after a long outage | (a) every missed run; (b) one late run; (c) skip and say so | "(b) Lambi bandish ke baad har missed duty alag chalane ke bajaye ek late run ho, taake purane kaam ek saath chal kar masla na banayen." (30 December 2026) | One line for the whole step, under this table | Me |
 | What to do with an event no duty wants | (a) record it; (b) tell a person; (c) drop it | "(a) Jo event kisi duty ka nahi, usay sirf record karungi. Har event par Nadia ko tang karna zaroori nahi." (30 December 2026) | One line for the whole step, under this table | Me |
@@ -97,7 +97,7 @@ Where the table above now holds my own choice (30 December 2026), my choice coun
 
 | What | Value now | Where to change it |
 | --- | --- | --- |
-| Waking | One Cron every 15 minutes, for every company | `src/wake/tick.ts` |
+| Waking | A Cron for each company, every 15 minutes, on a minute of its own. A new company needs a line in `cloudflare.config.ts` and a deploy, and Cloudflare's free plan allows 5 Crons for a whole account | `src/wake/crons.ts` |
 | Event IDs | Remembered for as long as the company is a customer | `src/intake/event-keys.ts` |
 | Long outage | One late run stands in for all the missed ones | `src/wake/schedule.ts` |
 | Unwanted event | Written down, nothing runs | `src/intake/queue.ts` |
