@@ -95,3 +95,7 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Mujhe samajh aaya ke prompt sirf instruction deta hai, jabke authorization actual permission check karta hai.
 > * Hard: Ye decide karna mushkil tha ke kaunsi changes ke liye Nadia se dobara approval lena zaroori hai.
 > * Next on my own: Main OWASP Agentic Top 10 se least privilege ka concept parhungi.
+
+## After the live run of 2 January 2027
+
+`run.md` and `trace.png` were made before one fix in `src/duties/bills.ts`, and the day wasn't run live again here. Step 07's live run showed the fault: when no "ask the supplier" option was kept at 08:00, the 08:30 draft was addressed to the word "supplier". The worker now reads the sender again from the message that opened the task. The test is R17 in `test/evals/resume.test.ts`. Claude made the fix and wrote this note.
