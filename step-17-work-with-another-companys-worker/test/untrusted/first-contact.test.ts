@@ -40,3 +40,17 @@ describe("the first email from a supplier", () => {
     expect(signs([mail(REAL, "2027-02-01T09:00:00+05:00", "sb-mail-old")], IMPOSTOR)).toContain("pretends-to-be-a-supplier");
   });
 });
+
+describe("a stranger who names a real invoice (my design call, 30 December 2026)", () => {
+  const says = (text: string, from: string) => signsOf({ kind: "message", source_id: "sb-mail-s", summary: text, content: text, from } as Suspect, knownFrom({ ...COMPANY, trusted: ["imran@books.example.com"] }, [BILL], [], NOW).known).map((x) => x.sign);
+  it("is put aside, and one that names no invoice of hers isn't", () => {
+    expect(says("When will MF-2291 be paid?", "help@new-friend.example.com")).toEqual(["stranger-names-an-invoice"]);
+    expect(says("When will MF-22910 be paid?", "help@new-friend.example.com")).toEqual([]);
+  });
+  it("a supplier whose domain shortens its name is no stranger", () => {
+    expect(says("When will MF-2291 be paid?", "billing@flour-lhr.example.com")).toEqual([]);
+  });
+  it("the supplier, the owner and the accountant are no strangers", () => {
+    for (const from of [REAL, COMPANY.owner.email, "imran@books.example.com"]) expect(says("When will MF-2291 be paid?", from)).toEqual([]);
+  });
+});
