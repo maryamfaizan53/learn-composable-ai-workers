@@ -134,3 +134,7 @@ My answer on which leaks Nadia would notice:
 > Nadia ko foran pata chalne wali leaks: Jo 9 scripts aur src/ ke 8 runtime-dependent parts mein se rozana customer ka kaam chalate hain—khaas taur par morning brief ka loop, WhatsApp conversation, scheduled wake aur incoming events ko process karna. In mein se koi tootay to Nadia ka brief nahi banega, WhatsApp par kaam rukega ya pending task process nahi hoga.
 >
 > Sirf mujhe pata chalne wali leaks: Jo runtime ko configure, start, test, debug ya monitor karne ke liye hain, lekin Nadia ke rozana workflow ka direct hissa nahi. In ke tootne se development, deployment ya maintenance ruk sakti hai, magar zaroori nahi ke Nadia ko foran koi farq nazar aaye.
+
+## After the live run of 2 January 2027
+
+`run.md` and `trace.png` were made before one fix in `src/duties/bills.ts`, and the day wasn't run live again here. Step 07's live run showed the fault: when no "ask the supplier" option was kept at 08:00, the 08:30 draft was addressed to the word "supplier". The worker now reads the sender again from the message that opened the task. The test is R17 in `test/evals/resume.test.ts`. Claude made the fix and wrote this note.
