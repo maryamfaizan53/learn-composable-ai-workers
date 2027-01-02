@@ -80,10 +80,12 @@ The costs use a test clock and list prices. A real machine's bill comes with the
 
 | Decision | Options | Mine and why | What would change it | Who |
 | --- | --- | --- | --- | --- |
-| Who drives the browser | The model, fixed flows, or fixed flows with the model reading | Code signs in and submits, the model only reads (Part II, option C). "Qaim hai. Sign-in aur submit code kare, model sirf information parhe, taake sensitive actions model ke control mein na hon." (30 December 2026) | **TO WRITE** | Me |
-| A person may step in | Live View, or the duty stops | Live View, 5 minutes, at most twice (Part II). "Qaim hai. Insaan Live View se 5 minute ke liye, zyada se zyada do dafa aa sake, taake zaroorat par dekh sake magar access limited rahe." (30 December 2026) | **TO WRITE** | Me |
-| What may run on the computer | Free-form code, fixed scripts, or a mix | Approved scripts only (Part II, option B). "Qaim hai. Computer par sirf approved scripts chalni chahiye, taake ghair-manzoor commands execute na hon." (30 December 2026) | **TO WRITE** | Me |
-| Files, idle limit, and a close day without a computer | R2 or snapshots, and for how long | R2 for 30 days, 15 idle minutes, tell the owner and wait (Part II). "Qaim hai. Files R2 mein 30 din rahen, 15 minute idle hone par computer band ho aur computer na mile to owner ko bata kar intezar kare." (30 December 2026) | **TO WRITE** | Me |
+| Who drives the browser | The model, fixed flows, or fixed flows with the model reading | Code signs in and submits, the model only reads (Part II, option C). "Qaim hai. Sign-in aur submit code kare, model sirf information parhe, taake sensitive actions model ke control mein na hon." (30 December 2026) | One line for the whole step, under this table | Me |
+| A person may step in | Live View, or the duty stops | Live View, 5 minutes, at most twice (Part II). "Qaim hai. Insaan Live View se 5 minute ke liye, zyada se zyada do dafa aa sake, taake zaroorat par dekh sake magar access limited rahe." (30 December 2026) | One line for the whole step, under this table | Me |
+| What may run on the computer | Free-form code, fixed scripts, or a mix | Approved scripts only (Part II, option B). "Qaim hai. Computer par sirf approved scripts chalni chahiye, taake ghair-manzoor commands execute na hon." (30 December 2026) | One line for the whole step, under this table | Me |
+| Files, idle limit, and a close day without a computer | R2 or snapshots, and for how long | R2 for 30 days, 15 idle minutes, tell the owner and wait (Part II). "Qaim hai. Files R2 mein 30 din rahen, 15 minute idle hone par computer band ho aur computer na mile to owner ko bata kar intezar kare." (30 December 2026) | One line for the whole step, under this table | Me |
+
+**What would change my mind, for the whole step:** "Agar approved scripts ya Live View se security ka risk saamne aaye, to computer access ki limits badlungi." (30 December 2026)
 
 ### Provisional, Claude's, so the build could go on
 
