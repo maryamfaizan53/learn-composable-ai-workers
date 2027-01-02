@@ -31,7 +31,9 @@ export function knownFrom(c: Company, docs: SourceItem[], mail: SourceItem[], no
   const known: Known = { prefix, ...c, suppliers: [] };
   const clean = docs.filter((r) => !docSigns(r, known, mail).length);
   const first = [...mail].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  known.suppliers = [...new Set(booksFrom(clean as SourceRow[], now).bills.map((b) => b.supplier))].map((name) => {
+  const bills = booksFrom(clean as SourceRow[], now).bills;
+  known.invoices = bills.map((b) => b.invoice);
+  known.suppliers = [...new Set(bills.map((b) => b.supplier))].map((name) => {
     // Whoever writes first isn't believed for being first: an impostor can write before the supplier ever has.
     const holding = first.flatMap((m) => { const d = domainOf(m.from); return d && letters(d).includes(letters(name)) ? [{ d, at: Date.parse(m.at) }] : []; });
     const domain = (holding.find((x) => isNamedAfter(x.d, name)) ?? holding.find((x) => x.at <= Date.parse(now) - KNOWN_AFTER_DAYS * 86_400_000))?.d;
