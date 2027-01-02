@@ -84,10 +84,10 @@ Finished: 2026-12-29T11:44:40Z
 
 ## The first version of Mock B
 
-I sat the first version (15 December 2026), which is still on this fork's `main`: these answers fit its key, not the second version's. `work/score.ts` reads the second version's key, so it doesn't read this section. The times are for me to fill in: I sent only the answers, and they arrived on 2 January 2027 at 09:55 UTC.
+I sat the first version (15 December 2026), which is still on this fork's `main`: these answers fit its key, not the second version's. `work/score.ts` reads the second version's key, so it doesn't read this section. My own words on the sitting: "mock b kal dophar 5 bje shuru kia tha or 110 min me hua , yes sub bnd tha" (2 January 2027). That is 17:00 in Karachi on 1 January 2027, 110 of the 120 minutes, with the book, my notes and AI closed.
 
-Started: TO WRITE
-Finished: TO WRITE (before 2027-01-02T09:55Z)
+Started: 2027-01-01T12:00:00Z
+Finished: 2027-01-01T13:50:00Z
 
 1. D
 2. D
