@@ -19,7 +19,7 @@ Built by `npm run evidence` from the repo. Nobody edits it by hand, and the same
 | File | sha256 |
 | --- | --- |
 | [adapter-changes.txt](adapter-changes.txt) | `8410bdd68284526942c2350e37886002d2d83093d06a6f49c8e63dbb04bd4086` |
-| [architecture.txt](architecture.txt) | `35750f52c1384c327343cf71b0a46daa69a79858371456b88c3e46185abf4fef` |
+| [architecture.txt](architecture.txt) | `c687a44706b3f9dd9e6aa8ad99c75d4a4a3f39aaba302063f6151a612aa297d6` |
 | [evals/autonomy.pi-durable.md](evals/autonomy.pi-durable.md) | `5895ba3f069ed6de2e7f56f2132e0589930db54a30f1b7112ec8c6829d16d0f7` |
 | [evals/browser.pi-durable.md](evals/browser.pi-durable.md) | `85c46986d7562e032b259ebe29884caa7d54c2e35e582c534637ca3549092f49` |
 | [evals/clinic.md](evals/clinic.md) | `1b790cd82f4ae1b8253c80e6c095f99a16e497f1b02ae65df8ddc196b2c09410` |
