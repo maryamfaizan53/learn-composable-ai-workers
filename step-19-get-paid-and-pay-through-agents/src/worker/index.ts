@@ -98,6 +98,7 @@ import { ladderFor, repliedFor, type PeopleWire } from "../inbox/people-wire.ts"
 import { runLadder, type LadderParams } from "../process/ladder.ts";
 import type { WaitParams } from "../handoff/wait.ts";
 import { isHandoffQueue, waitFor } from "../handoff/wire.ts";
+import { clockOf } from "../wake/made-up-day.ts";
 import { A2A_PATH, CARD_PATH } from "../partners/a2a/serve.ts";
 import { isPartnerQueue, partnerRoute } from "../partners/wire.ts";
 import { handleInbox } from "../inbox/web.ts";
@@ -391,6 +392,14 @@ export class ApprovalLadder extends WorkflowEntrypoint<Env, LadderParams> {
 /** Step 16: waits for another worker's answer until its deadline, with nothing running (src/handoff/wait.ts). */
 export class HandoffWait extends WorkflowEntrypoint<Env, WaitParams> {
   run(event: Readonly<WorkflowEvent<WaitParams>>, step: WorkflowStep) { return waitFor(this.env, step as never, event.payload); }
+}
+
+/** The 15-minute tick, for the Cron and for TickNow. */
+const tickAt = (at: number, env: Env): Promise<void> => triggerTick(at, env as never, (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r))), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty));
+/** One tick, started by hand from the account that owns the Worker (npx wrangler workflows trigger). Only the free mode binds it: its
+ *  Cron may be left out, and nothing on the open internet can start it. It is never repeated, because the next tick goes on anyway. */
+export class TickNow extends WorkflowEntrypoint<Env, unknown> {
+  run(_event: Readonly<WorkflowEvent<unknown>>, step: WorkflowStep) { return step.do("tick", { retries: { limit: 0, delay: 1 } }, async () => { await tickAt(Date.now(), this.env); }); }
 }
 
 /** Morning reminder (founder's choice 3-d). */
@@ -817,7 +826,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
     if (url.pathname === CARD_PATH || url.pathname === A2A_PATH) {
       const db = pools.track(neonTenantDb(env.DATABASE_URL));
       const orgs = servedBy(env as never);
-      return (await partnerRoute(req, env as never, { db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date().toISOString(), orgs, cardKey: (env as { AGENT_CARD_KEY?: string }).AGENT_CARD_KEY })) ?? new Response("Not found", { status: 404 });
+      return (await partnerRoute(req, env as never, { db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date(clockOf(env as never)()).toISOString(), orgs, cardKey: (env as { AGENT_CARD_KEY?: string }).AGENT_CARD_KEY })) ?? new Response("Not found", { status: 404 });
     }
     // Step 14 (ambient): the accountant opens the month's workbook and says whether it is right.
     if (url.pathname.startsWith("/close/")) {
@@ -1044,7 +1053,7 @@ export default {
     const free = controller.cron === "0,1,15,16,30,31,45,46 * * * *" ? at.getUTCMinutes() % 15 : -1;
     // Step 6: every 15 minutes, the duties' schedules in each tenant's time zone.
     if (controller.cron === "*/15 * * * *" || free === 0) {
-      await triggerTick(controller.scheduledTime, env as never, (db, duties, tenant, duty, note) => correctionsFor(createNeonCorrectionStore(db), duties, tenant, duty, (r) => note(recalledNote(r))), (db, duties, tenant, duty) => endedFor(createNeonCorrectionStore(db), duties, tenant, duty));
+      await tickAt(controller.scheduledTime, env);
       return;
     }
     // Step 3 of Part III: one minute behind it, on its own, the watch looks for what should have run and didn't.
