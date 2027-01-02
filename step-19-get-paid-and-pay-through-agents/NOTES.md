@@ -117,4 +117,4 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Hard: Mandate, approval aur payment switch teen alag cheezein hain. Inhein ek hi permission samajhna dangerous ho sakta hai.
 > * Next: Idempotency keys aur AP2 mandates ko detail mein samajhna hai.
 
-My hours: **TO WRITE**
+My hours: 5
