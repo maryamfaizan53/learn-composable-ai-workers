@@ -103,3 +103,9 @@ Written on 30 December 2026, after the build, with Claude's list of ideas in fro
 > * Learned: Mujhe samajh aaya ke released memory set mein actual text ke bajaye IDs aur versions rakhna useful hai. Is se revoked memory purane versions se bhi remove ho sakti hai.
 > * Hard: Memory, knowledge aur settings ka difference samajhna thora confusing tha. Har cheez memory nahi hoti.
 > * Next on my own: Main Neon ki documentation se pgvector aur vector search parhungi.
+
+## No supplier address, no draft (2 January 2027)
+
+When no supplier address is known, the worker now drafts no reply and tells Nadia that the address wasn't found. Before, such a
+draft was addressed to the word "supplier". I was asked on 2 January 2027 whether it should work this way, and my answer was "haan".
+The option to ask the supplier is still offered, so Nadia can contact them herself. Test: R18 in `test/evals/resume.test.ts`.
