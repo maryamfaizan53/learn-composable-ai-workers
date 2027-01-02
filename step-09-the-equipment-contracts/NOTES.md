@@ -1,6 +1,6 @@
 # Step 09 notes
 
-Hours: **TO WRITE**
+Hours: 2
 
 All evidence here is **simulation**: a stand-in portal, a stand-in browser and machine, invented companies and people. No model was called and nothing is deployed.
 
