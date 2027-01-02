@@ -122,7 +122,8 @@ const partnerWorker = {
 const PROVIDER = "bricks-step-19-provider";
 const providerWorker = {
   worker: {
-    name: PROVIDER, entrypoint: "provider/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
+    // Its signed events go to the worker, on the same workers.dev account: without the second flag that fetch is refused.
+    name: PROVIDER, entrypoint: "provider/src/index.ts", compatibilityDate: base.compatibilityDate, compatibilityFlags: base.compatibilityFlags,
     env: { LEDGER: bindings.durableObject({ worker: PROVIDER, exportName: "ProviderState" }) }, exports: { ProviderState: sqlite() },
   },
 };

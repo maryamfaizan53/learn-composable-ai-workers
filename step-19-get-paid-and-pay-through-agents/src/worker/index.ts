@@ -853,7 +853,7 @@ async function route(req: Request, env: Env, pools: ReturnType<typeof poolTracke
     // The provider's signed events, and Ledger Desk's checkout for a client's buying agent. No person is behind either.
     if (isCommercePath(url.pathname)) {
       const db = pools.track(neonTenantDb(env.DATABASE_URL));
-      return commerceRoute(req, env as never, { ...commerceDeps(env as never, autonomyFor(db), inboxRoleOf(db), { log: createNeonIntakeLog(db) }), results: createNeonResults(db) }, servedBy(env as never));
+      return commerceRoute(req, env as never, { ...commerceDeps(env as never, autonomyFor(db, clockOf(env as never)), inboxRoleOf(db), { log: createNeonIntakeLog(db) }), results: createNeonResults(db) }, servedBy(env as never));
     }
     // Step 18 of Part III: how far the worker may go, and the bank lines that wait for an answer.
     if (url.pathname === "/autonomy") {

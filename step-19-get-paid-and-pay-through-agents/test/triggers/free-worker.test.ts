@@ -25,6 +25,11 @@ vi.mock("../../src/partners/files.generated.ts", async (original) => {
 import sources from "../../sources/src/index.ts";
 import { memoryStore, serve } from "../../partner/src/agent.ts";
 import { PARTNERS, partnerOf } from "../../src/partners/company-file.ts";
+import { memoryStore as providerStore, serve as provide, sign as providerSign, type Provider } from "../../provider/src/engine.ts";
+import { COMMERCE } from "../../src/commerce/company-file.ts";
+import { providerClient } from "../../src/commerce/provider.ts";
+import { compare } from "../../src/commerce/reconcile.ts";
+import { eventsTx } from "../../src/commerce/store.ts";
 import { createNeonExchanges } from "../../src/records/ssor/partners.ts";
 import { derive, modeConfig, signingKey, providerCommands, requestLine, seedTrial, textsOf, trialConfig, trialDatabase, trialSecrets } from "../../scripts/free-worker.ts";
 import { createNeonDutyStore } from "../../src/duties/store.ts";
@@ -49,14 +54,15 @@ const SHOP = "sunrise-bakery";
 const address = (host: string, name: string, password = "made-up") => `postgresql://owner:${password}@${host}.c-5.ap-southeast-1.aws.neon.tech/${name}?sslmode=require`;
 const DATABASE = address("ep-new-branch-a1b2c3-pooler", "bricks_step_19");
 const KEYS = { accountId: "account", workersAiToken: "ai-token", gateway: { id: "gateway", token: "gateway-token" } };
-const secrets = trialSecrets(DATABASE, KEYS);
+const secrets = trialSecrets(DATABASE, KEYS, textsOf(free).BETTER_AUTH_URL);
 it("the stand-in's key in the partner file is the one its Worker signs with", () => expect(partnerOf(PARTNERS, SHOP, "metro-flour")!.card.signed_by).toEqual([signingKey(DATABASE, "metro-flour").pub]));
 const vars = textsOf(free);
 const corrections: ReadCorrections = (d, duties, tenant, duty) => correctionsFor(createNeonCorrectionStore(d), duties, tenant, duty);
 
 let asked: string[], held: { body: unknown; attempts: number }[], providerDown: boolean;
 type Line = { body: unknown; attempts: number }[];
-let toClose: Line, toWorker: Line, questions: Line, partnerStore: ReturnType<typeof memoryStore>;
+let toClose: Line, toWorker: Line, questions: Line, partnerStore: ReturnType<typeof memoryStore>, moneyStore: ReturnType<typeof providerStore>, hooked: number[];
+const NOW = () => Date.parse("2027-03-03T08:34:00+05:00"); // the provider's clock, as free:check sets it
 const handoffQueues = { CLOSE_HANDOFFS: { send: async (body: unknown) => { toClose.push({ body: structuredClone(body), attempts: 1 }); } }, WORKER_HANDOFFS: { send: async (body: unknown) => { toWorker.push({ body: structuredClone(body), attempts: 1 }); } } };
 const env = (time: string) => ({ ...vars, ...secrets.worker, ...handoffQueues, PARTNER_EVENTS: { send: async (body: unknown) => { questions.push({ body: structuredClone(body), attempts: 1 }); } }, MADE_UP_CLOCK: JSON.stringify({ real: new Date().toISOString(), shown: `2027-03-03T${time}:00+05:00` }) }) as never;
 
@@ -94,9 +100,9 @@ beforeAll(async () => {
 beforeEach(async () => {
   const pg = await pgliteTenantDb({ empty: true });
   db = pg;
-  asked = []; held = []; toClose = []; toWorker = []; questions = []; partnerStore = memoryStore(); providerDown = false;
+  asked = []; held = []; toClose = []; toWorker = []; questions = []; partnerStore = memoryStore(); moneyStore = providerStore(); hooked = []; providerDown = false;
   const q = (t: string, v?: unknown[]) => pg.raw.query(t, v as unknown[]) as never, at = "2027-03-01T09:00:00+05:00";
-  await seedTrial(q, createNeonDutyStore(pg));
+  await seedTrial(q, createNeonDutyStore(pg), createNeonRecords(pg));
   await closeDuty.seedCloseDuty(createNeonDutyStore(pg));
   // What scripts/providers.ts does with the commands the helper gives it.
   for (const p of sampleProviders()) await saveProviders(q, p, at);
@@ -106,6 +112,10 @@ beforeEach(async () => {
     const req = new Request(input, init), host = new URL(req.url).host;
     if (host.startsWith("bricks-step-19-sources.")) { req.headers.set("host", host); return sources.fetch(req, sourcesEnv()); } // a real network adds the host
     if (host === new URL(partnerOf(PARTNERS, SHOP, "metro-flour")!.card.url).host) return serve({ url: new URL(req.url).origin, cardKey: JSON.parse(secrets.partner.PARTNER_CARD_KEY), keys: JSON.parse(secrets.partner.CUSTOMER_KEYS), store: partnerStore }, req);
+    if (host === new URL(COMMERCE.get(SHOP)!.provider.api).host) {
+      const accounts = JSON.parse(secrets.provider.ACCOUNTS) as Provider["accounts"];
+      return provide(req, { store: moneyStore, accounts, now: NOW, send: async (a, e) => { const body = JSON.stringify(e), to = accounts[a]!; hooked.push((await front.fetch(new Request(to.url, { method: "POST", headers: { "provider-signature": await providerSign(to.hook, body, NOW()) }, body }), env("08:34"), { waitUntil() {} })).status); } });
+    }
     if (host !== "gateway.ai.cloudflare.com" && host !== "api.cloudflare.com") throw new Error(`nothing here may call ${host}`);
     asked.push(host);
     if (providerDown) return new Response("{}", { status: 503 });
@@ -209,6 +219,25 @@ it("the morning: the bill reaches her inbox, a copy does nothing, the oven repai
   expect((await createNeonExchanges(db).ofTask(SHOP, task2.id)).filter((x) => x.direction === "out").map((x) => x.state)).toEqual(["agreed"]);
   expect(partnerStore.tasks).toHaveLength(1);
   expect(asked.length).toBe(3); // no model took part
+  // Step 19: the buying agent sees the invoice of the accepted close. The pay switch is off, so its payment is refused, and a movement
+  // nobody here asked for changes nothing and is told.
+  const c = COMMERCE.get(SHOP)!, buyer = async (key: string, method: string, path: string, body?: unknown) => {
+    const x = await front.fetch(new Request(`${vars.BETTER_AUTH_URL}${path}`, { method, headers: { authorization: `Bearer ${key}`, "api-version": c.earns.protocol.version, ...(body ? { "content-type": "application/json", "idempotency-key": crypto.randomUUID() } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }), env("08:34"), { waitUntil() {} });
+    return { status: x.status, body: (await x.json()) as any };
+  };
+  const mine = derive(DATABASE, "buyer"), api = providerClient({ api: c.provider.api, key: () => `sk_test_${derive(DATABASE, "provider")}` });
+  expect((await buyer(derive(DATABASE, "nobody"), "GET", "/checkout_invoices")).status).toBe(401);
+  expect((await buyer(mine, "GET", "/checkout_invoices")).body.invoices).toMatchObject([{ id: "LD-202701", amount: 1_470_000 }]);
+  const session = await buyer(mine, "POST", "/checkout_sessions", { line_items: [{ id: "LD-202701" }], currency: "pkr", capabilities: {} });
+  expect(session.status).toBe(201);
+  const pay = { payment_data: { handler_id: "ledger_desk_test_token", instrument: { type: "test_token", credential: { type: "spt", token: moneyStore.grant(c.provider.account, 100_000) } } } };
+  expect((await buyer(mine, "POST", `/checkout_sessions/${session.body.id}/complete`, pay)).status).toBeGreaterThanOrEqual(400);
+  expect(await api.list("2027-03-03T00:00:00+05:00", "2027-03-03T09:00:00+05:00")).toEqual([]);
+  const odd = await fetch(`${c.provider.api}/v1/payments`, { method: "POST", headers: { authorization: `Bearer sk_test_${derive(DATABASE, "provider")}`, "idempotency-key": "not-from-the-worker" }, body: JSON.stringify({ amount_pkr: 1200, payee: "payee_test_nobody", reference: "unknown" }) });
+  expect([odd.status, hooked]).toEqual([201, [200]]);
+  expect((await db.withTenant(SHOP, eventsTx)).map((e) => e.outcome)).toEqual(["nothing of ours"]);
+  expect((await records.inbox(SHOP)).filter((e) => e.actionKey.includes("provider:"))).toHaveLength(1);
+  expect((await compare(db, SHOP, api, "2027-03-03T08:35:00+05:00")).differences).toHaveLength(1);
   const openNow = (await records.openTasks(SHOP)).length; // the partner's claim is a task of its own, for her to decide
 
   const before = asked.length;

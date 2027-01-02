@@ -50,7 +50,7 @@ export function companyName(names: string | undefined, companyId: string): strin
 
 /** The inbox for one company, or undefined when its sources aren't connected (the inbox is then not offered). */
 /** Step 18: what the page /autonomy works with. It reads no source: what it shows is in the records. */
-export const autonomyFor = (db: TenantDb): AutonomyDeps => autonomyDeps({ db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date().toISOString(), sources: async () => { throw new Error("this page reads no source"); } });
+export const autonomyFor = (db: TenantDb, clock: () => number = Date.now): AutonomyDeps => autonomyDeps({ db, records: createNeonRecords(db), duties: createNeonDutyStore(db), now: () => new Date(clock()).toISOString(), sources: async () => { throw new Error("this page reads no source"); } });
 export async function inboxFor(env: InboxEnv, db: TenantDb, companyId: string): Promise<(InboxDeps & { close(): Promise<void> }) | undefined> {
   if (!env.SOURCES_URL) return undefined;
   // Step 10: the company's own key, by the name on its principal.
